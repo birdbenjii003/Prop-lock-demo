@@ -1,0 +1,20 @@
+name: Phase 15 retrospective workload
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/research_injury_workload.py'
+      - 'scripts/test_research_injury_workload.py'
+      - '.github/workflows/phase15-retrospective.yml'
+permissions:
+  contents: read
+jobs:
+  retrospective:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regression tests
+        run: python3 -m unittest discover -s scripts -p test_research_injury_workload.py -v
+      - name: Historical comparison audit
+        run: python3 scripts/research_injury_workload.py
