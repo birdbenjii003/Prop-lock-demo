@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/audit_weekly_injury_identity.py'
+      - 'scripts/test_weekly_id_diagnostics.py'
       - '.github/workflows/phase14-weekly-evidence.yml'
 permissions:
   contents: read
@@ -13,4 +14,5 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_weekly_id_diagnostics.py -v
       - run: python3 scripts/audit_weekly_injury_identity.py 2026 12
