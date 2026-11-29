@@ -4,22 +4,22 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-11-28T21:01:44Z",
+  "generatedAt": "2026-11-29T00:44:14Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 24,
-    "teamsStale": 8,
+    "teamsCurrent": 26,
+    "teamsStale": 6,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 1
+    "unresolvedCrossTeamIds": 0
   },
   "teams": [
     {
       "team": "ARI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 89,
       "fetchedAt": "2026-11-27T09:45:38Z"
     },
@@ -37,31 +37,31 @@
     },
     {
       "team": "BUF",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 72,
       "fetchedAt": "2026-11-27T09:45:38Z"
     },
     {
       "team": "CAR",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-11-27T09:45:38Z"
     },
     {
       "team": "CHI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-11-27T09:45:38Z"
     },
     {
       "team": "CIN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 74,
       "fetchedAt": "2026-11-27T09:45:38Z"
     },
     {
       "team": "CLE",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-11-27T09:45:38Z"
     },
@@ -163,76 +163,53 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
-      "count": 82,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "state": "CURRENT",
+      "count": 83,
+      "fetchedAt": "2026-11-29T00:43:50Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 76,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "fetchedAt": "2026-11-29T00:43:50Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 78,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "fetchedAt": "2026-11-29T00:43:50Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "fetchedAt": "2026-11-29T00:43:50Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
-      "count": 87,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "state": "CURRENT",
+      "count": 85,
+      "fetchedAt": "2026-11-29T00:43:50Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "fetchedAt": "2026-11-29T00:43:50Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-11-29T00:43:50Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-11-27T02:18:19Z"
+      "fetchedAt": "2026-11-29T00:43:50Z"
     }
   ],
-  "identityConflicts": [
-    {
-      "espnId": "4034862",
-      "listedTeams": [
-        "LAR",
-        "SF"
-      ],
-      "entries": [
-        {
-          "team": "LAR",
-          "name": "Jack Stoll",
-          "freshness": "CURRENT",
-          "fetchedAt": "2026-11-28T21:01:22Z"
-        },
-        {
-          "team": "SF",
-          "name": "Jack Stoll",
-          "freshness": "STALE",
-          "fetchedAt": "2026-11-27T02:18:19Z"
-        }
-      ],
-      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
-    }
-  ],
+  "identityConflicts": [],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
