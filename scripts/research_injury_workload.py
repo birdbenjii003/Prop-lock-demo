@@ -28,6 +28,7 @@ def audit(injuries, rosters, games, stats, season):
         if s.get("season")==season and s.get("season_type")=="REG":
             player_rows[(s.get("player_id"),s.get("week"))].append(s)
     usable=defaultdict(dict)
+    roles=defaultdict(set)
     for (p,w),rows in player_rows.items():
         if not valid_id(p) or len(rows)!=1:
             continue
@@ -42,6 +43,7 @@ def audit(injuries, rosters, games, stats, season):
         if not all(re.fullmatch(r"[0-9]{1,3}",str(s.get(k,""))) and int(s[k])<=100 for k in ("targets","carries")):
             continue
         usable[(t,p)][w]={k:int(s[k]) for k in ("targets","carries")}
+        roles[(t,p)].add((s.get("position") or "").strip().upper())
     absences=defaultdict(set)
     for (p,w),rs in reports.items():
         rr=roster[(p,w)]
@@ -71,10 +73,20 @@ def audit(injuries, rosters, games, stats, season):
                 counts["insufficient_sample"]+=1
                 continue
             counts["adequate_sample"]+=1
+            role_set=roles[(team,p)]
+            role=next(iter(role_set)) if len(role_set)==1 else ""
+            if role not in ("QB","RB","FB","WR","TE"):
+                counts["non_skill_or_unknown_role_pairs"]+=1
+                continue
+            counts["role_eligible_pairs"]+=1
             for metric in ("targets","carries"):
                 x=[observations[w][metric] for w in pw]
                 y=[observations[w][metric] for w in aw]
-                results.append(dict(team=t,player_id=p,teammate_id=a,metric=metric,
+                if not any(x+y):
+                    counts["all_zero_metrics"]+=1
+                    continue
+                counts["informative_metrics"]+=1
+                results.append(dict(team=t,player_id=p,teammate_id=a,metric=metric,position=role,
                     present_n=len(x),absence_candidate_n=len(y),present_mean=mean(x),
                     absence_candidate_mean=mean(y),difference=mean(y)-mean(x),
                     descriptive_standard_error=sqrt(variance(x)/len(x)+variance(y)/len(y))))
@@ -87,7 +99,7 @@ def main():
     i=download(f"injuries/injuries_{season}.csv",{"gsis_id","season","week","team","full_name","report_status"})
     r=download(f"weekly_rosters/roster_weekly_{season}.csv",{"gsis_id","season","week","team","full_name","game_type","status"})
     g=download("schedules/games.csv",{"season","week","game_type","game_id","home_team","away_team","home_score","away_score"})
-    s=download(f"stats_player/stats_player_week_{season}.csv",{"season","week","season_type","player_id","opponent_team","targets","carries"})
+    s=download(f"stats_player/stats_player_week_{season}.csv",{"season","week","season_type","player_id","opponent_team","targets","carries","position"})
     result=audit(i,r,g,s,season)
     comparisons=result.pop("comparisons")
     result["comparison_count"]=len(comparisons)
