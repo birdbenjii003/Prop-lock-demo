@@ -1,5 +1,6 @@
 """Research-only comparisons; never feed these estimates into predictions."""
 import json
+import argparse
 import re
 from collections import defaultdict, Counter
 from statistics import mean, variance
@@ -95,7 +96,9 @@ def audit(injuries, rosters, games, stats, season):
                 pregame_timestamp_verified=False,causal_claim=False,projection_enabled=False)
 
 def main():
-    season=2025
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--season', type=int, choices=(2023,2024,2025), default=2025)
+    season=parser.parse_args().season
     i=download(f"injuries/injuries_{season}.csv",{"gsis_id","season","week","team","full_name","report_status"})
     r=download(f"weekly_rosters/roster_weekly_{season}.csv",{"gsis_id","season","week","team","full_name","game_type","status"})
     g=download("schedules/games.csv",{"season","week","game_type","game_id","home_team","away_team","home_score","away_score"})
