@@ -1,0 +1,63 @@
+name: Phase 16 historical research publication
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/validate-injury-research-assets.js'
+      - '.github/workflows/phase16-research-publication.yml'
+      - 'scripts/injury-research-lookup.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-injury-research
+          run-id: 46279164672
+          github-token: ${{ github.token }}
+          path: research-staging
+      - run: node scripts/validate-injury-research-assets.js research-staging
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-injury-research-assets
+          path: research-staging/*.json
+          if-no-files-found: error
+          retention-days: 30
+  stage-publication:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-injury-research-assets
+          path: research-staging
+      - run: node scripts/validate-injury-research-assets.js research-staging
+      - name: Stage only the validated historical assets on a review branch
+        run: |
+          set -euo pipefail
+          branch="data/phase16-injury-research-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          mkdir -p data/injury-research
+          for season in 2023 2024 2025; do
+            cp "research-staging/injury-$season.json" "data/injury-research/injury-$season.json"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/injury-research/injury-2023.json data/injury-research/injury-2024.json data/injury-research/injury-2025.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: stage validated historical injury research assets"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Review branch: $branch" >> "$GITHUB_STEP_SUMMARY"
+          echo "Open a pull request to main before publishing." >> "$GITHUB_STEP_SUMMARY"
