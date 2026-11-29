@@ -1,0 +1,18 @@
+name: Phase 15 weekly inactive evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit_weekly_inactive_evidence.py'
+      - 'scripts/test_weekly_inactive_evidence.py'
+      - '.github/workflows/phase15-weekly-inactive.yml'
+permissions:
+  contents: read
+jobs:
+  inactive-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_weekly_inactive_evidence.py -v
+      - run: python3 scripts/audit_weekly_inactive_evidence.py
