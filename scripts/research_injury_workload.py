@@ -10,6 +10,7 @@ from statistics import mean, variance
 from math import sqrt
 from audit_injury_crosswalk import name_key
 from injury_matchup_context import contexts, compare_context
+from injury_workload_reliability import reliability
 from probe_live_injury_crosswalk import download
 
 def valid_id(v):
@@ -129,11 +130,12 @@ def audit(injuries, rosters, games, stats, season, snaps=()):
                     counts["all_zero_metrics"]+=1
                     continue
                 counts["informative_metrics"]+=1
+                context=compare_context(observations,pw,aw,metric,t,matchup)
                 results.append(dict(team=t,player_id=p,teammate_id=a,metric=metric,position=role,
                     present_n=len(x),absence_candidate_n=len(y),present_mean=mean(x),
                     absence_candidate_mean=mean(y),difference=mean(y)-mean(x),
                     descriptive_standard_error=sqrt(variance(x)/len(x)+variance(y)/len(y)),
-                    matchup_context=compare_context(observations,pw,aw,metric,t,matchup)))
+                    matchup_context=context,reliability=reliability(x,y,context)))
     return dict(season=season,counts=dict(counts),comparisons=results,snap_coverage=dict(coverage),
                 share_denominator="observed_valid_player_rows_not_verified_team_totals",
                 retrospective_only=True,final_inactive_verified=False,
@@ -157,6 +159,7 @@ def main():
         result=audit(i,r,g,s,season,list(reader))
     comparisons=result.pop("comparisons")
     result["comparison_count"]=len(comparisons)
+    result["reliability_status"]=dict(Counter(x["reliability"]["status"] for x in comparisons))
     result["matchup_context_status"]=dict(Counter(x["matchup_context"]["status"] for x in comparisons))
     result["comparisons_by_metric"]=dict(Counter(x["metric"] for x in comparisons))
     result["sample_comparisons"]=comparisons[:6]
