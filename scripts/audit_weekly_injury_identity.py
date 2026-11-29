@@ -6,6 +6,16 @@ from probe_live_injury_crosswalk import download
 from audit_injury_crosswalk import name_key
 import re
 
+def classify_espn(raw, expected):
+    value = str(raw or "").strip()
+    if value.casefold() in ("", "na", "nan", "null", "none"):
+        return "weekly_id_missing"
+    if re.fullmatch(r"[1-9][0-9]*", value):
+        return "exact" if value == expected else "weekly_id_conflict"
+    if re.fullmatch(r"[1-9][0-9]*\\.0+", value):
+        return "format_only" if value.split(".")[0] == expected else "weekly_id_conflict"
+    return "weekly_id_invalid"
+
 def audit(injuries, players, weekly, season, week):
     forward, reverse, by_id = defaultdict(set), defaultdict(set), defaultdict(list)
     for p in players:
@@ -17,6 +27,7 @@ def audit(injuries, players, weekly, season, week):
         if r.get("season")==str(season) and r.get("week")==str(week) and r.get("game_type")=="REG":
             by_id[r.get("gsis_id")].append(r)
     counts = Counter()
+    diagnostics = Counter()
     for i in injuries:
         if i.get("season")!=str(season) or i.get("week")!=str(week):
             continue
@@ -32,16 +43,17 @@ def audit(injuries, players, weekly, season, week):
             status="conflicting_crosswalk"
         elif len(rows)!=1:
             status="missing_or_ambiguous_weekly_roster"
-        elif rows[0].get("espn_id")!=next(iter(ids)):
-            status="weekly_id_mismatch"
+        elif classify_espn(rows[0].get("espn_id"), next(iter(ids))) not in ("exact", "format_only"):
+            status=classify_espn(rows[0].get("espn_id"), next(iter(ids)))
         elif not i.get("team") or i["team"]!=rows[0].get("team"):
             status="weekly_team_mismatch"
         elif not name_key(i.get("full_name")) or name_key(i.get("full_name"))!=name_key(rows[0].get("full_name")):
             status="weekly_name_mismatch"
         else:
             status="weekly_identity_candidate"
+            diagnostics[classify_espn(rows[0].get("espn_id"), next(iter(ids)))] += 1
         counts[status]+=1
-    return {"season":season,"week":week,"rows":sum(counts.values()),"counts":dict(counts),
+    return {"season":season,"week":week,"rows":sum(counts.values()),"counts":dict(counts),"matched_id_formats":dict(diagnostics),
             "individual_freshness_verified":False,"projection_enabled":False}
 
 def main():
