@@ -1,0 +1,17 @@
+name: Phase 14 identity crosswalk
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit_injury_crosswalk.py'
+      - 'scripts/test_audit_injury_crosswalk.py'
+      - '.github/workflows/phase14-crosswalk.yml'
+permissions:
+  contents: read
+jobs:
+  identity-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_audit_injury_crosswalk.py -v
