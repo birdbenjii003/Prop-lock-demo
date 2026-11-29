@@ -1,0 +1,16 @@
+name: Phase 13 injury source probe
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/phase13-nflverse-source-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only injury source audit
+        run: python3 scripts/probe_nflverse_injuries.py 2026 12
