@@ -1,6 +1,8 @@
 """Read-only source probe; no production writes or projection changes."""
 import csv
 import io
+import os
+import http.client
 import json
 import re
 import sys
@@ -53,9 +55,21 @@ def main():
     if not 2009 <= season <= datetime.now(timezone.utc).year or not 1 <= week <= 18:
         raise ValueError("Invalid regular-season target")
     url = f"https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_{season}.csv"
-    metadata_url = "https://api.github.com/repos/nflverse/nflverse-data/releases/tags/injuries"
-    with urlopen(metadata_url, timeout=25) as response:
+    # Authenticate only the fixed GitHub API metadata endpoint, never asset downloads.
+    # HTTPSConnection does not follow redirects, so credentials cannot follow them.
+    headers = {"User-Agent": "Prop-Lock-source-audit", "Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    connection = http.client.HTTPSConnection("api.github.com", timeout=25)
+    try:
+        connection.request("GET", "/repos/nflverse/nflverse-data/releases/tags/injuries", headers=headers)
+        response = connection.getresponse()
+        if response.status != 200:
+            raise RuntimeError(f"GitHub metadata HTTP {response.status}; source validation blocked; respect rate limit reset")
         metadata_raw = response.read(MAX_BYTES + 1)
+    finally:
+        connection.close()
     if len(metadata_raw) > MAX_BYTES:
         raise ValueError("Metadata exceeds byte budget")
     assets = [a for a in json.loads(metadata_raw)["assets"] if a["name"] == f"injuries_{season}.csv" and a["browser_download_url"] == url]
