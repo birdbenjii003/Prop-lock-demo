@@ -1,0 +1,20 @@
+name: Phase 14 live crosswalk
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit_live_roster_identity.py'
+      - 'scripts/probe_live_injury_crosswalk.py'
+      - '.github/workflows/phase14-live-crosswalk.yml'
+permissions:
+  contents: read
+jobs:
+  live-crosswalk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit roster snapshot coverage
+        run: python3 scripts/audit_live_roster_identity.py
+      - name: Audit live player crosswalk candidates
+        run: python3 scripts/probe_live_injury_crosswalk.py 2026 12
