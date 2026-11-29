@@ -11,7 +11,7 @@ function ddCohortEvidenceGate(group,playerGames){
  if(group.observed_coverage<0.8)return {status:'BELOW_TARGET',reason:'Observed 2026 coverage fell below the historical 80% target; do not treat this as a reliable player prediction.'};
  return {status:'DESCRIPTIVE_TARGET_MET',reason:'The retrospective cohort met its coverage target; prospective and player-specific calibration remain unverified.'};
 }
-function ddViewHtml(p,profiles,line,tab,escape,format,snapInfo=null,snapStatus='Verified snap evidence not available',audit=null,quality=null,qualityStatus='Opportunity quality evidence not available',sourceContext='unverified'){
+function ddViewHtml(p,profiles,line,tab,escape,format,snapInfo=null,snapStatus='Verified snap evidence not available',audit=null,quality=null,qualityStatus='Opportunity quality evidence not available',sourceContext='unverified',injuryPayloads=[],injuryStatus='Historical injury archive not loaded.'){
  const x=deepDiveWorkspace(p,profiles,line);
  const safe=v=>escape(String(v===undefined||v===null?'Unavailable':v));
  const num=v=>v===null||v===undefined||!Number.isFinite(v)?'Unavailable':format(v);
@@ -47,6 +47,7 @@ function ddViewHtml(p,profiles,line,tab,escape,format,snapInfo=null,snapStatus='
  const weighting=grid([value(x.last10,'Last ten average (55% weight)'),value(x.last5,'Last five average (30% weight)'),value(x.seasonMean,'All-games average (15% weight)'),value(alternative?.historical??null,'Exploratory weighted baseline')]);
  const validate=grid([value(x.backtest.length,'Strict prior-only player-game tests'),value(x.developmentMae,'Earlier rolling historical MAE'),value(x.holdoutMae,'Final two tests MAE'),value(x.holdoutOpportunityMae,'Last two opportunity MAE')])+para('Small rolling tests are descriptive, not independent external validation. The player eligibility filter itself may use future season-wide observations.');
  const sections={
+ injury:()=>typeof injuryResearchView==='function'?injuryResearchView(p,injuryPayloads,sourceContext,escape)+para(injuryStatus):missing('Historical injury renderer unavailable.'),
  overview:()=>title('Deep Dive at a glance','Everything here concerns the player’s own historical performance, not upcoming matchups or game scripts.')+
   grid([value(x.last10,'L10 average'),value(alternative?.historical??null,'Weighted historical reference'),value(alternative?.opportunity??null,'Opportunity-based reference'),value(line,'Selected research line')])+bounds+calibratedDisplay+
   title('Evidence disagreements','Conflicts remain visible; a higher historical average is not itself a next-game Over probability.')+conflicts,
@@ -69,7 +70,7 @@ function ddViewHtml(p,profiles,line,tab,escape,format,snapInfo=null,snapStatus='
  const active=sections[tab]?tab:'overview';
  return '<section class="dd3"><div class="dd3-top"><div><span class="dd3-eyebrow">DEEP DIVE · PLAYER RESEARCH</span><h3>Deep Dive 3.8</h3></div><span class="dd3-pill">'+(x.source==='imported'?'HISTORICAL DATA':'DEMO — NOT EVIDENCE')+'</span></div>'+
  '<p>Analyze the selected '+safe(p.stat)+' line of <strong>'+num(line)+'</strong> without mixing in future-game Scenarios or defensive Trait Match.</p>'+
- '<div class="dd3-tabs" role="group" aria-label="Deep Dive categories">'+DEEP_DIVE_TABS.map(([id,label])=>'<button type="button" data-deep-dive-tab="'+id+'" aria-pressed="'+(active===id)+'" class="'+(active===id?'selected':'')+'">'+safe(label)+'</button>').join('')+'</div>'+
+ '<div class="dd3-tabs" role="group" aria-label="Deep Dive categories">'+[...DEEP_DIVE_TABS,['injury','Injury research']].map(([id,label])=>'<button type="button" data-deep-dive-tab="'+id+'" aria-pressed="'+(active===id)+'" class="'+(active===id?'selected':'')+'">'+safe(label)+'</button>').join('')+'</div>'+
  '<div class="dd3-content">'+sections[active]()+'</div>'+
  '<p class="dd3-footer">All outputs are descriptive research. Unsupported features display unavailable. No certified player-specific future interval, market line verification, or Over/Under recommendation is claimed.</p></section>';
 }
