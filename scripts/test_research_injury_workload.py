@@ -75,8 +75,28 @@ class ResearchTests(unittest.TestCase):
             if row["player_id"]==P:
                 row["carries"]="0"
         r=self.run_audit(data)
-        self.assertEqual([x["metric"] for x in r["comparisons"]],["targets"])
+        self.assertEqual([x["metric"] for x in r["comparisons"]],["targets","observed_targets_share"])
         self.assertEqual(r["counts"]["all_zero_metrics"],1)
+    def test_snap_comparison(self):
+        snaps=[dict(player_id=P,season="2025",week=str(w),team="ATL",offense_snaps="30" if w<=5 else "45",offense_pct="0.5" if w<=5 else "0.75") for w in range(1,11)]
+        r=audit(*fixture(),2025,snaps)
+        metrics={x["metric"]:x for x in r["comparisons"]}
+        self.assertEqual(metrics["snaps"]["difference"],15)
+        self.assertAlmostEqual(metrics["snap_share"]["difference"],.25)
+        self.assertAlmostEqual(metrics["observed_targets_share"]["difference"],1/3)
+        self.assertEqual(r["snap_coverage"]["snap_matched"],10)
+        self.assertFalse(r["projection_enabled"])
+    def test_duplicate_snap_excluded(self):
+        snaps=[dict(player_id=P,season="2025",week=str(w),team="ATL",offense_snaps="30",offense_pct="0.5") for w in range(1,11)]
+        r=audit(*fixture(),2025,snaps+[dict(snaps[0])])
+        self.assertNotIn("snaps",[x["metric"] for x in r["comparisons"]])
+        self.assertEqual(r["snap_coverage"]["snap_matched"],9)
+    def test_invalid_snap_excluded(self):
+        snaps=[dict(player_id=P,season="2025",week=str(w),team="ATL",offense_snaps="30",offense_pct="0.5") for w in range(1,11)]
+        snaps[0]["offense_pct"]="nan"
+        r=audit(*fixture(),2025,snaps)
+        self.assertEqual(r["snap_coverage"]["snap_invalid"],1)
+        self.assertNotIn("snap_share",[x["metric"] for x in r["comparisons"]])
     def test_nonzero_uncertainty(self):
         data=fixture()
         data[3][-1]["targets"]="9"
