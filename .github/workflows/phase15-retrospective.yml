@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/research_injury_workload.py'
+      - 'scripts/injury_matchup_context.py'
+      - 'scripts/test_injury_matchup_context.py'
       - 'scripts/test_research_injury_workload.py'
       - '.github/workflows/phase15-retrospective.yml'
 permissions:
@@ -16,6 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Regression tests
         run: python3 -m unittest discover -s scripts -p test_research_injury_workload.py -v
+      - name: Matchup context regression tests
+        run: python3 -m unittest discover -s scripts -p test_injury_matchup_context.py -v
       - name: Historical comparison audit
         run: |
           set -e
