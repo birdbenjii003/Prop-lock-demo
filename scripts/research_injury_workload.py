@@ -9,6 +9,7 @@ from collections import defaultdict, Counter
 from statistics import mean, variance
 from math import sqrt
 from audit_injury_crosswalk import name_key
+from injury_matchup_context import contexts, compare_context
 from probe_live_injury_crosswalk import download
 
 def valid_id(v):
@@ -93,6 +94,7 @@ def audit(injuries, rosters, games, stats, season, snaps=()):
             continue
         if (i.get("report_status") or "").strip().casefold()=="out" and (r.get("status") or "").strip().upper()=="INA" and not player_rows[(p,w)]:
             absences[(t,p)].add(w)
+    matchup=contexts(schedule)
     results=[]
     counts=Counter()
     for (t,a),weeks in sorted(absences.items()):
@@ -130,7 +132,8 @@ def audit(injuries, rosters, games, stats, season, snaps=()):
                 results.append(dict(team=t,player_id=p,teammate_id=a,metric=metric,position=role,
                     present_n=len(x),absence_candidate_n=len(y),present_mean=mean(x),
                     absence_candidate_mean=mean(y),difference=mean(y)-mean(x),
-                    descriptive_standard_error=sqrt(variance(x)/len(x)+variance(y)/len(y))))
+                    descriptive_standard_error=sqrt(variance(x)/len(x)+variance(y)/len(y)),
+                    matchup_context=compare_context(observations,pw,aw,metric,t,matchup)))
     return dict(season=season,counts=dict(counts),comparisons=results,snap_coverage=dict(coverage),
                 share_denominator="observed_valid_player_rows_not_verified_team_totals",
                 retrospective_only=True,final_inactive_verified=False,
@@ -154,6 +157,7 @@ def main():
         result=audit(i,r,g,s,season,list(reader))
     comparisons=result.pop("comparisons")
     result["comparison_count"]=len(comparisons)
+    result["matchup_context_status"]=dict(Counter(x["matchup_context"]["status"] for x in comparisons))
     result["comparisons_by_metric"]=dict(Counter(x["metric"] for x in comparisons))
     result["sample_comparisons"]=comparisons[:6]
     print(json.dumps(result,indent=2,allow_nan=False))
