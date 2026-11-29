@@ -1,0 +1,17 @@
+name: Phase 15 injury impact
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/injury_impact.py'
+      - 'scripts/test_injury_impact.py'
+      - '.github/workflows/phase15-injury-impact.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_injury_impact.py -v
