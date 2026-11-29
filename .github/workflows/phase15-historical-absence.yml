@@ -1,0 +1,18 @@
+name: Phase 15 historical absence evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit_historical_injury_absence.py'
+      - 'scripts/test_historical_injury_absence.py'
+      - '.github/workflows/phase15-historical-absence.yml'
+permissions:
+  contents: read
+jobs:
+  historical-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p test_historical_injury_absence.py -v
+      - run: python3 scripts/audit_historical_injury_absence.py
