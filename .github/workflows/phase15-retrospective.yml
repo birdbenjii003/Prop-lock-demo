@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/research_injury_workload.py'
+      - 'scripts/injury_research_export.py'
+      - 'scripts/test_injury_research_export.py'
       - 'scripts/injury_workload_reliability.py'
       - 'scripts/test_injury_workload_reliability.py'
       - 'scripts/injury_matchup_context.py'
@@ -24,9 +26,19 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_injury_matchup_context.py -v
       - name: Reliability regression tests
         run: python3 -m unittest discover -s scripts -p test_injury_workload_reliability.py -v
+      - name: Export contract tests
+        run: python3 -m unittest discover -s scripts -p test_injury_research_export.py -v
       - name: Historical comparison audit
         run: |
           set -e
+          mkdir -p research-export
           for season in 2023 2024 2025; do
-            python3 scripts/research_injury_workload.py --season "$season"
+            python3 scripts/research_injury_workload.py --season "$season" --export "research-export/injury-$season.json"
           done
+      - name: Upload research-only exports
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-injury-research
+          path: research-export/*.json
+          if-no-files-found: error
+          retention-days: 3
