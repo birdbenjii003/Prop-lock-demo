@@ -12,7 +12,7 @@ def classify_espn(raw, expected):
         return "weekly_id_missing"
     if re.fullmatch(r"[1-9][0-9]*", value):
         return "exact" if value == expected else "weekly_id_conflict"
-    if re.fullmatch(r"[1-9][0-9]*\\.0+", value):
+    if re.fullmatch(r"[1-9][0-9]*[.]0+", value):
         return "format_only" if value.split(".")[0] == expected else "weekly_id_conflict"
     return "weekly_id_invalid"
 
