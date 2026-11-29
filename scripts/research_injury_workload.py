@@ -144,7 +144,9 @@ def audit(injuries, rosters, games, stats, season, snaps=()):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--season', type=int, choices=(2023,2024,2025), default=2025)
-    season=parser.parse_args().season
+    parser.add_argument('--export', type=Path, help='Write research-only JSON to a new local file')
+    args=parser.parse_args()
+    season=args.season
     i=download(f"injuries/injuries_{season}.csv",{"gsis_id","season","week","team","full_name","report_status"})
     r=download(f"weekly_rosters/roster_weekly_{season}.csv",{"gsis_id","season","week","team","full_name","game_type","status"})
     g=download("schedules/games.csv",{"season","week","game_type","game_id","home_team","away_team","home_score","away_score"})
@@ -157,6 +159,12 @@ def main():
         if not {"player_id","season","week","team","offense_snaps","offense_pct"} <= set(reader.fieldnames or []):
             raise ValueError("Missing snap schema")
         result=audit(i,r,g,s,season,list(reader))
+    if args.export:
+        from injury_research_export import build_export
+        payload=build_export(result)
+        with args.export.open("x",encoding="utf-8") as output:
+            json.dump(payload,output,indent=2,allow_nan=False)
+            output.write("\n")
     comparisons=result.pop("comparisons")
     result["comparison_count"]=len(comparisons)
     result["reliability_status"]=dict(Counter(x["reliability"]["status"] for x in comparisons))
