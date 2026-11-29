@@ -1,0 +1,43 @@
+name: Phase 16 injury research interface
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/deep-dive-views.js'
+      - 'scripts/injury-research-*.js'
+      - 'scripts/test-injury-research-*.js'
+      - 'data/injury-research/**'
+      - '.github/workflows/phase16-injury-interface.yml'
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/validate-injury-research-assets.js data/injury-research
+      - run: node --test scripts/test-injury-research-lookup.js scripts/test-injury-research-view.js
+      - run: node --check scripts/deep-dive-views.js
+      - name: Check inline script syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          class Parser(HTMLParser):
+              active=False
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script':
+                      a=dict(attrs)
+                      self.active='src' not in a and a.get('type','') in ('','text/javascript','application/javascript')
+                      self.parts=[]
+              def handle_data(self,data):
+                  if self.active: self.parts.append(data)
+              def handle_endtag(self,tag):
+                  if tag=='script' and self.active:
+                      subprocess.run(['node','--check'],input=''.join(self.parts),text=True,check=True)
+                      self.active=False
+          Parser().feed(Path('index.html').read_text())
+          PY
