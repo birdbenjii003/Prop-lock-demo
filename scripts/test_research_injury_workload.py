@@ -9,9 +9,9 @@ def fixture():
     for w in range(1,11):
         base=dict(season="2025",week=str(w))
         games.append(dict(base,game_type="REG",game_id=f"game{w}",home_team="ATL",away_team="BUF",home_score="21",away_score="0"))
-        stats.append(dict(base,season_type="REG",player_id=P,team="ATL",opponent_team="BUF",targets="2" if w<=5 else "4",carries="0" if w<=5 else "5"))
+        stats.append(dict(base,season_type="REG",player_id=P,position="RB",team="ATL",opponent_team="BUF",targets="2" if w<=5 else "4",carries="0" if w<=5 else "5"))
         if w<=5:
-            stats.append(dict(base,season_type="REG",player_id=A,team="ATL",opponent_team="BUF",targets="1",carries="0"))
+            stats.append(dict(base,season_type="REG",player_id=A,position="RB",team="ATL",opponent_team="BUF",targets="1",carries="0"))
         else:
             injuries.append(dict(base,game_type="REG",gsis_id=A,team="ATL",full_name="Example Teammate",report_status="Out"))
             rosters.append(dict(base,game_type="REG",gsis_id=A,team="ATL",full_name="Example Teammate",status="INA"))
@@ -61,6 +61,22 @@ class ResearchTests(unittest.TestCase):
         data=fixture()
         data[1][-1]["full_name"]="Different Name"
         self.assertEqual(self.run_audit(data)["comparisons"],[])
+    def test_non_skill_role(self):
+        data=fixture()
+        for row in data[3]:
+            if row["player_id"]==P:
+                row["position"]="OT"
+        r=self.run_audit(data)
+        self.assertEqual(r["comparisons"],[])
+        self.assertEqual(r["counts"]["non_skill_or_unknown_role_pairs"],1)
+    def test_all_zero_metric(self):
+        data=fixture()
+        for row in data[3]:
+            if row["player_id"]==P:
+                row["carries"]="0"
+        r=self.run_audit(data)
+        self.assertEqual([x["metric"] for x in r["comparisons"]],["targets"])
+        self.assertEqual(r["counts"]["all_zero_metrics"],1)
     def test_nonzero_uncertainty(self):
         data=fixture()
         data[3][-1]["targets"]="9"
