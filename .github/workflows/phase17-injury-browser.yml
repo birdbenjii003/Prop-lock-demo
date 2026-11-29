@@ -1,0 +1,53 @@
+name: Phase 17 historical injury browser acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/phase17-injury-browser.cjs'
+      - '.github/workflows/phase17-injury-browser.yml'
+      - 'index.html'
+      - 'scripts/injury-research-*.js'
+      - 'scripts/deep-dive-views.js'
+      - 'data/injury-research/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate permanent data and isolated lookup and rendering
+        run: |
+          node scripts/validate-injury-research-assets.js data/injury-research
+          node --test scripts/test-injury-research-lookup.js scripts/test-injury-research-view.js
+      - name: Install browser
+        run: |
+          npm init -y
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test actual branch site
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/phase17-http.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/phase17-injury-browser.cjs
+      - name: Test deployed site
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PROP_LOCK_URL: https://birdbenjii003.github.io/Prop-lock-demo/
+        run: node tests/phase17-injury-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase17-browser-evidence
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 3
