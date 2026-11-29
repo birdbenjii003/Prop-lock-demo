@@ -11,10 +11,14 @@ permissions:
 jobs:
   retrospective:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - name: Regression tests
         run: python3 -m unittest discover -s scripts -p test_research_injury_workload.py -v
       - name: Historical comparison audit
-        run: python3 scripts/research_injury_workload.py
+        run: |
+          set -e
+          for season in 2023 2024 2025; do
+            python3 scripts/research_injury_workload.py --season "$season"
+          done
