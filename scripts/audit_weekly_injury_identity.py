@@ -26,6 +26,12 @@ def audit(injuries, players, weekly, season, week):
     for r in weekly:
         if r.get("season")==str(season) and r.get("week")==str(week) and r.get("game_type")=="REG":
             by_id[r.get("gsis_id")].append(r)
+    weekly_reverse = defaultdict(set)
+    for g, records in by_id.items():
+        for record in records:
+            raw = str(record.get("espn_id") or "").strip()
+            if re.fullmatch(r"[1-9][0-9]*(?:[.]0+)?", raw):
+                weekly_reverse[raw.split(".")[0]].add(g)
     counts = Counter()
     diagnostics = Counter()
     for i in injuries:
@@ -43,15 +49,18 @@ def audit(injuries, players, weekly, season, week):
             status="conflicting_crosswalk"
         elif len(rows)!=1:
             status="missing_or_ambiguous_weekly_roster"
-        elif classify_espn(rows[0].get("espn_id"), next(iter(ids))) not in ("exact", "format_only"):
+        elif classify_espn(rows[0].get("espn_id"), next(iter(ids))) not in ("exact", "format_only", "weekly_id_missing"):
             status=classify_espn(rows[0].get("espn_id"), next(iter(ids)))
         elif not i.get("team") or i["team"]!=rows[0].get("team"):
             status="weekly_team_mismatch"
         elif not name_key(i.get("full_name")) or name_key(i.get("full_name"))!=name_key(rows[0].get("full_name")):
             status="weekly_name_mismatch"
+        elif weekly_reverse[next(iter(ids))] - {g}:
+            status="weekly_reverse_conflict"
         else:
-            status="weekly_identity_candidate"
-            diagnostics[classify_espn(rows[0].get("espn_id"), next(iter(ids)))] += 1
+            kind = classify_espn(rows[0].get("espn_id"), next(iter(ids)))
+            status = "crosswalk_recovered_candidate" if kind == "weekly_id_missing" else "weekly_identity_candidate"
+            diagnostics[kind] += 1
         counts[status]+=1
     return {"season":season,"week":week,"rows":sum(counts.values()),"counts":dict(counts),"matched_id_formats":dict(diagnostics),
             "individual_freshness_verified":False,"projection_enabled":False}
@@ -65,7 +74,7 @@ def main():
     weekly=download(f"weekly_rosters/roster_weekly_{season}.csv",{"gsis_id","espn_id","full_name","team","season","week","game_type"})
     result=audit(injuries,players,weekly,season,week)
     print(json.dumps(result,indent=2))
-    return 0 if result["counts"].get("weekly_identity_candidate",0)>0 else 1
+    return 0 if sum(result["counts"].get(k,0) for k in ("weekly_identity_candidate","crosswalk_recovered_candidate"))>0 else 1
 
 if __name__=="__main__":
     sys.exit(main())
