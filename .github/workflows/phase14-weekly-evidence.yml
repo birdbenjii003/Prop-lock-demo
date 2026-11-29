@@ -1,0 +1,16 @@
+name: Phase 14 weekly roster evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit_weekly_injury_identity.py'
+      - '.github/workflows/phase14-weekly-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  weekly-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/audit_weekly_injury_identity.py 2026 12
