@@ -1,0 +1,17 @@
+name: Phase 16 historical player lookup
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/injury-research-lookup.js'
+      - 'scripts/test-injury-research-lookup.js'
+      - '.github/workflows/phase16-player-lookup.yml'
+permissions:
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test scripts/test-injury-research-lookup.js
