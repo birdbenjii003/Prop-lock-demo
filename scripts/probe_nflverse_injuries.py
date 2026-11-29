@@ -9,12 +9,16 @@ from datetime import datetime, timezone, timedelta
 from urllib.request import urlopen
 
 MAX_BYTES = 8_000_000
-REQUIRED = {"season", "season_type", "week", "team", "gsis_id", "full_name", "report_status", "practice_status", "date_modified"}
+REQUIRED = {"season", "week", "team", "gsis_id", "full_name", "report_status", "practice_status", "date_modified"}
 def audit(raw, season, week, now):
     reader = csv.DictReader(io.StringIO(raw))
-    if not REQUIRED.issubset(reader.fieldnames or []):
-        raise ValueError("Missing required injury columns")
-    rows = [r for r in reader if r["season"] == str(season) and r["week"] == str(week) and r["season_type"] == "REG"]
+    fields = set(reader.fieldnames or [])
+    missing = REQUIRED - fields
+    type_fields = fields & {"game_type", "season_type"}
+    if missing or not type_fields:
+        raise ValueError(f"Missing injury columns: {sorted(missing)}; season type fields: {sorted(type_fields)}; available: {sorted(fields)}")
+    type_field = "game_type" if "game_type" in fields else "season_type"
+    rows = [r for r in reader if r["season"] == str(season) and r["week"] == str(week) and r[type_field] == "REG" and all(r[k] == "REG" for k in type_fields)]
     counts = Counter()
     teams = set()
     for r in rows:
@@ -37,7 +41,7 @@ def audit(raw, season, week, now):
             continue
         counts["candidate_rows"] += 1
         teams.add(r["team"])
-    return {"season": season, "week": week, "rows": len(rows), "counts": dict(counts), "teams": sorted(teams), "verification": "unverified", "projection_enabled": False}
+    return {"season": season, "week": week, "rows": len(rows), "counts": dict(counts), "teams": sorted(teams), "schema": sorted(fields), "verification": "unverified", "projection_enabled": False}
 
 def main():
     season, week = map(int, sys.argv[1:])

@@ -12,5 +12,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - name: Schema and identity regression tests
+        run: python3 -m unittest discover -s scripts -p test_probe_nflverse_injuries.py
       - name: Read-only injury source audit
         run: python3 scripts/probe_nflverse_injuries.py 2026 12
