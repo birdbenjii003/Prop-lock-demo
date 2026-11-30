@@ -1,0 +1,38 @@
+name: NBA historical source audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/probe_nba_history.py'
+      - 'scripts/audit-nba-history.cjs'
+      - '.github/workflows/nba-history-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m py_compile scripts/probe_nba_history.py
+      - run: node --check scripts/audit-nba-history.cjs
+      - run: node --test tests/nba-history-foundation.test.cjs
+      - name: Acquire historical source
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/probe_nba_history.py
+      - name: Audit source coverage
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/audit-nba-history.cjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && always()
+        with:
+          name: nba-source-audit
+          path: |
+            nba-audit/source.json
+            nba-audit/report.json
+          if-no-files-found: ignore
+          retention-days: 3
