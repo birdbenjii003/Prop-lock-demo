@@ -34,6 +34,9 @@ function scenarioAutoContextClient(fetcher,parse,clock=Date.now){
    const identity=scenarioVerifyRosterById(resolved,roster,p,p.team,clock());
    result.identity=identity;
    if(identity.status!=='ID_CORROBORATED')return {...result,reason:identity.reason};
+   try{
+    result.injury=scenarioInjuryContext(JSON.parse(await get('./data/live/nfl_injuries.json')),identity,p,roster,clock());
+   }catch(e){result.injury={status:'UNAVAILABLE',reason:'Published injury snapshot unavailable.'};}
    const game=scenarioUpcomingGame(JSON.parse(await get(scenarioScheduleUrl(clock()))),p.team,clock());
    result.game=game;
    if(!game.game)return {...result,reason:game.reason};
@@ -62,7 +65,7 @@ function scenarioAutoContextClient(fetcher,parse,clock=Date.now){
 }
 function scenarioAutoContextText(r){
  if(!r)return 'Checking available player game context…';
- if(r.status!=='TEAM_CONTEXT_CORROBORATED')return r.reason||'Current player game context unavailable.';
+ if(r.status!=='TEAM_CONTEXT_CORROBORATED')return (r.reason||'Current player game context unavailable.')+' '+scenarioInjuryContextText(r.injury);
  const g=r.game.game;
- return 'Roster ID corroborated at check time (not kickoff eligibility). '+g.teams.map(t=>t.abbreviation).join(' vs ')+' · '+g.date+' · '+(g.venueName||'Venue unavailable')+'. '+r.game.status+'. '+(r.forecast?.status==='KICKOFF_FORECAST_UNVERIFIED'?'Kickoff forecast: '+r.forecast.temperatureF+'°F, '+r.forecast.windMph+' mph; valid '+r.forecast.validAt+'.':r.forecast?.status||'No applicable outdoor forecast.')+' Third-party context only; no projection adjustment.';
+ return 'Roster ID corroborated at check time (not kickoff eligibility). '+g.teams.map(t=>t.abbreviation).join(' vs ')+' · '+g.date+' · '+(g.venueName||'Venue unavailable')+'. '+r.game.status+'. '+(r.forecast?.status==='KICKOFF_FORECAST_UNVERIFIED'?'Kickoff forecast: '+r.forecast.temperatureF+'°F, '+r.forecast.windMph+' mph; valid '+r.forecast.validAt+'.':r.forecast?.status||'No applicable outdoor forecast.')+' Third-party context only; no projection adjustment. '+scenarioInjuryContextText(r.injury);
 }
