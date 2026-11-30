@@ -73,6 +73,7 @@
 <script src="./scripts/scenarios-game-weather.js"></script>
 <script src="./scripts/scenarios-roster-identity.js"></script>
 <script src="./scripts/scenarios-identity-bridge.js"></script>
+<script src="./scripts/scenarios-auto-context.js"></script>
 <script src="./scripts/deep-dive-v2.js"></script>
 <script src="./scripts/deep-dive-workspace.js"></script>
 <script src="./scripts/injury-research-lookup.js"></script>
@@ -686,6 +687,24 @@ function scenarioStats(p,line,factor){
  const over=a.filter(v=>v>line+1e-8).length,under=a.filter(v=>v<line-1e-8).length;
  return {n,avg:mean(a),med:median(a),over,under,equal:n-over-under};
 }
+const scenarioAutoClient=scenarioAutoContextClient((url,opts)=>fetch(url,opts),csv=>parseCsv(csv));
+let scenarioAutoVisibleKey=null;
+function scenarioAutoRefresh(p,force=false){
+ const key=nflSource==='hosted'?scenarioAutoKey(p):null;
+ if(!key){scenarioAutoVisibleKey=null;return;}
+ scenarioAutoVisibleKey=key;
+ const target=$('scenarioAutoStatus');
+ if(!target)return;
+ const cached=scenarioAutoClient.peek(p);
+ if(cached){target.textContent=scenarioAutoContextText(cached);return;}
+ target.textContent='Checking available player game context…';
+ scenarioAutoClient.load(p).then(result=>{
+  if(scenarioAutoVisibleKey!==key||nflSource!=='hosted')return;
+  const selected=propsForView().find(x=>x.id===selectedId&&x.sport===currentSport);
+  if(scenarioAutoKey(selected)!==key)return;
+  const el=$('scenarioAutoStatus');if(el)el.textContent=scenarioAutoContextText(result);
+ });
+}
 function scenarioPanel(p,line){
  const idMatch=!!(scenarioIdEvidence&&scenarioIdEvidence.playerKey===p.playerKey&&scenarioIdEvidence.playerName===p.name&&scenarioIdEvidence.team===p.team);
  const identityResult=idMatch?scenarioIdEvidence.result:null;
@@ -723,6 +742,7 @@ function scenarioPanel(p,line){
  '<p class="scenario-note">Adjusted historical L10 average: '+fmt(scenarioStats(p,line,scenarioMultiplier).avg)+'. These uniform multipliers are NOT game-script or injury predictions.</p></details>';
  return '<div class="panel"><div class="panel-head"><h3>02 · Scenarios</h3><span class="metricchip">V2.0 · EXPERIMENTAL</span></div>'+
  desc+core+'<p class="scenario-note">'+historical+'</p>'+
+ '<h4>Automatic upcoming game context</h4><p id="scenarioAutoStatus" class="scenario-note">'+escapeHtml(nflSource==='hosted'&&scenarioAutoKey(p)?scenarioAutoContextText(scenarioAutoClient.peek(p)):'Automatic context requires hosted NFL player records with exact identifiers.')+'</p>'+
  '<h4>Persistent NFL player identity — experimental</h4>'+
  '<p class="scenario-note">Optional nflverse GSIS-to-ESPN mapping followed by an exact ESPN roster ID match. Only corroborates a current roster listing; no automatic playing-status or betting conclusions.</p>'+
  '<p id="scenarioIdentityStatus" class="scenario-note">ID gate: '+escapeHtml(idStatus)+'. '+escapeHtml(idReason)+'</p>'+
@@ -932,6 +952,7 @@ function renderResearch(){
  document.querySelectorAll('[data-window]').forEach(b=>b.onclick=()=>{chartWindow=Number(b.dataset.window);renderResearch()});
  document.querySelectorAll('[data-scenario]').forEach(b=>b.onclick=()=>{scenarioMultiplier=Number(b.dataset.scenario);renderResearch()});
  const scenario=$('scenarioSlider');if(scenario)scenario.onchange=e=>{scenarioMultiplier=Number(e.target.value);renderResearch()};
+ scenarioAutoRefresh(p);
  const verifyId=$('scenarioVerifyId');
  if(verifyId)verifyId.onclick=async()=>{
   const selected=propsForView().find(x=>x.id===selectedId&&x.sport==='NFL');
