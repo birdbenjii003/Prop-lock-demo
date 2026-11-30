@@ -1,0 +1,19 @@
+name: Phase 18 Deep Dive estimator audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/deep-dive-estimator-audit.py'
+      - 'tests/test_deep_dive_estimator_audit.py'
+      - '.github/workflows/phase18-estimator-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_deep_dive_estimator_audit.py -v
+      - run: python3 scripts/deep-dive-estimator-audit.py
