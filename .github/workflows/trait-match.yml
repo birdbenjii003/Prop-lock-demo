@@ -1,0 +1,20 @@
+name: Trait Match research
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/trait-match.js'
+      - 'tests/trait-match.test.cjs'
+      - '.github/workflows/trait-match.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/trait-match.test.cjs
+      - run: node --test tests/scenarios-auto-context.test.cjs
+      - run: node tests/deep-dive.test.cjs

@@ -83,6 +83,7 @@
 <script src="./scripts/deep-dive-views.js"></script>
 <script src="./scripts/deep-dive-snaps.js"></script>
 <script src="./scripts/deep-dive-quality.js"></script>
+<script src="./scripts/trait-match.js"></script>
 <script src="./scripts/matchup-audit.js"></script>
 <script src="./scripts/combined-audit.js"></script>
 <script>
@@ -806,6 +807,7 @@ function traitPanel(p){
  '<p class="rowlabels">'+escapeHtml(chosen)+' · '+sample.playerCount+' distinct opposing players. '+
  (sample.enough?'Historical difference from cohort average: '+(delta>=0?'+':'')+fmt(delta)+'%. '+rating+'.':'Too few eligible observations to compare reliably (minimum 8 player-games, 3 team-games, 3 players).')+'</p>'+
  '<p class="rowlabels">Selected player has '+own.length+' recorded game(s) against this defense.'+(own.length>=3?' Historical personal average: '+fmt(mean(own.map(r=>r.value)))+'.':' Personal sample too small for a matchup conclusion.')+'</p>'+
+ traitMatchHtml(traitMatchEvidence(p,importedProps,chosen,lineFor(p)),lineFor(p),escapeHtml)+
  '<p class="trait-note">This is an observed statistical allowance, not a defensive scheme/coverage trait, future matchup prediction, or opponent adjustment. Role labels are inferred from player activity; the cohort may mix starters and reserves. No injuries, lineups, upcoming schedule, coverage assignments, or market lines are included.</p></div>';
 }
 // Evidence assembly does not treat overlapping method indicators as independent votes.
