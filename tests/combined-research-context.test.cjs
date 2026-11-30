@@ -34,3 +34,38 @@ test('combined report explicitly withholds probability',()=>{
  const r=run();assert.equal(r.projection_enabled,false);assert.equal(r.overProbability,null);assert.equal(r.underProbability,null);
  assert.match(ctx.combinedContextHtml(r,String),/No combined probability/);
 });
+
+test('combined synthesis separates history and conditional assumptions',()=>{
+ const r=run(),before=JSON.stringify(r),s=ctx.combinedResearchReport(r);
+ assert.equal(s.status,'MIXED_OR_CONFLICTING_EVIDENCE');
+ assert.ok(s.historical.some(x=>x.method==='Deep Dive'&&x.relation==='ABOVE'));
+ assert.ok(s.historical.some(x=>x.method==='Trait Match'&&x.relation==='BELOW'));
+ assert.ok(s.conditional.every(x=>x.method==='Scenarios'));
+ assert.ok(s.conflicts.some(x=>x.includes('Historical references fall')));
+ assert.equal(s.observedBand.low,60);assert.equal(s.observedBand.high,60);
+ assert.ok(s.conditionalRange.low<s.conditionalRange.high);
+ assert.equal(s.projection_enabled,false);assert.equal(JSON.stringify(r),before);
+});
+test('manual or unverified opponent excluded from upcoming matchup synthesis',()=>{
+ for(const r of [run(50,'DET'),run(50,null,null)]){
+ const s=ctx.combinedResearchReport(r);
+ assert.ok(s.historical.every(x=>x.method!=='Trait Match'));
+ assert.ok(s.gaps.some(x=>x.includes('not established as the upcoming matchup')));
+ }
+});
+test('equal historical references and missing evidence remain explicit',()=>{
+ const s=ctx.combinedResearchReport(run(60));
+ assert.ok(s.historical.some(x=>x.method==='Deep Dive'&&x.relation==='EQUAL'));
+ const sparse=ctx.combinedResearchReport(run(50,null,context,{...p,records:[]}));
+ assert.equal(sparse.status,'INSUFFICIENT_HISTORICAL_EVIDENCE');
+ assert.equal(sparse.historical.length,0);assert.equal(sparse.conditionalRange,null);
+ assert.equal(ctx.combinedResearchReport(run(NaN)).status,'UNAVAILABLE');
+});
+test('rendered synthesis separates ranges and rejects predictive interpretation',()=>{
+ const html=ctx.combinedContextHtml(run(),String);
+ assert.match(html,/Combined three-step evidence report/);
+ assert.match(html,/Observed historical range/);
+ assert.match(html,/Conditional performance range/);
+ assert.match(html,/not independent votes/);
+ assert.match(html,/No combined probability/);
+});
