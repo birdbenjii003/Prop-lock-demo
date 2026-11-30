@@ -31,12 +31,39 @@ function traitMatchEvidence(p,profiles,defense,line){
  const opponentDirection=opponent.average===null?0:Math.sign(opponent.average-line);
  return {...base,player,opponent,reference,headToHead,status:ready?'DESCRIPTIVE_MATCHUP':'INSUFFICIENT_EVIDENCE',conflict:!!(ready&&playerDirection*opponentDirection<0)};
 }
+function traitMatchReport(e,line){
+ const out={support:[],resistance:[],neutral:[],gaps:[],status:'INSUFFICIENT_EVIDENCE',projection_enabled:false};
+ const valid=Number.isFinite(line);
+ const usable=s=>s&&s.n>0&&Number.isFinite(s.average);
+ if(!valid){out.gaps.push('Research line unavailable.');return out;}
+ if(e.status!=='DESCRIPTIVE_MATCHUP'){out.gaps.push('Minimum player and comparable-defense sample requirements not met.');return out;}
+ if(!usable(e.player)||!usable(e.opponent)||!usable(e.reference)){out.gaps.push('Required comparison data unavailable.');return out;}
+ function compare(label,s,threshold){
+  const destination=s.average>threshold?out.support:s.average<threshold?out.resistance:out.neutral;
+  destination.push(label+' averaged '+s.average.toFixed(1)+' versus '+threshold.toFixed(1)+' (n='+s.n+').');
+ }
+ compare('Recent player production',e.player,line);
+ compare('Comparable players against this defense',e.opponent,line);
+ compare('Defense allowance versus other-defense reference',e.opponent,e.reference.average);
+ if(usable(e.headToHead)&&e.headToHead.n>=3)compare('Personal head-to-head',e.headToHead,line);
+ else out.gaps.push('Personal head-to-head sample below three games.');
+ out.status=out.support.length&&out.resistance.length?'MIXED_HISTORICAL_EVIDENCE':out.support.length?'HIGHER_PRODUCTION_EVIDENCE':out.resistance.length?'LOWER_PRODUCTION_EVIDENCE':'NEUTRAL_HISTORICAL_EVIDENCE';
+ return out;
+}
+function traitMatchReportHtml(e,line,escape){
+ const report=traitMatchReport(e,line);
+ const list=(label,items)=>'<p class="trait-note"><strong>'+escape(label)+':</strong> '+escape(items.join(' ')||'None identified from eligible comparisons')+'</p>';
+ const status={INSUFFICIENT_EVIDENCE:'Insufficient evidence',MIXED_HISTORICAL_EVIDENCE:'Mixed historical evidence',HIGHER_PRODUCTION_EVIDENCE:'Historical evidence of higher production',LOWER_PRODUCTION_EVIDENCE:'Historical evidence of lower production',NEUTRAL_HISTORICAL_EVIDENCE:'Neutral historical evidence'}[report.status];
+ return '<h4>Unified Trait Match report</h4><p class="trait-note"><strong>'+escape(status)+'</strong></p>'+
+ list('Evidence supporting higher production',report.support)+list('Evidence supporting lower production',report.resistance)+list('Equal references',report.neutral)+list('Evidence gaps',report.gaps)+
+ '<p class="trait-note">These overlapping descriptive comparisons are not independent votes, causal defensive effects, or calibrated predictions. No projection adjustment.</p>';
+}
 function traitMatchHtml(e,line,escape){
  const fmt=n=>Number.isFinite(n)?n.toFixed(1):'Unavailable';
  const row=(label,s)=>'<p class="trait-note"><strong>'+escape(label)+':</strong> '+(s?.n?escape(fmt(s.average)+' average · '+s.above+' above / '+s.below+' below / '+s.equal+' equal · '+s.n+' recorded player-games'):'Unavailable')+'</p>';
  return '<h4>Player traits vs opponent tendencies</h4>'+
  '<p class="trait-note">Selected research line: '+escape(fmt(line))+'. '+(e.status==='DESCRIPTIVE_MATCHUP'?'Descriptive evidence available.':'Insufficient evidence for matchup comparison.')+'</p>'+
- row('Player recent production (up to 10)',e.player)+row('Comparable players against this defense',e.opponent)+row('Comparable players against other defenses',e.reference)+row('Personal head-to-head',e.headToHead)+
+ traitMatchReportHtml(e,line,escape)+row('Player recent production (up to 10)',e.player)+row('Comparable players against this defense',e.opponent)+row('Comparable players against other defenses',e.reference)+row('Personal head-to-head',e.headToHead)+
  (e.conflict?'<p class="trait-note">Conflict: player and opponent averages fall on opposite sides of the line.</p>':'')+
  '<p class="trait-note">Selected player excluded from defensive cohorts. Role inferred from activity. Historical frequencies are not future probabilities; coverage schemes, assignments and future suppression are unverified.</p>';
 }
