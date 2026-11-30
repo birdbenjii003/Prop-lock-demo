@@ -707,6 +707,7 @@ function scenarioAutoRefresh(p,force=false){
   if(scenarioAutoKey(selected)!==key)return;
   const el=$('scenarioAutoStatus');if(el)el.textContent=scenarioAutoContextText(result);
   const report=$('scenarioUnifiedReport');if(report)report.innerHTML=scenarioReportHtml(scenarioStudy(selected,importedProps,lineFor(selected),scenarioLiveWeather),result,lineFor(selected),escapeHtml);
+  const trait=$('traitMatchPanel');if(trait){trait.outerHTML=traitPanel(selected);bindTraitOpponentControls(selected);}
  });
 }
 function scenarioPanel(p,line){
@@ -785,11 +786,17 @@ function defensiveCohort(stat,role,defense){
  const enough=points.length>=8&&gameCount>=3&&playerCount>=3;
  return {points,league,gameCount,playerCount,enough,average:points.length?mean(points.map(x=>x.value)):null,median:points.length?median(points.map(x=>x.value)):null,leagueAverage:league.length?mean(league.map(x=>x.value)):null};
 }
+function bindTraitOpponentControls(p){
+ const select=$('opponentSelect');if(select)select.onchange=e=>{traitSelections[p.id]=e.target.value;renderResearch()};
+ const reset=$('traitAutoOpponent');if(reset)reset.onclick=()=>{delete traitSelections[p.id];renderResearch()};
+}
 function traitPanel(p){
  if(p.source!=='imported'||!Array.isArray(p.records))return '<div class="panel"><div class="panel-head"><h3>03 · Trait Match</h3><span class="metricchip">AWAITING DATA</span></div><p>Opponent defensive comparisons require actual imported NFL records.</p></div>';
  const role=p.position||'Unknown';
  const teams=[...new Set(importedProps.filter(x=>x.stat===p.stat && x.position===role).flatMap(x=>x.records?.map(r=>r.opp)||[]).filter(x=>x&&x!=='Opponent unavailable'))].sort();
- const chosen=traitSelections[p.id]&&teams.includes(traitSelections[p.id])?traitSelections[p.id]:teams.includes(p.opp)?p.opp:teams[0];
+ const choice=traitOpponentChoice(p,teams,traitSelections[p.id],nflSource==='hosted'?scenarioAutoClient.peek(p):null);
+ const chosen=choice.team;
+ if(chosen&&!teams.includes(chosen))teams.push(chosen);
  if(!chosen)return '<div class="panel"><h3>03 · Trait Match</h3><p>Opponent identities are unavailable in the loaded game logs.</p></div>';
  const sample=defensiveCohort(p.stat,role,chosen);
  const own=p.records.filter(r=>r.opp===chosen);
@@ -798,8 +805,8 @@ function traitPanel(p){
  const delta=sample.enough&&league>0?(sample.average/league-1)*100:null;
  const rating=delta===null?'Insufficient evidence':Math.abs(delta)<5?'Near league reference':delta>0?'Historically more allowed':'Historically less allowed';
  const options=teams.map(t=>'<option value="'+escapeHtml(t)+'" '+(t===chosen?'selected':'')+'>'+escapeHtml(t)+'</option>').join('');
- return '<div class="panel"><div class="panel-head"><h3>03 · Trait Match</h3><span class="metricchip">V1.8 · HISTORICAL ALLOWANCE</span></div>'+
- '<label class="sublabel" for="opponentSelect">Choose defense to compare (not the scheduled next opponent)</label><select class="filter" id="opponentSelect">'+options+'</select>'+
+ return '<div class="panel" id="traitMatchPanel"><div class="panel-head"><h3>03 · Trait Match</h3><span class="metricchip">V1.9 · HISTORICAL ALLOWANCE</span></div>'+
+ '<label class="sublabel" for="opponentSelect">Choose defense to compare</label><select class="filter" id="opponentSelect">'+options+'</select><button type="button" id="traitAutoOpponent">Use automatic opponent</button>'+ '<p class="trait-note" id="traitOpponentStatus">'+escapeHtml(choice.mode==='SCHEDULE_CONTEXT'?'Upcoming opponent from corroborated third-party schedule: '+chosen:choice.mode==='MANUAL'?'Manual comparison: '+chosen+(choice.upcoming?' · Upcoming opponent: '+choice.upcoming:' · Upcoming opponent unverified'):'Historical comparison only: '+chosen+' · Upcoming opponent unavailable or pending')+'</p>'+
  '<p class="trait-tag">Comparison cohort: '+escapeHtml(role)+' · '+escapeHtml(p.stat)+' · one player-game observation per row</p>'+
  '<div class="trait-stats"><div><b>'+(n?fmt(sample.average):'N/A')+'</b><span>Allowed per eligible player-game</span></div>'+
  '<div><b>'+n+'</b><span>Player-games ('+sample.gameCount+' defense games)</span></div>'+
@@ -808,7 +815,7 @@ function traitPanel(p){
  (sample.enough?'Historical difference from cohort average: '+(delta>=0?'+':'')+fmt(delta)+'%. '+rating+'.':'Too few eligible observations to compare reliably (minimum 8 player-games, 3 team-games, 3 players).')+'</p>'+
  '<p class="rowlabels">Selected player has '+own.length+' recorded game(s) against this defense.'+(own.length>=3?' Historical personal average: '+fmt(mean(own.map(r=>r.value)))+'.':' Personal sample too small for a matchup conclusion.')+'</p>'+
  traitMatchHtml(traitMatchEvidence(p,importedProps,chosen,lineFor(p)),lineFor(p),escapeHtml)+
- '<p class="trait-note">This is an observed statistical allowance, not a defensive scheme/coverage trait, future matchup prediction, or opponent adjustment. Role labels are inferred from player activity; the cohort may mix starters and reserves. No injuries, lineups, upcoming schedule, coverage assignments, or market lines are included.</p></div>';
+ '<p class="trait-note">This is an observed statistical allowance, not a defensive scheme/coverage trait, future matchup prediction, or opponent adjustment. Role labels are inferred from player activity; the cohort may mix starters and reserves. Schedule context selects the defense only; injuries, lineups, coverage assignments and market lines do not adjust these historical calculations.</p></div>';
 }
 // Evidence assembly does not treat overlapping method indicators as independent votes.
 // This version intentionally emits no forecast probability or Over/Under recommendation.
@@ -1080,7 +1087,7 @@ function renderResearch(){
   renderResearch();
  };
  document.querySelectorAll('[data-deep-dive-tab]').forEach(b=>b.onclick=()=>{deepDiveActiveTab=b.dataset.deepDiveTab;renderResearch()});
- const opponentSelect=$('opponentSelect');if(opponentSelect)opponentSelect.onchange=e=>{traitSelections[p.id]=e.target.value;renderResearch()};
+ bindTraitOpponentControls(p);
  $('save').onclick=()=>{saved=isSaved?saved.filter(id=>id!==p.id):[...saved,p.id];try{localStorage.setItem('prop-lock-watchlist',JSON.stringify(saved))}catch{}render()};
 }
 

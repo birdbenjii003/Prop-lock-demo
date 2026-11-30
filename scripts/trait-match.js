@@ -40,3 +40,19 @@ function traitMatchHtml(e,line,escape){
  (e.conflict?'<p class="trait-note">Conflict: player and opponent averages fall on opposite sides of the line.</p>':'')+
  '<p class="trait-note">Selected player excluded from defensive cohorts. Role inferred from activity. Historical frequencies are not future probabilities; coverage schemes, assignments and future suppression are unverified.</p>';
 }
+
+function traitUpcomingOpponent(p,context,now=Date.now()){
+ const identity=context?.identity,g=context?.game?.game;
+ if(context?.status!=='TEAM_CONTEXT_CORROBORATED'||identity?.status!=='ID_CORROBORATED'||identity.team!==p?.team||identity.gsisId!==scenarioGsisId(p)||!scenarioGsisId(p))return null;
+ const checked=Date.parse(identity.checkedAt),kick=Date.parse(g?.date);
+ if(!Number.isFinite(checked)||checked>now||now-checked>=900000||!Number.isFinite(kick)||kick<=now||kick>now+16*86400000||!g?.eventId||!Array.isArray(g.teams)||g.teams.length!==2)return null;
+ const teams=g.teams.map(t=>t.abbreviation);
+ if(teams.some(t=>!/^[A-Z]{2,3}$/.test(t))||new Set(teams).size!==2||!teams.includes(p.team))return null;
+ return teams.find(t=>t!==p.team);
+}
+function traitOpponentChoice(p,teams,manual,context,now=Date.now()){
+ const upcoming=traitUpcomingOpponent(p,context,now);
+ if(manual&&teams.includes(manual))return {team:manual,mode:'MANUAL',upcoming};
+ if(upcoming)return {team:upcoming,mode:'SCHEDULE_CONTEXT',upcoming};
+ return {team:teams.includes(p.opp)?p.opp:teams[0]||null,mode:'HISTORICAL_ONLY',upcoming:null};
+}
