@@ -38,3 +38,30 @@ test('past kickoff or malformed teams rejected',()=>{
  assert.equal(ctx.traitUpcomingOpponent(selected,{...context,game:{game:{...game,teams:[{abbreviation:'GB'},{abbreviation:'DET'}]}}},now),null);
  assert.equal(ctx.traitUpcomingOpponent(selected,{...context,game:{game:{...game,teams:[{abbreviation:'CHI'},{abbreviation:'CHI'}]}}},now),null);
 });
+
+test('unified report distinguishes conflicting historical evidence',()=>{
+ const e=evidence();const before=JSON.stringify(e);
+ const r=ctx.traitMatchReport(e,50);
+ assert.equal(r.status,'MIXED_HISTORICAL_EVIDENCE');
+ assert.ok(r.support.some(x=>x.includes('Recent player')));
+ assert.ok(r.resistance.some(x=>x.includes('Comparable players')));
+ assert.equal(r.projection_enabled,false);
+ assert.equal(JSON.stringify(e),before);
+});
+test('unified report withholds interpretation when evidence is sparse',()=>{
+ const r=ctx.traitMatchReport(evidence([p,others[0]]),50);
+ assert.equal(r.status,'INSUFFICIENT_EVIDENCE');
+ assert.equal(r.support.length,0);assert.equal(r.resistance.length,0);
+ assert.ok(r.gaps.length);
+});
+test('unified report separates equal references and missing head-to-head',()=>{
+ const e=evidence();const r=ctx.traitMatchReport({...e,headToHead:null},40);
+ assert.ok(r.neutral.some(x=>x.includes('Comparable players')));
+ assert.ok(r.gaps.some(x=>x.includes('head-to-head')));
+});
+test('unified report retains descriptive limitations',()=>{
+ const html=ctx.traitMatchHtml(evidence(),50,String);
+ assert.match(html,/Unified Trait Match report/);
+ assert.match(html,/Mixed historical evidence/);
+ assert.match(html,/not independent votes/);
+});
