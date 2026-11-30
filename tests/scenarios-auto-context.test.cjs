@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const now=Date.parse('2026-11-30T12:00:00Z');
 const ctx=vm.createContext({AbortController,setTimeout,clearTimeout,URLSearchParams});
-for(const name of ['scenarios-roster-identity','scenarios-identity-bridge','scenarios-game-weather','scenarios-injury-context','scenarios-auto-context'])vm.runInContext(fs.readFileSync('scripts/'+name+'.js','utf8'),ctx);
+for(const name of ['scenarios-roster-identity','scenarios-identity-bridge','scenarios-game-weather','scenarios-injury-context','scenarios-auto-context','scenarios-report'])vm.runInContext(fs.readFileSync('scripts/'+name+'.js','utf8'),ctx);
 const p={source:'imported',sport:'NFL',playerKey:'id:00-0031234',name:'Test Player',team:'GB',position:'QB'};
 const csv='gsis_id,espn_id,display_name,position\n00-0031234,123,Test Player,QB';
 const roster={athletes:[{items:[{id:'123',fullName:'Test Player',position:{abbreviation:'QB'}}]}]};
@@ -54,4 +54,23 @@ test('duplicate injury IDs cannot be linked',()=>{
  const identity={status:'ID_CORROBORATED',team:'GB',gsisId:'00-0031234',espnId:'123',checkedAt:new Date(now).toISOString()};
  const duplicate={...snapshot,count:2,injuries:[snapshot.injuries[0],snapshot.injuries[0]]};
  assert.equal(ctx.scenarioInjuryContext(duplicate,identity,p,roster,now).player,null);
+});
+
+test('unified report identifies opposite sides and preserves assumptions',()=>{
+ const study={scenarios:[{label:'Ahead',estimate:60},{label:'Behind',estimate:40},{label:'Competitive',estimate:50}],failurePoint:{requiredOpportunities:10,type:'Carries'}};
+ const before=JSON.stringify(study);
+ const report=Object.fromEntries(ctx.scenarioReport(study,{status:'UNAVAILABLE',reason:'No schedule'},50));
+ assert.match(report['Conditional evidence'],/opposite sides/);
+ assert.equal(report['Above line under assumptions'],'Ahead');
+ assert.equal(report['Below line under assumptions'],'Behind');
+ assert.equal(report['Equal to line under assumptions'],'Competitive');
+ assert.match(report['Game, weather and injury evidence'],/No schedule/);
+ assert.equal(JSON.stringify(study),before);
+});
+test('unified report exposes missing evidence and escapes provider text',()=>{
+ const html=ctx.scenarioReportHtml({scenarios:[]},{status:'UNAVAILABLE',reason:'<script>bad</script>'},50,s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;'));
+ assert.match(html,/Insufficient evidence/);
+ assert.match(html,/&lt;script&gt;/);
+ assert.doesNotMatch(html,/<script>/);
+ assert.match(html,/not probabilities/);
 });
