@@ -1,0 +1,18 @@
+name: Phase 19 Deep Dive opportunity audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/deep-dive-opportunity-audit.py'
+      - 'tests/test_deep_dive_opportunity_audit.py'
+      - '.github/workflows/phase19-opportunity-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_deep_dive_opportunity_audit.py -v
+      - run: python3 scripts/deep-dive-opportunity-audit.py
