@@ -25,9 +25,9 @@ function ddViewHtml(p,profiles,line,tab,escape,format,snapInfo=null,snapStatus='
  const verifiedHosted=sourceContext==='hosted'&&x.source==='imported'&&x.sport==='NFL';
  const observedAudit=verifiedHosted&&audit?.version==='deep-dive-cross-season-v2'&&audit?.calibration_year===2025&&audit?.test_year===2026&&auditKey?audit.groups?.[auditKey]:null;
  const cohortGate=ddCohortEvidenceGate(observedAudit,x.n);
- const audited=cohortGate.status!=='INSUFFICIENT_EVIDENCE'&&alternative?.historical!==null;
+ const audited=cohortGate.status!=='INSUFFICIENT_EVIDENCE'&&Number.isFinite(alternative?.historical);
  const radius=audited?observedAudit.conformal_radius:null;
- const lower=radius===null?null:Math.max(0,alternative.historical-radius),upper=radius===null?null:alternative.historical+radius;
+ const lower=radius===null?null:alternative.historical-radius,upper=radius===null?null:alternative.historical+radius;
  const calibratedDisplay=audited?title('Cohort evidence status: '+cohortGate.status,cohortGate.reason)+grid([value(alternative.historical,'Historical player projection'),value(radius,'2025 cohort error radius'),value(lower,'Reference lower estimate'),value(upper,'Reference upper estimate')])+para('2026 out-of-time observed cohort coverage: '+(100*observedAudit.observed_coverage).toFixed(1)+'% across '+observedAudit.test_games+' eligible player-games; 2025 calibration n='+observedAudit.calibration_tests+'. This is a descriptive cohort interval, NOT a certified player-specific 80% prediction interval.')+para('Line '+line+': '+(line<lower?'below':line>upper?'above':'inside')+' the descriptive cohort band. This DOES NOT imply an Over/Under probability.'):missing('Cross-season cohort interval evidence unavailable: '+cohortGate.reason+' No calibrated next-game prediction is claimed.');
  const diag=x.rollingRangeAudit;
  const diagnosticDisplay=diag?.available?title('Chronological range diagnostic','Earlier 20 player-game residuals set a fixed 80%-target error radius. Later forecasts evaluate coverage without refitting.')+
@@ -46,10 +46,24 @@ function ddViewHtml(p,profiles,line,tab,escape,format,snapInfo=null,snapStatus='
  const historyRows=(records)=>'<div class="dd3-scroll"><table><thead><tr><th>Season / Week</th><th>Result</th><th>Opportunities</th><th>Line comparison</th></tr></thead><tbody>'+records.map(r=>'<tr><td>'+safe(r.season+' · W'+r.week)+'</td><td>'+num(r.value)+'</td><td>'+num(r.volume)+'</td><td>'+safe(r.value>line?'Above':r.value<line?'Below':'Equal')+'</td></tr>').join('')+'</tbody></table></div>';
  const weighting=grid([value(x.last10,'Last ten average (55% weight)'),value(x.last5,'Last five average (30% weight)'),value(x.seasonMean,'All-games average (15% weight)'),value(alternative?.historical??null,'Exploratory weighted baseline')]);
  const validate=grid([value(x.backtest.length,'Strict prior-only player-game tests'),value(x.developmentMae,'Earlier rolling historical MAE'),value(x.holdoutMae,'Final two tests MAE'),value(x.holdoutOpportunityMae,'Last two opportunity MAE')])+para('Small rolling tests are descriptive, not independent external validation. The player eligibility filter itself may use future season-wide observations.');
+ const summary=()=>{
+  const relation=v=>!Number.isFinite(v)||!Number.isFinite(line)?'Unavailable':v>line?'Above line':v<line?'Below line':'Equal to line';
+  const references=[alternative?.historical,alternative?.opportunity].filter(Number.isFinite);
+  const disagreement=Number.isFinite(line)&&references.some(v=>v>line)&&references.some(v=>v<line);
+  const state=!alternative||x.n<5?'Insufficient historical evidence':disagreement?'References straddle the selected line':alternative.conflicts.length?'Conflicting historical evidence':'Descriptive historical evidence';
+  return title('Research summary',state)+grid([
+   value(x.n,'Recorded games'),value(x.n?100*x.wins/x.n:null,'Historical over rate (%)'),
+   value(x.n?100*x.losses/x.n:null,'Historical under rate (%)'),value(x.ties,'Equal to line'),
+   value(alternative?.historical??null,'Weighted reference',relation(alternative?.historical)),
+   value(alternative?.opportunity??null,'Opportunity reference',relation(alternative?.opportunity))
+  ])+para('Historical frequencies include equal results in the denominator. They are not next-game probabilities.')+
+  (disagreement?missing('The historical and opportunity references are on opposite sides of the line. Neither is a validated forecast.'): '')+
+  para('Future player-specific calibrated range: unavailable. Cohort interval evidence, where eligible, is shown separately below.');
+ };
  const sections={
  injury:()=>typeof injuryResearchView==='function'?injuryResearchView(p,injuryPayloads,sourceContext,escape)+para(injuryStatus):missing('Historical injury renderer unavailable.'),
  overview:()=>title('Deep Dive at a glance','Everything here concerns the player’s own historical performance, not upcoming matchups or game scripts.')+
-  grid([value(x.last10,'L10 average'),value(alternative?.historical??null,'Weighted historical reference'),value(alternative?.opportunity??null,'Opportunity-based reference'),value(line,'Selected research line')])+bounds+calibratedDisplay+
+  summary()+grid([value(x.last10,'L10 average'),value(alternative?.historical??null,'Weighted historical reference'),value(alternative?.opportunity??null,'Opportunity-based reference'),value(line,'Selected research line')])+bounds+calibratedDisplay+
   title('Evidence disagreements','Conflicts remain visible; a higher historical average is not itself a next-game Over probability.')+conflicts,
  performance:()=>title('Historical performance','Game results compared with the selected research line.')+grid([value(x.seasonMean,'All recorded games mean'),value(x.last5,'Last five average'),value(x.last10,'Last ten average'),value(x.median,'Last ten median')])+grid([value(x.wins,'Historical overs'),value(x.losses,'Historical unders'),value(x.ties,'Equal to line'),value(x.n,'Player-game count')])+historyRows(x.rows.slice(-15).reverse().map(r=>({...r,volume:x.paired.find(a=>ddwId(a)===ddwId(r))?.volume??null}))),
  trends:()=>title('Historical trend quality','Compare changes in recent production and available workload.')+grid([value(x.last5,'Recent five average'),value(x.previous5,'Prior five average'),value(x.recentChange,'Recent change'),value(x.recentVolume,'Recent opportunity volume')])+conflicts,
