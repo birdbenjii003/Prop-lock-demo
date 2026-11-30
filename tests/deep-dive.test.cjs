@@ -82,5 +82,17 @@ assert.ok(page.includes('<script src="./scripts/injury-research-view.js"></scrip
 const injuryHtml=api.ddViewHtml(p,[p,carries],50.5,'injury',escape,fmt);
 assert.match(injuryHtml,/data-deep-dive-tab="injury" aria-pressed="true"/);
 assert.match(injuryHtml,/Historical injury renderer unavailable/);
+// Functional completion: preserve counts, display explicit evidence conflicts and avoid probability claims.
+const summaryHtml=api.ddViewHtml(p,[p,carries],50.5,'overview',escape,fmt);
+assert.match(summaryHtml,/Research summary/);
+assert.match(summaryHtml,/Historical over rate/);
+assert.match(summaryHtml,/Historical under rate/);
+assert.match(summaryHtml,/not next-game probabilities/);
+const refs=x.alternatives;
+const mid=(refs.historical+refs.opportunity)/2;
+assert.notEqual(refs.historical,refs.opportunity);
+assert.match(api.ddViewHtml(p,[p,carries],mid,'overview',escape,fmt),/References straddle the selected line/);
+assert.match(api.ddViewHtml(sparse,[sparse],50.5,'overview',escape,fmt),/Insufficient historical evidence/);
+assert.match(summaryHtml,/Future player-specific calibrated range: unavailable/);
 const inline=page.match(/<script>\s*([\s\S]*?)<\/script>/);assert.ok(inline);new Function(inline[1]);
 console.log('Deep Dive 3.8 tests PASS: 16 views, conflicts, missing data, chronology and browser-script syntax');
