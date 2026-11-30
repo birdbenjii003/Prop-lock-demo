@@ -1,0 +1,20 @@
+name: Scenarios automatic context
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/scenarios-*.js'
+      - 'tests/scenarios-auto-context.test.cjs'
+      - '.github/workflows/scenarios-auto-context.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/scenarios-auto-context.test.cjs
+      - run: node --check scripts/scenarios-auto-context.js
+      - run: node tests/deep-dive.test.cjs
