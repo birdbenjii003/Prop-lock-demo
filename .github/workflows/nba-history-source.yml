@@ -36,5 +36,6 @@ jobs:
           path: |
             nba-audit/source.json
             nba-audit/report.json
+            nba-audit/quarantine.json
           if-no-files-found: ignore
           retention-days: 3
