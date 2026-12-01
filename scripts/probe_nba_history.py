@@ -1,8 +1,21 @@
-import csv, io, json, hashlib, pathlib, datetime, urllib.request
+import csv, io, json, hashlib, pathlib, datetime, urllib.request, re, math
 URL = "https://raw.githubusercontent.com/ismayc/nba-season-data/main/data/2025-26/box_scores.csv"
 LIMIT = 12_000_000
 ALIASES = {"GS":"GSW","NY":"NYK","NO":"NOP","SA":"SAS","UTAH":"UTA","WSH":"WAS","BKN":"BKN","BRK":"BKN","PHO":"PHX"}
 FIELDS = {"points":"pts","rebounds":"trb","assists":"ast","threes":"fg3m","steals":"stl","blocks":"blk","turnovers":"tov"}
+def parse_minutes(value):
+    value = value.strip()
+    if re.fullmatch(r"[0-9]+:[0-5][0-9]", value):
+        minutes, seconds = map(int, value.split(":"))
+        result = minutes + seconds / 60
+    elif re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value):
+        result = float(value)
+    else:
+        raise ValueError("Unsupported minutes format: " + repr(value))
+    if not math.isfinite(result) or not 0 <= result <= 100:
+        raise ValueError("Minutes outside accepted bounds: " + repr(value))
+    return result
+
 def normalize(raw):
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
     required = {"game_id","game_date","season_type","player_id","player","team","opponent","did_not_play","minutes",*FIELDS.values()}
@@ -21,7 +34,10 @@ def normalize(raw):
         date = datetime.date.fromisoformat(r["game_date"])
         if not datetime.date(2025,10,1) <= date <= datetime.date(2026,4,30):
             raise ValueError("Unexpected historical date")
-        minutes = float(r["minutes"])
+        try:
+            minutes = parse_minutes(r["minutes"])
+        except (ValueError, AttributeError) as exc:
+            raise ValueError(f"Invalid minutes at CSV line {reader.line_num}, game={r['game_id']}, player={r['player_id']}: {exc}") from exc
         if minutes == 0:
             skipped["nonparticipation"] += 1
             continue

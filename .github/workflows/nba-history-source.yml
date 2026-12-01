@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/probe_nba_history.py'
+      - 'tests/test_nba_history_minutes.py'
       - 'scripts/audit-nba-history.cjs'
       - '.github/workflows/nba-history-source.yml'
   workflow_dispatch:
@@ -19,6 +20,7 @@ jobs:
         with:
           node-version: '22'
       - run: python3 -m py_compile scripts/probe_nba_history.py
+      - run: python3 -m unittest discover -s tests -p test_nba_history_minutes.py
       - run: node --check scripts/audit-nba-history.cjs
       - run: node --test tests/nba-history-foundation.test.cjs
       - name: Acquire historical source
