@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-11-30T23:39:24Z",
+  "generatedAt": "2026-12-01T03:57:27Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 10,
-    "teamsStale": 22,
+    "teamsCurrent": 18,
+    "teamsStale": 14,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -115,51 +115,51 @@
     },
     {
       "team": "LAC",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "LAR",
-      "state": "STALE",
-      "count": 85,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "state": "CURRENT",
+      "count": 86,
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "LV",
-      "state": "STALE",
-      "count": 76,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "state": "CURRENT",
+      "count": 74,
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "MIA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 77,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "MIN",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "NE",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "NO",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 77,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "NYG",
-      "state": "STALE",
-      "count": 83,
-      "fetchedAt": "2026-11-28T21:01:22Z"
+      "state": "CURRENT",
+      "count": 84,
+      "fetchedAt": "2026-12-01T03:57:05Z"
     },
     {
       "team": "NYJ",
