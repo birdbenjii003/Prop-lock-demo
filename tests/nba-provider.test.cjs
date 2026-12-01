@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaProviderRoster,nbaProviderSchedule,nbaProviderFetch}=require('../scripts/nba-provider');
+const {nbaGameContext}=require('../scripts/nba-game-context');
+const at='2026-12-01T12:00:00Z',team='BOS';
+const roster={team:{abbreviation:team},athletes:[{id:'123',displayName:'Example Player'}]};
+const schedule={team:{abbreviation:team},events:[{id:'1',date:'2026-12-02T00:00Z',competitions:[{competitors:[{homeAway:'home',team:{abbreviation:'NY'}},{homeAway:'away',team:{abbreviation:'BOS'}}],status:{type:{name:'STATUS_SCHEDULED'}}}]}]};
+test('provider snapshots connect to existing identity gate',()=>{const r=nbaGameContext({sport:'NBA',source:'historical',playerKey:'nba:123',name:'Example Player',team:'ATL'},nbaProviderRoster(roster,team,at),nbaProviderSchedule(schedule,team,at),{now:Date.parse(at)});assert.equal(r.game.opponent,'NYK');assert.equal(r.teamChanged,true);});
+test('reject wrong team and duplicate athletes',()=>{assert.throws(()=>nbaProviderRoster(roster,'ATL',at));assert.throws(()=>nbaProviderRoster({...roster,athletes:[...roster.athletes,...roster.athletes]},team,at));});
+test('reject unsupported schedule status',()=>{const s=structuredClone(schedule);s.events[0].competitions[0].status.type.name='UNKNOWN';assert.throws(()=>nbaProviderSchedule(s,team,at));});
+test('bounded retrieval and request path',async()=>{const r=await nbaProviderFetch(team,'roster',{clock:()=>new Date(at),fetcher:async(url)=>{assert.match(url,/teams\/bos\/roster$/);return new Response(JSON.stringify(roster));}});assert.equal(r.players.length,1);});
+test('provider HTTP failure and oversized payload reject',async()=>{await assert.rejects(nbaProviderFetch(team,'roster',{fetcher:async()=>new Response('',{status:429})}));await assert.rejects(nbaProviderFetch(team,'roster',{fetcher:async()=>new Response('x'.repeat(4000001))}));});
