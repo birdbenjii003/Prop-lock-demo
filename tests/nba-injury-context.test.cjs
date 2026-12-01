@@ -1,0 +1,18 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaInjuryContext}=require('../scripts/nba-injury-context');
+const now=Date.parse('2026-12-01T12:00:00Z'),at='2026-12-01T11:50:00Z';
+const p={sport:'NBA',source:'historical',playerKey:'nba:123',name:'Example Player',team:'ATL'};
+const c={status:'MATCHED_SOURCE_CONTEXT',playerKey:p.playerKey,team:'BOS',game:{id:'1',start:'2026-12-02T00:00:00Z',opponent:'NYK'},rosterFetchedAt:at,scheduleFetchedAt:at};
+const roster={provider:'ESPN',fetchedAt:at,players:[{id:'123',name:p.name,team:'BOS'},{id:'456',name:'Teammate',team:'BOS'}]};
+const entry={playerId:'456',name:'Teammate',status:'OUT'};
+const snapshot={provider:'NBA_OFFICIAL',gameId:'1',team:'BOS',opponent:'NYK',gameStart:c.game.start,fetchedAt:at,reportedAt:at,reportSubmitted:true,entries:[entry]};
+const history={sport:'NBA',source:'historical',playerKey:'nba:456',name:'Teammate',stat:'Points',records:Array.from({length:6},(_,i)=>({gameId:String(i+1),date:'2026-11-'+String(i+1).padStart(2,'0'),team:'BOS',minutes:30}))};
+const run=(s=snapshot,r=roster,ctx=c,h=[history])=>nbaInjuryContext(p,ctx,r,s,h,{now});
+test('teammate absence raises review without transferring minutes',()=>{const x=run();assert.equal(x.status,'MATCHED_REPORT_CONTEXT');assert.equal(x.rotationReview,true);assert.equal(x.teammates[0].historicalWorkload.averageMinutes,30);assert.equal(x.selectedStatus,null);assert.equal(x.automaticMinutesAdjustment,null);assert.equal(x.projection_enabled,false);});
+test('selected player status preserved',()=>{const x=run({...snapshot,entries:[{playerId:'123',name:p.name,status:'OUT'}]});assert.equal(x.selectedStatus,'OUT');assert.equal(x.availabilityConcern,true);});
+test('missing report not assumed healthy',()=>{assert.equal(run({...snapshot,reportSubmitted:false}).status,'UNAVAILABLE');assert.equal(run({...snapshot,entries:[]}).selectedStatus,null);});
+test('wrong event, opponent or stale report withheld',()=>{for(const s of [{...snapshot,gameId:'2'},{...snapshot,opponent:'ATL'},{...snapshot,reportedAt:'2026-12-01T08:00:00Z'},{...snapshot,reportedAt:'2026-12-01T11:55:00Z'}])assert.equal(run(s).status,'UNAVAILABLE');});
+test('duplicate, unknown or mismatched players withheld',()=>{for(const entries of [[entry,entry],[{...entry,playerId:'999'}],[{...entry,name:'Other'}],[{...entry,status:'UNKNOWN'}]])assert.equal(run({...snapshot,entries}).status,'UNAVAILABLE');});
+test('wrong or expired context withheld',()=>{assert.equal(run(snapshot,roster,{...c,playerKey:'nba:999'}).status,'UNAVAILABLE');assert.equal(run(snapshot,roster,{...c,game:{...c.game,start:'2026-12-01T10:00:00Z'}}).status,'UNAVAILABLE');});
+test('sparse, traded or duplicate history does not establish workload',()=>{for(const records of [history.records.slice(0,4),history.records.map(r=>({...r,team:'ATL'})),[...history.records,history.records[0]]])assert.equal(run(snapshot,roster,c,[{...history,records}]).teammates[0].historicalWorkload,null);});
