@@ -3,7 +3,7 @@ const nbaEl=id=>document.getElementById(id);
 let nbaProfiles=[],nbaPlayers=[];
 const nbaFmt=v=>Number.isFinite(v)?v.toFixed(1):'Unavailable';
 function nbaOption(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
-function nbaClear(){nbaProfiles=[];nbaPlayers=[];nbaEl('nbaControls').hidden=true;nbaEl('nbaResult').hidden=true;nbaEl('nbaResult').replaceChildren();}
+function nbaClear(){nbaEl('nbaCustomMinutes').value='';nbaRenderScenarios(null,NaN);nbaProfiles=[];nbaPlayers=[];nbaEl('nbaControls').hidden=true;nbaEl('nbaResult').hidden=true;nbaEl('nbaResult').replaceChildren();}
 let nbaLoadToken=0;
 let nbaCacheQueue=Promise.resolve();
 function nbaQueue(operation){const next=nbaCacheQueue.catch(()=>{}).then(operation);nbaCacheQueue=next;return next;}
@@ -54,7 +54,9 @@ function nbaSearchPlayers(){
  if(matches.some(p=>p.key===previous))select.value=previous;
  nbaSelectPlayer();
 }
+let nbaScenarioPlayerKey=null;
 function nbaSelectPlayer(){
+ const key=nbaEl('nbaPlayer').value;if(key!==nbaScenarioPlayerKey){nbaEl('nbaCustomMinutes').value='';nbaScenarioPlayerKey=key;}
  const profiles=nbaProfiles.filter(p=>p.playerKey===nbaEl('nbaPlayer').value),stat=nbaEl('nbaStat'),previous=stat.value;
  stat.replaceChildren();for(const p of profiles)nbaOption(stat,p.stat,p.stat);
  if(profiles.some(p=>p.stat===previous))stat.value=previous;
@@ -67,6 +69,7 @@ function nbaRender(){
  const p=nbaProfiles.find(p=>p.playerKey===nbaEl('nbaPlayer').value&&p.stat===nbaEl('nbaStat').value);
  const raw=nbaEl('nbaLine').value,line=Number(raw);
  const add=(tag,value,parent=out)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;};
+ nbaRenderScenarios(p,raw.trim()?line:NaN);
  if(!p||!raw.trim()||!Number.isFinite(line)||line<0){add('p','Select a player and enter a valid research line.');return;}
  const r=nbaDeepDive(p,line,{opponent:nbaEl('nbaOpponent').value||null});
  add('h2',p.name+' · '+p.stat);add('p','Research line: '+line+' | Latest recorded game: '+(r.latestDate||'Unavailable'));
@@ -84,6 +87,6 @@ function nbaRender(){
  add('h3','Conflicts and limitations');add('p',r.conflicts.length?r.conflicts.map(x=>x.replaceAll('_',' ')).join('; '):'No configured conflict detected.');
  for(const l of r.limitations)add('p',l);
 }
-nbaEl('nbaSearch').oninput=nbaSearchPlayers;nbaEl('nbaPlayer').onchange=nbaSelectPlayer;nbaEl('nbaStat').onchange=nbaRender;nbaEl('nbaLine').oninput=nbaRender;nbaEl('nbaOpponent').onchange=nbaRender;
+nbaEl('nbaSearch').oninput=nbaSearchPlayers;nbaEl('nbaPlayer').onchange=nbaSelectPlayer;nbaEl('nbaStat').onchange=nbaRender;nbaEl('nbaCustomMinutes').oninput=nbaRender;nbaEl('nbaLine').oninput=nbaRender;nbaEl('nbaOpponent').onchange=nbaRender;
 
 nbaRestore();
