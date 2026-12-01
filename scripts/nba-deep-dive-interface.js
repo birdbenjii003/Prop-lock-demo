@@ -5,19 +5,45 @@ const nbaFmt=v=>Number.isFinite(v)?v.toFixed(1):'Unavailable';
 function nbaOption(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
 function nbaClear(){nbaProfiles=[];nbaPlayers=[];nbaEl('nbaControls').hidden=true;nbaEl('nbaResult').hidden=true;nbaEl('nbaResult').replaceChildren();}
 let nbaLoadToken=0;
-nbaEl('nbaFile').onchange=async()=>{
- const token=++nbaLoadToken;nbaClear();const file=nbaEl('nbaFile').files[0];if(!file){nbaEl('nbaStatus').textContent='No dataset loaded.';return;}
- try{
- if(file.size>20_000_000)throw Error('File exceeds 20 MB limit.');
- const rows=JSON.parse(await file.text());if(token!==nbaLoadToken)return;
- const result=nbaHistoryFoundation(rows);
+let nbaCacheQueue=Promise.resolve();
+function nbaQueue(operation){const next=nbaCacheQueue.catch(()=>{}).then(operation);nbaCacheQueue=next;return next;}
+function nbaActivate(text,origin){
+ if(typeof text!=='string'||new Blob([text]).size>20_000_000)throw Error('Dataset exceeds 20 MB limit.');
+ const result=nbaHistoryFoundation(JSON.parse(text));
  if(result.status!=='NORMALIZED_HISTORY'||result.issues.invalid||result.issues.duplicate)throw Error('Invalid or duplicate historical records. Import rejected.');
  nbaProfiles=result.profiles;
  nbaPlayers=[...new Map(nbaProfiles.map(p=>[p.playerKey,{key:p.playerKey,name:p.name,team:p.team}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
- nbaEl('nbaStatus').textContent='Local user-supplied dataset: '+result.acceptedGames+' recorded player-games; '+nbaPlayers.length+' players. '+result.issues.nonparticipation+' zero-minute rows excluded. Source provenance and completeness not independently verified by this page.';
+ nbaEl('nbaStatus').textContent=origin+': '+result.acceptedGames+' recorded player-games; '+nbaPlayers.length+' players. '+result.issues.nonparticipation+' zero-minute rows excluded. Source provenance and completeness not independently verified by this page.';
  nbaEl('nbaSearch').value='';nbaEl('nbaLine').value='';nbaEl('nbaControls').hidden=false;nbaSearchPlayers();
- }catch(e){if(token===nbaLoadToken){nbaClear();nbaEl('nbaStatus').textContent='Import failed: '+e.message;}}
+}
+nbaEl('nbaFile').onchange=async()=>{
+ const file=nbaEl('nbaFile').files[0];if(!file)return;
+ const token=++nbaLoadToken;nbaClear();
+ const clear=nbaQueue(nbaCacheClear).then(()=>true,()=>false);
+ try{
+ if(file.size>20_000_000)throw Error('File exceeds 20 MB limit.');
+ const text=await file.text();if(token!==nbaLoadToken)return;
+ nbaActivate(text,'Local user-supplied dataset');
+ const saved=await clear;if(token!==nbaLoadToken)return;
+ if(!saved){nbaEl('nbaStatus').textContent+=' Local cache could not be cleared; reload may restore an older dataset.';return;}
+ try{await nbaQueue(()=>nbaCacheWrite(text));if(token===nbaLoadToken)nbaEl('nbaStatus').textContent+=' Saved on this browser for automatic reload.';}
+ catch(e){if(token===nbaLoadToken)nbaEl('nbaStatus').textContent+=' Local storage unavailable; session only.';}
+ }catch(e){const cleared=await clear;if(token===nbaLoadToken){nbaClear();nbaEl('nbaStatus').textContent='Import failed: '+e.message+(cleared?'':' Older saved data may remain because local storage is unavailable.');}}
 };
+nbaEl('nbaForget').onclick=async()=>{
+ const token=++nbaLoadToken;nbaClear();nbaEl('nbaFile').value='';
+ try{await nbaQueue(nbaCacheClear);if(token===nbaLoadToken)nbaEl('nbaStatus').textContent='Saved dataset cleared. Import a file to begin.';}
+ catch(e){if(token===nbaLoadToken)nbaEl('nbaStatus').textContent='Could not clear saved dataset. Browser storage may retain it.';}
+};
+async function nbaRestore(){
+ const token=++nbaLoadToken;
+ try{
+ const saved=await nbaCacheRead();if(token!==nbaLoadToken)return;
+ if(!saved){nbaEl('nbaStatus').textContent='No saved dataset. Import normalized JSON once to begin.';return;}
+ if(saved.version!==1)throw Error('Unsupported cache version');
+ nbaActivate(saved.text,'Automatically restored local dataset');
+ }catch(e){if(token===nbaLoadToken){nbaClear();nbaEl('nbaStatus').textContent='Saved dataset unavailable: '+e.message+'. Import normalized JSON to begin.';}}
+}
 function nbaSearchPlayers(){
  const q=nbaEl('nbaSearch').value.trim().toLowerCase(),select=nbaEl('nbaPlayer'),previous=select.value;
  select.replaceChildren();const matches=nbaPlayers.filter(p=>(p.name+' '+p.key+' '+p.team).toLowerCase().includes(q));
@@ -56,3 +82,5 @@ function nbaRender(){
  for(const l of r.limitations)add('p',l);
 }
 nbaEl('nbaSearch').oninput=nbaSearchPlayers;nbaEl('nbaPlayer').onchange=nbaSelectPlayer;nbaEl('nbaStat').onchange=nbaRender;nbaEl('nbaLine').oninput=nbaRender;nbaEl('nbaOpponent').onchange=nbaRender;
+
+nbaRestore();
