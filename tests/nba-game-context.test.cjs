@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaGameContext}=require('../scripts/nba-game-context');
+const now=Date.parse('2026-12-01T12:00:00Z'),fetchedAt='2026-12-01T11:50:00Z';
+const p={sport:'NBA',source:'historical',playerKey:'nba:123',name:'Example Player',team:'ATL'};
+const roster={provider:'ESPN',fetchedAt,players:[{id:'123',name:'Example Player',team:'BOS'}]};
+const game={id:'1',start:'2026-12-02T00:00:00Z',home:'NYK',away:'BOS',status:'SCHEDULED'};
+const schedule={provider:'ESPN',fetchedAt,team:'BOS',games:[game]};
+const run=(r=roster,s=schedule)=>nbaGameContext(p,r,s,{now});
+test('current roster overrides historical team without changing history',()=>{const r=run();assert.equal(r.status,'MATCHED_SOURCE_CONTEXT');assert.equal(r.team,'BOS');assert.equal(r.teamChanged,true);assert.equal(r.game.opponent,'NYK');assert.equal(r.game.venue,'AWAY');assert.equal(r.projection_enabled,false);assert.equal(r.restDays,null);});
+test('reject name-only and duplicate identity',()=>{assert.equal(run({...roster,players:[{id:'456',name:p.name,team:'BOS'}]}).reason,'CURRENT_IDENTITY_UNVERIFIED');assert.equal(run({...roster,players:[...roster.players,...roster.players]}).reason,'CURRENT_IDENTITY_UNVERIFIED');});
+test('reject stale and future roster timestamps',()=>{for(const stamp of ['2026-12-01T10:00:00Z','2026-12-01T12:01:00Z'])assert.equal(run({...roster,fetchedAt:stamp}).reason,'ROSTER_UNAVAILABLE_OR_STALE');});
+test('wrong team or stale schedule rejected',()=>{assert.equal(run(roster,{...schedule,team:'ATL'}).reason,'SCHEDULE_UNAVAILABLE_OR_STALE');assert.equal(run(roster,{...schedule,fetchedAt:'2026-12-01T09:00:00Z'}).reason,'SCHEDULE_UNAVAILABLE_OR_STALE');});
+test('past postponed and distant games excluded',()=>{assert.equal(run(roster,{...schedule,games:[{...game,status:'POSTPONED'},{...game,id:'2',start:'2026-11-30T00:00:00Z'},{...game,id:'3',start:'2027-01-01T00:00:00Z'}]}).reason,'NO_UPCOMING_GAME_IN_WINDOW');});
+test('duplicate game or unrelated team rejected',()=>{assert.equal(run(roster,{...schedule,games:[game,game]}).reason,'INVALID_SCHEDULE');assert.equal(run(roster,{...schedule,games:[{...game,away:'ATL'}]}).reason,'INVALID_SCHEDULE');});
+test('select earliest eligible game',()=>{assert.equal(run(roster,{...schedule,games:[{...game,id:'2',start:'2026-12-03T00:00:00Z'},game]}).game.id,'1');});
