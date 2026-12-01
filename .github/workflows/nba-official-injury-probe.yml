@@ -1,0 +1,25 @@
+name: NBA official injury report probe
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/probe_nba_official_injury.py'
+      - 'tests/test_nba_official_injury_probe.py'
+      - '.github/workflows/nba-official-injury-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_nba_official_injury_probe.py
+      - run: node --test tests/nba-injury-context.test.cjs tests/nba-game-context.test.cjs tests/nba-provider.test.cjs tests/nba-scenarios.test.cjs tests/combined-research-context.test.cjs tests/trait-match.test.cjs tests/scenarios-auto-context.test.cjs
+      - run: node tests/deep-dive.test.cjs
+      - name: Probe actual official report format
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python3 scripts/probe_nba_official_injury.py
