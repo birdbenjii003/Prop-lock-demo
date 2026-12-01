@@ -22,8 +22,11 @@ nbaEl('nbaFile').onchange=async()=>{
  const clear=nbaQueue(nbaCacheClear).then(()=>true,()=>false);
  try{
  if(file.size>20_000_000)throw Error('File exceeds 20 MB limit.');
- const text=await file.text();if(token!==nbaLoadToken)return;
+ let text=await file.text();if(token!==nbaLoadToken)return;
+ let audit=null;
+ if(/\.csv$/i.test(file.name)){audit=nbaNormalizeSourceCsv(text);text=JSON.stringify(audit.rows);}
  nbaActivate(text,'Local user-supplied dataset');
+ if(audit)nbaEl('nbaStatus').textContent+=' CSV coverage: '+audit.teams+' teams, '+audit.games+' games, '+audit.quarantine.length+' missing-minute rows excluded. Historical completion inferred from source, not independently corroborated.';
  const saved=await clear;if(token!==nbaLoadToken)return;
  if(!saved){nbaEl('nbaStatus').textContent+=' Local cache could not be cleared; reload may restore an older dataset.';return;}
  try{await nbaQueue(()=>nbaCacheWrite(text));if(token===nbaLoadToken)nbaEl('nbaStatus').textContent+=' Saved on this browser for automatic reload.';}

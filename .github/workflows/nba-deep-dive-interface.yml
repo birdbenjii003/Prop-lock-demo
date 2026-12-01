@@ -6,7 +6,9 @@ on:
       - 'nba.html'
       - 'scripts/nba-*.js'
       - 'tests/nba-deep-dive-interface.cjs'
+      - 'tests/nba-history-csv.test.cjs'
       - '.github/workflows/nba-deep-dive-interface.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -22,4 +24,20 @@ jobs:
       - run: node tests/deep-dive.test.cjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
+      - run: node --test tests/nba-history-csv.test.cjs
       - run: node tests/nba-deep-dive-interface.cjs
+      - name: Real historical source browser acceptance
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 scripts/probe_nba_history.py
+          node scripts/audit-nba-history.cjs
+          python3 - <<'PY'
+          import urllib.request, hashlib, json, pathlib
+          from scripts.probe_nba_history import URL, LIMIT
+          with urllib.request.urlopen(URL, timeout=45) as response:
+              raw = response.read(LIMIT+1)
+          assert len(raw)<=LIMIT
+          assert hashlib.sha256(raw).hexdigest()==json.loads(pathlib.Path('nba-audit/source.json').read_text())['sha256']
+          pathlib.Path('nba-audit/source.csv').write_bytes(raw)
+          PY
+          NBA_REAL_CSV=nba-audit/source.csv node tests/nba-deep-dive-interface.cjs
