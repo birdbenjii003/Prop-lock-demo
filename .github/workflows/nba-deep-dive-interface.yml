@@ -1,0 +1,25 @@
+name: NBA Deep Dive interface
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'nba.html'
+      - 'scripts/nba-*.js'
+      - 'tests/nba-deep-dive-interface.cjs'
+      - '.github/workflows/nba-deep-dive-interface.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-deep-dive.test.cjs tests/nba-history-foundation.test.cjs tests/combined-research-context.test.cjs tests/trait-match.test.cjs tests/scenarios-auto-context.test.cjs
+      - run: node tests/deep-dive.test.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nba-deep-dive-interface.cjs
