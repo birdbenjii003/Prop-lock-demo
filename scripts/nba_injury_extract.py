@@ -15,7 +15,9 @@ def extract_layout(layout, filename, digest):
     groups, keys = [], set()
     date = clock = matchup = current = None
     columns = None
-    for line in layout.splitlines():
+    resolved = set()
+    pending_matchups = set()
+    for line_number, line in enumerate(layout.splitlines(), 1):
         if not line.strip() or re.match(r"^\s*(?:Injury Report:|Page \d+ of \d+)",line):
             continue
         if all(h in line for h in HEAD):
@@ -43,6 +45,8 @@ def extract_layout(layout, filename, digest):
                 raise ValueError("Invalid matchup")
             matchup = parts
             current = None
+        if date and clock and matchup:
+            pending_matchups.add((date,clock,*matchup))
         if team:
             code = CODES.get(team)
             if not date or not clock or not matchup or code not in matchup:
@@ -53,24 +57,36 @@ def extract_layout(layout, filename, digest):
             keys.add(key)
             current = dict(gameDate=date,clockET=clock,away=matchup[0],home=matchup[1],team=code,reportSubmitted=True,entries=[])
             groups.append(current)
+        # A date/time/matchup heading may occupy a separate physical row.
+        # Never permit an orphan player, status or reason to inherit a team.
+        if not any((player,status,reason)) and any((d,t,m,team)):
+            continue
         if not current:
-            raise ValueError("Missing team context")
+            raise ValueError(f"Missing team context at layout line {line_number}; populated columns: {[h for h,v in zip(HEAD,fields) if v]}")
         if reason == "NOT YET SUBMITTED" or reason == "NONE":
-            if not team or player or status or current["entries"]:
+            if player or status or current["entries"] or (current["gameDate"],current["clockET"],current["away"],current["home"],current["team"]) in resolved:
                 raise ValueError("Invalid submission marker")
             current["reportSubmitted"] = reason == "NONE"
+            resolved.add((current["gameDate"],current["clockET"],current["away"],current["home"],current["team"]))
         elif player or status:
+            if (current["gameDate"],current["clockET"],current["away"],current["home"],current["team"]) in resolved and not current["entries"]:
+                raise ValueError("Player after explicit submission marker")
             if not current["reportSubmitted"] or status not in STATUSES or player.count(",")!=1 or not all(x.strip() for x in player.split(",")):
                 raise ValueError("Invalid player row")
             if any(e["name"]==player for e in current["entries"]):
                 raise ValueError("Duplicate player row")
             current["entries"].append(dict(name=player,status=status.upper()))
+            resolved.add((current["gameDate"],current["clockET"],current["away"],current["home"],current["team"]))
         elif not reason or any((d,t,m,team)):
             raise ValueError("Unrecognized row")
         elif not current["entries"]:
             raise ValueError("Unattached reason continuation")
     if not groups:
         raise ValueError("No candidate groups")
+    if keys != resolved:
+        raise ValueError("Team heading without explicit report evidence")
+    if pending_matchups != {k[:4] for k in keys}:
+        raise ValueError("Matchup heading without team groups")
     for g in groups:
         other = g["home"] if g["team"]==g["away"] else g["away"]
         if (g["gameDate"],g["clockET"],g["away"],g["home"],other) not in keys:
