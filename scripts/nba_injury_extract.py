@@ -35,6 +35,12 @@ def extract_layout(layout, filename, digest):
         # Reasons are not used by this contract. Never discard submission markers.
         if reason and not any((d,t,m,team,player,status)) and reason not in {"NONE","NOT YET SUBMITTED"}:
             continue
+        # Recognize explicit reason-only text that crosses the status boundary.
+        # Never discard a standalone status or a submission marker.
+        if status and not any((d,t,m,team,player)):
+            tail = line[columns[5]:].strip()
+            if re.fullmatch(r"(?:Injury/Illness\s*-|G League\s*-)(?:\s+.+)?", tail) and not re.search(r"\b(?:NOT YET SUBMITTED|NONE)\b", tail):
+                continue
         if d:
             date = dt.datetime.strptime(d,"%m/%d/%Y").date().isoformat()
             clock = matchup = current = None
