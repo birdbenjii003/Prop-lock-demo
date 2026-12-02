@@ -31,6 +31,10 @@ def extract_layout(layout, filename, digest):
         d,t,m,team,player,status,reason = fields
         if line[:columns[0]].strip():
             raise ValueError("Unexpected leading text")
+        # Wrapped reason cells may precede the vertically centered identity row.
+        # Reasons are not used by this contract. Never discard submission markers.
+        if reason and not any((d,t,m,team,player,status)) and reason not in {"NONE","NOT YET SUBMITTED"}:
+            continue
         if d:
             date = dt.datetime.strptime(d,"%m/%d/%Y").date().isoformat()
             clock = matchup = current = None
@@ -62,7 +66,8 @@ def extract_layout(layout, filename, digest):
         if not any((player,status,reason)) and any((d,t,m,team)):
             continue
         if not current:
-            raise ValueError(f"Missing team context at layout line {line_number}; populated columns: {[h for h,v in zip(HEAD,fields) if v]}")
+            populated = ",".join(h for h,v in zip(HEAD,fields) if v)
+            raise ValueError(f"Missing team context\nLayout line: {line_number}\nColumns: {populated}\nDate set: {bool(date)}\nTime set: {bool(clock)}\nMatchup set: {bool(matchup)}")
         if reason == "NOT YET SUBMITTED" or reason == "NONE":
             if player or status or current["entries"] or (current["gameDate"],current["clockET"],current["away"],current["home"],current["team"]) in resolved:
                 raise ValueError("Invalid submission marker")
