@@ -29,3 +29,17 @@ class ExtractTests(unittest.TestCase):
     def test_missing_opponent(self):
         with self.assertRaises(ValueError):
             extract_layout(layout(third=row("","","","","Third, Player","Out","Injury")),SAMPLE,"fixture")
+
+    def test_split_headings(self):
+        first="\n".join([row("12/01/2026","","","","","",""),row("","07:00 (ET)","","","","",""),row("","","ATL@BOS","","","",""),row("","","","Atlanta Hawks","","",""),row("","","","","Example, Player","Out","Injury")])
+        third="\n".join([row("","","","Boston Celtics","","",""),row("","","","","","","NOT YET SUBMITTED")])
+        r=extract_layout(layout(first=first,third=third),SAMPLE,"fixture")
+        self.assertEqual(len(r["groups"][0]["entries"]),2)
+        self.assertFalse(r["groups"][1]["reportSubmitted"])
+    def test_orphan_player(self):
+        first="\n".join([row("12/01/2026","07:00 (ET)","ATL@BOS","","","",""),row("","","","","Example, Player","Out","Injury")])
+        with self.assertRaisesRegex(ValueError,"Missing team context at layout line"):
+            extract_layout(layout(first=first),SAMPLE,"fixture")
+    def test_empty_team_heading(self):
+        with self.assertRaisesRegex(ValueError,"without explicit report evidence"):
+            extract_layout(layout(third=row("","","","Boston Celtics","","","")),SAMPLE,"fixture")
