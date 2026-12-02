@@ -38,7 +38,7 @@ class ExtractTests(unittest.TestCase):
         self.assertFalse(r["groups"][1]["reportSubmitted"])
     def test_orphan_player(self):
         first="\n".join([row("12/01/2026","07:00 (ET)","ATL@BOS","","","",""),row("","","","","Example, Player","Out","Injury")])
-        with self.assertRaisesRegex(ValueError,"Missing team context at layout line"):
+        with self.assertRaisesRegex(ValueError, r"Missing team context\nLayout line: \d+"):
             extract_layout(layout(first=first),SAMPLE,"fixture")
     def test_empty_team_heading(self):
         with self.assertRaisesRegex(ValueError,"without explicit report evidence"):
