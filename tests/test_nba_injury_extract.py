@@ -43,3 +43,16 @@ class ExtractTests(unittest.TestCase):
     def test_empty_team_heading(self):
         with self.assertRaisesRegex(ValueError,"without explicit report evidence"):
             extract_layout(layout(third=row("","","","Boston Celtics","","","")),SAMPLE,"fixture")
+
+    def test_reason_precedes_centered_identity(self):
+        first="\n".join([row("","","","","","","Injury/Illness - Example"),FIRST,row("","","","","","","Management")])
+        r=extract_layout(layout(first=first),SAMPLE,"fixture")
+        self.assertEqual(len(r["groups"][0]["entries"]),2)
+    def test_orphan_submission_marker_rejected(self):
+        first="\n".join([row("","","","","","","NOT YET SUBMITTED"),FIRST])
+        with self.assertRaisesRegex(ValueError,"Missing team context"):
+            extract_layout(layout(first=first),SAMPLE,"fixture")
+    def test_reason_with_orphan_status_still_rejected(self):
+        first="\n".join([row("","","","","","Out","Injury/Illness"),FIRST])
+        with self.assertRaisesRegex(ValueError,"Missing team context"):
+            extract_layout(layout(first=first),SAMPLE,"fixture")
