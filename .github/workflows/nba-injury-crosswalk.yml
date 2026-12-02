@@ -1,0 +1,22 @@
+name: NBA injury identity crosswalk
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nba-injury-crosswalk.js'
+      - 'tests/nba-injury-crosswalk.test.cjs'
+      - '.github/workflows/nba-injury-crosswalk.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-injury-crosswalk.test.cjs tests/nba-injury-context.test.cjs tests/nba-game-context.test.cjs tests/nba-provider.test.cjs tests/nba-scenarios.test.cjs tests/nba-deep-dive.test.cjs tests/nba-history-foundation.test.cjs tests/nba-history-csv.test.cjs tests/combined-research-context.test.cjs tests/trait-match.test.cjs tests/scenarios-auto-context.test.cjs
+      - run: node tests/deep-dive.test.cjs
+      - run: python3 -m unittest discover -s tests -p test_nba_official_injury_probe.py
