@@ -79,3 +79,14 @@ class ExtractTests(unittest.TestCase):
     def test_submission_marker_crossing_boundary_not_skipped(self):
         with self.assertRaises(ValueError):
             extract_layout(layout(second=row("","","","","","NOT YET SUBMITTED","")),SAMPLE,"fixture")
+
+    def test_unresolved_team_diagnostics(self):
+        with self.assertRaises(ValueError) as error:
+            extract_layout(layout(third=row("","","","Chicago Bulls","","","NOT YET SUBMITTED")),SAMPLE,"fixture")
+        self.assertIn("TEAM_NOT_IN_MATCHUP",str(error.exception))
+        self.assertIn("Team code: CHI",str(error.exception))
+    def test_unknown_team_label_diagnostics(self):
+        with self.assertRaises(ValueError) as error:
+            extract_layout(layout(third=row("","","","Unknown label","","","NOT YET SUBMITTED")),SAMPLE,"fixture")
+        self.assertIn("UNKNOWN_TEAM_LABEL",str(error.exception))
+        self.assertNotIn("Unknown label",str(error.exception))

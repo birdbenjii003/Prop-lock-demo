@@ -60,7 +60,29 @@ def extract_layout(layout, filename, digest):
         if team:
             code = CODES.get(team)
             if not date or not clock or not matchup or code not in matchup:
-                raise ValueError("Unresolved team context")
+                flags = []
+                if not date:
+                    flags.append("MISSING_DATE")
+                if not clock:
+                    flags.append("MISSING_TIME")
+                if not matchup:
+                    flags.append("MISSING_MATCHUP")
+                if code is None:
+                    flags.append("UNKNOWN_TEAM_LABEL")
+                elif matchup and code not in matchup:
+                    flags.append("TEAM_NOT_IN_MATCHUP")
+                # Do not log player names or injury reasons. Reveal team text
+                # only if it is an exact known league team or its prefix.
+                safe_team = team if any(n.startswith(team) for n in CODES) else "[unrecognized]"
+                raise ValueError(
+                    f"Unresolved team context\nLayout line: {line_number}\n"
+                    f"Failure flags: {','.join(flags)}\n"
+                    f"Team label: {safe_team}\nTeam length: {len(team)}\n"
+                    f"Team code: {code}\nMatchup: {matchup}\n"
+                    f"Date set: {bool(date)}\nTime set: {bool(clock)}\n"
+                    f"Columns: {','.join(h for h,v in zip(HEAD,fields) if v)}\n"
+                    f"Column starts: {columns}"
+                )
             key = (date,clock,*matchup,code)
             if key in keys:
                 raise ValueError("Duplicate team group")
