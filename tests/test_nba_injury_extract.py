@@ -67,3 +67,15 @@ class ExtractTests(unittest.TestCase):
         self.assertIn("Team: ATL",message)
         self.assertNotIn("Example Player",message)
         self.assertNotIn("Unknown",message)
+
+    def test_reason_overlaps_status_column(self):
+        # Synthetic reproduction of the observed column pattern.
+        first="\n".join([FIRST,row("","","","","","Injury/Illness -","Example reason"),SECOND])
+        result=extract_layout(layout(first=first,second=row("","","","","Third, Player","Out","Injury")),SAMPLE,"fixture")
+        self.assertEqual(len(result["groups"][0]["entries"]),3)
+    def test_unknown_status_without_name_rejected(self):
+        with self.assertRaisesRegex(ValueError,"Invalid player row"):
+            extract_layout(layout(second=row("","","","","","Unknown","Injury")),SAMPLE,"fixture")
+    def test_submission_marker_crossing_boundary_not_skipped(self):
+        with self.assertRaises(ValueError):
+            extract_layout(layout(second=row("","","","","","NOT YET SUBMITTED","")),SAMPLE,"fixture")
