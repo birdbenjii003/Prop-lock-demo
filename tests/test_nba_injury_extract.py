@@ -56,3 +56,14 @@ class ExtractTests(unittest.TestCase):
         first="\n".join([row("","","","","","Out","Injury/Illness"),FIRST])
         with self.assertRaisesRegex(ValueError,"Missing team context"):
             extract_layout(layout(first=first),SAMPLE,"fixture")
+
+    def test_invalid_player_diagnostic(self):
+        bad=row("","","","","Example Player","Unknown","Injury")
+        with self.assertRaises(ValueError) as error:
+            extract_layout(layout(second=bad),SAMPLE,"fixture")
+        message=str(error.exception)
+        self.assertIn("Invalid player row",message)
+        self.assertIn("STATUS_UNRECOGNIZED,NAME_COMMA_COUNT",message)
+        self.assertIn("Team: ATL",message)
+        self.assertNotIn("Example Player",message)
+        self.assertNotIn("Unknown",message)

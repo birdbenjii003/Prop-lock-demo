@@ -77,7 +77,29 @@ def extract_layout(layout, filename, digest):
             if (current["gameDate"],current["clockET"],current["away"],current["home"],current["team"]) in resolved and not current["entries"]:
                 raise ValueError("Player after explicit submission marker")
             if not current["reportSubmitted"] or status not in STATUSES or player.count(",")!=1 or not all(x.strip() for x in player.split(",")):
-                raise ValueError("Invalid player row")
+                # Diagnostic only: disclose structure, not player names or medical reasons.
+                flags = []
+                if not current["reportSubmitted"]:
+                    flags.append("TEAM_NOT_SUBMITTED")
+                if status not in STATUSES:
+                    flags.append("STATUS_EMPTY" if not status else "STATUS_UNRECOGNIZED")
+                if player.count(",") != 1:
+                    flags.append("NAME_COMMA_COUNT")
+                if not all(x.strip() for x in player.split(",")):
+                    flags.append("NAME_COMPONENT_EMPTY")
+                populated = ",".join(h for h,v in zip(HEAD,fields) if v)
+                raise ValueError(
+                    f"Invalid player row\nLayout line: {line_number}\n"
+                    f"Team: {current['team']}\n"
+                    f"Matchup: {current['away']}@{current['home']}\n"
+                    f"Failure flags: {','.join(flags)}\n"
+                    f"Columns: {populated}\n"
+                    f"Name length: {len(player)}\n"
+                    f"Name commas: {player.count(',')}\n"
+                    f"Status length: {len(status)}\n"
+                    f"Column starts: {columns}\n"
+                    f"Row length: {len(line)}"
+                )
             if any(e["name"]==player for e in current["entries"]):
                 raise ValueError("Duplicate player row")
             current["entries"].append(dict(name=player,status=status.upper()))
