@@ -1,0 +1,103 @@
+"""Candidate-only extraction using pdfplumber table geometry, not character offsets."""
+import datetime as dt
+import hashlib
+import re
+from io import BytesIO
+from scripts.nba_injury_extract import CODES, TEAM_NAMES, STATUSES
+from scripts.probe_nba_official_injury import LIMIT, inspect_layout
+
+def clean(value):
+    return " ".join((value or "").split())
+
+def extract_tables(tables):
+    groups = []
+    keys = set()
+    date = clock = matchup = current = None
+    explicit = set()
+    for table in tables:
+        for raw in table:
+            if len(raw) != 7:
+                raise ValueError("Unexpected coordinate table width")
+            d,t,m,team,player,status,reason = map(clean,raw)
+            if (d,t,m,team,player,status,reason) == ("Game Date","Game Time","Matchup","Team","Player Name","Current Status","Reason"):
+                continue
+            if not any((d,t,m,team,player,status,reason)):
+                continue
+            if d:
+                date = dt.datetime.strptime(d,"%m/%d/%Y").date().isoformat()
+                clock = matchup = current = None
+            if t:
+                if not re.fullmatch(r"(?:0?[1-9]|1[0-2]):[0-5]\d\s*\(ET\)",t):
+                    raise ValueError("Unknown coordinate clock")
+                clock = t.split()[0].zfill(5)
+                matchup = current = None
+            if m:
+                matchup = m.split("@")
+                if len(matchup)!=2 or matchup[0]==matchup[1] or any(x not in TEAM_NAMES for x in matchup):
+                    raise ValueError("Unknown coordinate matchup")
+                current = None
+            if team:
+                code = CODES.get(team)
+                if not date or not clock or not matchup or code not in matchup:
+                    raise ValueError("Unresolved coordinate team label")
+                key = (date,clock,*matchup,code)
+                if key in keys:
+                    raise ValueError("Duplicate coordinate team")
+                keys.add(key)
+                current = dict(gameDate=date,clockET=clock,away=matchup[0],home=matchup[1],team=code,reportSubmitted=True,entries=[])
+                groups.append(current)
+            if not any((player,status,reason)):
+                continue
+            if current is None:
+                raise ValueError("Orphan coordinate record")
+            key = (current["gameDate"],current["clockET"],current["away"],current["home"],current["team"])
+            # Merged submission cells can be placed in any of the final three columns.
+            values = [v for v in (player,status,reason) if v]
+            if len(values)==1 and values[0] in {"NONE","NOT YET SUBMITTED"}:
+                if key in explicit or current["entries"]:
+                    raise ValueError("Conflicting coordinate submission")
+                current["reportSubmitted"] = values[0]=="NONE"
+                explicit.add(key)
+                continue
+            if key in explicit or status not in STATUSES or player.count(",")!=1 or not all(x.strip() for x in player.split(",")):
+                raise ValueError("Invalid coordinate player row")
+            if any(e["name"]==player for e in current["entries"]):
+                raise ValueError("Duplicate coordinate player")
+            current["entries"].append(dict(name=player,status=status.upper()))
+    if not groups:
+        raise ValueError("No coordinate groups")
+    for g in groups:
+        key = (g["gameDate"],g["clockET"],g["away"],g["home"],g["team"])
+        other = g["home"] if g["team"]==g["away"] else g["away"]
+        if key not in explicit and not g["entries"]:
+            raise ValueError("Coordinate team lacks report evidence")
+        if (*key[:4],other) not in keys:
+            raise ValueError("Coordinate opponent group missing")
+    return groups
+
+def extract_pdf(raw, filename, layout):
+    import pdfplumber
+    if not raw.startswith(b"%PDF-") or len(raw)>LIMIT:
+        raise ValueError("Invalid PDF")
+    audit = inspect_layout(layout,filename,hashlib.sha256(raw).hexdigest())
+    tables = []
+    with pdfplumber.open(BytesIO(raw)) as pdf:
+        if len(pdf.pages)!=audit["pages"]:
+            raise ValueError("Coordinate page count mismatch")
+        for i,page in enumerate(pdf.pages,1):
+            found = page.find_tables(table_settings={"vertical_strategy":"lines","horizontal_strategy":"lines","snap_tolerance":3,"join_tolerance":3})
+            if len(found)!=1:
+                raise ValueError(f"Coordinate page {i}: expected one table, found {len(found)}")
+            rows = found[0].extract()
+            if not rows or any(len(r)!=7 for r in rows):
+                raise ValueError(f"Coordinate page {i}: unsupported cell geometry")
+            tables.append(rows)
+    groups = extract_tables(tables)
+    # Independent conservative count gate; ambiguous count means no acceptance.
+    if sum(len(g["entries"]) for g in groups)!=audit["status_word_markers"]:
+        raise ValueError("Coordinate status count mismatch")
+    if sum(not g["reportSubmitted"] for g in groups)!=audit["unsubmitted_markers"]:
+        raise ValueError("Coordinate submission count mismatch")
+    if len(groups)!=2*audit["matchup_markers"]:
+        raise ValueError("Coordinate matchup count mismatch")
+    return dict(status="CANDIDATE_EXTRACTION",audit=audit,groups=groups,method="PDF_CELL_GEOMETRY")
