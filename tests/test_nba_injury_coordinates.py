@@ -39,3 +39,14 @@ class MultipleTableTests(unittest.TestCase):
     def test_unknown_region_fails_closed(self):
         with self.assertRaisesRegex(ValueError,"unsupported table geometry"):
             page_tables([FakeTable(0,[["Unknown region"]]),FakeTable(10,[A,B])],1)
+
+    def test_two_column_metadata_title(self):
+        tables=page_tables([FakeTable(0,[["Injury Report:", "12/01/26 04:30 AM"]]),FakeTable(10,[A,B])],1)
+        self.assertEqual(len(extract_tables(tables)),2)
+    def test_two_column_data_not_discarded(self):
+        with self.assertRaises(ValueError) as error:
+            page_tables([FakeTable(0,[["Example, Player","Out"]]),FakeTable(10,[A,B])],1)
+        message=str(error.exception)
+        self.assertIn("REPORT_DATA_MARKER:Out",message)
+        self.assertIn("Bounds:",message)
+        self.assertNotIn("Example, Player",message)
