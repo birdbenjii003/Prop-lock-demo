@@ -6,13 +6,23 @@
   "verification": "unverified",
   "scope": "controlled_batch",
   "team": "DET",
-  "fetchedAt": "2026-11-30T20:24:04Z",
-  "count": 85,
+  "fetchedAt": "2026-12-03T09:13:51Z",
+  "count": 88,
   "athletes": [
+    {
+      "espnId": "14979",
+      "displayName": "Bobby Wagner",
+      "position": "LB"
+    },
     {
       "espnId": "2580216",
       "displayName": "DeAndre Carter",
       "position": "WR"
+    },
+    {
+      "espnId": "3040513",
+      "displayName": "Tyquan Lewis",
+      "position": "DE"
     },
     {
       "espnId": "3044720",
@@ -115,6 +125,11 @@
       "position": "DE"
     },
     {
+      "espnId": "4046165",
+      "displayName": "Jimmy Morrissey",
+      "position": "C"
+    },
+    {
       "espnId": "4240269",
       "displayName": "Payton Turner",
       "position": "DE"
@@ -155,6 +170,11 @@
       "position": "S"
     },
     {
+      "espnId": "4361114",
+      "displayName": "Taki Taimani",
+      "position": "DT"
+    },
+    {
       "espnId": "4361425",
       "displayName": "Juice Scruggs",
       "position": "G"
@@ -183,11 +203,6 @@
       "espnId": "4361939",
       "displayName": "Andre Cisco",
       "position": "S"
-    },
-    {
-      "espnId": "4362066",
-      "displayName": "Elijah Klein",
-      "position": "G"
     },
     {
       "espnId": "4362636",

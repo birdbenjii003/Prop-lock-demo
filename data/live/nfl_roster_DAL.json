@@ -6,14 +6,9 @@
   "verification": "unverified",
   "scope": "controlled_batch",
   "team": "DAL",
-  "fetchedAt": "2026-11-30T20:24:04Z",
-  "count": 77,
+  "fetchedAt": "2026-12-03T09:13:51Z",
+  "count": 76,
   "athletes": [
-    {
-      "espnId": "13976",
-      "displayName": "Von Miller",
-      "position": "LB"
-    },
     {
       "espnId": "14950",
       "displayName": "Bryan Anger",
@@ -28,6 +23,11 @@
       "espnId": "2980097",
       "displayName": "Jonathan Bullard",
       "position": "DT"
+    },
+    {
+      "espnId": "3051738",
+      "displayName": "Marquez Valdes-Scantling",
+      "position": "WR"
     },
     {
       "espnId": "3052357",
@@ -150,11 +150,6 @@
       "position": "CB"
     },
     {
-      "espnId": "4360590",
-      "displayName": "Juanyeh Thomas",
-      "position": "S"
-    },
-    {
       "espnId": "4360967",
       "displayName": "Brevyn Spann-Ford",
       "position": "TE"
@@ -168,6 +163,11 @@
       "espnId": "4361988",
       "displayName": "James Mitchell",
       "position": "TE"
+    },
+    {
+      "espnId": "4362066",
+      "displayName": "Elijah Klein",
+      "position": "G"
     },
     {
       "espnId": "4362088",
@@ -242,11 +242,6 @@
     {
       "espnId": "4427816",
       "displayName": "Marist Liufau",
-      "position": "LB"
-    },
-    {
-      "espnId": "4428713",
-      "displayName": "Bralen Trice",
       "position": "LB"
     },
     {
