@@ -135,3 +135,42 @@ class CharacterHeaderTests(unittest.TestCase):
         result=continuation_geometry([self.chars(),[]],[(842,595)]*2,recognizer=header_char_geometry)
         self.assertEqual(result[1]["source"],"INHERITED")
         self.assertEqual(result[0]["anchors"],result[1]["anchors"])
+
+class BorderlessBodyTests(unittest.TestCase):
+    def page(self, number, body="Example, Player Out"):
+        lines=[(45,"Injury Report: 12/01/26 04:30 AM")]
+        if number==1:
+            from scripts.nba_injury_coordinates import HEADER
+            lines.append((107," ".join(HEADER)))
+        lines.extend([(140,body),(570,f"Page {number} of 2")])
+        chars=[]
+        for top,line in lines:
+            for j,ch in enumerate(line):
+                chars.append(dict(text=ch,x0=j*4,x1=j*4+3,top=top,bottom=top+9))
+        return chars,"\n".join(line for _,line in lines)
+    def test_borderless_continuation_coverage(self):
+        from scripts.nba_injury_coordinates import validate_body_geometry
+        a,ta=self.page(1)
+        b,tb=self.page(2)
+        result=validate_body_geometry([a,b],ta+"\f"+tb)
+        self.assertEqual([r["bands"] for r in result],[1,1])
+    def test_missing_body_character_rejected(self):
+        from scripts.nba_injury_coordinates import validate_body_geometry
+        a,ta=self.page(1)
+        b,tb=self.page(2)
+        b=[c for c in b if not(c["top"]==140 and c["x0"]==0)]
+        with self.assertRaisesRegex(ValueError,"coverage mismatch"):
+            validate_body_geometry([a,b],ta+"\f"+tb)
+    def test_extra_body_character_rejected(self):
+        from scripts.nba_injury_coordinates import validate_body_geometry
+        a,ta=self.page(1)
+        b,tb=self.page(2)
+        b.append(dict(text="X",x0=400,x1=403,top=140,bottom=149))
+        with self.assertRaisesRegex(ValueError,"coverage mismatch"):
+            validate_body_geometry([a,b],ta+"\f"+tb)
+    def test_missing_footer_rejected(self):
+        from scripts.nba_injury_coordinates import validate_body_geometry
+        a,ta=self.page(1)
+        b,tb=self.page(2)
+        with self.assertRaisesRegex(ValueError,"metadata bands"):
+            validate_body_geometry([a,[c for c in b if c["top"]!=570]],ta+"\f"+tb)
