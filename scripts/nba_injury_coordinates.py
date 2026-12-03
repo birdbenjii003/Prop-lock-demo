@@ -152,13 +152,42 @@ def header_geometry(words):
         raise ValueError("Header calibration: ambiguous word headers")
     return candidates[0][0] if candidates else None
 
-def continuation_geometry(words_by_page, page_sizes):
+def header_char_geometry(chars):
+    """Match all seven exact labels on one physical baseline, ignoring whitespace."""
+    expected = "".join(HEADER).replace(" ","")
+    upper = [c for c in chars if 70 <= c["top"] <= 150 and c["text"].strip()]
+    candidates = {}
+    for seed in upper:
+        if seed["text"] != expected[0]:
+            continue
+        line = sorted((c for c in upper if abs(c["top"]-seed["top"])<=3),
+                      key=lambda c:c["x0"])
+        # Require an exact entire header band. No fuzzy matching or guessed columns.
+        if "".join(c["text"] for c in line)!=expected:
+            continue
+        if any(a["x1"]>b["x0"]+0.5 for a,b in zip(line,line[1:])):
+            continue
+        if any(len(c["text"])!=1 for c in line):
+            continue
+        anchors=[]
+        k=0
+        for label in HEADER:
+            n=len(label.replace(" ",""))
+            anchors.append((line[k]["x0"],line[k+n-1]["x1"]))
+            k+=n
+        key=tuple((c["x0"],c["top"],c["x1"],c["bottom"]) for c in line)
+        candidates[key]=tuple(anchors)
+    if len(candidates)>1:
+        raise ValueError("Header calibration: ambiguous character headers")
+    return next(iter(candidates.values()),None)
+
+def continuation_geometry(words_by_page, page_sizes, recognizer=header_geometry):
     """Independent heading anchor gate; does not validate data rows."""
     if not words_by_page or len(words_by_page)!=len(page_sizes):
         raise ValueError("Header calibration: missing pages")
-    baseline = header_geometry(words_by_page[0])
+    baseline = recognizer(words_by_page[0])
     if baseline is None:
-        raise ValueError("Header calibration: first page header missing from word coordinates")
+        raise ValueError("Header calibration: first page header missing from supplied coordinates")
     width,height = page_sizes[0]
     if any(a<0 or b<=a or b>width for a,b in baseline):
         raise ValueError("Header calibration: anchors outside page")
@@ -166,7 +195,7 @@ def continuation_geometry(words_by_page, page_sizes):
     for index,(words,size) in enumerate(zip(words_by_page,page_sizes),1):
         if any(abs(a-b)>1 for a,b in zip(size,(width,height))):
             raise ValueError(f"Header calibration: page {index} size changed")
-        observed=header_geometry(words)
+        observed=recognizer(words)
         if observed is not None and any(abs(a-b)>1 for old,new in zip(baseline,observed) for a,b in zip(old,new)):
             raise ValueError(f"Header calibration: page {index} header shifted")
         results.append(dict(page=index,source="OBSERVED" if observed else "INHERITED",anchors=baseline))
@@ -184,7 +213,7 @@ def extract_pdf(raw, filename, layout):
         found_by_page = [page.find_tables(table_settings={"vertical_strategy":"lines","horizontal_strategy":"lines","snap_tolerance":3,"join_tolerance":3}) for page in pdf.pages]
         words_by_page = [p.dedupe_chars().extract_words() for p in pdf.pages]
         try:
-            geometry = continuation_geometry(words_by_page, [(p.width,p.height) for p in pdf.pages])
+            geometry = continuation_geometry([p.dedupe_chars().chars for p in pdf.pages], [(p.width,p.height) for p in pdf.pages], recognizer=header_char_geometry)
         except ValueError:
             # Show only report heading vocabulary and geometry. Never print
             # unidentified text, player names or injury reasons.
@@ -195,6 +224,11 @@ def extract_pdf(raw, filename, layout):
                 value = w["text"]
                 if value.casefold() in tokens or all(t.casefold() in tokens for t in value.split()):
                     print("HEADER_WORD", repr(value), "box", tuple(round(w[k],2) for k in ("x0","top","x1","bottom")), flush=True)
+            chars = pdf.pages[0].dedupe_chars().chars
+            band = sorted((c for c in chars if abs(c["top"]-107.74)<=3 and c["text"].strip()),key=lambda c:c["x0"])
+            observed = "".join(c["text"] for c in band)
+            expected = "".join(HEADER).replace(" ","")
+            print("HEADER_CHAR_DIAGNOSTIC", "glyphs",len(band),"expected",len(expected),"exact",observed==expected,flush=True)
             print("HEADER_UPPER_BANDS", sorted({round(w["top"],1) for w in words if w["top"]<=180}), flush=True)
             raise
         # Independent gate: reported before the existing record extraction.
