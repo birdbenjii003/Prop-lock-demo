@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/nba_injury_extract.py'
+      - 'scripts/nba_injury_coordinates.py'
+      - 'tests/test_nba_injury_coordinates.py'
       - 'tests/test_nba_injury_extract.py'
       - '.github/workflows/nba-injury-extract.yml'
   workflow_dispatch:
@@ -19,14 +21,14 @@ jobs:
       - run: node --test tests/nba-injury-crosswalk.test.cjs tests/nba-injury-context.test.cjs tests/nba-game-context.test.cjs tests/nba-provider.test.cjs tests/nba-scenarios.test.cjs
       - run: node tests/deep-dive.test.cjs
       - name: Real document candidate extraction
-        if: github.event_name == 'workflow_dispatch'
         run: |
           command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python3 -m pip install --disable-pip-version-check pdfplumber==0.11.7
           python3 - <<'PY'
           import hashlib, json, subprocess, tempfile, urllib.request
           from pathlib import Path
           from scripts.probe_nba_official_injury import BASE, SAMPLE, LIMIT, NoRedirect
-          from scripts.nba_injury_extract import extract_layout
+          from scripts.nba_injury_coordinates import extract_pdf
           with urllib.request.build_opener(NoRedirect).open(BASE+SAMPLE,timeout=20) as response:
               if response.headers.get_content_type() != 'application/pdf':
                   raise ValueError('Unexpected content type')
@@ -39,7 +41,7 @@ jobs:
               text=subprocess.run(['pdftotext','-layout',str(path),'-'],capture_output=True,check=True,timeout=20).stdout
           if len(text)>2000000:
               raise ValueError('Oversized layout')
-          result=extract_layout(text.decode('utf-8'),SAMPLE,hashlib.sha256(raw).hexdigest())
+          result=extract_pdf(raw,SAMPLE,text.decode('utf-8'))
           groups=result['groups']
           print(json.dumps(dict(status=result['status'],groups=len(groups),rows=sum(len(g['entries']) for g in groups),unsubmitted=sum(not g['reportSubmitted'] for g in groups))))
           PY
