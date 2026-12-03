@@ -63,3 +63,30 @@ class MultipleTableTests(unittest.TestCase):
     def test_mixed_banner_data_rejected(self):
         with self.assertRaisesRegex(ValueError,"unsupported table geometry"):
             page_tables([FakeTable(36.8,[["Injury Report: 12/01/26 04:30 AM","Out"]]),FakeTable(100,[A,B])],1)
+
+class HeaderGeometryTests(unittest.TestCase):
+    def header_table(self, shift=0):
+        from types import SimpleNamespace
+        from scripts.nba_injury_coordinates import HEADER
+        table=FakeTable(90,[list(HEADER)])
+        table.rows=[SimpleNamespace(cells=[(shift+i*100,90,shift+(i+1)*100,100) for i in range(7)])]
+        # FakeTable.extract normally returns rows; retain textual cells separately.
+        table.extract=lambda: [list(HEADER)]
+        return table
+    def test_headerless_page_inherits_exact_geometry(self):
+        from scripts.nba_injury_coordinates import continuation_geometry
+        result=continuation_geometry([[self.header_table()],[]],[(842,595)]*2)
+        self.assertEqual(result[1]["source"],"INHERITED")
+        self.assertEqual(result[0]["edges"],result[1]["edges"])
+    def test_missing_first_header_fails(self):
+        from scripts.nba_injury_coordinates import continuation_geometry
+        with self.assertRaisesRegex(ValueError,"first page header missing"):
+            continuation_geometry([[],[self.header_table()]],[(842,595)]*2)
+    def test_shifted_header_fails(self):
+        from scripts.nba_injury_coordinates import continuation_geometry
+        with self.assertRaisesRegex(ValueError,"header shifted"):
+            continuation_geometry([[self.header_table()],[self.header_table(4)]],[(842,595)]*2)
+    def test_changed_page_size_fails(self):
+        from scripts.nba_injury_coordinates import continuation_geometry
+        with self.assertRaisesRegex(ValueError,"size changed"):
+            continuation_geometry([[self.header_table()],[]],[(842,595),(595,842)])
