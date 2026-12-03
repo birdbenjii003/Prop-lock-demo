@@ -5,6 +5,8 @@ on:
     paths:
       - 'scripts/nba_injury_extract.py'
       - 'scripts/nba_injury_coordinates.py'
+      - 'scripts/nba-injury-schedule.js'
+      - 'tests/nba-injury-schedule.test.cjs'
       - 'tests/test_nba_injury_coordinates.py'
       - 'tests/test_nba_injury_extract.py'
       - '.github/workflows/nba-injury-extract.yml'
@@ -18,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p 'test_nba*injury*.py'
-      - run: node --test tests/nba-injury-crosswalk.test.cjs tests/nba-injury-context.test.cjs tests/nba-game-context.test.cjs tests/nba-provider.test.cjs tests/nba-scenarios.test.cjs
+      - run: node --test tests/nba-injury-schedule.test.cjs tests/nba-injury-crosswalk.test.cjs tests/nba-injury-context.test.cjs tests/nba-game-context.test.cjs tests/nba-provider.test.cjs tests/nba-scenarios.test.cjs
       - run: node tests/deep-dive.test.cjs
       - name: Real document candidate extraction
         run: |
