@@ -50,3 +50,16 @@ class MultipleTableTests(unittest.TestCase):
         self.assertIn("REPORT_DATA_MARKER:Out",message)
         self.assertIn("Bounds:",message)
         self.assertNotIn("Example, Player",message)
+
+    def test_duplicate_title_banner(self):
+        title="Injury Report: 12/01/26 04:30 AM"
+        banner=FakeTable(36.8,[[title,title]])
+        tables=page_tables([banner,FakeTable(100,[A,B])],1)
+        self.assertEqual(len(extract_tables(tables)),2)
+    def test_duplicate_title_outside_banner_rejected(self):
+        title="Injury Report: 12/01/26 04:30 AM"
+        with self.assertRaisesRegex(ValueError,"unsupported table geometry"):
+            page_tables([FakeTable(120,[[title,title]]),FakeTable(150,[A,B])],1)
+    def test_mixed_banner_data_rejected(self):
+        with self.assertRaisesRegex(ValueError,"unsupported table geometry"):
+            page_tables([FakeTable(36.8,[["Injury Report: 12/01/26 04:30 AM","Out"]]),FakeTable(100,[A,B])],1)
