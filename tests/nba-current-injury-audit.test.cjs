@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {audit}=require('../scripts/audit-nba-current-injury.cjs');
+const at='2026-12-01T11:50:00Z',now=Date.parse('2026-12-01T12:00:00Z');
+const group={team:'MEM',away:'MEM',home:'PHI',gameDate:'2026-12-01',clockET:'07:00',reportSubmitted:true,entries:[{name:'Player, Example',status:'OUT'}]};
+const candidate={status:'CANDIDATE_EXTRACTION',method:'PDF_CHARACTER_GEOMETRY',groups:[group],audit:{sha256:'a'.repeat(64)},sourceUrl:'https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-01_06_45AM.pdf',reportedAt:'2026-12-01T11:45:00Z',fetchedAt:at};
+const schedule={provider:'ESPN',team:'MEM',fetchedAt:at,games:[{id:'1',home:'PHI',away:'MEM',start:'2026-12-02T00:00:00Z',status:'SCHEDULED'}]};
+const roster={provider:'ESPN',fetchedAt:at,players:[{id:'123',name:'Example Player',team:'MEM'}]};
+const run=(c=candidate,r=roster,s=schedule)=>audit(c,{clock:()=>now,fetchProvider:async(t,k)=>k==='roster'?r:s});
+test('positive complete sample',async()=>{const x=await run();assert.equal(x.status,'SAMPLE_RECONCILIATION_PASS');assert.equal(x.rows,1);});
+test('no submitted rows cannot pass',async()=>assert.equal((await run({...candidate,groups:[]})).status,'SAMPLE_RECONCILIATION_UNVERIFIED'));
+test('unmatched roster blocks acceptance',async()=>assert.equal((await run(candidate,{...roster,players:[{...roster.players[0],name:'Different Player'}]})).outcomes[0].stage,'roster'));
+test('missing schedule blocks acceptance',async()=>assert.equal((await run(candidate,roster,{...schedule,games:[]})).outcomes[0].stage,'schedule'));
+test('old report cannot pass',async()=>assert.equal((await run({...candidate,reportedAt:'2026-12-01T08:00:00Z'})).status,'SAMPLE_RECONCILIATION_UNVERIFIED'));

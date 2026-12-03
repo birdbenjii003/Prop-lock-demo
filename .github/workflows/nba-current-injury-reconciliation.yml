@@ -1,0 +1,34 @@
+name: NBA current injury reconciliation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/probe_nba_current_candidate.py'
+      - 'scripts/audit-nba-current-injury.cjs'
+      - 'tests/nba-current-injury-audit.test.cjs'
+      - '.github/workflows/nba-current-injury-reconciliation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-current-injury-audit.test.cjs tests/nba-injury-schedule.test.cjs tests/nba-injury-crosswalk.test.cjs tests/nba-injury-context.test.cjs
+      - run: python3 -m unittest discover -s tests -p 'test_nba*injury*.py'
+      - run: python3 -m py_compile scripts/probe_nba_current_candidate.py
+      - run: node tests/deep-dive.test.cjs
+      - name: Real current report and provider reconciliation
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python3 -m pip install --disable-pip-version-check pdfplumber==0.11.7
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          python3 -m scripts.probe_nba_current_candidate "$work/candidate.json"
+          node scripts/audit-nba-current-injury.cjs "$work/candidate.json"
