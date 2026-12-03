@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaInjurySchedule}=require('../scripts/nba-injury-schedule');
+const now=Date.parse('2026-12-01T12:00:00Z'),at='2026-12-01T11:50:00Z';
+const game={id:'1',start:'2026-12-02T00:00:00Z',home:'PHI',away:'MEM',status:'SCHEDULED'};
+const group={team:'MEM',home:'PHI',away:'MEM',gameDate:'2026-12-01',clockET:'07:00',reportSubmitted:false,entries:[]};
+const candidate={status:'CANDIDATE_EXTRACTION',method:'PDF_CHARACTER_GEOMETRY',groups:[group]};
+const schedule={provider:'ESPN',team:'MEM',fetchedAt:at,games:[game]};
+const run=(c=candidate,s=schedule,n=now)=>nbaInjurySchedule(c,s,{now:n});
+test('ET date resolves UTC rollover and preserves unsubmitted state',()=>{const x=run();assert.equal(x.status,'SCHEDULE_MATCHED_CANDIDATE');assert.equal(x.groups[0].gameStart,game.start);assert.equal(x.groups[0].reportSubmitted,false);});
+test('AM PM ambiguity rejected',()=>assert.equal(run(candidate,{...schedule,games:[game,{...game,id:'2',start:'2026-12-01T12:00:00Z'}]}).reason,'GAME_MATCH_MISSING_OR_AMBIGUOUS'));
+test('wrong venue or clock rejected',()=>{for(const g of [{...game,home:'MEM',away:'PHI'},{...game,start:'2026-12-02T01:00:00Z'}])assert.equal(run(candidate,{...schedule,games:[g]}).groups.length,0);});
+test('duplicate groups rejected',()=>assert.equal(run({...candidate,groups:[group,group]}).reason,'DUPLICATE_REPORT_GROUP'));
+test('stale schedule and incomplete extraction rejected',()=>{assert.equal(run(candidate,{...schedule,fetchedAt:'2026-12-01T09:00:00Z'}).groups.length,0);assert.equal(run({...candidate,status:'PARTIAL'}).groups.length,0);});
+test('cancelled and past games rejected',()=>{assert.equal(run(candidate,{...schedule,games:[{...game,status:'CANCELLED'}]}).reason,'GAME_NOT_UPCOMING');assert.equal(run(candidate,{...schedule,fetchedAt:'2026-12-02T00:05:00Z'},Date.parse('2026-12-02T00:10:00Z')).reason,'GAME_NOT_UPCOMING');});
+test('summer daylight saving time resolved',()=>{const n=Date.parse('2026-07-01T12:00:00Z');const x=run({...candidate,groups:[{...group,gameDate:'2026-07-01'}]},{...schedule,fetchedAt:'2026-07-01T11:50:00Z',games:[{...game,start:'2026-07-01T23:00:00Z'}]},n);assert.equal(x.status,'SCHEDULE_MATCHED_CANDIDATE');});
