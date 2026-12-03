@@ -104,3 +104,34 @@ class HeaderGeometryTests(unittest.TestCase):
         other=[dict(w,top=120,bottom=130) for w in words]
         with self.assertRaisesRegex(ValueError,"ambiguous"):
             header_geometry(words+other)
+
+class CharacterHeaderTests(unittest.TestCase):
+    def chars(self,top=107.74):
+        from scripts.nba_injury_coordinates import HEADER
+        result=[]
+        for i,label in enumerate(HEADER):
+            for j,ch in enumerate(label):
+                x=10+i*100+j*5
+                result.append(dict(text=ch,x0=x,x1=x+4,top=top,bottom=top+10))
+        return result
+    def test_character_reconstruction(self):
+        from scripts.nba_injury_coordinates import header_char_geometry
+        self.assertEqual(len(header_char_geometry(self.chars())),7)
+    def test_missing_space_still_recognized(self):
+        from scripts.nba_injury_coordinates import header_char_geometry
+        chars=self.chars()
+        self.assertEqual(header_char_geometry(chars),header_char_geometry([c for c in chars if c["text"]!=" "]))
+    def test_wrong_character_rejected(self):
+        from scripts.nba_injury_coordinates import header_char_geometry
+        chars=self.chars()
+        chars[0]["text"]="X"
+        self.assertIsNone(header_char_geometry(chars))
+    def test_distinct_header_bands_rejected(self):
+        from scripts.nba_injury_coordinates import header_char_geometry
+        with self.assertRaisesRegex(ValueError,"ambiguous"):
+            header_char_geometry(self.chars()+self.chars(135))
+    def test_continuation_inherits_character_anchors(self):
+        from scripts.nba_injury_coordinates import header_char_geometry, continuation_geometry
+        result=continuation_geometry([self.chars(),[]],[(842,595)]*2,recognizer=header_char_geometry)
+        self.assertEqual(result[1]["source"],"INHERITED")
+        self.assertEqual(result[0]["anchors"],result[1]["anchors"])
