@@ -174,3 +174,48 @@ class BorderlessBodyTests(unittest.TestCase):
         b,tb=self.page(2)
         with self.assertRaisesRegex(ValueError,"metadata bands"):
             validate_body_geometry([a,[c for c in b if c["top"]!=570]],ta+"\f"+tb)
+
+class BorderlessRecordTests(unittest.TestCase):
+    anchors=[(10+i*115,40+i*115) for i in range(7)]
+    def band(self, row):
+        chars=[]
+        for i,value in enumerate(row):
+            for j,ch in enumerate(value or ""):
+                if ch!=" ":
+                    x=self.anchors[i][0]+j*4
+                    chars.append(dict(text=ch,x0=x,x1=x+3.8,top=140,bottom=149))
+        return chars
+    def rows(self, values, page=1):
+        from scripts.nba_injury_coordinates import borderless_rows
+        return borderless_rows([self.band(r) for r in values],self.anchors,page)
+    def test_cross_page_player_context(self):
+        first=["12/01/2026","07:00 (ET)","MEM@PHI","Memphis Grizzlies","Example, Player","Out","Reason"]
+        continuation=["","","","","Other, Player","Probable","Reason"]
+        opponent=["","","","Philadelphia 76ers","","","NOT YET SUBMITTED"]
+        groups=extract_tables([self.rows([first]),self.rows([continuation,opponent],2)])
+        self.assertEqual([e["name"] for e in groups[0]["entries"]],["Example, Player","Other, Player"])
+        self.assertFalse(groups[1]["reportSubmitted"])
+    def test_same_clock_new_matchup(self):
+        first=["12/01/2026","07:00 (ET)","MEM@PHI","Memphis Grizzlies","","","NONE"]
+        second=["","","","Philadelphia 76ers","","","NONE"]
+        third=["","","ATL@BOS","Atlanta Hawks","","","NOT YET SUBMITTED"]
+        fourth=["","","","Boston Celtics","","","NONE"]
+        groups=extract_tables([self.rows([first,second]),self.rows([third,fourth],2)])
+        self.assertEqual(groups[2]["clockET"],"07:00")
+        self.assertEqual(groups[2]["away"],"ATL")
+    def test_reason_only_band_not_player(self):
+        rows=self.rows([["","","","","","","Reason continuation"],["","","","","Example, Player","Out",""]])
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0][4:6],["Example, Player","Out"])
+    def test_unknown_team_rejected(self):
+        with self.assertRaisesRegex(ValueError,"unknown team"):
+            self.rows([["","","","Unknown Team","","","NONE"]])
+    def test_unknown_status_rejected(self):
+        with self.assertRaisesRegex(ValueError,"unknown status"):
+            self.rows([["","","","","Example, Player","Unknown",""]])
+    def test_independent_pair_check_rejects_wrong_status(self):
+        from scripts.nba_injury_coordinates import verify_ordered_records
+        groups=[{"entries":[{"name":"Example, Player","status":"OUT"}]}]
+        verify_ordered_records(groups,"Example, Player Out Reason")
+        with self.assertRaisesRegex(ValueError,"cross-check failed"):
+            verify_ordered_records(groups,"Example, Player Probable Reason")
