@@ -75,6 +75,25 @@ def extract_tables(tables):
             raise ValueError("Coordinate opponent group missing")
     return groups
 
+def page_tables(found, page_number):
+    # Preserve every data table in reading order. Ignore only exact document
+    # title/footer regions, never arbitrary tables of unexpected width.
+    accepted = []
+    for table in sorted(found,key=lambda item:(item.bbox[1],item.bbox[0])):
+        rows = table.extract()
+        cells = [clean(v) for row in rows for v in row if clean(v)]
+        if not cells:
+            continue
+        joined = " ".join(cells)
+        if re.fullmatch(r"Injury Report:\s*\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2}\s+[AP]M",joined) or re.fullmatch(r"Page \d+ of \d+",joined):
+            continue
+        if any(len(r)!=7 for r in rows):
+            raise ValueError(f"Coordinate page {page_number}: unsupported table geometry; widths {sorted(set(map(len,rows)))}; rows {len(rows)}")
+        accepted.append(rows)
+    if not accepted:
+        raise ValueError(f"Coordinate page {page_number}: no data tables")
+    return accepted
+
 def extract_pdf(raw, filename, layout):
     import pdfplumber
     if not raw.startswith(b"%PDF-") or len(raw)>LIMIT:
@@ -86,12 +105,7 @@ def extract_pdf(raw, filename, layout):
             raise ValueError("Coordinate page count mismatch")
         for i,page in enumerate(pdf.pages,1):
             found = page.find_tables(table_settings={"vertical_strategy":"lines","horizontal_strategy":"lines","snap_tolerance":3,"join_tolerance":3})
-            if len(found)!=1:
-                raise ValueError(f"Coordinate page {i}: expected one table, found {len(found)}")
-            rows = found[0].extract()
-            if not rows or any(len(r)!=7 for r in rows):
-                raise ValueError(f"Coordinate page {i}: unsupported cell geometry")
-            tables.append(rows)
+            tables.extend(page_tables(found,i))
     groups = extract_tables(tables)
     # Independent conservative count gate; ambiguous count means no acceptance.
     if sum(len(g["entries"]) for g in groups)!=audit["status_word_markers"]:
