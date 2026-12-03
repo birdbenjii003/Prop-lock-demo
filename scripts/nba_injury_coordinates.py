@@ -182,7 +182,21 @@ def extract_pdf(raw, filename, layout):
         if len(pdf.pages)!=audit["pages"]:
             raise ValueError("Coordinate page count mismatch")
         found_by_page = [page.find_tables(table_settings={"vertical_strategy":"lines","horizontal_strategy":"lines","snap_tolerance":3,"join_tolerance":3}) for page in pdf.pages]
-        geometry = continuation_geometry([p.dedupe_chars().extract_words() for p in pdf.pages], [(p.width,p.height) for p in pdf.pages])
+        words_by_page = [p.dedupe_chars().extract_words() for p in pdf.pages]
+        try:
+            geometry = continuation_geometry(words_by_page, [(p.width,p.height) for p in pdf.pages])
+        except ValueError:
+            # Show only report heading vocabulary and geometry. Never print
+            # unidentified text, player names or injury reasons.
+            tokens = {token.casefold() for label in HEADER for token in label.split()}
+            words = words_by_page[0]
+            print("HEADER_DIAGNOSTIC page=1 size=", (pdf.pages[0].width,pdf.pages[0].height), flush=True)
+            for w in sorted(words,key=lambda w:(w["top"],w["x0"])):
+                value = w["text"]
+                if value.casefold() in tokens or all(t.casefold() in tokens for t in value.split()):
+                    print("HEADER_WORD", repr(value), "box", tuple(round(w[k],2) for k in ("x0","top","x1","bottom")), flush=True)
+            print("HEADER_UPPER_BANDS", sorted({round(w["top"],1) for w in words if w["top"]<=180}), flush=True)
+            raise
         # Independent gate: reported before the existing record extraction.
         print("HEADER_GEOMETRY_PASS", [(g["page"],g["source"]) for g in geometry],
               "anchors", [[round(x,2) for x in pair] for pair in geometry[0]["anchors"]], flush=True)
