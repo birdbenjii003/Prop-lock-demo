@@ -143,12 +143,14 @@ def header_geometry(words):
                 n=len(label.split())
                 anchors.append((run[k]["x0"],run[k+n-1]["x1"]))
                 k+=n
-            candidate=tuple(anchors)
+            # Deduplicate repeated scans of the same physical words, not
+            # separate header bands that share horizontal coordinates.
+            candidate=(tuple(anchors), tuple((w["top"],w["bottom"]) for w in run))
             if candidate not in candidates:
                 candidates.append(candidate)
     if len(candidates)>1:
         raise ValueError("Header calibration: ambiguous word headers")
-    return candidates[0] if candidates else None
+    return candidates[0][0] if candidates else None
 
 def continuation_geometry(words_by_page, page_sizes):
     """Independent heading anchor gate; does not validate data rows."""
