@@ -65,28 +65,42 @@ class MultipleTableTests(unittest.TestCase):
             page_tables([FakeTable(36.8,[["Injury Report: 12/01/26 04:30 AM","Out"]]),FakeTable(100,[A,B])],1)
 
 class HeaderGeometryTests(unittest.TestCase):
-    def header_table(self, shift=0):
-        from types import SimpleNamespace
+    def header_words(self, shift=0):
         from scripts.nba_injury_coordinates import HEADER
-        table=FakeTable(90,[list(HEADER)])
-        table.rows=[SimpleNamespace(cells=[(shift+i*100,90,shift+(i+1)*100,100) for i in range(7)])]
-        # FakeTable.extract normally returns rows; retain textual cells separately.
-        table.extract=lambda: [list(HEADER)]
-        return table
+        words=[]
+        for i,label in enumerate(HEADER):
+            x=10+i*100+shift
+            for token in label.split():
+                width=len(token)*5
+                words.append(dict(text=token,x0=x,x1=x+width,top=90,bottom=100))
+                x+=width+5
+        return words
     def test_headerless_page_inherits_exact_geometry(self):
         from scripts.nba_injury_coordinates import continuation_geometry
-        result=continuation_geometry([[self.header_table()],[]],[(842,595)]*2)
+        result=continuation_geometry([self.header_words(),[]],[(842,595)]*2)
         self.assertEqual(result[1]["source"],"INHERITED")
-        self.assertEqual(result[0]["edges"],result[1]["edges"])
+        self.assertEqual(result[0]["anchors"],result[1]["anchors"])
+        self.assertEqual(len(result[0]["anchors"]),7)
     def test_missing_first_header_fails(self):
         from scripts.nba_injury_coordinates import continuation_geometry
         with self.assertRaisesRegex(ValueError,"first page header missing"):
-            continuation_geometry([[],[self.header_table()]],[(842,595)]*2)
+            continuation_geometry([[],self.header_words()],[(842,595)]*2)
     def test_shifted_header_fails(self):
         from scripts.nba_injury_coordinates import continuation_geometry
         with self.assertRaisesRegex(ValueError,"header shifted"):
-            continuation_geometry([[self.header_table()],[self.header_table(4)]],[(842,595)]*2)
+            continuation_geometry([self.header_words(),self.header_words(4)],[(842,595)]*2)
     def test_changed_page_size_fails(self):
         from scripts.nba_injury_coordinates import continuation_geometry
         with self.assertRaisesRegex(ValueError,"size changed"):
-            continuation_geometry([[self.header_table()],[]],[(842,595),(595,842)])
+            continuation_geometry([self.header_words(),[]],[(842,595),(595,842)])
+    def test_reversed_word_order_fails(self):
+        from scripts.nba_injury_coordinates import header_geometry
+        words=self.header_words()
+        words[0]["text"]="Wrong"
+        self.assertIsNone(header_geometry(words))
+    def test_multiple_header_bands_fail(self):
+        from scripts.nba_injury_coordinates import header_geometry
+        words=self.header_words()
+        other=[dict(w,top=120,bottom=130) for w in words]
+        with self.assertRaisesRegex(ValueError,"ambiguous"):
+            header_geometry(words+other)
