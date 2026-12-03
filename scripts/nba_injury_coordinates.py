@@ -258,6 +258,84 @@ def validate_body_geometry(chars_by_page, layout):
         results.append(dict(page=i,bands=len(bands),characters=sum(actual.values())))
     return results
 
+def borderless_rows(bands, anchors, page_number):
+    """Recover left-aligned fields from calibrated header starts.
+    No team is inferred from a player's name or from roster membership."""
+    from bisect import bisect_right
+    # The documented report uses left-aligned headings and body fields.
+    # Four points of padding accommodate glyph bearings, not whole words.
+    starts=[a-4 for a,b in anchors]
+    if len(starts)!=7 or any(b<=a for a,b in zip(starts,starts[1:])):
+        raise ValueError("Record geometry: invalid column anchors")
+    def render(chars):
+        value=""
+        last=None
+        for c in chars:
+            if last is not None and c["x0"]-last["x1"]>1.5:
+                value+=" "
+            value+=c["text"]
+            last=c
+        return clean(value)
+    rows=[]
+    for index,band in enumerate(bands,1):
+        fields=[[] for _ in range(7)]
+        for c in sorted(band,key=lambda c:c["x0"]):
+            column=bisect_right(starts,c["x0"])-1
+            if column<0 or (column<6 and c["x1"]>starts[column+1]+1):
+                raise ValueError(f"Record geometry page {page_number} band {index}: glyph crosses column boundary")
+            fields[column].append(c)
+        row=[render(cell) for cell in fields]
+        d,t,m,team,player,status,reason=row
+        compact=lambda s:"".join(s.split())
+        if d:
+            row[0]=compact(d)
+        if t:
+            clock=compact(t)
+            if re.fullmatch(r"\d{1,2}:\d{2}\(ET\)",clock):
+                row[1]=clock.replace("(ET)"," (ET)")
+        if m:
+            row[2]=compact(m)
+        if team:
+            # Exact whitespace-insensitive match only; no fuzzy aliases.
+            matches=[name for name in CODES if compact(name)==compact(team)]
+            if len(matches)!=1:
+                raise ValueError(f"Record geometry page {page_number} band {index}: unknown team; glyphs={len(compact(team))}")
+            row[3]=matches[0]
+        if status:
+            matches=[s for s in STATUSES if compact(s)==compact(status)]
+            if len(matches)!=1:
+                raise ValueError(f"Record geometry page {page_number} band {index}: unknown status; glyphs={len(compact(status))}")
+            row[5]=matches[0]
+        if compact(reason) in {"NONE","NOTYETSUBMITTED"}:
+            row[6]="NONE" if compact(reason)=="NONE" else "NOT YET SUBMITTED"
+        elif reason:
+            # Reasons are intentionally not part of candidate availability.
+            # All body characters were independently checked before this step.
+            row[6]=""
+        if any(row):
+            rows.append(row)
+    if not rows:
+        raise ValueError(f"Record geometry page {page_number}: no candidate rows")
+    return rows
+
+def verify_ordered_records(groups, layout):
+    """Cross-check ordered name/status pairs against independent Poppler lines.
+    Counts alone cannot establish that the correct player owns a status."""
+    compact=lambda s:"".join(s.split())
+    lines=[compact(line) for line in layout.splitlines()]
+    observed=[]
+    for group in groups:
+        for entry in group["entries"]:
+            status=next(s for s in STATUSES if s.upper()==entry["status"])
+            observed.append(compact(entry["name"])+status)
+    cursor=0
+    for index,marker in enumerate(observed,1):
+        while cursor<len(lines) and marker not in lines[cursor]:
+            cursor+=1
+        if cursor==len(lines):
+            raise ValueError(f"Record geometry: ordered player/status cross-check failed at record {index}")
+        cursor+=1
+
 def extract_pdf(raw, filename, layout):
     import pdfplumber
     if not raw.startswith(b"%PDF-") or len(raw)>LIMIT:
@@ -267,7 +345,6 @@ def extract_pdf(raw, filename, layout):
     with pdfplumber.open(BytesIO(raw)) as pdf:
         if len(pdf.pages)!=audit["pages"]:
             raise ValueError("Coordinate page count mismatch")
-        found_by_page = [page.find_tables(table_settings={"vertical_strategy":"lines","horizontal_strategy":"lines","snap_tolerance":3,"join_tolerance":3}) for page in pdf.pages]
         words_by_page = [p.dedupe_chars().extract_words() for p in pdf.pages]
         try:
             geometry = continuation_geometry([p.dedupe_chars().chars for p in pdf.pages], [(p.width,p.height) for p in pdf.pages], recognizer=header_char_geometry)
@@ -293,10 +370,12 @@ def extract_pdf(raw, filename, layout):
               "anchors", [[round(x,2) for x in pair] for pair in geometry[0]["anchors"]], flush=True)
         coverage = validate_body_geometry([p.dedupe_chars().chars for p in pdf.pages], layout)
         print("BODY_GEOMETRY_PASS", coverage, flush=True)
-        # Keep the existing record parser and its failure gate until correction 3.
-        for i,found in enumerate(found_by_page,1):
-            tables.extend(page_tables(found,i))
+        for i,page in enumerate(pdf.pages,1):
+            bands = body_character_bands(page.dedupe_chars().chars,i,len(pdf.pages))
+            tables.append(borderless_rows(bands,geometry[i-1]["anchors"],i))
+        print("RECORD_GEOMETRY_PASS", [len(rows) for rows in tables], flush=True)
     groups = extract_tables(tables)
+    verify_ordered_records(groups,layout)
     # Independent conservative count gate; ambiguous count means no acceptance.
     if sum(len(g["entries"]) for g in groups)!=audit["status_word_markers"]:
         raise ValueError("Coordinate status count mismatch")
@@ -304,4 +383,5 @@ def extract_pdf(raw, filename, layout):
         raise ValueError("Coordinate submission count mismatch")
     if len(groups)!=2*audit["matchup_markers"]:
         raise ValueError("Coordinate matchup count mismatch")
-    return dict(status="CANDIDATE_EXTRACTION",audit=audit,groups=groups,method="PDF_CELL_GEOMETRY")
+    print("CROSS_PAGE_CONTEXT_PASS", len(groups), "groups", flush=True)
+    return dict(status="CANDIDATE_EXTRACTION",audit=audit,groups=groups,method="PDF_CHARACTER_GEOMETRY")
