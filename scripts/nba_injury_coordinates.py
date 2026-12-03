@@ -119,47 +119,55 @@ def page_tables(found, page_number):
 
 HEADER = ("Game Date","Game Time","Matchup","Team","Player Name","Current Status","Reason")
 
-def header_geometry(found):
-    """Return physical column edges from an exact seven-cell header, if present."""
-    matches = []
-    for table in found:
-        for index, row in enumerate(table.extract()):
-            if tuple(map(clean,row)) != HEADER:
+def header_geometry(words):
+    """Locate exact header phrases in a common horizontal band.
+    Return text anchors, not inferred cell boundaries."""
+    tokens = tuple(token for label in HEADER for token in label.split())
+    candidates = []
+    # The banner ends near 75 PDF points; inspect the upper body only.
+    upper = [w for w in words if 70 <= w["top"] <= 150]
+    for seed in upper:
+        if seed["text"] != tokens[0]:
+            continue
+        line = sorted((w for w in upper if abs(w["top"]-seed["top"])<=3),
+                      key=lambda w:w["x0"])
+        for index in range(len(line)-len(tokens)+1):
+            run = line[index:index+len(tokens)]
+            if tuple(w["text"] for w in run)!=tokens:
                 continue
-            cells = table.rows[index].cells
-            if len(cells)!=7 or any(c is None for c in cells):
-                raise ValueError("Header calibration: incomplete header cells")
-            if any(c[2]<=c[0] for c in cells):
-                raise ValueError("Header calibration: invalid cell widths")
-            if any(abs(a[2]-b[0])>1 for a,b in zip(cells,cells[1:])):
-                raise ValueError("Header calibration: nonadjacent columns")
-            edges = (cells[0][0], *(c[2] for c in cells))
-            if any(b<=a for a,b in zip(edges,edges[1:])):
-                raise ValueError("Header calibration: unordered edges")
-            matches.append(edges)
-    if len(matches)>1:
-        raise ValueError("Header calibration: ambiguous headers")
-    return matches[0] if matches else None
+            if any(a["x1"]>b["x0"]+0.5 for a,b in zip(run,run[1:])):
+                continue
+            anchors = []
+            k=0
+            for label in HEADER:
+                n=len(label.split())
+                anchors.append((run[k]["x0"],run[k+n-1]["x1"]))
+                k+=n
+            candidate=tuple(anchors)
+            if candidate not in candidates:
+                candidates.append(candidate)
+    if len(candidates)>1:
+        raise ValueError("Header calibration: ambiguous word headers")
+    return candidates[0] if candidates else None
 
-def continuation_geometry(found_by_page, page_sizes):
-    """Validate reusable column geometry independently of record extraction."""
-    if not found_by_page or len(found_by_page)!=len(page_sizes):
+def continuation_geometry(words_by_page, page_sizes):
+    """Independent heading anchor gate; does not validate data rows."""
+    if not words_by_page or len(words_by_page)!=len(page_sizes):
         raise ValueError("Header calibration: missing pages")
-    baseline = header_geometry(found_by_page[0])
+    baseline = header_geometry(words_by_page[0])
     if baseline is None:
-        raise ValueError("Header calibration: first page header missing")
+        raise ValueError("Header calibration: first page header missing from word coordinates")
     width,height = page_sizes[0]
-    if baseline[0]<0 or baseline[-1]>width+1:
-        raise ValueError("Header calibration: edges outside page")
-    results = []
-    for index,(found,size) in enumerate(zip(found_by_page,page_sizes),1):
+    if any(a<0 or b<=a or b>width for a,b in baseline):
+        raise ValueError("Header calibration: anchors outside page")
+    results=[]
+    for index,(words,size) in enumerate(zip(words_by_page,page_sizes),1):
         if any(abs(a-b)>1 for a,b in zip(size,(width,height))):
             raise ValueError(f"Header calibration: page {index} size changed")
-        observed = header_geometry(found)
-        if observed is not None and any(abs(a-b)>1 for a,b in zip(observed,baseline)):
+        observed=header_geometry(words)
+        if observed is not None and any(abs(a-b)>1 for old,new in zip(baseline,observed) for a,b in zip(old,new)):
             raise ValueError(f"Header calibration: page {index} header shifted")
-        results.append(dict(page=index,source="OBSERVED" if observed else "INHERITED",
-                            edges=baseline))
+        results.append(dict(page=index,source="OBSERVED" if observed else "INHERITED",anchors=baseline))
     return results
 
 def extract_pdf(raw, filename, layout):
@@ -172,10 +180,10 @@ def extract_pdf(raw, filename, layout):
         if len(pdf.pages)!=audit["pages"]:
             raise ValueError("Coordinate page count mismatch")
         found_by_page = [page.find_tables(table_settings={"vertical_strategy":"lines","horizontal_strategy":"lines","snap_tolerance":3,"join_tolerance":3}) for page in pdf.pages]
-        geometry = continuation_geometry(found_by_page, [(p.width,p.height) for p in pdf.pages])
+        geometry = continuation_geometry([p.dedupe_chars().extract_words() for p in pdf.pages], [(p.width,p.height) for p in pdf.pages])
         # Independent gate: reported before the existing record extraction.
         print("HEADER_GEOMETRY_PASS", [(g["page"],g["source"]) for g in geometry],
-              "edges", [round(x,2) for x in geometry[0]["edges"]], flush=True)
+              "anchors", [[round(x,2) for x in pair] for pair in geometry[0]["anchors"]], flush=True)
         for i,found in enumerate(found_by_page,1):
             tables.extend(page_tables(found,i))
     groups = extract_tables(tables)
