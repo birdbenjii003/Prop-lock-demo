@@ -85,6 +85,13 @@ def page_tables(found, page_number):
         if not cells:
             continue
         joined = " ".join(cells)
+        # The full-width title banner may be detected as two overlapping
+        # cells containing the same report title. Accept only identical,
+        # complete titles, at the top of the page.
+        if (len(rows)==1 and len(rows[0])==2 and len(cells)==2
+                and cells[0]==cells[1] and table.bbox[1]<80 and table.bbox[3]<=85
+                and re.fullmatch(r"Injury Report:\s*\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2}\s+[AP]M",cells[0])):
+            continue
         if re.fullmatch(r"Injury Report:\s*\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2}\s+[AP]M",joined) or re.fullmatch(r"Page \d+ of \d+",joined):
             continue
         if any(len(r)!=7 for r in rows):
