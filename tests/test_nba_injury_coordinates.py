@@ -1,5 +1,5 @@
 import unittest
-from scripts.nba_injury_coordinates import extract_tables
+from scripts.nba_injury_coordinates import extract_tables, page_tables
 A=["12/01/2026","07:00 (ET)","MEM@PHI","Memphis\nGrizzlies","Example, Player","Out","Reason"]
 B=[None,None,None,"Philadelphia 76ers","NOT YET SUBMITTED",None,None]
 class CoordinateTests(unittest.TestCase):
@@ -20,3 +20,22 @@ class CoordinateTests(unittest.TestCase):
     def test_duplicate_player(self):
         with self.assertRaises(ValueError):
             extract_tables([[A,[None,None,None,None,"Example, Player","Out","Reason"],B]])
+
+
+class FakeTable:
+    def __init__(self,y,rows):
+        self.bbox=(0,y,100,y+5)
+        self.rows=rows
+    def extract(self):
+        return self.rows
+
+class MultipleTableTests(unittest.TestCase):
+    def test_multiple_regions_in_reading_order(self):
+        tables=page_tables([FakeTable(20,[B]),FakeTable(10,[A])],1)
+        self.assertEqual([g["team"] for g in extract_tables(tables)],["MEM","PHI"])
+    def test_exact_document_title_is_not_data(self):
+        tables=page_tables([FakeTable(0,[["Injury Report: 12/01/26 04:30 AM"]]),FakeTable(10,[A,B])],1)
+        self.assertEqual(len(extract_tables(tables)),2)
+    def test_unknown_region_fails_closed(self):
+        with self.assertRaisesRegex(ValueError,"unsupported table geometry"):
+            page_tables([FakeTable(0,[["Unknown region"]]),FakeTable(10,[A,B])],1)
