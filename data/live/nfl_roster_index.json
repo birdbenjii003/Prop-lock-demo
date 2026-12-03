@@ -4,17 +4,17 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-03T15:57:01Z",
+  "generatedAt": "2026-12-03T20:14:44Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 18,
-    "teamsStale": 14,
+    "teamsCurrent": 24,
+    "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 3
+    "unresolvedCrossTeamIds": 0
   },
   "teams": [
     {
@@ -97,7 +97,7 @@
     },
     {
       "team": "IND",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-02T04:44:50Z"
     },
@@ -109,7 +109,7 @@
     },
     {
       "team": "KC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-02T04:44:50Z"
     },
@@ -163,120 +163,53 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
-      "count": 83,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 77,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
-      "count": 79,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 86,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-01T09:00:58Z"
+      "fetchedAt": "2026-12-03T20:14:22Z"
     }
   ],
-  "identityConflicts": [
-    {
-      "espnId": "3051738",
-      "listedTeams": [
-        "DAL",
-        "PIT"
-      ],
-      "entries": [
-        {
-          "team": "DAL",
-          "name": "Marquez Valdes-Scantling",
-          "freshness": "CURRENT",
-          "fetchedAt": "2026-12-03T09:13:51Z"
-        },
-        {
-          "team": "PIT",
-          "name": "Marquez Valdes-Scantling",
-          "freshness": "STALE",
-          "fetchedAt": "2026-12-01T09:00:58Z"
-        }
-      ],
-      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
-    },
-    {
-      "espnId": "4046165",
-      "listedTeams": [
-        "DET",
-        "NYJ"
-      ],
-      "entries": [
-        {
-          "team": "DET",
-          "name": "Jimmy Morrissey",
-          "freshness": "CURRENT",
-          "fetchedAt": "2026-12-03T09:13:51Z"
-        },
-        {
-          "team": "NYJ",
-          "name": "Jimmy Morrissey",
-          "freshness": "STALE",
-          "fetchedAt": "2026-12-01T09:00:58Z"
-        }
-      ],
-      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
-    },
-    {
-      "espnId": "4261606",
-      "listedTeams": [
-        "ATL",
-        "WSH"
-      ],
-      "entries": [
-        {
-          "team": "ATL",
-          "name": "Darren Hall",
-          "freshness": "CURRENT",
-          "fetchedAt": "2026-12-02T22:51:18Z"
-        },
-        {
-          "team": "WSH",
-          "name": "Darren Hall",
-          "freshness": "STALE",
-          "fetchedAt": "2026-12-01T09:00:58Z"
-        }
-      ],
-      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
-    }
-  ],
+  "identityConflicts": [],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
