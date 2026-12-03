@@ -88,7 +88,22 @@ def page_tables(found, page_number):
         if re.fullmatch(r"Injury Report:\s*\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2}\s+[AP]M",joined) or re.fullmatch(r"Page \d+ of \d+",joined):
             continue
         if any(len(r)!=7 for r in rows):
-            raise ValueError(f"Coordinate page {page_number}: unsupported table geometry; widths {sorted(set(map(len,rows)))}; rows {len(rows)}")
+            # Expose bounded structural metadata for every detected region.
+            # Unknown content remains rejected; never infer a player or team.
+            signatures = []
+            for cell in cells:
+                if re.fullmatch(r"(?:Injury Report:?|Page|of|Game Date|Game Time|Matchup|Team|Player Name|Current Status|Reason|\d{2}/\d{2}/\d{2}|\d{1,2}:\d{2}\s+[AP]M|\d+)",cell):
+                    signatures.append(cell)
+                elif cell in {"NONE","NOT YET SUBMITTED"} or cell in STATUSES:
+                    signatures.append("REPORT_DATA_MARKER:"+cell)
+                else:
+                    signatures.append("OTHER(length="+str(len(cell))+",words="+str(len(cell.split()))+")")
+            raise ValueError(
+                f"Coordinate page {page_number}: unsupported table geometry\n"
+                f"Widths: {sorted(set(map(len,rows)))}; rows: {len(rows)}\n"
+                f"Bounds: {tuple(round(v,1) for v in table.bbox)}\n"
+                f"Cell signatures: {signatures[:14]}"
+            )
         accepted.append(rows)
     if not accepted:
         raise ValueError(f"Coordinate page {page_number}: no data tables")
