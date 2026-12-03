@@ -201,6 +201,63 @@ def continuation_geometry(words_by_page, page_sizes, recognizer=header_geometry)
         results.append(dict(page=index,source="OBSERVED" if observed else "INHERITED",anchors=baseline))
     return results
 
+def body_character_bands(chars, page_number, page_count):
+    """Recover physical text bands without requiring any table borders.
+    Keep all body characters; do not assign teams, players or columns here."""
+    ordered = sorted((c for c in chars if c["text"].strip()),key=lambda c:(c["top"],c["x0"]))
+    bands=[]
+    for c in ordered:
+        if not bands or c["top"]-bands[-1][0]["top"]>3:
+            bands.append([])
+        bands[-1].append(c)
+    body=[]
+    title_count=footer_count=header_count=0
+    for band in bands:
+        line=sorted(band,key=lambda c:c["x0"])
+        compact="".join(c["text"] for c in line)
+        top=min(c["top"] for c in line)
+        if top<85 and re.fullmatch(r"InjuryReport:\d{2}/\d{2}/\d{2}\d{1,2}:\d{2}[AP]M",compact):
+            title_count+=1
+            continue
+        if re.fullmatch(r"Page"+str(page_number)+r"of"+str(page_count),compact):
+            footer_count+=1
+            continue
+        if 70<=top<=150 and compact=="".join(HEADER).replace(" ",""):
+            header_count+=1
+            continue
+        body.append(line)
+    if title_count!=1 or footer_count!=1 or header_count>1 or (page_number==1 and header_count!=1):
+        raise ValueError(f"Body geometry page {page_number}: metadata bands title={title_count}, footer={footer_count}, header={header_count}")
+    if not body:
+        raise ValueError(f"Body geometry page {page_number}: no text bands")
+    return body
+
+def validate_body_geometry(chars_by_page, layout):
+    """Independent borderless text recovery gate with Poppler text coverage.
+    Compare character multisets rather than relying on word segmentation.
+    This is coverage evidence only, not row or identity validation."""
+    from collections import Counter
+    pages=[p for p in layout.split("\f") if p.strip()]
+    if len(pages)!=len(chars_by_page):
+        raise ValueError("Body geometry: page count mismatch")
+    results=[]
+    for i,(chars,text) in enumerate(zip(chars_by_page,pages),1):
+        bands=body_character_bands(chars,i,len(pages))
+        lines=[]
+        for line in text.splitlines():
+            compact="".join(line.split())
+            if not compact:
+                continue
+            if re.fullmatch(r"InjuryReport:\d{2}/\d{2}/\d{2}\d{1,2}:\d{2}[AP]M",compact) or compact==f"Page{i}of{len(pages)}" or compact=="".join(HEADER).replace(" ",""):
+                continue
+            lines.append(compact)
+        actual=Counter(ch for band in bands for c in band for ch in c["text"] if not ch.isspace())
+        expected=Counter("".join(lines))
+        if actual!=expected:
+            raise ValueError(f"Body geometry page {i}: text coverage mismatch; missing={sum((expected-actual).values())}; extra={sum((actual-expected).values())}; bands={len(bands)}")
+        results.append(dict(page=i,bands=len(bands),characters=sum(actual.values())))
+    return results
+
 def extract_pdf(raw, filename, layout):
     import pdfplumber
     if not raw.startswith(b"%PDF-") or len(raw)>LIMIT:
@@ -234,6 +291,9 @@ def extract_pdf(raw, filename, layout):
         # Independent gate: reported before the existing record extraction.
         print("HEADER_GEOMETRY_PASS", [(g["page"],g["source"]) for g in geometry],
               "anchors", [[round(x,2) for x in pair] for pair in geometry[0]["anchors"]], flush=True)
+        coverage = validate_body_geometry([p.dedupe_chars().chars for p in pdf.pages], layout)
+        print("BODY_GEOMETRY_PASS", coverage, flush=True)
+        # Keep the existing record parser and its failure gate until correction 3.
         for i,found in enumerate(found_by_page,1):
             tables.extend(page_tables(found,i))
     groups = extract_tables(tables)
