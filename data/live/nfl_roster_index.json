@@ -4,7 +4,7 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-04T02:05:20Z",
+  "generatedAt": "2026-12-04T16:07:36Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
@@ -25,13 +25,13 @@
     },
     {
       "team": "ATL",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-02T22:51:18Z"
     },
     {
       "team": "BAL",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-02T22:51:18Z"
     },
@@ -97,9 +97,9 @@
     },
     {
       "team": "IND",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 78,
-      "fetchedAt": "2026-12-02T04:44:50Z"
+      "fetchedAt": "2026-12-04T16:07:33Z"
     },
     {
       "team": "JAX",
@@ -109,9 +109,9 @@
     },
     {
       "team": "KC",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-02T04:44:50Z"
+      "fetchedAt": "2026-12-04T16:07:33Z"
     },
     {
       "team": "LAC",
