@@ -1,0 +1,25 @@
+name: NBA real injury acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nba_injury_live_candidate.py'
+      - 'scripts/nba-injury-real-acceptance.cjs'
+      - '.github/workflows/nba-injury-real-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m pip install --disable-pip-version-check pdfplumber==0.11.7
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: python3 -m scripts.nba_injury_live_candidate "$RUNNER_TEMP/nba-candidate.json"
+      - run: node scripts/nba-injury-real-acceptance.cjs "$RUNNER_TEMP/nba-candidate.json"
+      - run: node --test tests/nba-injury-candidate-bridge.test.cjs tests/nba-injury-schedule.test.cjs tests/nba-injury-crosswalk.test.cjs tests/nba-injury-context.test.cjs
