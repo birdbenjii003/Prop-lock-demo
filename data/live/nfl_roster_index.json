@@ -4,24 +4,24 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-03T20:14:44Z",
+  "generatedAt": "2026-12-04T02:05:20Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 24,
-    "teamsStale": 8,
+    "teamsCurrent": 30,
+    "teamsStale": 2,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 0
+    "unresolvedCrossTeamIds": 1
   },
   "teams": [
     {
       "team": "ARI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 88,
-      "fetchedAt": "2026-12-01T17:32:29Z"
+      "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "ATL",
@@ -37,33 +37,33 @@
     },
     {
       "team": "BUF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-01T17:32:29Z"
+      "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CAR",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-01T17:32:29Z"
+      "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CHI",
-      "state": "STALE",
-      "count": 84,
-      "fetchedAt": "2026-12-01T17:32:29Z"
+      "state": "CURRENT",
+      "count": 85,
+      "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CIN",
-      "state": "STALE",
-      "count": 74,
-      "fetchedAt": "2026-12-01T17:32:29Z"
+      "state": "CURRENT",
+      "count": 72,
+      "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CLE",
-      "state": "STALE",
-      "count": 78,
-      "fetchedAt": "2026-12-01T17:32:29Z"
+      "state": "CURRENT",
+      "count": 79,
+      "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "DAL",
@@ -210,6 +210,29 @@
       "fetchedAt": "2026-12-03T20:14:22Z"
     }
   ],
-  "identityConflicts": [],
+  "identityConflicts": [
+    {
+      "espnId": "4571810",
+      "listedTeams": [
+        "CHI",
+        "MIN"
+      ],
+      "entries": [
+        {
+          "team": "CHI",
+          "name": "C.J. Hanson",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-04T02:05:03Z"
+        },
+        {
+          "team": "MIN",
+          "name": "C.J. Hanson",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-03T15:56:37Z"
+        }
+      ],
+      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
+    }
+  ],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
