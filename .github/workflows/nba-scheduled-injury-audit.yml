@@ -1,0 +1,48 @@
+name: NBA scheduled injury audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nba-injury-scheduled-audit.cjs'
+      - 'tests/nba-injury-scheduled-audit.test.cjs'
+      - '.github/workflows/nba-scheduled-injury-audit.yml'
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nba-injury-audit-${{ github.event_name == 'pull_request' && github.ref || 'scheduled' }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-injury-scheduled-audit.test.cjs tests/nba-injury-refresh.test.cjs tests/nba-injury-candidate-bridge.test.cjs
+      - name: Restore latest successful diagnostic snapshot
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/prior"
+          id=$(gh run list --workflow nba-scheduled-injury-audit.yml --branch main --status success --limit 10 --json databaseId,event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].databaseId // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" --name nba-injury-audit --dir "$RUNNER_TEMP/prior"
+          fi
+      - run: python3 -m pip install --disable-pip-version-check pdfplumber==0.11.7
+      - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: python3 -m scripts.nba_injury_live_candidate "$RUNNER_TEMP/nba-candidate.json"
+      - run: node scripts/nba-injury-scheduled-audit.cjs "$RUNNER_TEMP/nba-candidate.json" "$RUNNER_TEMP/prior/audit.json" "$RUNNER_TEMP/audit.json"
+      - uses: actions/upload-artifact@v4
+        if: success() && github.event_name != 'pull_request'
+        with:
+          name: nba-injury-audit
+          path: ${{ runner.temp }}/audit.json
+          retention-days: 3
+          if-no-files-found: error

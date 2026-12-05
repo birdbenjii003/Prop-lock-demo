@@ -12,3 +12,13 @@ test('candidate flows through schedule and exact name matching without publicati
 test('audit mismatch and stale filename fail closed',()=>{for(const audit of [{...candidate.audit,status_word_markers:2},{...candidate.audit,filename:'Injury-Report_2026-12-01_04_30AM.pdf'}])assert.equal(run({...candidate,audit}).snapshot,null);});
 test('unsubmitted group never becomes healthy',()=>{assert.equal(run({...candidate,audit:{...candidate.audit,status_word_markers:0,unsubmitted_markers:2},groups:candidate.groups.map(g=>({...g,reportSubmitted:false,entries:[]}))}).snapshot,null);});
 test('wrong schedule, missing identity and future report fail closed',()=>{assert.equal(run(candidate,{...schedule,team:'NYK'}).snapshot,null);assert.equal(run(candidate,schedule,context,{...roster,players:[]}).snapshot,null);assert.equal(run(candidate,schedule,context,roster,'2026-12-01T11:40:00Z').snapshot,null);});
+
+test('incomplete matchup withheld for both sides, unrelated complete matchup retained',()=>{
+ const partial={...candidate,audit:{...candidate.audit,unsubmitted_markers:0},groups:[group]};
+ assert.equal(run(partial).reason,'INCOMPLETE_MATCHUP');
+ assert.equal(run(partial,schedule,{...context,team:'NYK'}).snapshot,null);
+ const other={...group,away:'ATL',home:'DET',team:'DET',entries:[{name:'Other, Player',status:'OUT'}]};
+ const mixed={...candidate,audit:{...candidate.audit,matchup_markers:2,status_word_markers:2},groups:[...candidate.groups,other]};
+ assert.equal(run(mixed).status,'CANDIDATE_MATCHED');
+ assert.equal(run({...mixed,groups:[...mixed.groups,other]}).snapshot,null);
+});
