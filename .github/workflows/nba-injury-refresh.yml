@@ -1,0 +1,22 @@
+name: NBA injury refresh validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nba-injury-refresh.js'
+      - 'tests/nba-injury-refresh.test.cjs'
+      - '.github/workflows/nba-injury-refresh.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-injury-refresh.test.cjs tests/nba-injury-candidate-bridge.test.cjs tests/nba-injury-schedule.test.cjs tests/nba-injury-crosswalk.test.cjs tests/nba-injury-context.test.cjs tests/nba-scenarios.test.cjs
+      - run: node tests/deep-dive.test.cjs
