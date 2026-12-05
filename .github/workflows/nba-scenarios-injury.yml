@@ -1,0 +1,23 @@
+name: NBA scenarios injury evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nba-scenarios*.js'
+      - 'scripts/nba-injury-*.js'
+      - 'tests/nba-scenarios*.test.cjs'
+      - '.github/workflows/nba-scenarios-injury.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-scenarios-injury.test.cjs tests/nba-scenarios.test.cjs tests/nba-injury-context.test.cjs tests/nba-injury-crosswalk.test.cjs tests/nba-injury-candidate-bridge.test.cjs
+      - run: node tests/deep-dive.test.cjs
