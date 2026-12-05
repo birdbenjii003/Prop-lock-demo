@@ -1,0 +1,13 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaInjuryRefresh:refresh}=require('../scripts/nba-injury-refresh');
+const now=Date.parse('2026-12-04T22:00:00Z');
+const row={playerId:'123',name:'Example Player',status:'QUESTIONABLE'};
+const make=(at,digest,entries=[row])=>({status:'CANDIDATE_MATCHED',publicationEnabled:false,provenance:{sha256:digest.repeat(64)},snapshot:{provider:'NBA_OFFICIAL',reportSubmitted:true,gameId:'1',team:'BOS',opponent:'NYK',gameStart:'2026-12-05T00:00:00Z',reportedAt:at,fetchedAt:at,entries}});
+const old=make('2026-12-04T21:15:00Z','a'),next=make('2026-12-04T21:45:00Z','b',[{...row,status:'OUT'}]);
+const run=(a,b)=>refresh(a,b,{now});
+test('initial and repeated reports',()=>{assert.equal(run(null,old).status,'BASELINE');assert.equal(run(old,old).status,'UNCHANGED');});
+test('status changes preserve identity',()=>{assert.deepEqual(run(old,next).changes,[{playerId:'123',previous:'QUESTIONABLE',current:'OUT',type:'STATUS_CHANGED'}]);});
+test('removed listing never means healthy',()=>{assert.equal(run(old,make(next.snapshot.reportedAt,'b',[])).changes[0].current,null);});
+test('stale, failed, regressing and conflicting reports withheld',()=>{for(const [a,b] of [[old,null],[next,old],[old,make(old.snapshot.reportedAt,'b')],[null,make('2026-12-04T20:00:00Z','c')]])assert.equal(run(a,b).snapshot,null);});
+test('wrong game and duplicate identity withheld',()=>{assert.equal(run(old,{...next,snapshot:{...next.snapshot,gameId:'2'}}).snapshot,null);assert.equal(run(old,make(next.snapshot.reportedAt,'b',[row,row])).snapshot,null);});
