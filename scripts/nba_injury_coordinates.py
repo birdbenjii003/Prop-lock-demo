@@ -9,7 +9,7 @@ from scripts.probe_nba_official_injury import LIMIT, inspect_layout
 def clean(value):
     return " ".join((value or "").split())
 
-def extract_tables(tables):
+def extract_tables(tables, *, allow_incomplete=False):
     groups = []
     keys = set()
     date = clock = matchup = current = None
@@ -78,7 +78,8 @@ def extract_tables(tables):
             raise ValueError("Coordinate team lacks report evidence")
         if (*key[:4],other) not in keys:
             print("OPPONENT_GROUP_DIAGNOSTIC", {"observed": key, "missing": (*key[:4],other), "location": locations.get(key), "group_keys": sorted(keys), "structure": structure[:150]}, flush=True)
-            raise ValueError("Coordinate opponent group missing")
+            if not allow_incomplete:
+                raise ValueError("Coordinate opponent group missing")
     return groups
 
 def page_tables(found, page_number):
@@ -380,14 +381,25 @@ def extract_pdf(raw, filename, layout):
             bands = body_character_bands(page.dedupe_chars().chars,i,len(pdf.pages))
             tables.append(borderless_rows(bands,geometry[i-1]["anchors"],i))
         print("RECORD_GEOMETRY_PASS", [len(rows) for rows in tables], flush=True)
-    groups = extract_tables(tables)
+    groups = extract_tables(tables, allow_incomplete=True)
     verify_ordered_records(groups,layout)
     # Independent conservative count gate; ambiguous count means no acceptance.
     if sum(len(g["entries"]) for g in groups)!=audit["status_word_markers"]:
         raise ValueError("Coordinate status count mismatch")
     if sum(not g["reportSubmitted"] for g in groups)!=audit["unsubmitted_markers"]:
         raise ValueError("Coordinate submission count mismatch")
-    if len(groups)!=2*audit["matchup_markers"]:
+    pairs = {}
+    for g in groups:
+        key = (g["gameDate"],g["clockET"],g["away"],g["home"])
+        pairs.setdefault(key,set()).add(g["team"])
+    if len(pairs)!=audit["matchup_markers"]:
         raise ValueError("Coordinate matchup count mismatch")
+    # Retain every observed group for independent count checks. Never synthesize
+    # a missing team or imply availability. Downstream rejects both sides.
+    incomplete = [dict(gameDate=k[0],clockET=k[1],away=k[2],home=k[3],
+                       missingTeams=sorted(set(k[2:])-teams))
+                  for k,teams in sorted(pairs.items()) if teams!=set(k[2:])]
+    if incomplete:
+        print("MATCHUPS_QUARANTINED", incomplete, flush=True)
     print("CROSS_PAGE_CONTEXT_PASS", len(groups), "groups", flush=True)
-    return dict(status="CANDIDATE_EXTRACTION",audit=audit,groups=groups,method="PDF_CHARACTER_GEOMETRY")
+    return dict(status="CANDIDATE_EXTRACTION",audit=audit,groups=groups,incompleteMatchups=incomplete,method="PDF_CHARACTER_GEOMETRY")
