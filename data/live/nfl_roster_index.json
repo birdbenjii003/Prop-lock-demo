@@ -4,17 +4,17 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-05T18:55:37Z",
+  "generatedAt": "2026-12-05T21:20:54Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 10,
-    "teamsStale": 22,
+    "teamsCurrent": 18,
+    "teamsStale": 14,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 1
+    "unresolvedCrossTeamIds": 0
   },
   "teams": [
     {
@@ -115,51 +115,51 @@
     },
     {
       "team": "LAC",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "LAR",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 86,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "LV",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 76,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "MIA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 77,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "MIN",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "NE",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "NO",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 77,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "NYG",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 85,
-      "fetchedAt": "2026-12-03T15:56:37Z"
+      "fetchedAt": "2026-12-05T21:20:31Z"
     },
     {
       "team": "NYJ",
@@ -210,29 +210,6 @@
       "fetchedAt": "2026-12-03T20:14:22Z"
     }
   ],
-  "identityConflicts": [
-    {
-      "espnId": "4571810",
-      "listedTeams": [
-        "CHI",
-        "MIN"
-      ],
-      "entries": [
-        {
-          "team": "CHI",
-          "name": "C.J. Hanson",
-          "freshness": "STALE",
-          "fetchedAt": "2026-12-04T02:05:03Z"
-        },
-        {
-          "team": "MIN",
-          "name": "C.J. Hanson",
-          "freshness": "STALE",
-          "fetchedAt": "2026-12-03T15:56:37Z"
-        }
-      ],
-      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
-    }
-  ],
+  "identityConflicts": [],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
