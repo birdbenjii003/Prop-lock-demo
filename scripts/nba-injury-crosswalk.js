@@ -29,7 +29,15 @@ function nbaInjuryCrosswalk(context,roster,report,{now=Date.now()}={}){
  const entries=[],seen=new Set();
  for(const row of g.entries){
   const candidates=names.get(reportName(row?.name))||[];
-  if(candidates.length!==1||!['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].includes(row?.status))return fail('UNMATCHED_OR_AMBIGUOUS_ROW');
+  if(candidates.length!==1||!['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].includes(row?.status)){
+   return {...fail('UNMATCHED_OR_AMBIGUOUS_ROW'),diagnostic:{
+    team:context.team,gameId:context.game.id,sourceUrl:report.sourceUrl,
+    reportName:typeof row?.name==='string'?row.name.slice(0,120):null,
+    exactMatches:candidates.length,rosterSize:roster.players.length,
+    rosterNames:roster.players.map(p=>p.name.slice(0,120)),
+    statusRecognized:['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].includes(row?.status)
+   }};
+  }
   const p=candidates[0];
   if(seen.has(p.id))return fail('DUPLICATE_PLAYER_ROW');
   seen.add(p.id);entries.push({playerId:p.id,name:p.name,status:row.status});

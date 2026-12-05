@@ -19,7 +19,7 @@ async function collect(input,previous,{fetchProvider=nbaProviderFetch,clock=Date
    const context=nbaGameContext({sport:'NBA',source:'historical',playerKey:'nba:'+p.id,name:p.name,team},roster,schedule,{now});
    if(context.status!=='MATCHED_SOURCE_CONTEXT'){results.push({team,reason:context.reason});continue;}
    const current=nbaInjuryCandidateBridge(candidate,schedule,context,roster,{now,fetchedAt});
-   if(current.status!=='CANDIDATE_MATCHED'){results.push({team,reason:current.reason});continue;}
+   if(current.status!=='CANDIDATE_MATCHED'){results.push({team,reason:current.reason});if(current.diagnostic)console.log('NBA_IDENTITY_DIAGNOSTIC',JSON.stringify(current.diagnostic));continue;}
    const prior=previous?.snapshots?.find(x=>x.snapshot?.team===team&&x.snapshot?.gameId===current.snapshot.gameId)??null;
    const result=nbaInjuryRefresh(prior,current,{now});
    if(!result.snapshot){results.push({team,reason:result.reason});continue;}
