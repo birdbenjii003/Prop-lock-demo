@@ -3,10 +3,10 @@
 function nbaInjuryCrosswalk(context,roster,report,{now=Date.now()}={}){
  const fail=reason=>({status:'UNAVAILABLE',reason,snapshot:null});
  const canon=s=>typeof s==='string'?s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';
- const reportName=s=>{
-  if(typeof s!=='string')return '';
+ const reportNames=s=>{
+  if(typeof s!=='string')return [];
   const parts=s.split(',');
-  return parts.length===2&&parts.every(p=>p.trim())?canon(parts[1]+' '+parts[0]):parts.length===1?canon(s):'';
+  return parts.length===2&&parts.every(p=>p.trim())?[...new Set([canon(parts[1]+' '+parts[0]),canon(parts[0]+' '+parts[1])])]:parts.length===1&&canon(s)?[canon(s)]:[];
  };
  const fresh=s=>typeof s==='string'&&/Z$/.test(s)&&Number.isFinite(Date.parse(s))&&Date.parse(s)<=now&&now-Date.parse(s)<=3600000;
  if(!Number.isFinite(now)||context?.status!=='MATCHED_SOURCE_CONTEXT'||!fresh(context.rosterFetchedAt)||!fresh(context.scheduleFetchedAt)||!/^\d+$/.test(context.game?.id||'')||!(Date.parse(context.game?.start)>now)||!['HOME','AWAY'].includes(context.game?.venue))return fail('CONTEXT_UNVERIFIED');
@@ -28,7 +28,7 @@ function nbaInjuryCrosswalk(context,roster,report,{now=Date.now()}={}){
  if(g.reportSubmitted!==true||!Array.isArray(g.entries))return fail('TEAM_REPORT_NOT_SUBMITTED');
  const entries=[],seen=new Set();
  for(const row of g.entries){
-  const candidates=names.get(reportName(row?.name))||[];
+  const candidates=[...new Map(reportNames(row?.name).flatMap(n=>names.get(n)||[]).map(p=>[p.id,p])).values()];
   if(candidates.length!==1||!['OUT','DOUBTFUL','QUESTIONABLE','PROBABLE','AVAILABLE'].includes(row?.status)){
    return {...fail('UNMATCHED_OR_AMBIGUOUS_ROW'),diagnostic:{
     team:context.team,gameId:context.game.id,sourceUrl:report.sourceUrl,
