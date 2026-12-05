@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-05T01:56:21Z",
+  "generatedAt": "2026-12-05T09:15:36Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 24,
-    "teamsStale": 8,
+    "teamsCurrent": 10,
+    "teamsStale": 22,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 1
@@ -25,15 +25,15 @@
     },
     {
       "team": "ATL",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 79,
-      "fetchedAt": "2026-12-02T22:51:18Z"
+      "fetchedAt": "2026-12-05T09:15:33Z"
     },
     {
       "team": "BAL",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 79,
-      "fetchedAt": "2026-12-02T22:51:18Z"
+      "fetchedAt": "2026-12-05T09:15:33Z"
     },
     {
       "team": "BUF",
@@ -115,97 +115,97 @@
     },
     {
       "team": "LAC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "LAR",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 86,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "LV",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 76,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "MIA",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 77,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "MIN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "NE",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "NO",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 77,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "NYG",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 85,
       "fetchedAt": "2026-12-03T15:56:37Z"
     },
     {
       "team": "NYJ",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "PHI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 77,
       "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "PIT",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "SEA",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "SF",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 86,
       "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "TB",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 73,
       "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "TEN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-12-03T20:14:22Z"
     },
     {
       "team": "WSH",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-03T20:14:22Z"
     }
@@ -227,7 +227,7 @@
         {
           "team": "MIN",
           "name": "C.J. Hanson",
-          "freshness": "CURRENT",
+          "freshness": "STALE",
           "fetchedAt": "2026-12-03T15:56:37Z"
         }
       ],
