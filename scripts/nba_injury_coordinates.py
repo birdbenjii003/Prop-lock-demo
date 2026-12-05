@@ -14,8 +14,10 @@ def extract_tables(tables):
     keys = set()
     date = clock = matchup = current = None
     explicit = set()
-    for table in tables:
-        for raw in table:
+    locations = {}
+    structure = []
+    for table_index, table in enumerate(tables, 1):
+        for row_index, raw in enumerate(table, 1):
             if len(raw) != 7:
                 raise ValueError("Unexpected coordinate table width")
             d,t,m,team,player,status,reason = map(clean,raw)
@@ -23,6 +25,8 @@ def extract_tables(tables):
                 continue
             if not any((d,t,m,team,player,status,reason)):
                 continue
+            if any((d,t,m,team)):
+                structure.append((table_index,row_index,d,t,m,CODES.get(team) if team else None))
             if d:
                 date = dt.datetime.strptime(d,"%m/%d/%Y").date().isoformat()
                 clock = matchup = current = None
@@ -44,6 +48,7 @@ def extract_tables(tables):
                 if key in keys:
                     raise ValueError("Duplicate coordinate team")
                 keys.add(key)
+                locations[key] = (table_index,row_index)
                 current = dict(gameDate=date,clockET=clock,away=matchup[0],home=matchup[1],team=code,reportSubmitted=True,entries=[])
                 groups.append(current)
             if not any((player,status,reason)):
@@ -72,6 +77,7 @@ def extract_tables(tables):
         if key not in explicit and not g["entries"]:
             raise ValueError("Coordinate team lacks report evidence")
         if (*key[:4],other) not in keys:
+            print("OPPONENT_GROUP_DIAGNOSTIC", {"observed": key, "missing": (*key[:4],other), "location": locations.get(key), "group_keys": sorted(keys), "structure": structure[:150]}, flush=True)
             raise ValueError("Coordinate opponent group missing")
     return groups
 
