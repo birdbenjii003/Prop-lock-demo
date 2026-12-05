@@ -4,7 +4,7 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-05T09:15:36Z",
+  "generatedAt": "2026-12-05T16:28:11Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
@@ -19,7 +19,7 @@
   "teams": [
     {
       "team": "ARI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 88,
       "fetchedAt": "2026-12-04T02:05:03Z"
     },
@@ -37,63 +37,63 @@
     },
     {
       "team": "BUF",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 73,
       "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CAR",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CHI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 85,
       "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CIN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 72,
       "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "CLE",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-04T02:05:03Z"
     },
     {
       "team": "DAL",
-      "state": "STALE",
-      "count": 76,
-      "fetchedAt": "2026-12-03T09:13:51Z"
+      "state": "CURRENT",
+      "count": 77,
+      "fetchedAt": "2026-12-05T16:27:55Z"
     },
     {
       "team": "DEN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-03T09:13:51Z"
+      "fetchedAt": "2026-12-05T16:27:55Z"
     },
     {
       "team": "DET",
-      "state": "STALE",
-      "count": 88,
-      "fetchedAt": "2026-12-03T09:13:51Z"
+      "state": "CURRENT",
+      "count": 87,
+      "fetchedAt": "2026-12-05T16:27:55Z"
     },
     {
       "team": "GB",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-03T09:13:51Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-12-05T16:27:55Z"
     },
     {
       "team": "HOU",
-      "state": "STALE",
-      "count": 85,
-      "fetchedAt": "2026-12-03T09:13:51Z"
+      "state": "CURRENT",
+      "count": 86,
+      "fetchedAt": "2026-12-05T16:27:55Z"
     },
     {
       "team": "IND",
@@ -103,9 +103,9 @@
     },
     {
       "team": "JAX",
-      "state": "STALE",
-      "count": 83,
-      "fetchedAt": "2026-12-03T09:13:51Z"
+      "state": "CURRENT",
+      "count": 84,
+      "fetchedAt": "2026-12-05T16:27:55Z"
     },
     {
       "team": "KC",
@@ -221,7 +221,7 @@
         {
           "team": "CHI",
           "name": "C.J. Hanson",
-          "freshness": "CURRENT",
+          "freshness": "STALE",
           "fetchedAt": "2026-12-04T02:05:03Z"
         },
         {
