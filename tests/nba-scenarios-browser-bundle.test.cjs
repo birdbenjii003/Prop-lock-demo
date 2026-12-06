@@ -1,0 +1,7 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const names=['nba-scenarios','nba-game-context','nba-scenarios-injury','nba-injury-context','nba-injury-candidate-bridge','nba-injury-schedule','nba-injury-crosswalk','nba-scenarios-conditions','nba-scenarios-rotation','nba-scenarios-calibration','nba-scenarios-combined'];
+const source=n=>fs.readFileSync(path.join(__dirname,'../scripts',n+'.js'),'utf8');
+const bundle=source('nba-scenarios-browser-bundle');
+test('browser bundle embeds the exact canonical modules',()=>{for(const n of names)assert.ok(bundle.includes(JSON.stringify('./'+n)+':function(module,exports,require){\n'+source(n)+'\n}'),n);});
+test('browser and Node combined results agree without live sources',()=>{const sandbox={window:{}};vm.runInNewContext(bundle,sandbox);const profile={sport:'NBA',source:'historical',playerKey:'nba:123',name:'Example Player',team:'BOS',stat:'Points',records:Array.from({length:10},(_,i)=>({gameId:String(i+1),date:'2026-11-'+String(i+1).padStart(2,'0'),team:'BOS',minutes:30,value:20}))};const opts={now:Date.parse('2026-12-01T12:00:00Z')};const a=sandbox.window.nbaScenariosCombined(profile,20,opts),b=require('../scripts/nba-scenarios-combined').nbaScenariosCombined(profile,20,opts);assert.deepEqual(JSON.parse(JSON.stringify(a)),b);assert.equal(a.projection_enabled,false);assert.ok(a.missing.includes('PLAYER_TEAM_INJURIES'));});

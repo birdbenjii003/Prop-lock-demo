@@ -9,7 +9,10 @@ function nbaRenderScenarios(profile,line){
  add('p','Research line: '+line);
  const raw=input.value;
  if(input.validity.badInput||raw!==''&&(!Number.isFinite(Number(raw))||Number(raw)<0||Number(raw)>48)){add('p','Enter custom regulation minutes between 0 and 48, or leave blank.');return;}
- const r=nbaScenarios(profile,line,{customMinutes:raw===''?null:Number(raw)});
+ const combined=window.nbaScenariosCombined(profile,line,{...(nbaScenarioSources||{}),customMinutes:raw===''?null:Number(raw)});
+ const r=combined.baseline||{status:'UNAVAILABLE',scenarios:[]};
+ add('p','Combined research: '+combined.status.replaceAll('_',' '));
+ add('p','No live forecast or automatic condition-adjusted projection.');
  add('p',r.status.replaceAll('_',' '));
  if(r.scenarios.length){
   add('p','Recent observed minutes: '+fmt(r.observedRecentMinutes)+' · Historical production per minute: '+fmt(r.rate));
@@ -30,6 +33,20 @@ function nbaRenderScenarios(profile,line){
    const g=r.appearanceGaps[key],row=add('tr','',table);for(const v of [label,String(g.games),fmt(g.average),fmt(g.minutes)])add('td',v,row);
   }
  }
+ add('h3','Combined evidence');
+ const c=combined.calibration;
+ if(c?.status==='HISTORICAL_INTERVAL_AUDIT'){
+  add('p','Historical baseline interval: '+fmt(c.range.low)+'–'+fmt(c.range.high)+'; observed holdout coverage '+fmt(c.observedCoverage*100)+'% ('+c.holdoutCovered+'/'+c.holdoutGames+'). Target '+fmt(c.targetCoverage*100)+'%; not a future coverage guarantee.');
+ }else add('p','Historical interval: '+(c?.reason||'Unavailable'));
+ for(const [key,label] of [['teamRest','Team rest'],['opponentRest','Opponent rest']]){
+  const evidence=combined.conditions?.[key];
+  add('p',label+': '+(evidence?.status==='SCHEDULE_OBSERVED'?evidence.daysBetweenGames+' observed days between games; '+(evidence.backToBack?'back-to-back; ':'')+'schedule completeness unverified':evidence?.reason||'Unavailable'));
+ }
+ add('p','Player injury: '+(combined.injury?.selectedStatus||combined.injury?.reason||'Not listed or unavailable'));
+ add('p','Opponent injury: '+(combined.opponentInjury?.status||'Unavailable'));
+ add('p','Evidence conflicts: '+(combined.flags?.length?combined.flags.join('; '):'None detected in supplied evidence'));
+ add('p','Missing evidence: '+(combined.missing?.join('; ')||'Unavailable'));
+ add('p','Official injury reports, historical box-score pace and participation are not connected to this browser yet.');
  add('h3','Context and limitations');
  for(const l of r.limitations||['Scenario evidence unavailable.'])add('p',l);
 }
