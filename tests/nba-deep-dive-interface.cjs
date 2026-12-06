@@ -12,11 +12,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- let providerCalls=0;
+ let providerCalls=0;const providerUrls=[];
  await page.route('https://site.api.espn.com/**',async route=>{
-  providerCalls++;
+  providerCalls++;providerUrls.push(route.request().url());
   const roster={team:{abbreviation:'ATL'},athletes:[{id:'123',displayName:'Fixture Player'}]};
-  const schedule={team:{abbreviation:'ATL'},events:[{id:'1234',date:new Date(Date.now()+86400000).toISOString(),competitions:[{competitors:[{homeAway:'home',team:{abbreviation:'ATL'}},{homeAway:'away',team:{abbreviation:'BOS'}}],status:{type:{name:'STATUS_SCHEDULED'}}}]}]};
+  const schedule={team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'},events:[{id:'999',date:new Date(Date.now()-86400000).toISOString(),competitions:[{competitors:[{homeAway:'home',team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'}},{homeAway:'away',team:{abbreviation:'NYK'}}],status:{type:{name:'STATUS_FINAL'}}}]},{id:'1234',date:new Date(Date.now()+86400000).toISOString(),competitions:[{competitors:[{homeAway:'home',team:{abbreviation:'ATL'}},{homeAway:'away',team:{abbreviation:'BOS'}}],status:{type:{name:'STATUS_SCHEDULED'}}}]}]};
   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(route.request().url().endsWith('/roster')?roster:schedule)});
  });
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
@@ -50,10 +50,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(providerCalls,0);
  await page.locator('#nbaContextEnabled').check();
  await page.waitForFunction(()=>document.getElementById('nbaContextStatus').textContent.includes('ATL vs BOS'));
- assert.equal(providerCalls,2);
+ await page.waitForFunction(()=>document.getElementById('nbaScenariosResult').textContent.includes('Opponent rest: 1 observed days')); 
+ assert.equal(providerCalls,3);
+ assert.deepEqual(providerUrls.map(u=>u.split('/').slice(-2).join('/')),['atl/roster','atl/schedule','bos/schedule']);
  await page.locator('#nbaLine').fill('11');
  await page.locator('#nbaLine').fill('10');
- assert.equal(providerCalls,2);
+ assert.equal(providerCalls,3);
  assert.match(await scenario.innerText(),/Scenarios · Fixture Player · Points/);
  assert.match(await scenario.innerText(),/Default conditional range: 6.60–10.80/);
  await page.locator('#nbaCustomMinutes').fill('40');
@@ -65,12 +67,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(await page.locator('#nbaCustomMinutes').inputValue(),'');
  assert.match(await scenario.innerText(),/Scenarios · Second Player · Points/);
  await page.waitForFunction(()=>document.getElementById('nbaContextStatus').textContent.includes('CURRENT_IDENTITY_UNVERIFIED'));
- assert.equal(providerCalls,2);
+ assert.equal(providerCalls,3);
  await page.locator('#nbaPlayer').selectOption('nba:123');
  await page.waitForFunction(()=>document.getElementById('nbaContextStatus').textContent.includes('ATL vs BOS'));
- assert.equal(providerCalls,2);
+ assert.equal(providerCalls,3);
  await page.locator('#nbaContextEnabled').uncheck();
  assert.match(await context.innerText(),/disabled/);
+ assert.match(await scenario.innerText(),/Combined research: HISTORICAL ONLY/);
+ assert.doesNotMatch(await scenario.innerText(),/Opponent rest: 1 observed days/);
+ assert.equal(providerCalls,3);
  await page.locator('#nbaLine').fill('12');
  assert.match(await scenario.innerText(),/Research line: 12/);
  await page.locator('#nbaLine').fill('10');
