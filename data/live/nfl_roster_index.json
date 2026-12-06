@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-06T01:04:03Z",
+  "generatedAt": "2026-12-06T08:59:06Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 26,
-    "teamsStale": 6,
+    "teamsCurrent": 30,
+    "teamsStale": 2,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -19,9 +19,9 @@
   "teams": [
     {
       "team": "ARI",
-      "state": "STALE",
-      "count": 88,
-      "fetchedAt": "2026-12-04T02:05:03Z"
+      "state": "CURRENT",
+      "count": 87,
+      "fetchedAt": "2026-12-06T08:58:50Z"
     },
     {
       "team": "ATL",
@@ -37,33 +37,33 @@
     },
     {
       "team": "BUF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-04T02:05:03Z"
+      "fetchedAt": "2026-12-06T08:58:50Z"
     },
     {
       "team": "CAR",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-04T02:05:03Z"
+      "fetchedAt": "2026-12-06T08:58:50Z"
     },
     {
       "team": "CHI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 85,
-      "fetchedAt": "2026-12-04T02:05:03Z"
+      "fetchedAt": "2026-12-06T08:58:50Z"
     },
     {
       "team": "CIN",
-      "state": "STALE",
-      "count": 72,
-      "fetchedAt": "2026-12-04T02:05:03Z"
+      "state": "CURRENT",
+      "count": 73,
+      "fetchedAt": "2026-12-06T08:58:50Z"
     },
     {
       "team": "CLE",
-      "state": "STALE",
-      "count": 79,
-      "fetchedAt": "2026-12-04T02:05:03Z"
+      "state": "CURRENT",
+      "count": 78,
+      "fetchedAt": "2026-12-06T08:58:50Z"
     },
     {
       "team": "DAL",
@@ -97,7 +97,7 @@
     },
     {
       "team": "IND",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-04T16:07:33Z"
     },
@@ -109,7 +109,7 @@
     },
     {
       "team": "KC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-04T16:07:33Z"
     },
