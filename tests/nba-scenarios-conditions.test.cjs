@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaScenariosConditions:run}=require('../scripts/nba-scenarios-conditions');
+const now=Date.parse('2026-12-05T16:00:00Z'),at='2026-12-05T15:50:00Z';
+const target={id:'100',start:'2026-12-06T00:30:00Z',home:'BOS',away:'NYK',status:'SCHEDULED'};
+const context={status:'MATCHED_SOURCE_CONTEXT',team:'BOS',scheduleFetchedAt:at,game:{id:target.id,start:target.start,opponent:'NYK',venue:'HOME'}};
+const finals=Array.from({length:5},(_,i)=>({id:String(i+1),start:'2026-12-0'+(i+1)+'T00:30:00Z',home:'BOS',away:'ATL',status:'FINAL'}));
+const schedule={provider:'ESPN',team:'BOS',fetchedAt:at,games:[...finals,target]};
+const opponentSchedule={provider:'ESPN',team:'NYK',fetchedAt:at,games:[{id:'20',start:'2026-12-03T23:00:00Z',home:'NYK',away:'ATL',status:'FINAL'},target]};
+const stats={fga:90,fta:20,orb:10,tov:12};
+const teamPace={provider:'ESPN',team:'BOS',fetchedAt:at,games:finals.map(g=>({gameId:g.id,start:g.start,home:g.home,away:g.away,periods:4,homeStats:stats,awayStats:stats}))};
+const opts={schedule,opponentSchedule,teamPace,now};
+test('Eastern calendar back to back and rest comparison remain descriptive',()=>{const x=run(context,opts);assert.equal(x.teamRest.backToBack,true);assert.equal(x.opponentRest.daysBetweenGames,1);assert.equal(x.restAdvantageDays,-1);assert.equal(x.teamRest.coverageVerified,false);assert.equal(x.projection_enabled,false);});
+test('pace uses recent matched final games and overtime normalization',()=>{const x=run(context,opts);assert.equal(x.teamPace.games,5);assert.ok(Math.abs(x.teamPace.averagePossessionsPer48-100.8)<1e-8);const overtime={...teamPace,games:teamPace.games.map(g=>({...g,periods:5}))};assert.ok(Math.abs(run(context,{...opts,teamPace:overtime}).teamPace.averagePossessionsPer48-100.8*48/53)<1e-8);});
+test('missing or wrong historical records and stale opponent schedule withheld',()=>{const x=run(context,{...opts,teamPace:{...teamPace,games:teamPace.games.slice(1)},opponentSchedule:{...opponentSchedule,fetchedAt:'2026-12-05T12:00:00Z'}});assert.equal(x.teamPace.status,'UNAVAILABLE');assert.equal(x.opponentRest.status,'UNAVAILABLE');assert.equal(x.restAdvantageDays,null);});
+test('unresolved intervening game and mismatched target withheld',()=>{const x=run(context,{...opts,schedule:{...schedule,games:[...schedule.games,{id:'99',start:'2026-12-05T12:00:00Z',home:'BOS',away:'ATL',status:'IN_PROGRESS'}]},opponentSchedule:{...opponentSchedule,games:[{...target,id:'101'}]}});assert.equal(x.teamRest.status,'UNAVAILABLE');assert.equal(x.opponentRest.status,'UNAVAILABLE');});
