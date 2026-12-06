@@ -7,11 +7,14 @@ function nbaScenariosCalibration(profile,line,{asOf,team}={}){
  const seen=new Set(),dates=new Set(),rows=[];
  for(const r of profile.records){
   if(!r||!date(r.date))return fail('INVALID_DATE');
-  if(r.date>=asOf||r.team!==team)continue;
+  if(r.date>=asOf)continue;
   if(typeof r.gameId!=='string'||!/^\d+$/.test(r.gameId)||seen.has(r.gameId)||dates.has(r.date)||!Number.isInteger(r.value)||r.value<0||!Number.isFinite(r.minutes)||r.minutes<=0||r.minutes>100)return fail('INVALID_HISTORY');
   seen.add(r.gameId);dates.add(r.date);rows.push(r);
  }
  rows.sort((a,b)=>a.date.localeCompare(b.date));
+ // Do not blend separated stints after trades or a return to a former team.
+ const lastOther=rows.reduce((last,r,i)=>r.team!==team?i:last,-1);
+ rows.splice(0,lastOther+1);
  // Use only preceding appearances to predict each target. No actual target minutes.
  const predict=prior=>{
   const last=prior.slice(-10),sum=k=>last.reduce((a,r)=>a+r[k],0);
