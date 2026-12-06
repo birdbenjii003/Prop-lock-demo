@@ -19,5 +19,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/nba-scenarios-calibration.test.cjs tests/nba-scenarios-rotation.test.cjs tests/nba-scenarios-conditions.test.cjs tests/nba-scenarios-injury.test.cjs tests/nba-scenarios.test.cjs tests/nba-injury-context.test.cjs tests/nba-injury-crosswalk.test.cjs tests/nba-injury-candidate-bridge.test.cjs
+      - run: node --test tests/nba-scenarios-combined.test.cjs tests/nba-scenarios-calibration.test.cjs tests/nba-scenarios-rotation.test.cjs tests/nba-scenarios-conditions.test.cjs tests/nba-scenarios-injury.test.cjs tests/nba-scenarios.test.cjs tests/nba-injury-context.test.cjs tests/nba-injury-crosswalk.test.cjs tests/nba-injury-candidate-bridge.test.cjs
       - run: node tests/deep-dive.test.cjs
