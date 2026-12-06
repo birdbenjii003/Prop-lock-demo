@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaScenariosRotation:run}=require('../scripts/nba-scenarios-rotation');
+const records=Array.from({length:10},(_,i)=>({gameId:String(i+1),date:'2026-11-'+String(i+1).padStart(2,'0'),team:'BOS',minutes:i<5?30:36,value:i<5?20:26}));
+const profile={sport:'NBA',source:'historical',playerKey:'nba:123',stat:'Points',records};
+const dataset={provider:'ESPN',team:'BOS',games:records.map((r,i)=>({gameId:r.gameId,date:r.date,team:r.team,status:'FINAL',players:[{id:'123',participation:'PLAYED',minutes:r.minutes,fga:i<5?14:18,fta:4,tov:2},{id:'456',participation:i<5?'PLAYED':'DNP',minutes:i<5?28:0}]}))};
+const opts={asOf:'2026-12-01',team:'BOS',line:23.5};
+test('explicit teammate participation splits minutes, attempts and prop performance',()=>{const x=run(profile,'456',dataset,opts);assert.equal(x.status,'DESCRIPTIVE_ROTATION_SPLITS');assert.equal(x.withTeammate.games,5);assert.equal(x.withoutTeammate.games,5);assert.equal(x.delta.averageMinutes,6);assert.equal(x.delta.averageFGA,4);assert.equal(x.withoutTeammate.aboveLineRate,1);assert.equal(x.projection_enabled,false);assert.equal(x.automaticAdjustment,null);});
+test('missing teammate is not assumed absent',()=>{const games=dataset.games.map((g,i)=>i===9?{...g,players:g.players.slice(0,1)}:g);const x=run(profile,'456',{...dataset,games},opts);assert.equal(x.withoutTeammate.games,4);assert.equal(x.excludedGames,1);assert.equal(x.delta,null);});
+test('cutoff and team changes prevent inappropriate comparisons',()=>{const x=run(profile,'456',dataset,{...opts,asOf:'2026-11-10'});assert.equal(x.withoutTeammate.games,4);assert.equal(x.delta,null);const p={...profile,records:records.map((r,i)=>i===9?{...r,team:'ATL'}:r)};assert.equal(run(p,'456',dataset,opts).withoutTeammate.games,4);});
+test('duplicate evidence and conflicting minutes fail closed',()=>{assert.equal(run(profile,'456',{...dataset,games:[...dataset.games,dataset.games[0]]},opts).status,'UNAVAILABLE');const g=dataset.games[0];const games=[{...g,players:[{...g.players[0],minutes:31},g.players[1]]},...dataset.games.slice(1)];assert.equal(run(profile,'456',{...dataset,games},opts).reason,'PLAYER_GAME_CONFLICT');});
