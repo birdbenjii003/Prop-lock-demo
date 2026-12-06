@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {nbaScenariosCalibration:run}=require('../scripts/nba-scenarios-calibration');
+const records=Array.from({length:60},(_,i)=>({gameId:String(i+1),date:new Date(Date.UTC(2026,8,1+i)).toISOString().slice(0,10),team:'BOS',minutes:30,value:20}));
+const profile={sport:'NBA',source:'historical',playerKey:'nba:123',stat:'points',records};
+const opts={asOf:'2026-12-01',team:'BOS'};
+test('constant history produces exact historical interval, not live confidence',()=>{const x=run(profile,23.5,opts);assert.equal(x.status,'HISTORICAL_INTERVAL_AUDIT');assert.deepEqual(x.range,{low:20,high:20});assert.equal(x.calibrationGames,30);assert.equal(x.holdoutGames,20);assert.equal(x.observedCoverage,1);assert.equal(x.relation,'ENTIRELY_BELOW');assert.equal(x.projection_enabled,false);assert.equal(x.overProbability,null);});
+test('holdout target cannot affect its own estimate or frozen width',()=>{const changed={...profile,records:records.map((r,i)=>i===40?{...r,value:80,minutes:48}:r)};const x=run(changed,23.5,opts);assert.equal(x.holdout[0].estimate,20);assert.equal(x.holdout[0].high,20);assert.equal(x.holdout[0].covered,false);assert.ok(x.observedCoverage<1);});
+test('future games excluded; interrupted team stint withheld',()=>{const x=run({...profile,records:[...records,{...records[0],gameId:'999',date:'2026-12-02',value:99}]},23.5,opts);assert.equal(x.games,60);assert.equal(x.estimate,20);assert.equal(run({...profile,records:records.map((r,i)=>i===25?{...r,team:'NYK'}:r)},23.5,opts).reason,'INSUFFICIENT_HISTORY');});
+test('short history and duplicate records withhold intervals',()=>{assert.equal(run({...profile,records:records.slice(0,49)},23.5,opts).reason,'INSUFFICIENT_HISTORY');assert.equal(run({...profile,records:[...records,records[0]]},23.5,opts).range,null);});
