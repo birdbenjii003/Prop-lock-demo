@@ -1,6 +1,8 @@
 'use strict';
 const nbaContextEl=id=>document.getElementById(id);
 const nbaContextCache=new Map(),nbaContextPending=new Map();
+let nbaScenarioSources=null;
+function nbaScenarioSetSources(value){nbaScenarioSources=value;document.dispatchEvent(new Event('nba-scenario-context'));}
 let nbaContextToken=0,nbaContextTimer=null,nbaContextExpiry=null,nbaContextProfile=null,nbaContextKey='';
 async function nbaContextRequest(team,kind){
  const key=team+':'+kind,now=Date.now(),old=nbaContextCache.get(key);
@@ -23,6 +25,7 @@ function nbaContextSelect(profile,{force=false}={}){
  if(changed)nbaContextEl('nbaContextTeam').value='';
  const token=++nbaContextToken;
  clearTimeout(nbaContextTimer);clearTimeout(nbaContextExpiry);
+ nbaScenarioSetSources(null);
  nbaContextEl('nbaContextPanel').hidden=!profile;
  if(!profile){nbaContextShow('No player selected.');return;}
  if(!nbaContextEl('nbaContextEnabled').checked){nbaContextShow('Optional provider requests disabled. Historical research remains available.');return;}
@@ -41,8 +44,10 @@ function nbaContextSelect(profile,{force=false}={}){
    const r=nbaGameContext(profile,roster,schedule);
    if(r.status!=='MATCHED_SOURCE_CONTEXT'){nbaContextShow('Upcoming game unavailable: '+r.reason+'.');return;}
    nbaContextShow('ESPN source match: '+profile.name+' · '+r.team+' vs '+r.game.opponent+' · '+r.game.venue+' · '+r.game.start+' UTC. Roster retrieved '+r.rosterFetchedAt+'; schedule retrieved '+r.scheduleFetchedAt+'. Player availability not confirmed.');
+   nbaScenarioSetSources({roster,schedule});
    const expiry=Math.min(Date.parse(r.rosterFetchedAt)+900000,Date.parse(r.scheduleFetchedAt)+900000,Date.parse(r.game.start));
-   nbaContextExpiry=setTimeout(()=>{if(token===nbaContextToken)nbaContextShow('Context expired. Refresh game context to check again.');},Math.max(0,expiry-Date.now()));
+   nbaContextExpiry=setTimeout(()=>{if(token===nbaContextToken){nbaScenarioSetSources(null);nbaContextShow('Context expired. Refresh game context to check again.');}},Math.max(0,expiry-Date.now()));
+   try{const opponentSchedule=await nbaContextRequest(r.game.opponent,'schedule');if(token===nbaContextToken&&nbaScenarioSources?.schedule===schedule&&Date.now()<expiry)nbaScenarioSetSources({roster,schedule,opponentSchedule});}catch(e){/* Partial context is retained; opponent evidence stays unavailable. */}
   }catch(e){if(token===nbaContextToken)nbaContextShow('Provider unavailable. Historical research is unchanged. Refresh later.');}
  },350);
 }
