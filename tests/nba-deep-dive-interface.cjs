@@ -13,10 +13,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  let providerCalls=0;const providerUrls=[];
+ // Both team feeds must describe precisely the same scheduled event.
+ const fixtureNow=Date.now();
+ const fixturePrevious=new Date(fixtureNow-86400000).toISOString();
+ const fixtureUpcoming=new Date(fixtureNow+86400000).toISOString();
  await page.route('https://site.api.espn.com/**',async route=>{
   providerCalls++;providerUrls.push(route.request().url());
   const roster={team:{abbreviation:'ATL'},athletes:[{id:'123',displayName:'Fixture Player'}]};
-  const schedule={team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'},events:[{id:'999',date:new Date(Date.now()-86400000).toISOString(),competitions:[{competitors:[{homeAway:'home',team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'}},{homeAway:'away',team:{abbreviation:'NYK'}}],status:{type:{name:'STATUS_FINAL'}}}]},{id:'1234',date:new Date(Date.now()+86400000).toISOString(),competitions:[{competitors:[{homeAway:'home',team:{abbreviation:'ATL'}},{homeAway:'away',team:{abbreviation:'BOS'}}],status:{type:{name:'STATUS_SCHEDULED'}}}]}]};
+  const schedule={team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'},events:[{id:'999',date:fixturePrevious,competitions:[{competitors:[{homeAway:'home',team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'}},{homeAway:'away',team:{abbreviation:'NYK'}}],status:{type:{name:'STATUS_FINAL'}}}]},{id:'1234',date:fixtureUpcoming,competitions:[{competitors:[{homeAway:'home',team:{abbreviation:'ATL'}},{homeAway:'away',team:{abbreviation:'BOS'}}],status:{type:{name:'STATUS_SCHEDULED'}}}]}]};
   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(route.request().url().endsWith('/roster')?roster:schedule)});
  });
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
@@ -50,7 +54,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(providerCalls,0);
  await page.locator('#nbaContextEnabled').check();
  await page.waitForFunction(()=>document.getElementById('nbaContextStatus').textContent.includes('ATL vs BOS'));
- await page.waitForFunction(()=>document.getElementById('nbaScenariosResult').textContent.includes('Opponent rest: 1 observed days')); 
+ try{await page.waitForFunction(()=>document.getElementById('nbaScenariosResult').textContent.includes('Opponent rest: 1 observed days'));}catch(e){console.error('Opponent rest acceptance evidence:',await scenario.innerText(),await context.innerText(),providerUrls,errors);throw e;} 
  assert.equal(providerCalls,3);
  assert.deepEqual(providerUrls.map(u=>u.split('/').slice(-2).join('/')),['atl/roster','atl/schedule','bos/schedule']);
  await page.locator('#nbaLine').fill('11');
