@@ -16,10 +16,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  // Both team feeds must describe precisely the same scheduled event.
  const fixtureNow=Date.now();
  const fixturePrevious=new Date(fixtureNow-86400000).toISOString();
- const fixtureUpcoming=new Date(fixtureNow+86400000).toISOString();
+ const fixtureUpcoming=new Date(Math.floor((fixtureNow+86400000)/60000)*60000).toISOString();
+ const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
+ const parts=t=>Object.fromEntries(fmt.formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+ const p=parts(fixtureUpcoming),q=parts(Math.floor(fixtureNow/60000)*60000-60000);
+ const group={gameDate:p.year+'-'+p.month+'-'+p.day,clockET:p.hour+':'+p.minute,home:'ATL',away:'BOS',team:'ATL',reportSubmitted:true,entries:[{name:'Player, Fixture',status:'OUT'}]};
+ let injuryCalls=0;
+ await page.route('**/data/live/nba-injury-candidate.json',async route=>{injuryCalls++;await route.fulfill({json:{schema:1,kind:'NBA_INJURY_CANDIDATE',publicationEnabled:false,fetchedAt:new Date(fixtureNow).toISOString(),candidate:{status:'CANDIDATE_EXTRACTION',method:'PDF_CHARACTER_GEOMETRY',audit:{status:'FORMAT_PROBE_ONLY',filename:'Injury-Report_'+q.year+'-'+q.month+'-'+q.day+'_'+q.hour+'_'+q.minute+q.dayPeriod+'.pdf',sha256:'a'.repeat(64),pages:1,matchup_markers:1,status_word_markers:2,unsubmitted_markers:0},groups:[group,{...group,team:'BOS',entries:[{name:'Player, Opponent',status:'QUESTIONABLE'}]}]}}});});
  await page.route('https://site.api.espn.com/**',async route=>{
   providerCalls++;providerUrls.push(route.request().url());
-  const roster={team:{abbreviation:'ATL'},athletes:[{id:'123',displayName:'Fixture Player'}]};
+  const roster=route.request().url().includes('/bos/')?{team:{abbreviation:'BOS'},athletes:[{id:'789',displayName:'Opponent Player'}]}:{team:{abbreviation:'ATL'},athletes:[{id:'123',displayName:'Fixture Player'}]};
   const schedule={team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'},events:[{id:'999',date:fixturePrevious,competitions:[{competitors:[{homeAway:'home',team:{abbreviation:route.request().url().includes('/bos/')?'BOS':'ATL'}},{homeAway:'away',team:{abbreviation:'NYK'}}],status:{type:{name:'STATUS_FINAL'}}}]},{id:'1234',date:fixtureUpcoming,competitions:[{competitors:[{homeAway:'home',team:{abbreviation:'ATL'}},{homeAway:'away',team:{abbreviation:'BOS'}}],status:{type:{name:'STATUS_SCHEDULED'}}}]}]};
   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(route.request().url().endsWith('/roster')?roster:schedule)});
  });
@@ -80,6 +86,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.match(await scenario.innerText(),/Combined research: HISTORICAL ONLY/);
  assert.doesNotMatch(await scenario.innerText(),/Opponent rest: 1 observed days/);
  assert.equal(providerCalls,3);
+ assert.equal(injuryCalls,0);
+ await page.locator('#nbaInjuryEnabled').check();
+ await page.locator('#nbaContextEnabled').check();
+ try{await page.waitForFunction(()=>document.getElementById('nbaScenariosResult').textContent.includes('Opponent: Opponent Player — QUESTIONABLE'));}catch(e){console.error('Injury browser acceptance:',await scenario.innerText(),await context.innerText(),errors);throw e;}
+ assert.match(await scenario.innerText(),/Combined research: PLAYER OUT/);
+ assert.doesNotMatch(await scenario.innerText(),/Default conditional range/);
+ assert.equal(injuryCalls,1);
+ assert.equal(providerCalls,4);
+ await page.locator('#nbaLine').fill('11');
+ assert.equal(injuryCalls,1);
+ await page.locator('#nbaInjuryEnabled').uncheck();
+ assert.doesNotMatch(await scenario.innerText(),/PLAYER OUT/);
+ await page.locator('#nbaContextEnabled').uncheck();
  await page.locator('#nbaLine').fill('12');
  assert.match(await scenario.innerText(),/Research line: 12/);
  await page.locator('#nbaLine').fill('10');
