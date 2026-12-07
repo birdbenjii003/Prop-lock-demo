@@ -90,4 +90,5 @@ function nbaRender(){
 }
 nbaEl('nbaSearch').oninput=nbaSearchPlayers;nbaEl('nbaPlayer').onchange=nbaSelectPlayer;nbaEl('nbaStat').onchange=nbaRender;nbaEl('nbaCustomMinutes').oninput=nbaRender;nbaEl('nbaLine').oninput=nbaRender;nbaEl('nbaOpponent').onchange=nbaRender;
 
+document.addEventListener('nba-scenario-context',()=>{const p=nbaProfiles.find(p=>p.playerKey===nbaEl('nbaPlayer').value&&p.stat===nbaEl('nbaStat').value);const raw=nbaEl('nbaLine').value;nbaRenderScenarios(p,raw.trim()?Number(raw):NaN);});
 nbaRestore();
