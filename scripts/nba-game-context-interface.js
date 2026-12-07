@@ -1,7 +1,8 @@
 'use strict';
 const nbaContextEl=id=>document.getElementById(id);
 const nbaContextCache=new Map(),nbaContextPending=new Map();
-let nbaScenarioSources=null;
+const nbaInjuryReader=nbaInjuryDelivery();
+let nbaScenarioSources=null,nbaInjuryExpiry=null;
 function nbaScenarioSetSources(value){nbaScenarioSources=value;document.dispatchEvent(new Event('nba-scenario-context'));}
 let nbaContextToken=0,nbaContextTimer=null,nbaContextExpiry=null,nbaContextProfile=null,nbaContextKey='';
 async function nbaContextRequest(team,kind){
@@ -24,7 +25,7 @@ function nbaContextSelect(profile,{force=false}={}){
  nbaContextProfile=profile||null;nbaContextKey=key;
  if(changed)nbaContextEl('nbaContextTeam').value='';
  const token=++nbaContextToken;
- clearTimeout(nbaContextTimer);clearTimeout(nbaContextExpiry);
+ clearTimeout(nbaContextTimer);clearTimeout(nbaContextExpiry);clearTimeout(nbaInjuryExpiry);
  nbaScenarioSetSources(null);
  nbaContextEl('nbaContextPanel').hidden=!profile;
  if(!profile){nbaContextShow('No player selected.');return;}
@@ -47,13 +48,33 @@ function nbaContextSelect(profile,{force=false}={}){
    nbaScenarioSetSources({roster,schedule});
    const expiry=Math.min(Date.parse(r.rosterFetchedAt)+900000,Date.parse(r.scheduleFetchedAt)+900000,Date.parse(r.game.start));
    nbaContextExpiry=setTimeout(()=>{if(token===nbaContextToken){nbaScenarioSetSources(null);nbaContextShow('Context expired. Refresh game context to check again.');}},Math.max(0,expiry-Date.now()));
-   try{const opponentSchedule=await nbaContextRequest(r.game.opponent,'schedule');if(token===nbaContextToken&&nbaScenarioSources?.schedule===schedule&&Date.now()<expiry)nbaScenarioSetSources({roster,schedule,opponentSchedule});}catch(e){/* Partial context is retained; opponent evidence stays unavailable. */}
+   let opponentSchedule=null;
+   try{opponentSchedule=await nbaContextRequest(r.game.opponent,'schedule');if(token===nbaContextToken&&nbaScenarioSources?.schedule===schedule&&Date.now()<expiry)nbaScenarioSetSources({roster,schedule,opponentSchedule});}catch(e){/* Partial context retained. */}
+   const active=()=>token===nbaContextToken&&nbaScenarioSources?.schedule===schedule&&Date.now()<expiry&&nbaContextEl('nbaInjuryEnabled').checked;
+   if(!active())return;
+   const payload=await nbaInjuryReader.load();
+   if(!active()||!payload)return;
+   let opponentRoster=null;
+   if(opponentSchedule){try{opponentRoster=await nbaContextRequest(r.game.opponent,'roster');}catch(e){/* Opponent injuries unavailable. */}}
+   if(!active())return;
+   // The combined engine revalidates source timestamp and exact roster/game identity.
+   const sourceExpiry=Date.parse(payload.fetchedAt)+3600000;
+   const reportName=payload.candidate.audit.filename;
+   const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
+   const now=Date.now(),matches=[];
+   for(let t=Math.floor((now-3600000)/60000)*60000;t<=now;t+=60000){const p=Object.fromEntries(fmt.formatToParts(new Date(t)).map(x=>[x.type,x.value]));if(reportName==='Injury-Report_'+p.year+'-'+p.month+'-'+p.day+'_'+p.hour+'_'+p.minute+p.dayPeriod+'.pdf'&&t<=Date.parse(payload.fetchedAt)&&now-t<3600000)matches.push(t);}
+   if(matches.length!==1)return;
+   const injuryExpiry=Math.min(sourceExpiry,matches[0]+3600000,expiry);
+   if(injuryExpiry<=Date.now())return;
+   nbaScenarioSetSources({roster,schedule,opponentSchedule,opponentRoster,candidate:payload.candidate,fetchedAt:payload.fetchedAt});
+   nbaInjuryExpiry=setTimeout(()=>{if(active())nbaScenarioSetSources({roster,schedule,opponentSchedule});},Math.max(0,injuryExpiry-Date.now()));
   }catch(e){if(token===nbaContextToken)nbaContextShow('Provider unavailable. Historical research is unchanged. Refresh later.');}
  },350);
 }
 for(const team of [...NBA_CONTEXT_TEAMS].sort()){
  const option=document.createElement('option');option.value=team;option.textContent=team;nbaContextEl('nbaContextTeam').append(option);
 }
+nbaContextEl('nbaInjuryEnabled').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaContextEnabled').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaContextTeam').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaContextRefresh').onclick=()=>nbaContextSelect(nbaContextProfile,{force:true});
