@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {prepare}=require('../scripts/nba-injury-delivery-export.cjs');
+const {nbaInjuryDelivery}=require('../scripts/nba-injury-delivery');
+const now=Date.parse('2026-12-07T15:00:00Z'),at='2026-12-07T14:45:00Z',sha='a'.repeat(64);
+const input={fetchedAt:at,candidate:{status:'CANDIDATE_EXTRACTION',method:'PDF_CHARACTER_GEOMETRY',audit:{status:'FORMAT_PROBE_ONLY',filename:'Injury-Report_2026-12-07_09_45AM.pdf',sha256:sha,pages:1,matchup_markers:1,status_word_markers:1,unsubmitted_markers:0},groups:[{gameDate:'2026-12-07',clockET:'07:00',home:'BOS',away:'NYK',team:'BOS',reportSubmitted:true,entries:[{name:'Player, Example',status:'OUT',comment:'not exported'}]}]}};
+const audit={schema:1,publicationEnabled:false,snapshots:[{status:'CANDIDATE_MATCHED',publicationEnabled:false,provenance:{sha256:sha},snapshot:{fetchedAt:at}}]};
+test('export removes extra fields and requires matched audit and fresh source',()=>{const x=prepare(input,audit,{now});assert.equal(x.candidate.groups[0].entries[0].comment,undefined);assert.equal(x.publicationEnabled,false);assert.throws(()=>prepare(input,{...audit,snapshots:[]},{now}));assert.throws(()=>prepare(input,audit,{now:now+3600000}));});
+test('concurrent loads share one request and reject expired cache',async()=>{let calls=0,t=now;const x=prepare(input,audit,{now});const d=nbaInjuryDelivery({clock:()=>t,fetcher:async(url)=>{calls++;assert.equal(url,'./data/live/nba-injury-candidate.json');return new Response(JSON.stringify(x));}});const results=await Promise.all([d.load(),d.load()]);assert.deepEqual(results,[x,x]);assert.equal(calls,1);assert.deepEqual(await d.load(),x);assert.equal(calls,1);t+=3600000;assert.equal(await d.load(),null);assert.equal(calls,2);});
+test('unavailable source does not generate fake evidence and retries are bounded',async()=>{let calls=0;const d=nbaInjuryDelivery({clock:()=>now,fetcher:async()=>{calls++;return new Response('',{status:404});}});assert.equal(await d.load(),null);assert.equal(await d.load(),null);assert.equal(calls,1);});
