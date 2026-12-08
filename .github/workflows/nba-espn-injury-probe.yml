@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/nba-espn-injury-probe.cjs'
+      - 'scripts/nba-espn-injury-browser.js'
       - 'tests/nba-espn-injury-probe.test.cjs'
       - '.github/workflows/nba-espn-injury-probe.yml'
   workflow_dispatch:
