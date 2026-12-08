@@ -10,8 +10,15 @@ function nbaBoxscoreNormalize(raw,game,{now=Date.now()}={}){
  if(raw?.header?.id!==game.id||!Array.isArray(c)||c.length!==1||c[0].id!==game.id||Date.parse(c[0].date)!==Date.parse(game.start)||c[0].status?.type?.name!=='STATUS_FINAL'||c[0].status.type.completed!==true)return fail('BOX_GAME_UNVERIFIED');
  const sides=c[0].competitors;
  if(!Array.isArray(sides)||sides.length!==2||sides.filter(x=>x.homeAway==='home'&&team(x.team?.abbreviation)===game.home).length!==1||sides.filter(x=>x.homeAway==='away'&&team(x.team?.abbreviation)===game.away).length!==1)return fail('BOX_TEAM_MISMATCH');
- const periods=c[0].status.period;
- if(!Number.isInteger(periods)||periods<4||periods>10)return {...fail('PERIODS_UNVERIFIED'),diagnostic:{period:periods??null,periodType:typeof periods,statusKeys:Object.keys(c[0].status||{}),competitionKeys:Object.keys(c[0]),lineScores:sides.map(x=>({side:x.homeAway,periods:Array.isArray(x.linescores)?x.linescores.map(y=>({period:y.period??null,value:y.value??null,keys:Object.keys(y)})):null})),headerStatus:raw.header.status?.period??null}};
+ // ESPN summary may omit status.period. Both final team linescores must
+ // independently agree on the number of completed periods.
+ const explicit=c[0].status.period;
+ const counts=sides.map(x=>Array.isArray(x.linescores)&&x.linescores.length>=4&&x.linescores.length<=10&&x.linescores.every(y=>typeof y?.displayValue==='string'&&/^\d+$/.test(y.displayValue))?x.linescores.length:null);
+ const inferred=counts[0]!==null&&counts[0]===counts[1]?counts[0]:null;
+ const hasLines=sides.some(x=>x.linescores!==undefined);
+ const periods=explicit===undefined?inferred:explicit;
+ if(!Number.isInteger(periods)||periods<4||periods>10||(hasLines&&inferred!==periods))return {...fail('PERIODS_UNVERIFIED'),diagnostic:{explicit:explicit??null,counts,boxscoreMinutes:c[0].boxscoreMinutes??null}};
+
  const box=raw.boxscore;
  if(!Array.isArray(box?.teams)||box.teams.length!==2||!Array.isArray(box.players)||box.players.length!==2)return fail('BOX_SHAPE_INVALID');
  const integer=x=>typeof x==='string'&&/^\d+$/.test(x)&&Number(x)<=250?Number(x):null;
@@ -47,6 +54,6 @@ function nbaBoxscoreNormalize(raw,game,{now=Date.now()}={}){
   }
   participation[t]={gameId:game.id,date,team:t,status:'FINAL',players};
  }
- return {status:'NORMALIZED_BOX_SCORE',gameId:game.id,pace:homeStats&&awayStats?{gameId:game.id,start:game.start,home:game.home,away:game.away,periods,homeStats,awayStats}:null,participation,projection_enabled:false};
+ return {status:'NORMALIZED_BOX_SCORE',gameId:game.id,diagnostic:{periods,periodSource:explicit===undefined?'MATCHED_FINAL_LINESCORES':'STATUS_PERIOD',teamStatNames:box.teams.map(t=>t.statistics?.map(v=>v.name)),playerKeys:box.players.map(t=>t.statistics?.map(v=>v.keys)),participationCounts:Object.fromEntries(Object.entries(participation).map(([t,g])=>[t,g.players.reduce((a,p)=>(a[p.participation]=(a[p.participation]||0)+1,a),{})]))},pace:homeStats&&awayStats?{gameId:game.id,start:game.start,home:game.home,away:game.away,periods,homeStats,awayStats}:null,participation,projection_enabled:false};
 }
 module.exports={nbaBoxscoreNormalize};
