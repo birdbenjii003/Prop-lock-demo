@@ -24,3 +24,5 @@ test('recovered IDs require exact names for roster match; feed timestamp is sepa
  const y=audit({timestamp:'2026-12-09T00:00:00Z',injuries:[{injuries:[{...linked,athlete:{...linked.athlete,displayName:'Wrong Name'}}]}]},roster,{now});
  assert.equal(y.nameConflicts,1);assert.equal(y.matchedRoster,0);assert.equal(y.feedTimestampStatus,'FUTURE');
 });
+
+test('feed timestamps with explicit UTC offsets are parsed without conflating row dates',()=>{const x=audit({timestamp:'2026-12-08T06:59:00-05:00',injuries:[{injuries:[row]}]},roster,{now});assert.equal(x.feedTimestampStatus,'WITHIN_HOUR');assert.equal(x.feedTimestamp,'2026-12-08T11:59:00.000Z');});
