@@ -119,3 +119,5 @@ nbaContextEl('nbaInjuryEnabled').onchange=()=>nbaContextSelect(nbaContextProfile
 nbaContextEl('nbaContextEnabled').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaContextTeam').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaContextRefresh').onclick=()=>nbaContextSelect(nbaContextProfile,{force:true});
+
+nbaContextEl('nbaBoxForget').onclick=()=>{nbaContextEl('nbaBoxEnabled').checked=false;nbaContextSelect(nbaContextProfile,{force:true});try{const storage=window.localStorage;for(let i=storage.length-1;i>=0;i--){const k=storage.key(i);if(k?.startsWith('prop-lock-nba-final-v1:'))storage.removeItem(k);}}catch(e){}nbaContextEl('nbaBoxStatus').textContent='Local saved box-score removal attempted. Reload to clear in-memory game cache.';};
