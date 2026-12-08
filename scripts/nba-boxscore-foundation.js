@@ -11,7 +11,7 @@ function nbaBoxscoreNormalize(raw,game,{now=Date.now()}={}){
  const sides=c[0].competitors;
  if(!Array.isArray(sides)||sides.length!==2||sides.filter(x=>x.homeAway==='home'&&team(x.team?.abbreviation)===game.home).length!==1||sides.filter(x=>x.homeAway==='away'&&team(x.team?.abbreviation)===game.away).length!==1)return fail('BOX_TEAM_MISMATCH');
  const periods=c[0].status.period;
- if(!Number.isInteger(periods)||periods<4||periods>10)return fail('PERIODS_UNVERIFIED');
+ if(!Number.isInteger(periods)||periods<4||periods>10)return {...fail('PERIODS_UNVERIFIED'),diagnostic:{period:periods??null,periodType:typeof periods,statusKeys:Object.keys(c[0].status||{}),competitionKeys:Object.keys(c[0]),lineScores:sides.map(x=>({side:x.homeAway,periods:Array.isArray(x.linescores)?x.linescores.map(y=>({period:y.period??null,value:y.value??null,keys:Object.keys(y)})):null})),headerStatus:raw.header.status?.period??null}};
  const box=raw.boxscore;
  if(!Array.isArray(box?.teams)||box.teams.length!==2||!Array.isArray(box.players)||box.players.length!==2)return fail('BOX_SHAPE_INVALID');
  const integer=x=>typeof x==='string'&&/^\d+$/.test(x)&&Number(x)<=250?Number(x):null;
