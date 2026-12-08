@@ -26,3 +26,18 @@ test('recovered IDs require exact names for roster match; feed timestamp is sepa
 });
 
 test('feed timestamps with explicit UTC offsets are parsed without conflating row dates',()=>{const x=audit({timestamp:'2026-12-08T06:59:00-05:00',injuries:[{injuries:[row]}]},roster,{now});assert.equal(x.feedTimestampStatus,'WITHIN_HOUR');assert.equal(x.feedTimestamp,'2026-12-08T11:59:00.000Z');});
+
+test('team roster comparison validates exact identity and rejects conflicting team or duplicate evidence',async()=>{
+ const {matchTeams}=require('../scripts/nba-espn-injury-probe.cjs');
+ const entry=(id,name,teamId)=>({athlete:{id,displayName:name,team:{id:teamId}},status:'Out'});
+ const raw={injuries:[{id:'2',injuries:[entry('123','Fixture Player','2'),entry('124','Wrong Name','2'),entry('125','Other Player','1'),entry('126','Duplicate','2'),entry('127','Missing','2')]},{id:'1',injuries:[entry('126','Duplicate','1')]},{id:'999',injuries:[row]}]};
+ const requests=[];
+ const x=await matchTeams(raw,{clock:()=>now,fetchRoster:async team=>{requests.push(team);return {provider:'ESPN',fetchedAt:new Date(now).toISOString(),players:[{id:'123',name:'Fixture Player',team},{id:'124',name:'Correct Name',team},{id:'125',name:'Other Player',team}]};}});
+ assert.deepEqual(requests,['BOS','ATL']);assert.equal(x.matched,1);assert.equal(x.results[0].nameConflict,1);assert.equal(x.results[0].teamConflict,1);assert.equal(x.results[0].ambiguousId,1);assert.equal(x.results[0].missingRosterId,1);assert.equal(x.unrecognizedOrDuplicateGroups,1);assert.equal(x.gameSpecificAvailabilityVerified,false);
+});
+test('roster request cap and stale roster rejection',async()=>{
+ const {matchTeams}=require('../scripts/nba-espn-injury-probe.cjs');
+ let calls=0;const raw={injuries:['1','2','3','4','5'].map(id=>({id,injuries:[row]}))};
+ const x=await matchTeams(raw,{clock:()=>now,fetchRoster:async team=>{calls++;return {provider:'ESPN',fetchedAt:new Date(now-7200000).toISOString(),players:[{id:'123',name:'Fixture Player',team}]};}});
+ assert.equal(calls,4);assert.equal(x.matched,0);assert.ok(x.results.every(r=>r.status==='ROSTER_UNAVAILABLE'));await assert.rejects(matchTeams(raw,{limit:5}));
+});
