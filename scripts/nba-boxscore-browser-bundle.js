@@ -34,7 +34,7 @@ function nbaBoxscoreNormalize(raw,game,{now=Date.now()}={}){
  };
  const homeStats=stats(game.home),awayStats=stats(game.away);
  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(game.start));
- const participation={};
+ const participation={},history=[];
  const allIds=new Set();
  for(const t of [game.home,game.away]){
   const a=box.players.filter(x=>team(x.team?.abbreviation)===t);
@@ -53,10 +53,15 @@ function nbaBoxscoreNormalize(raw,game,{now=Date.now()}={}){
    const fga=attempts(get('fieldGoalsMade-fieldGoalsAttempted')),fta=attempts(get('freeThrowsMade-freeThrowsAttempted')),tov=integer(get('turnovers'));
    if(p.didNotPlay!==false||!Number.isFinite(minutes)||minutes<=0||minutes>48+5*(periods-4)||![fga,fta,tov].every(v=>Number.isInteger(v)&&v<=100)){players.push({id:pid,participation:'UNKNOWN',minutes:null});continue;}
    players.push({id:pid,participation:'PLAYED',minutes,fga,fta,tov});
+   const made=get('threePointFieldGoalsMade-threePointFieldGoalsAttempted');
+   const threes=attempts(made)===null?null:Number(made.split('-')[0]);
+   const values={points:integer(get('points')),rebounds:integer(get('rebounds')),assists:integer(get('assists')),threes,steals:integer(get('steals')),blocks:integer(get('blocks')),turnovers:tov};
+   const name=p.athlete?.displayName;
+   if(typeof name==='string'&&name.trim()&&Object.values(values).every(Number.isInteger)&&threes*3<=values.points)history.push({playerId:pid,gameId:game.id,name,team:t,opponent:t===game.home?game.away:game.home,date,completed:true,minutes,...values});
   }
   participation[t]={gameId:game.id,date,team:t,status:'FINAL',players};
  }
- return {status:'NORMALIZED_BOX_SCORE',gameId:game.id,diagnostic:{periods,periodSource:explicit===undefined?'MATCHED_FINAL_LINESCORES':'STATUS_PERIOD',teamStatNames:box.teams.map(t=>t.statistics?.map(v=>v.name)),playerKeys:box.players.map(t=>t.statistics?.map(v=>v.keys)),participationCounts:Object.fromEntries(Object.entries(participation).map(([t,g])=>[t,g.players.reduce((a,p)=>(a[p.participation]=(a[p.participation]||0)+1,a),{})]))},pace:homeStats&&awayStats?{gameId:game.id,start:game.start,home:game.home,away:game.away,periods,homeStats,awayStats}:null,participation,projection_enabled:false};
+ return {status:'NORMALIZED_BOX_SCORE',gameId:game.id,diagnostic:{periods,periodSource:explicit===undefined?'MATCHED_FINAL_LINESCORES':'STATUS_PERIOD',teamStatNames:box.teams.map(t=>t.statistics?.map(v=>v.name)),playerKeys:box.players.map(t=>t.statistics?.map(v=>v.keys)),participationCounts:Object.fromEntries(Object.entries(participation).map(([t,g])=>[t,g.players.reduce((a,p)=>(a[p.participation]=(a[p.participation]||0)+1,a),{})]))},pace:homeStats&&awayStats?{gameId:game.id,start:game.start,home:game.home,away:game.away,periods,homeStats,awayStats}:null,participation,history,projection_enabled:false};
 }
 module.exports={nbaBoxscoreNormalize};
 
@@ -100,15 +105,16 @@ function nbaBoxscoreReader({fetcher=fetch,clock=Date.now,maxRequests=20}={}){
   if(!Number.isInteger(limit)||limit<1||limit>10||schedule?.provider!=='ESPN'||typeof team!=='string'||!Array.isArray(schedule.games)||!Number.isFinite(Date.parse(schedule.fetchedAt))||Date.parse(schedule.fetchedAt)>now||now-Date.parse(schedule.fetchedAt)>3600000)return unavailable('SCHEDULE_UNVERIFIED');
   const games=schedule.games.filter(g=>g.status==='FINAL'&&Date.parse(g.start)<now).sort((a,b)=>Date.parse(b.start)-Date.parse(a.start)).slice(0,limit);
   if(new Set(games.map(g=>g.id)).size!==games.length||games.some(g=>![g.home,g.away].includes(team)))return unavailable('SCHEDULE_IDENTITY_CONFLICT');
-  const pace=[],participation=[],results=[];
+  const pace=[],participation=[],history=[],results=[];
   for(const g of games){
    if(!active())return unavailable('COLLECTION_CANCELLED');
    const x=await load(g);results.push({gameId:g.id,status:x.status,reason:x.reason||null,diagnostic:x.diagnostic||null,pace:!!x.pace,participation:!!x.participation?.[team]});
    if(x.pace)pace.push(x.pace);
+   if(Array.isArray(x.history))history.push(...x.history.filter(r=>r.team===team));
    if(x.participation?.[team])participation.push(x.participation[team]);
   }
   const fetchedAt=new Date(clock()).toISOString();
-  return {status:'DESCRIPTIVE_COLLECTION',team,requestedGames:games.length,results,pace:{provider:'ESPN',team,fetchedAt,games:pace},participation:{provider:'ESPN',team,games:participation},projection_enabled:false};
+  return {status:'DESCRIPTIVE_COLLECTION',team,requestedGames:games.length,results,history,pace:{provider:'ESPN',team,fetchedAt,games:pace},participation:{provider:'ESPN',team,games:participation},projection_enabled:false};
  }
  return {load,collect,requestCount:()=>requests};
 }
