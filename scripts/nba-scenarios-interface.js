@@ -43,6 +43,10 @@ function nbaRenderScenarios(profile,line){
   const evidence=combined.conditions?.[key];
   add('p',label+': '+(evidence?.status==='SCHEDULE_OBSERVED'?evidence.daysBetweenGames+' observed days between games; '+(evidence.backToBack?'back-to-back; ':'')+'schedule completeness unverified':evidence?.reason||'Unavailable'));
  }
+ for(const [key,label] of [['teamPace','Team pace'],['opponentPace','Opponent pace']]){
+  const e=combined.conditions?.[key];add('p',label+': '+(e?.status==='HISTORICAL_ESTIMATE'?fmt(e.averagePossessionsPer48)+' possessions per 48 minutes ('+e.games+' games)':e?.reason||'Unavailable'));
+ }
+ for(const item of combined.rotation||[]){const e=item.evidence;add('p','Rotation comparison — '+item.playerId+': '+e.status.replaceAll('_',' '));if(e.withTeammate&&e.withoutTeammate){for(const [label,g] of [['With teammate',e.withTeammate],['Without teammate',e.withoutTeammate]])add('p',label+': '+g.games+' games; average '+fmt(g.average)+'; minutes '+fmt(g.averageMinutes)+'; FGA '+fmt(g.averageFGA)+'; FTA '+fmt(g.averageFTA)+'; turnovers '+fmt(g.averageTOV));}}
  add('p','Player injury: '+(combined.injury?.selectedStatus||combined.injury?.reason||'Not listed or unavailable'));
  if(combined.injury?.status==='MATCHED_REPORT_CONTEXT'){
   add('p','Diagnostic candidate report time: '+combined.injury.reportedAt+'; unlisted status is unknown.');
@@ -52,7 +56,7 @@ function nbaRenderScenarios(profile,line){
  for(const e of combined.opponentInjury?.players||[])add('p','Opponent: '+e.name+' — '+e.status);
  add('p','Evidence conflicts: '+(combined.flags?.length?combined.flags.join('; '):'None detected in supplied evidence'));
  add('p','Missing evidence: '+(combined.missing?.join('; ')||'Unavailable'));
- add('p','Injury candidate delivery is optional; public publication remains disabled. Historical box-score pace and participation are not connected.');
+ add('p','Injury candidate delivery is optional; public publication remains disabled. Historical pace and participation require opt-in box-score collection and matching game/player records. Cohort comparisons are descriptive, not forecasts.');
  add('h3','Context and limitations');
  for(const l of r.limitations||['Scenario evidence unavailable.'])add('p',l);
 }
