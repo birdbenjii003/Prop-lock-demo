@@ -8,3 +8,19 @@ test('request cap, retry backoff, and invalid final games fail closed',async()=>
 test('real provider response acceptance',{skip:process.env.NBA_REAL_BOX!=='1'},async()=>{const {nbaProviderFetch}=require('../scripts/nba-provider');const schedule=await nbaProviderFetch('BOS','schedule');const reader=nbaBoxscoreReader({maxRequests:2});const x=await reader.collect(schedule,{limit:2});console.log('LIVE_BOX_DIAGNOSTIC',JSON.stringify({requested:x.requestedGames,results:x.results,paceGames:x.pace?.games.length,participationGames:x.participation?.games.map(g=>({gameId:g.gameId,played:g.players.filter(p=>p.participation==='PLAYED').length,dnp:g.players.filter(p=>p.participation==='DNP').length,unknown:g.players.filter(p=>p.participation==='UNKNOWN').length}))}));assert.equal(x.requestedGames,2);assert.equal(x.pace.games.length,2);assert.equal(x.participation.games.length,2);assert.ok(x.participation.games.every(g=>g.players.filter(p=>p.participation==='PLAYED').length>=5));});
 
 test('browser bundle parity and cancellation before additional requests',async()=>{const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');const src=n=>fs.readFileSync(path.join(__dirname,'../scripts',n+'.js'),'utf8');const bundle=src('nba-boxscore-browser-bundle');for(const n of ['nba-boxscore-foundation','nba-boxscore-retrieval'])assert.ok(bundle.includes(JSON.stringify('./'+n)+':function(module,exports,require){\n'+src(n)+'\n}'));const sandbox={window:{},AbortController,TextDecoder,setTimeout,clearTimeout};vm.runInNewContext(bundle,sandbox);let active=true;const reader=sandbox.window.nbaBoxscoreReader({clock:()=>now,fetcher:async()=>{active=false;return new Response(JSON.stringify(raw));}});const result=await reader.collect({provider:'ESPN',team:'BOS',fetchedAt:new Date(now).toISOString(),games:[game,{...game,id:'1235',start:'2026-11-29T00:00:00Z'}]},{active:()=>active});assert.equal(result.reason,'COLLECTION_CANCELLED');assert.equal(reader.requestCount(),1);});
+
+test('persistent completed-game reuse and bounded backfill report observed gaps',async()=>{
+ const map=new Map(),storage={get length(){return map.size;},key:i=>[...map.keys()][i],getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ const complete=JSON.parse(JSON.stringify(raw));
+ for(const side of complete.boxscore.players){const s=side.statistics[0];s.keys.push('points','rebounds','assists','threePointFieldGoalsMade-threePointFieldGoalsAttempted','steals','blocks');for(const p of s.athletes){p.athlete.displayName='Fixture '+p.athlete.id;p.stats.push('12','4','3','0-2','1','0');}}
+ let calls=0;
+ const fetcher=async()=>{calls++;return new Response(JSON.stringify(complete));};
+ const first=nbaBoxscoreReader({clock:()=>now,storage,fetcher});
+ assert.equal((await first.load(game)).history.length,2);assert.equal(calls,1);
+ const second=nbaBoxscoreReader({clock:()=>now,storage,fetcher,maxRequests:1});
+ const older={...game,id:'1235',start:'2026-11-29T00:00:00Z'};
+ const third={...game,id:'1236',start:'2026-11-27T00:00:00Z'};
+ const x=await second.collect({provider:'ESPN',team:'BOS',fetchedAt:new Date(now).toISOString(),games:[game,older,third]},{limit:1,backfill:true});
+ assert.equal(calls,2);assert.equal(second.requestCount(),1);assert.equal(x.history.length,1);assert.equal(x.pace.games.length,1);assert.deepEqual(x.coverage.missingGames,['1235','1236']);assert.equal(x.coverage.scheduleCompletenessVerified,false);
+ const expired=nbaBoxscoreReader({clock:()=>now+8*86400000,storage,fetcher});await expired.load(game);assert.equal(calls,3);
+});
