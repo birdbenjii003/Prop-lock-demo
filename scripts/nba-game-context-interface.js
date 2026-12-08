@@ -64,7 +64,7 @@ function nbaContextSelect(profile,{force=false}={}){
       if(!boxActive())return;
       const other=opponentSchedule?await nbaBoxReader.collect(opponentSchedule,{active:boxActive}):null;
       if(!boxActive())return;
-      nbaScenarioSetSources({...nbaScenarioSources,teamPace:primary.pace,opponentPace:other?.pace,participation:primary.participation});
+      nbaScenarioSetSources({...nbaScenarioSources,teamPace:primary.pace,opponentPace:other?.pace,participation:primary.participation,recentHistory:primary.history});
       nbaContextEl('nbaBoxStatus').textContent='Box scores: team '+(primary.pace?.games.length??0)+'/'+(primary.requestedGames??0)+'; opponent '+(other?.pace?.games.length??0)+'/'+(other?.requestedGames??0)+' pace records; '+nbaBoxReader.requestCount()+'/20 requests used this session.';
      }catch(e){if(boxActive())nbaContextEl('nbaBoxStatus').textContent='Box-score evidence unavailable.';}
     })();
