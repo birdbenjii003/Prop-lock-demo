@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-08T06:29:41Z",
+  "generatedAt": "2026-12-08T11:56:13Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 24,
-    "teamsStale": 8,
+    "teamsCurrent": 30,
+    "teamsStale": 2,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -19,9 +19,9 @@
   "teams": [
     {
       "team": "ARI",
-      "state": "STALE",
-      "count": 87,
-      "fetchedAt": "2026-12-06T08:58:50Z"
+      "state": "CURRENT",
+      "count": 86,
+      "fetchedAt": "2026-12-08T11:55:57Z"
     },
     {
       "team": "ATL",
@@ -37,33 +37,33 @@
     },
     {
       "team": "BUF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-06T08:58:50Z"
+      "fetchedAt": "2026-12-08T11:55:57Z"
     },
     {
       "team": "CAR",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-06T08:58:50Z"
+      "fetchedAt": "2026-12-08T11:55:57Z"
     },
     {
       "team": "CHI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 85,
-      "fetchedAt": "2026-12-06T08:58:50Z"
+      "fetchedAt": "2026-12-08T11:55:57Z"
     },
     {
       "team": "CIN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-06T08:58:50Z"
+      "fetchedAt": "2026-12-08T11:55:57Z"
     },
     {
       "team": "CLE",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 78,
-      "fetchedAt": "2026-12-06T08:58:50Z"
+      "fetchedAt": "2026-12-08T11:55:57Z"
     },
     {
       "team": "DAL",
