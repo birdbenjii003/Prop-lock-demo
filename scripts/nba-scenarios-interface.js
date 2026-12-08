@@ -54,6 +54,15 @@ function nbaRenderScenarios(profile,line){
  }
  add('p','Opponent injury: '+(combined.opponentInjury?.status||'Unavailable')+(combined.opponentInjury?.reason?' — '+combined.opponentInjury.reason:''));
  for(const e of combined.opponentInjury?.players||[])add('p','Opponent: '+e.name+' — '+e.status);
+ add('h3','ESPN general injury listings — not confirmed game availability');
+ const general=nbaScenarioSources?.espnGeneral;
+ for(const [key,label] of [['team','Selected team'],['opponent','Opponent']]){
+  const evidence=general?.[key];
+  if(evidence?.status!=='GENERAL_LISTING_ONLY'||Date.now()>=evidence.expiresAt){add('p',label+': '+(evidence?.reason||'Unavailable or expired'));continue;}
+  add('p',label+': feed '+evidence.feedTimestamp+'; '+evidence.withheld+' rows withheld. Unlisted players remain unknown.');
+  for(const e of evidence.players)add('p',e.name+' — ESPN lists '+e.status+'; entry date '+e.entryDate+' (update time unverified)');
+ }
+ add('p','ESPN listings do not override official report evidence, establish game-specific OUT status, or adjust numerical estimates.');
  add('p','Evidence conflicts: '+(combined.flags?.length?combined.flags.join('; '):'None detected in supplied evidence'));
  add('p','Missing evidence: '+(combined.missing?.join('; ')||'Unavailable'));
  add('p','Injury candidate delivery is optional; public publication remains disabled. Historical pace and participation require opt-in box-score collection and matching game/player records. Cohort comparisons are descriptive, not forecasts.');
