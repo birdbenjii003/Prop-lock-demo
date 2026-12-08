@@ -1,0 +1,22 @@
+name: NBA ESPN injury source probe
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nba-espn-injury-probe.cjs'
+      - 'tests/nba-espn-injury-probe.test.cjs'
+      - '.github/workflows/nba-espn-injury-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-espn-injury-probe.test.cjs
+      - run: node scripts/nba-espn-injury-probe.cjs
