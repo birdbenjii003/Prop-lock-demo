@@ -52,7 +52,7 @@ function nbaBoxscoreReader({fetcher=fetch,clock=Date.now,maxRequests=20,storage=
   const now=clock(),team=schedule?.team;
   if(!Number.isInteger(limit)||limit<1||limit>10||schedule?.provider!=='ESPN'||typeof team!=='string'||!Array.isArray(schedule.games)||!Number.isFinite(Date.parse(schedule.fetchedAt))||Date.parse(schedule.fetchedAt)>now||now-Date.parse(schedule.fetchedAt)>3600000)return unavailable('SCHEDULE_UNVERIFIED');
   const games=schedule.games.filter(g=>g.status==='FINAL'&&Date.parse(g.start)<now).sort((a,b)=>Date.parse(b.start)-Date.parse(a.start)).slice(0,limit);
-  if(new Set(games.map(g=>g.id)).size!==games.length||games.some(g=>![g.home,g.away].includes(team)))return unavailable('SCHEDULE_IDENTITY_CONFLICT');
+  if(new Set(schedule.games.map(g=>g.id)).size!==schedule.games.length||schedule.games.some(g=>![g.home,g.away].includes(team)))return unavailable('SCHEDULE_IDENTITY_CONFLICT');
   const pace=[],participation=[],history=[],results=[];
   for(const g of games){
    if(!active())return unavailable('COLLECTION_CANCELLED');
@@ -65,7 +65,7 @@ function nbaBoxscoreReader({fetcher=fetch,clock=Date.now,maxRequests=20,storage=
   const covered=new Set(results.filter(r=>r.status==='NORMALIZED_BOX_SCORE').map(r=>r.gameId));
   if(backfill&&active()){
    for(const g of allFinals.slice(limit)){
-    if(!active()||requests>=maxRequests)break;
+    if(!active())break;
     if(![g.home,g.away].includes(team))continue;
     const x=await load(g);
     if(x.status!=='NORMALIZED_BOX_SCORE')continue;
