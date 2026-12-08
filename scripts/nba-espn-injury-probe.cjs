@@ -60,12 +60,52 @@ function audit(raw,roster,{now=Date.now()}={}){
  }
  return {status:rows>0&&!invalidGroups?'DIAGNOSTIC_RESPONSE_OBSERVED':'UNRECOGNIZED_SCHEMA',groups:groups.length,rows,invalidIds,missingDirectIds,recoveredIds,identityConflicts,linkShapes:[...linkShapes],feedTimestampStatus,feedTimestamp:Number.isFinite(feedAt)?new Date(feedAt).toISOString():null,entryDateSemantics:'UNVERIFIED',duplicateIds,missingDates,staleDates,futureDates,matchedRoster,nameConflicts,missingStatuses,invalidGroups,statuses,rootKeys:Object.keys(raw),groupKeys:[...groupKeys],rowKeys:[...rowKeys],athleteKeys:[...athleteKeys],gameSpecificAvailabilityVerified:false,publicationEnabled:false};
 }
+// ESPN NBA team identifiers, explicitly mapped; verify each returned roster independently.
+const teamIds=Object.freeze({'1':'ATL','2':'BOS','3':'NOP','4':'CHI','5':'CLE','6':'DAL','7':'DEN','8':'DET','9':'GSW','10':'HOU','11':'IND','12':'LAC','13':'LAL','14':'MIA','15':'MIL','16':'MIN','17':'BKN','18':'NYK','19':'ORL','20':'PHI','21':'PHX','22':'POR','23':'SAC','24':'SAS','25':'OKC','26':'UTA','27':'WAS','28':'TOR','29':'MEM','30':'CHA'});
+async function matchTeams(raw,{fetchRoster=nbaProviderFetch,clock=Date.now,limit=4}={}){
+ if(!Number.isInteger(limit)||limit<1||limit>4)throw Error('Invalid roster budget');
+ const groups=raw?.injuries;
+ if(!Array.isArray(groups))throw Error('Missing injury groups');
+ const counts=new Map(),athletes=new Map();
+ for(const g of groups){
+  const key=String(g?.id??'');counts.set(key,(counts.get(key)||0)+1);
+  for(const e of Array.isArray(g?.injuries)?g.injuries:[]){const id=athleteIdentity(e?.athlete).id;if(id)athletes.set(id,(athletes.get(id)||0)+1);}
+ }
+ const eligible=groups.filter(g=>Object.hasOwn(teamIds,String(g?.id??''))&&counts.get(String(g.id))===1&&Array.isArray(g.injuries)&&g.injuries.length);
+ const selected=eligible.sort((a,b)=>b.injuries.length-a.injuries.length||String(a.id).localeCompare(String(b.id))).slice(0,limit);
+ const results=[];
+ const canon=s=>typeof s==='string'?s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase():'';
+ for(const g of selected){
+  const team=teamIds[String(g.id)],result={team,rows:g.injuries.length,matched:0,missingRosterId:0,nameConflict:0,ambiguousId:0,teamConflict:0,unresolvedId:0};
+  try{
+   const roster=await fetchRoster(team,'roster'),now=clock(),at=Date.parse(roster?.fetchedAt);
+   if(roster?.provider!=='ESPN'||!Number.isFinite(at)||at>now||now-at>3600000||!Array.isArray(roster.players)||!roster.players.length||roster.players.some(p=>p.team!==team||!/^\d+$/.test(p.id||'')||!canon(p.name))||new Set(roster.players.map(p=>p.id)).size!==roster.players.length)throw Error('Roster unverified');
+   const members=new Map(roster.players.map(p=>[p.id,p]));
+   for(const e of g.injuries){
+    const id=athleteIdentity(e?.athlete).id;
+    if(!id){result.unresolvedId++;continue;}
+    if(athletes.get(id)!==1){result.ambiguousId++;continue;}
+    const nested=e.athlete?.team?.id;
+    if(nested!==undefined&&String(nested)!==String(g.id)){result.teamConflict++;continue;}
+    const p=members.get(id);
+    if(!p){result.missingRosterId++;continue;}
+    if(canon(p.name)!==canon(e.athlete.displayName)){result.nameConflict++;continue;}
+    result.matched++;
+   }
+   result.status='ROSTER_COMPARISON_OBSERVED';
+  }catch(e){result.status='ROSTER_UNAVAILABLE';}
+  results.push(result);
+ }
+ return {status:'DIAGNOSTIC_ONLY',eligibleTeams:eligible.length,attemptedTeams:results.length,unrecognizedOrDuplicateGroups:groups.filter(g=>!Object.hasOwn(teamIds,String(g?.id??''))||counts.get(String(g.id))!==1).length,results,matched:results.reduce((n,r)=>n+r.matched,0),gameSpecificAvailabilityVerified:false,publicationEnabled:false};
+}
 async function main(){
  const {raw,cors,fetchedAt}=await fetchInjuries();
- const roster=await nbaProviderFetch('BOS','roster');
- const result=audit(raw,roster);
+ const result=audit(raw,null);
+ const teamAudit=await matchTeams(raw);
+ console.log('NBA_ESPN_TEAM_MATCH_DIAGNOSTIC',JSON.stringify(teamAudit));
+ if(!teamAudit.attemptedTeams||!teamAudit.results.some(r=>r.status==='ROSTER_COMPARISON_OBSERVED'))throw Error('No roster comparison available');
  console.log('NBA_ESPN_INJURY_DIAGNOSTIC',JSON.stringify({...result,cors,fetchedAt}));
  if(result.status!=='DIAGNOSTIC_RESPONSE_OBSERVED')throw Error('No recognized injury rows');
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={fetchInjuries,audit,athleteIdentity};
+module.exports={fetchInjuries,audit,athleteIdentity,matchTeams};
