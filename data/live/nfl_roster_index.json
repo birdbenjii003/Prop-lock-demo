@@ -4,17 +4,17 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-08T03:02:30Z",
+  "generatedAt": "2026-12-08T06:29:41Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 18,
-    "teamsStale": 14,
+    "teamsCurrent": 24,
+    "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 1
+    "unresolvedCrossTeamIds": 0
   },
   "teams": [
     {
@@ -97,7 +97,7 @@
     },
     {
       "team": "IND",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-06T16:28:35Z"
     },
@@ -109,7 +109,7 @@
     },
     {
       "team": "KC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-06T16:28:35Z"
     },
@@ -163,76 +163,53 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-08T06:29:19Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
-      "count": 78,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "state": "CURRENT",
+      "count": 76,
+      "fetchedAt": "2026-12-08T06:29:19Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "fetchedAt": "2026-12-08T06:29:19Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "fetchedAt": "2026-12-08T06:29:19Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 86,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "fetchedAt": "2026-12-08T06:29:19Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
-      "count": 72,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "state": "CURRENT",
+      "count": 71,
+      "fetchedAt": "2026-12-08T06:29:19Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "fetchedAt": "2026-12-08T06:29:19Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 79,
-      "fetchedAt": "2026-12-06T01:03:40Z"
+      "fetchedAt": "2026-12-08T06:29:19Z"
     }
   ],
-  "identityConflicts": [
-    {
-      "espnId": "4257580",
-      "listedTeams": [
-        "NO",
-        "PHI"
-      ],
-      "entries": [
-        {
-          "team": "NO",
-          "name": "Christian Braswell",
-          "freshness": "CURRENT",
-          "fetchedAt": "2026-12-08T03:02:08Z"
-        },
-        {
-          "team": "PHI",
-          "name": "Christian Braswell",
-          "freshness": "STALE",
-          "fetchedAt": "2026-12-06T01:03:40Z"
-        }
-      ],
-      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
-    }
-  ],
+  "identityConflicts": [],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
