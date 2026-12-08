@@ -38,7 +38,7 @@ function nbaBoxscoreReader({fetcher=fetch,clock=Date.now,maxRequests=20}={}){
   if(new Set(games.map(g=>g.id)).size!==games.length||games.some(g=>![g.home,g.away].includes(team)))return unavailable('SCHEDULE_IDENTITY_CONFLICT');
   const pace=[],participation=[],results=[];
   for(const g of games){
-   const x=await load(g);results.push({gameId:g.id,status:x.status,reason:x.reason||null,pace:!!x.pace,participation:!!x.participation?.[team]});
+   const x=await load(g);results.push({gameId:g.id,status:x.status,reason:x.reason||null,diagnostic:x.diagnostic||null,pace:!!x.pace,participation:!!x.participation?.[team]});
    if(x.pace)pace.push(x.pace);
    if(x.participation?.[team])participation.push(x.participation[team]);
   }
