@@ -1,0 +1,20 @@
+name: NBA shared box score foundation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nba-boxscore-foundation.js'
+      - 'tests/nba-boxscore-foundation.test.cjs'
+      - '.github/workflows/nba-boxscore-foundation.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nba-boxscore-foundation.test.cjs tests/nba-scenarios-conditions.test.cjs tests/nba-scenarios-rotation.test.cjs
