@@ -9,6 +9,12 @@ function nbaRenderScenarios(profile,line){
  add('p','Research line: '+line);
  const raw=input.value;
  if(input.validity.badInput||raw!==''&&(!Number.isFinite(Number(raw))||Number(raw)<0||Number(raw)>48)){add('p','Enter custom regulation minutes between 0 and 48, or leave blank.');return;}
+ const sources=nbaScenarioSources||{};
+ const currentContext=nbaGameContext(profile,sources.roster,sources.schedule);
+ const extension=window.nbaCurrentHistory.extend(profile,sources.recentHistory,currentContext);
+ if(extension.added)add('p','Recent completed appearances appended: '+extension.added+'; intervening season coverage incomplete. Imported history remains unchanged.');
+ else if(sources.recentHistory)add('p','Recent history: '+(extension.reason||extension.status));
+ // Keep prior-season baseline and calibration separate until contiguous history is verified.
  const combined=window.nbaScenariosCombined(profile,line,{...(nbaScenarioSources||{}),profiles:nbaProfiles,customMinutes:raw===''?null:Number(raw)});
  const r=combined.baseline||{status:'UNAVAILABLE',scenarios:[]};
  add('p','Combined research: '+combined.status.replaceAll('_',' '));
@@ -46,6 +52,7 @@ function nbaRenderScenarios(profile,line){
  for(const [key,label] of [['teamPace','Team pace'],['opponentPace','Opponent pace']]){
   const e=combined.conditions?.[key];add('p',label+': '+(e?.status==='HISTORICAL_ESTIMATE'?fmt(e.averagePossessionsPer48)+' possessions per 48 minutes ('+e.games+' games)':e?.reason||'Unavailable'));
  }
+ if(extension.added){const recent=extension.profile.records.filter(x=>!profile.records.some(r=>r.gameId===x.gameId));add('p','Recent retrieved appearances average: '+fmt(recent.reduce((n,r)=>n+r.value,0)/recent.length)+' ('+recent.length+' games; incomplete season).');}
  for(const item of combined.rotation||[]){const e=item.evidence;add('p','Rotation comparison — '+item.playerId+': '+e.status.replaceAll('_',' '));if(e.withTeammate&&e.withoutTeammate){for(const [label,g] of [['With teammate',e.withTeammate],['Without teammate',e.withoutTeammate]])add('p',label+': '+g.games+' games; average '+fmt(g.average)+'; minutes '+fmt(g.averageMinutes)+'; FGA '+fmt(g.averageFGA)+'; FTA '+fmt(g.averageFTA)+'; turnovers '+fmt(g.averageTOV));}}
  add('p','Player injury: '+(combined.injury?.selectedStatus||combined.injury?.reason||'Not listed or unavailable'));
  if(combined.injury?.status==='MATCHED_REPORT_CONTEXT'){
