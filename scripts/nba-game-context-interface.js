@@ -4,7 +4,7 @@ const nbaContextCache=new Map(),nbaContextPending=new Map();
 const nbaInjuryReader=nbaInjuryDelivery();
 const nbaEspnReader=window.nbaEspnInjury.reader();
 let nbaEspnExpiry=null;
-const nbaBoxReader=window.nbaBoxscoreReader();
+const nbaBoxReader=window.nbaBoxscoreReader({storage:(()=>{try{return window.localStorage;}catch(e){return null;}})()});
 let nbaScenarioSources=null,nbaInjuryExpiry=null;
 function nbaScenarioSetSources(value){nbaScenarioSources=value;document.dispatchEvent(new Event('nba-scenario-context'));}
 let nbaContextToken=0,nbaContextTimer=null,nbaContextExpiry=null,nbaContextProfile=null,nbaContextKey='';
@@ -64,8 +64,10 @@ function nbaContextSelect(profile,{force=false}={}){
       if(!boxActive())return;
       const other=opponentSchedule?await nbaBoxReader.collect(opponentSchedule,{active:boxActive}):null;
       if(!boxActive())return;
-      nbaScenarioSetSources({...nbaScenarioSources,teamPace:primary.pace,opponentPace:other?.pace,participation:primary.participation,recentHistory:primary.history});
-      nbaContextEl('nbaBoxStatus').textContent='Box scores: team '+(primary.pace?.games.length??0)+'/'+(primary.requestedGames??0)+'; opponent '+(other?.pace?.games.length??0)+'/'+(other?.requestedGames??0)+' pace records; '+nbaBoxReader.requestCount()+'/20 requests used this session.';
+      const expanded=await nbaBoxReader.collect(schedule,{active:boxActive,backfill:true});
+      if(!boxActive())return;
+      nbaScenarioSetSources({...nbaScenarioSources,teamPace:primary.pace,opponentPace:other?.pace,participation:expanded.participation||primary.participation,recentHistory:expanded.history||primary.history,historyCoverage:expanded.coverage});
+      nbaContextEl('nbaBoxStatus').textContent='Box scores: team '+(primary.pace?.games.length??0)+'/'+(primary.requestedGames??0)+'; opponent '+(other?.pace?.games.length??0)+'/'+(other?.requestedGames??0)+' pace records; '+nbaBoxReader.requestCount()+'/20 requests used this session. Observed team schedule coverage: '+(expanded.coverage?.normalizedGames??0)+'/'+(expanded.coverage?.observedFinals??0)+'; schedule completeness unverified.';
      }catch(e){if(boxActive())nbaContextEl('nbaBoxStatus').textContent='Box-score evidence unavailable.';}
     })();
    }
