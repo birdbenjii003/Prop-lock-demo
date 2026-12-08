@@ -1,10 +1,10 @@
 'use strict';
 const {nbaProviderFetch}=require('./nba-provider');
-const URL='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries';
+const INJURY_URL='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries';
 async function fetchInjuries({fetcher=fetch}={}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
  try{
-  const r=await fetcher(URL,{signal:controller.signal,redirect:'error',credentials:'omit',cache:'no-store'});
+  const r=await fetcher(INJURY_URL,{signal:controller.signal,redirect:'error',credentials:'omit',cache:'no-store'});
   if(!r.ok)throw Error('INJURY_HTTP_'+r.status);
   const reader=r.body?.getReader();if(!reader)throw Error('BODY_MISSING');
   const decoder=new TextDecoder();let size=0,body='';
@@ -38,7 +38,7 @@ function audit(raw,roster,{now=Date.now()}={}){
  let rows=0,invalidIds=0,missingDates=0,staleDates=0,futureDates=0,matchedRoster=0,nameConflicts=0,missingStatuses=0,invalidGroups=0;
  const seen=new Set();let duplicateIds=0,recoveredIds=0,identityConflicts=0,missingDirectIds=0;
  const linkShapes=new Set();
- const feedAt=typeof raw.timestamp==='string'&&/(Z|[+-]\\d\\d:\\d\\d)$/.test(raw.timestamp)?Date.parse(raw.timestamp):NaN;
+ const feedAt=typeof raw.timestamp==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(raw.timestamp)?Date.parse(raw.timestamp):NaN;
  const feedTimestampStatus=!Number.isFinite(feedAt)?'MISSING_OR_INVALID':feedAt>now?'FUTURE':now-feedAt>3600000?'OLDER_THAN_HOUR':'WITHIN_HOUR';
  for(const g of groups){
   for(const k of Object.keys(g||{}))groupKeys.add(k);
