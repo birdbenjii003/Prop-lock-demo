@@ -7,6 +7,7 @@ const {nbaGameContext}=require('./nba-game-context');
 const {nbaScenariosCombined}=require('./nba-scenarios-combined');
 const {fetchInjuries}=require('./nba-espn-injury-probe.cjs');
 const {listing}=require('./nba-espn-injury-browser');
+const {extend}=require('./nba-current-history');
 async function main(){
  const rows=JSON.parse(fs.readFileSync('nba-audit/normalized.json','utf8'));
  const normalized=nbaHistoryFoundation(rows);
@@ -47,13 +48,15 @@ async function main(){
    const stale=nbaScenariosCombined(profile,line,{...opts,now:now+7200000});
    assert.equal(stale.status,'HISTORICAL_ONLY');
    assert.ok(result.missing.includes('PLAYER_TEAM_INJURIES'));
-   const overlap=profile.records.filter(r=>currentIds.has(r.gameId));
+   const extension=extend(profile,a.history,nbaGameContext(profile,roster,schedule,{now}),{now});
+   const overlap=extension.profile.records.filter(r=>currentIds.has(r.gameId));
    const audit=result.calibration;
-   reports.push({playerKey:p.playerKey,stat,line,lineType:'HISTORICAL_MEDIAN_TEST_LINE',historyGames:profile.records.length,latestHistoricalDate:profile.records.at(-1).date,boxScoreOverlap:overlap.length,conditions:{teamPace:result.conditions.teamPace,opponentPace:result.conditions.opponentPace},calibration:{status:audit.status,reason:audit.reason,coverage:audit.observedCoverage,target:audit.targetCoverage,mae:audit.meanAbsoluteError,holdout:audit.holdoutGames},flags:result.flags,missing:result.missing});
+   reports.push({playerKey:p.playerKey,stat,line,lineType:'HISTORICAL_MEDIAN_TEST_LINE',historyGames:profile.records.length,latestHistoricalDate:profile.records.at(-1).date,boxScoreOverlap:overlap.length,extensionStatus:extension.status,extensionReason:extension.reason,addedCurrentAppearances:extension.added,coverageComplete:false,conditions:{teamPace:result.conditions.teamPace,opponentPace:result.conditions.opponentPace},calibration:{status:audit.status,reason:audit.reason,coverage:audit.observedCoverage,target:audit.targetCoverage,mae:audit.meanAbsoluteError,holdout:audit.holdoutGames},flags:result.flags,missing:result.missing});
   }
  }
  console.log('REAL_SCENARIOS_AUDIT',JSON.stringify({status:'DESCRIPTIVE_RESEARCH_AUDIT',team,opponent,requests:reader.requestCount(),teamBoxCoverage:a.results,opponentBoxCoverage:b.results,generalInjuries:Object.fromEntries(Object.entries(general).map(([k,v])=>[k,{status:v.status,reason:v.reason,matched:v.players.length,withheld:v.withheld,gameSpecificAvailabilityVerified:v.gameSpecificAvailabilityVerified}])),reports,limitations:['Historical season ends April 2026; current box scores may not overlap.','General injury listings do not establish game-specific availability.','No condition-adjusted forecast or predictive accuracy claim.']}));
  assert.ok(reader.requestCount()<=20);
+ assert.ok(reports.some(r=>r.addedCurrentAppearances>0&&r.boxScoreOverlap>0),'No actual current-season history bridge established');
  assert.ok(reports.some(r=>r.calibration.status==='HISTORICAL_INTERVAL_AUDIT'),'No historical interval audited');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
