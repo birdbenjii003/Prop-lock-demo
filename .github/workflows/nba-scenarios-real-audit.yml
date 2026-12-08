@@ -1,0 +1,25 @@
+name: NBA Scenarios real evidence audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/audit-nba-scenarios-real.cjs'
+      - 'scripts/nba-scenarios*.js'
+      - 'scripts/nba-boxscore*.js'
+      - 'scripts/nba-espn-injury-browser.js'
+      - '.github/workflows/nba-scenarios-real-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/probe_nba_history.py
+      - run: node scripts/audit-nba-history.cjs
+      - run: node scripts/audit-nba-scenarios-real.cjs
