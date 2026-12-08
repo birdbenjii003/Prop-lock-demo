@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/nba-boxscore-foundation.js'
+      - 'scripts/nba-boxscore-retrieval.js'
+      - 'tests/nba-boxscore-retrieval.test.cjs'
       - 'tests/nba-boxscore-foundation.test.cjs'
       - '.github/workflows/nba-boxscore-foundation.yml'
 permissions:
@@ -17,4 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/nba-boxscore-foundation.test.cjs tests/nba-scenarios-conditions.test.cjs tests/nba-scenarios-rotation.test.cjs
+      - run: node --test tests/nba-boxscore-retrieval.test.cjs tests/nba-boxscore-foundation.test.cjs tests/nba-scenarios-conditions.test.cjs tests/nba-scenarios-rotation.test.cjs
+
+      - name: Bounded real ESPN box score acceptance
+        run: NBA_REAL_BOX=1 node --test tests/nba-boxscore-retrieval.test.cjs
