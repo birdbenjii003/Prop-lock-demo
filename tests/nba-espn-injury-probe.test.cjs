@@ -43,3 +43,26 @@ test('roster request cap and stale roster rejection',async()=>{
 });
 
 test('duplicate identity in unrecognized team group still quarantines valid-group row',async()=>{const {matchTeams}=require('../scripts/nba-espn-injury-probe.cjs');const raw={injuries:[{id:'2',injuries:[row]},{id:'999',injuries:[row]}]};const x=await matchTeams(raw,{clock:()=>now,fetchRoster:async()=>({provider:'ESPN',fetchedAt:new Date(now).toISOString(),players:roster.players})});assert.equal(x.matched,0);assert.equal(x.results[0].ambiguousId,1);assert.equal(x.unrecognizedOrDuplicateGroups,1);});
+
+test('browser general listing preserves identity, freshness and non-game-specific semantics',()=>{
+ const {listing}=require('../scripts/nba-espn-injury-browser');
+ const freshRoster={...roster,provider:'ESPN',fetchedAt:new Date(now).toISOString()};
+ const raw={timestamp:'2026-12-08T11:59:00Z',injuries:[{id:'2',injuries:[{...row,date:'2026-12-01T00:00:00Z'}]}]};
+ const opts={now,fetchedAt:new Date(now).toISOString()};
+ const x=listing(raw,freshRoster,'BOS',opts);assert.equal(x.status,'GENERAL_LISTING_ONLY');assert.equal(x.players.length,1);assert.equal(x.players[0].status,'Out');assert.equal(x.gameSpecificAvailabilityVerified,false);assert.equal(x.entryDateSemantics,'UNVERIFIED');
+ assert.equal(listing(raw,freshRoster,'ATL',opts).status,'UNAVAILABLE');
+ assert.equal(listing(raw,freshRoster,'BOS',{...opts,now:now+3600000}).status,'UNAVAILABLE');
+ const duplicate={...raw,injuries:[...raw.injuries,{id:'999',injuries:[row]}]};
+ assert.equal(listing(duplicate,freshRoster,'BOS',opts).players.length,0);
+});
+test('direct browser reader deduplicates requests and rejects old feed',async()=>{
+ const {reader}=require('../scripts/nba-espn-injury-browser');
+ let calls=0;
+ const r=reader({fetcher:async()=>{calls++;return new Response(JSON.stringify({timestamp:new Date(Date.now()-1000).toISOString(),injuries:[]}));}});
+ const values=await Promise.all([r.load(),r.load()]);assert.ok(values[0]);assert.deepEqual(values[0],values[1]);assert.equal(calls,1);await r.load();assert.equal(calls,1);
+ const stale=reader({fetcher:async()=>new Response(JSON.stringify({timestamp:'2020-01-01T00:00:00Z',injuries:[]}))});assert.equal(await stale.load(),null);
+});
+test('browser identity and team mapping remain aligned with diagnostic source',()=>{
+ const fs=require('node:fs'),path=require('node:path');const read=n=>fs.readFileSync(path.join(__dirname,'../scripts',n),'utf8');const probe=read('nba-espn-injury-probe.cjs'),browser=read('nba-espn-injury-browser.js');
+ assert.ok(browser.includes(probe.slice(probe.indexOf('function athleteIdentity'),probe.indexOf('function audit'))));assert.ok(browser.includes(probe.slice(probe.indexOf('const teamIds='),probe.indexOf('async function matchTeams'))));
+});

@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- let providerCalls=0,boxCalls=0;const providerUrls=[];
+ let providerCalls=0,boxCalls=0,espnInjuryCalls=0;const providerUrls=[];
  // Both team feeds must describe precisely the same scheduled event.
  const fixtureNow=Date.now();
  const fixturePrevious=new Date(fixtureNow-86400000).toISOString();
@@ -25,6 +25,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.route('**/data/live/nba-injury-candidate.json',async route=>{injuryCalls++;await route.fulfill({json:{schema:1,kind:'NBA_INJURY_CANDIDATE',publicationEnabled:false,fetchedAt:new Date(fixtureNow).toISOString(),candidate:{status:'CANDIDATE_EXTRACTION',method:'PDF_CHARACTER_GEOMETRY',audit:{status:'FORMAT_PROBE_ONLY',filename:'Injury-Report_'+q.year+'-'+q.month+'-'+q.day+'_'+q.hour+'_'+q.minute+q.dayPeriod+'.pdf',sha256:'a'.repeat(64),pages:1,matchup_markers:1,status_word_markers:2,unsubmitted_markers:0},groups:[group,{...group,team:'BOS',entries:[{name:'Player, Opponent',status:'QUESTIONABLE'}]}]}}});});
  await page.route('https://site.api.espn.com/**',async route=>{
   const url=route.request().url();
+  if(url.endsWith('/nba/injuries')){
+   espnInjuryCalls++;
+   const entry=(id,name,status)=>({athlete:{displayName:name,links:[{href:'https://www.espn.com/nba/player/_/id/'+id+'/fixture'}]},status,date:fixturePrevious});
+   await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({timestamp:new Date(fixtureNow).toISOString(),injuries:[{id:'1',injuries:[entry('123','Fixture Player','Out')]},{id:'2',injuries:[entry('789','Opponent Player','Day-To-Day')]}]})});return;
+  }
   if(url.includes('/summary?')){
    boxCalls++;const event=new URL(url).searchParams.get('event'),home=event==='999'?'ATL':'BOS',away='NYK';
    const raw={header:{id:event,competitions:[{id:event,date:fixturePrevious,status:{period:4,type:{name:'STATUS_FINAL',completed:true}},competitors:[{homeAway:'home',team:{abbreviation:home}},{homeAway:'away',team:{abbreviation:away}}]}]},boxscore:{teams:[home,away].map(abbreviation=>({team:{abbreviation},statistics:[['fieldGoalsMade-fieldGoalsAttempted','40-90'],['freeThrowsMade-freeThrowsAttempted','18-20'],['offensiveRebounds','10'],['totalTurnovers','12']].map(([name,displayValue])=>({name,displayValue}))})),players:[home,away].map((abbreviation,i)=>({team:{abbreviation},statistics:[{keys:['minutes','fieldGoalsMade-fieldGoalsAttempted','freeThrowsMade-freeThrowsAttempted','turnovers'],athletes:[{athlete:{id:String(i+123)},didNotPlay:false,stats:['30','5-12','2-3','2']}]}]}))}};
@@ -119,6 +124,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.locator('#nbaBoxEnabled').uncheck();
  await page.locator('#nbaContextEnabled').uncheck();
  assert.equal(await page.locator('#nbaBoxStatus').innerText(),'');
+ assert.equal(espnInjuryCalls,0);
+ await page.locator('#nbaEspnInjuryEnabled').check();
+ await page.locator('#nbaContextEnabled').check();
+ await page.waitForFunction(()=>document.getElementById('nbaScenariosResult').textContent.includes('Opponent Player — ESPN lists Day-To-Day'));
+ assert.match(await scenario.innerText(),/Fixture Player — ESPN lists Out/);
+ assert.doesNotMatch(await scenario.innerText(),/Combined research: PLAYER OUT/);
+ assert.match(await scenario.innerText(),/Default conditional range/);
+ assert.equal(espnInjuryCalls,1);
+ await page.locator('#nbaLine').fill('11');
+ assert.equal(espnInjuryCalls,1);
+ await page.locator('#nbaContextRefresh').click();
+ await page.waitForFunction(()=>document.getElementById('nbaScenariosResult').textContent.includes('Fixture Player — ESPN lists Out'));
+ assert.equal(espnInjuryCalls,1);
+ await page.locator('#nbaEspnInjuryEnabled').uncheck();
+ assert.doesNotMatch(await scenario.innerText(),/Fixture Player — ESPN lists Out/);
+ await page.locator('#nbaContextEnabled').uncheck();
  await page.locator('#nbaLine').fill('12');
  assert.match(await scenario.innerText(),/Research line: 12/);
  await page.locator('#nbaLine').fill('10');
