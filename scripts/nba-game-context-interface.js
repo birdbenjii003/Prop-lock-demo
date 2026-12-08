@@ -2,6 +2,8 @@
 const nbaContextEl=id=>document.getElementById(id);
 const nbaContextCache=new Map(),nbaContextPending=new Map();
 const nbaInjuryReader=nbaInjuryDelivery();
+const nbaEspnReader=window.nbaEspnInjury.reader();
+let nbaEspnExpiry=null;
 const nbaBoxReader=window.nbaBoxscoreReader();
 let nbaScenarioSources=null,nbaInjuryExpiry=null;
 function nbaScenarioSetSources(value){nbaScenarioSources=value;document.dispatchEvent(new Event('nba-scenario-context'));}
@@ -26,7 +28,7 @@ function nbaContextSelect(profile,{force=false}={}){
  nbaContextProfile=profile||null;nbaContextKey=key;
  if(changed)nbaContextEl('nbaContextTeam').value='';
  const token=++nbaContextToken;
- clearTimeout(nbaContextTimer);clearTimeout(nbaContextExpiry);clearTimeout(nbaInjuryExpiry);
+ clearTimeout(nbaContextTimer);clearTimeout(nbaContextExpiry);clearTimeout(nbaInjuryExpiry);clearTimeout(nbaEspnExpiry);
  nbaScenarioSetSources(null);
  nbaContextEl('nbaBoxStatus').textContent='';
  nbaContextEl('nbaContextPanel').hidden=!profile;
@@ -67,6 +69,24 @@ function nbaContextSelect(profile,{force=false}={}){
      }catch(e){if(boxActive())nbaContextEl('nbaBoxStatus').textContent='Box-score evidence unavailable.';}
     })();
    }
+   const espnActive=()=>token===nbaContextToken&&nbaScenarioSources?.schedule===schedule&&Date.now()<expiry&&nbaContextEl('nbaEspnInjuryEnabled').checked;
+   if(espnActive()){
+    (async()=>{
+     try{
+      const payload=await nbaEspnReader.load();
+      if(!espnActive()||!payload)return;
+      let other=null;
+      try{other=await nbaContextRequest(r.game.opponent,'roster');}catch(e){/* Unavailable opponent listing. */}
+      if(!espnActive())return;
+      const opts={fetchedAt:payload.fetchedAt,now:Date.now()};
+      const teamListing=window.nbaEspnInjury.listing(payload.raw,roster,r.team,opts);
+      const opponentListing=window.nbaEspnInjury.listing(payload.raw,other,r.game.opponent,opts);
+      nbaScenarioSetSources({...nbaScenarioSources,espnGeneral:{team:teamListing,opponent:opponentListing}});
+      const until=Math.min(expiry,...[teamListing,opponentListing].filter(x=>Number.isFinite(x.expiresAt)).map(x=>x.expiresAt));
+      nbaEspnExpiry=setTimeout(()=>{if(espnActive()){const {espnGeneral,...rest}=nbaScenarioSources;nbaScenarioSetSources(rest);}},Math.max(0,until-Date.now()));
+     }catch(e){/* Keep official and historical evidence independent. */}
+    })();
+   }
    const active=()=>token===nbaContextToken&&nbaScenarioSources?.schedule===schedule&&Date.now()<expiry&&nbaContextEl('nbaInjuryEnabled').checked;
    if(!active())return;
    const payload=await nbaInjuryReader.load();
@@ -91,6 +111,7 @@ function nbaContextSelect(profile,{force=false}={}){
 for(const team of [...NBA_CONTEXT_TEAMS].sort()){
  const option=document.createElement('option');option.value=team;option.textContent=team;nbaContextEl('nbaContextTeam').append(option);
 }
+nbaContextEl('nbaEspnInjuryEnabled').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaBoxEnabled').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaInjuryEnabled').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
 nbaContextEl('nbaContextEnabled').onchange=()=>nbaContextSelect(nbaContextProfile,{force:true});
