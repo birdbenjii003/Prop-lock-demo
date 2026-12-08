@@ -36,15 +36,16 @@ function nbaBoxscoreReader({fetcher=fetch,clock=Date.now,maxRequests=20}={}){
   if(!Number.isInteger(limit)||limit<1||limit>10||schedule?.provider!=='ESPN'||typeof team!=='string'||!Array.isArray(schedule.games)||!Number.isFinite(Date.parse(schedule.fetchedAt))||Date.parse(schedule.fetchedAt)>now||now-Date.parse(schedule.fetchedAt)>3600000)return unavailable('SCHEDULE_UNVERIFIED');
   const games=schedule.games.filter(g=>g.status==='FINAL'&&Date.parse(g.start)<now).sort((a,b)=>Date.parse(b.start)-Date.parse(a.start)).slice(0,limit);
   if(new Set(games.map(g=>g.id)).size!==games.length||games.some(g=>![g.home,g.away].includes(team)))return unavailable('SCHEDULE_IDENTITY_CONFLICT');
-  const pace=[],participation=[],results=[];
+  const pace=[],participation=[],history=[],results=[];
   for(const g of games){
    if(!active())return unavailable('COLLECTION_CANCELLED');
    const x=await load(g);results.push({gameId:g.id,status:x.status,reason:x.reason||null,diagnostic:x.diagnostic||null,pace:!!x.pace,participation:!!x.participation?.[team]});
    if(x.pace)pace.push(x.pace);
+   if(Array.isArray(x.history))history.push(...x.history.filter(r=>r.team===team));
    if(x.participation?.[team])participation.push(x.participation[team]);
   }
   const fetchedAt=new Date(clock()).toISOString();
-  return {status:'DESCRIPTIVE_COLLECTION',team,requestedGames:games.length,results,pace:{provider:'ESPN',team,fetchedAt,games:pace},participation:{provider:'ESPN',team,games:participation},projection_enabled:false};
+  return {status:'DESCRIPTIVE_COLLECTION',team,requestedGames:games.length,results,history,pace:{provider:'ESPN',team,fetchedAt,games:pace},participation:{provider:'ESPN',team,games:participation},projection_enabled:false};
  }
  return {load,collect,requestCount:()=>requests};
 }
