@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/nba-boxscore-foundation.js'
       - 'scripts/nba-boxscore-retrieval.js'
+      - 'scripts/nba-boxscore-browser-bundle.js'
       - 'tests/nba-boxscore-retrieval.test.cjs'
       - 'tests/nba-boxscore-foundation.test.cjs'
       - '.github/workflows/nba-boxscore-foundation.yml'
