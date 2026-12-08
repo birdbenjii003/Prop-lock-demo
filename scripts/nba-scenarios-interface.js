@@ -9,12 +9,13 @@ function nbaRenderScenarios(profile,line){
  add('p','Research line: '+line);
  const raw=input.value;
  if(input.validity.badInput||raw!==''&&(!Number.isFinite(Number(raw))||Number(raw)<0||Number(raw)>48)){add('p','Enter custom regulation minutes between 0 and 48, or leave blank.');return;}
- const combined=window.nbaScenariosCombined(profile,line,{...(nbaScenarioSources||{}),customMinutes:raw===''?null:Number(raw)});
+ const combined=window.nbaScenariosCombined(profile,line,{...(nbaScenarioSources||{}),profiles:nbaProfiles,customMinutes:raw===''?null:Number(raw)});
  const r=combined.baseline||{status:'UNAVAILABLE',scenarios:[]};
  add('p','Combined research: '+combined.status.replaceAll('_',' '));
  add('p','No live forecast or automatic condition-adjusted projection.');
  add('p',r.status.replaceAll('_',' '));
- if(r.scenarios.length){
+ if(combined.status==='PLAYER_OUT')add('p','Reported OUT: conditional minutes estimates withheld.');
+ if(r.scenarios.length&&combined.status!=='PLAYER_OUT'){
   add('p','Recent observed minutes: '+fmt(r.observedRecentMinutes)+' · Historical production per minute: '+fmt(r.rate));
   const table=add('table',''),head=add('tr','',table);
   for(const s of ['Assumption','Minutes','Estimate','vs line'])add('th',s,head);
@@ -43,10 +44,15 @@ function nbaRenderScenarios(profile,line){
   add('p',label+': '+(evidence?.status==='SCHEDULE_OBSERVED'?evidence.daysBetweenGames+' observed days between games; '+(evidence.backToBack?'back-to-back; ':'')+'schedule completeness unverified':evidence?.reason||'Unavailable'));
  }
  add('p','Player injury: '+(combined.injury?.selectedStatus||combined.injury?.reason||'Not listed or unavailable'));
- add('p','Opponent injury: '+(combined.opponentInjury?.status||'Unavailable'));
+ if(combined.injury?.status==='MATCHED_REPORT_CONTEXT'){
+  add('p','Diagnostic candidate report time: '+combined.injury.reportedAt+'; unlisted status is unknown.');
+  for(const e of combined.injury.teammates||[])add('p','Teammate: '+e.name+' — '+e.status+(e.historicalWorkload?' · observed recent minutes '+fmt(e.historicalWorkload.averageMinutes):''));
+ }
+ add('p','Opponent injury: '+(combined.opponentInjury?.status||'Unavailable')+(combined.opponentInjury?.reason?' — '+combined.opponentInjury.reason:''));
+ for(const e of combined.opponentInjury?.players||[])add('p','Opponent: '+e.name+' — '+e.status);
  add('p','Evidence conflicts: '+(combined.flags?.length?combined.flags.join('; '):'None detected in supplied evidence'));
  add('p','Missing evidence: '+(combined.missing?.join('; ')||'Unavailable'));
- add('p','Official injury reports, historical box-score pace and participation are not connected to this browser yet.');
+ add('p','Injury candidate delivery is optional; public publication remains disabled. Historical box-score pace and participation are not connected.');
  add('h3','Context and limitations');
  for(const l of r.limitations||['Scenario evidence unavailable.'])add('p',l);
 }
