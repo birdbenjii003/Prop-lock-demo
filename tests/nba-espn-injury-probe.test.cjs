@@ -30,7 +30,7 @@ test('feed timestamps with explicit UTC offsets are parsed without conflating ro
 test('team roster comparison validates exact identity and rejects conflicting team or duplicate evidence',async()=>{
  const {matchTeams}=require('../scripts/nba-espn-injury-probe.cjs');
  const entry=(id,name,teamId)=>({athlete:{id,displayName:name,team:{id:teamId}},status:'Out'});
- const raw={injuries:[{id:'2',injuries:[entry('123','Fixture Player','2'),entry('124','Wrong Name','2'),entry('125','Other Player','1'),entry('126','Duplicate','2'),entry('127','Missing','2')]},{id:'1',injuries:[entry('126','Duplicate','1')]},{id:'999',injuries:[row]}]};
+ const raw={injuries:[{id:'2',injuries:[entry('123','Fixture Player','2'),entry('124','Wrong Name','2'),entry('125','Other Player','1'),entry('126','Duplicate','2'),entry('127','Missing','2')]},{id:'1',injuries:[entry('126','Duplicate','1')]},{id:'999',injuries:[entry('999','Unknown Team Player','999')]}]};
  const requests=[];
  const x=await matchTeams(raw,{clock:()=>now,fetchRoster:async team=>{requests.push(team);return {provider:'ESPN',fetchedAt:new Date(now).toISOString(),players:[{id:'123',name:'Fixture Player',team},{id:'124',name:'Correct Name',team},{id:'125',name:'Other Player',team}]};}});
  assert.deepEqual(requests,['BOS','ATL']);assert.equal(x.matched,1);assert.equal(x.results[0].nameConflict,1);assert.equal(x.results[0].teamConflict,1);assert.equal(x.results[0].ambiguousId,1);assert.equal(x.results[0].missingRosterId,1);assert.equal(x.unrecognizedOrDuplicateGroups,1);assert.equal(x.gameSpecificAvailabilityVerified,false);
@@ -41,3 +41,5 @@ test('roster request cap and stale roster rejection',async()=>{
  const x=await matchTeams(raw,{clock:()=>now,fetchRoster:async team=>{calls++;return {provider:'ESPN',fetchedAt:new Date(now-7200000).toISOString(),players:[{id:'123',name:'Fixture Player',team}]};}});
  assert.equal(calls,4);assert.equal(x.matched,0);assert.ok(x.results.every(r=>r.status==='ROSTER_UNAVAILABLE'));await assert.rejects(matchTeams(raw,{limit:5}));
 });
+
+test('duplicate identity in unrecognized team group still quarantines valid-group row',async()=>{const {matchTeams}=require('../scripts/nba-espn-injury-probe.cjs');const raw={injuries:[{id:'2',injuries:[row]},{id:'999',injuries:[row]}]};const x=await matchTeams(raw,{clock:()=>now,fetchRoster:async()=>({provider:'ESPN',fetchedAt:new Date(now).toISOString(),players:roster.players})});assert.equal(x.matched,0);assert.equal(x.results[0].ambiguousId,1);assert.equal(x.unrecognizedOrDuplicateGroups,1);});
