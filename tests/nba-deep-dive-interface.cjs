@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const server=http.createServer((req,res)=>{
  const name=req.url==='/'?'nba.html':req.url.slice(1);
- if(!/^(nba\.html|scripts\/nba-[a-z-]+\.js)$/.test(name)){res.writeHead(404);res.end();return;}
+ if(!/^(nba\.html|scripts\/(?:nba-[a-z-]+|trait-feature-core)\.js)$/.test(name)){res.writeHead(404);res.end();return;}
  fs.readFile(name,(err,data)=>{if(err){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',name.endsWith('.js')?'application/javascript':'text/html');res.end(data);});
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -63,6 +63,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.locator('#nbaControls').waitFor({state:'visible'});
  assert.equal(await page.locator('#nbaStat option').count(),11);
  await page.locator('#nbaLine').fill('10');
+ assert.deepEqual(errors,[],'Browser scripts must load and execute without errors');
+ assert.match(await page.locator('#nbaTraitResult').innerText(),/Points per 36 minutes: 10.80/);
  assert.match(await page.locator('#nbaResult').innerText(),/Fixture Player/);
  assert.match(await page.locator('#nbaResult').innerText(),/40.0%/);
  assert.match(await page.locator('#nbaResult').innerText(),/Weighted historical reference: 10.5/);
