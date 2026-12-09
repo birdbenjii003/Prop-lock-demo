@@ -4,197 +4,77 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-08T20:30:11Z",
+  "fetchedAt": "2026-12-09T14:56:48Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
-  "count": 14,
+  "count": 15,
   "events": [
     {
-      "id": "401873096",
-      "kickoff": "2026-12-04T01:15:00Z",
-      "teams": [
-        {
-          "abbreviation": "LAR",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "KC",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873095",
-      "kickoff": "2026-12-06T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "NYG",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "SF",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873097",
-      "kickoff": "2026-12-06T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "CLE",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "CIN",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873098",
-      "kickoff": "2026-12-06T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "ATL",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "DET",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873099",
-      "kickoff": "2026-12-06T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "NO",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "GB",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873100",
-      "kickoff": "2026-12-06T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "CHI",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "JAX",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873101",
-      "kickoff": "2026-12-06T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "TB",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "LAC",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873102",
-      "kickoff": "2026-12-06T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "TEN",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "WSH",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873103",
-      "kickoff": "2026-12-06T21:05:00Z",
-      "teams": [
-        {
-          "abbreviation": "DEN",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "MIA",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873104",
-      "kickoff": "2026-12-06T21:05:00Z",
-      "teams": [
-        {
-          "abbreviation": "ARI",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "PHI",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post"
-    },
-    {
-      "id": "401873105",
-      "kickoff": "2026-12-06T21:25:00Z",
+      "id": "401873109",
+      "kickoff": "2026-12-11T01:15:00Z",
       "teams": [
         {
           "abbreviation": "NE",
           "homeAway": "home"
         },
         {
-          "abbreviation": "BUF",
+          "abbreviation": "MIN",
           "homeAway": "away"
         }
       ],
-      "state": "post"
+      "state": "pre"
     },
     {
-      "id": "401873106",
-      "kickoff": "2026-12-06T21:25:00Z",
+      "id": "401873110",
+      "kickoff": "2026-12-13T18:00:00Z",
       "teams": [
         {
-          "abbreviation": "MIN",
+          "abbreviation": "CLE",
           "homeAway": "home"
         },
         {
-          "abbreviation": "CAR",
+          "abbreviation": "ATL",
           "homeAway": "away"
         }
       ],
-      "state": "post"
+      "state": "pre"
     },
     {
-      "id": "401873107",
-      "kickoff": "2026-12-07T01:20:00Z",
+      "id": "401873111",
+      "kickoff": "2026-12-13T18:00:00Z",
       "teams": [
         {
-          "abbreviation": "PIT",
+          "abbreviation": "MIA",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "CHI",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873112",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "NYJ",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "DEN",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873113",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "WSH",
           "homeAway": "home"
         },
         {
@@ -202,22 +82,157 @@
           "homeAway": "away"
         }
       ],
-      "state": "post"
+      "state": "pre"
     },
     {
-      "id": "401873108",
-      "kickoff": "2026-12-08T01:15:00Z",
+      "id": "401873114",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "PHI",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "IND",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873115",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "CAR",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "NO",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873116",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "BAL",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "TB",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873117",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "DET",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "TEN",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873119",
+      "kickoff": "2026-12-13T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "CIN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "KC",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873118",
+      "kickoff": "2026-12-13T21:05:00Z",
+      "teams": [
+        {
+          "abbreviation": "LV",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "LAC",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873120",
+      "kickoff": "2026-12-13T21:25:00Z",
+      "teams": [
+        {
+          "abbreviation": "SF",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "LAR",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873121",
+      "kickoff": "2026-12-13T21:25:00Z",
       "teams": [
         {
           "abbreviation": "SEA",
           "homeAway": "home"
         },
         {
-          "abbreviation": "DAL",
+          "abbreviation": "NYG",
           "homeAway": "away"
         }
       ],
-      "state": "post"
+      "state": "pre"
+    },
+    {
+      "id": "401873122",
+      "kickoff": "2026-12-14T01:20:00Z",
+      "teams": [
+        {
+          "abbreviation": "GB",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "BUF",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
+    },
+    {
+      "id": "401873123",
+      "kickoff": "2026-12-15T01:15:00Z",
+      "teams": [
+        {
+          "abbreviation": "JAX",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "PIT",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre"
     }
   ],
   "notice": "Third-party schedule snapshot, not independently verified, no guaranteed refresh time or player matchup."
