@@ -8,6 +8,7 @@ const {nbaScenariosCombined}=require('./nba-scenarios-combined');
 const {fetchInjuries}=require('./nba-espn-injury-probe.cjs');
 const {listing}=require('./nba-espn-injury-browser');
 const {extend}=require('./nba-current-history');
+const {analyze}=require('./nba-current-rotation');
 async function main(){
  const rows=JSON.parse(fs.readFileSync('nba-audit/normalized.json','utf8'));
  const normalized=nbaHistoryFoundation(rows);
@@ -25,6 +26,7 @@ async function main(){
  const opponentSchedule=await nbaProviderFetch(opponent,'schedule'),opponentRoster=await nbaProviderFetch(opponent,'roster');
  const reader=nbaBoxscoreReader();
  const a=await reader.collect(schedule),b=await reader.collect(opponentSchedule);
+ const expanded=await reader.collect(schedule,{backfill:true});
  const injury=await fetchInjuries(),now=Date.now();
  const general={team:listing(injury.raw,roster,team,{now,fetchedAt:injury.fetchedAt}),opponent:listing(injury.raw,opponentRoster,opponent,{now,fetchedAt:injury.fetchedAt})};
  const participation=a.participation;
@@ -50,6 +52,11 @@ async function main(){
    assert.ok(result.missing.includes('PLAYER_TEAM_INJURIES'));
    const extension=extend(profile,a.history,nbaGameContext(profile,roster,schedule,{now}),{now});
    const overlap=extension.profile.records.filter(r=>currentIds.has(r.gameId));
+   const currentRotation=analyze(profile,line,{context:nbaGameContext(profile,roster,schedule,{now}),schedule,roster,history:expanded.history,participation:expanded.participation,now});
+   assert.equal(currentRotation.status,'OBSERVED_CURRENT_ROTATION');
+   assert.equal(currentRotation.projection_enabled,false);
+   assert.equal(currentRotation.coverage.covered+currentRotation.coverage.missing.length+currentRotation.coverage.unknown.length,currentRotation.coverage.observedFinals);
+   console.log('CURRENT_ROTATION_AUDIT',JSON.stringify({playerKey:p.playerKey,stat,coverage:currentRotation.coverage,comparisons:currentRotation.comparisons.map(x=>({id:x.id,status:x.evidence.status,with:x.evidence.withTeammate?.games,without:x.evidence.withoutTeammate?.games,conflict:x.conflict}))}));
    const audit=result.calibration;
    reports.push({playerKey:p.playerKey,stat,line,lineType:'HISTORICAL_MEDIAN_TEST_LINE',historyGames:profile.records.length,latestHistoricalDate:profile.records.at(-1).date,boxScoreOverlap:overlap.length,extensionStatus:extension.status,extensionReason:extension.reason,addedCurrentAppearances:extension.added,coverageComplete:false,conditions:{teamPace:result.conditions.teamPace,opponentPace:result.conditions.opponentPace},calibration:{status:audit.status,reason:audit.reason,coverage:audit.observedCoverage,target:audit.targetCoverage,mae:audit.meanAbsoluteError,holdout:audit.holdoutGames},flags:result.flags,missing:result.missing});
   }
