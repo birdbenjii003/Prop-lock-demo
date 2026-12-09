@@ -43,7 +43,8 @@ async function main(){
    const result=nbaScenariosCombined(profile,line,opts);
    assert.equal(result.status,'DESCRIPTIVE_COMBINED_EVIDENCE');
    assert.equal(result.projection_enabled,false);assert.equal(result.overProbability,null);assert.equal(result.adjustedRange,null);
-   assert.equal(result.conditions.teamRest.status,'SCHEDULE_OBSERVED');assert.equal(result.conditions.opponentRest.status,'SCHEDULE_OBSERVED');
+   console.log('REST_SOURCE_DIAGNOSTIC',JSON.stringify({now:new Date(now).toISOString(),context:result.context.game,teamRest:result.conditions.teamRest,opponentRest:result.conditions.opponentRest,schedules:[schedule,opponentSchedule].map(s=>({team:s.team,fetchedAt:s.fetchedAt,target:s.games.find(g=>g.id===result.context.game.id)||null,nearby:s.games.filter(g=>Math.abs(Date.parse(g.start)-now)<14*86400000).map(g=>({id:g.id,start:g.start,status:g.status,home:g.home,away:g.away}))}))}));
+   assert.equal(result.conditions.teamRest.status,'SCHEDULE_OBSERVED',result.conditions.teamRest.reason);assert.equal(result.conditions.opponentRest.status,'SCHEDULE_OBSERVED',result.conditions.opponentRest.reason);
    assert.equal(result.conditions.teamPace.status,'HISTORICAL_ESTIMATE');assert.equal(result.conditions.opponentPace.status,'HISTORICAL_ESTIMATE');
    const noSource=nbaScenariosCombined(profile,line,{now});
    assert.equal(noSource.status,'HISTORICAL_ONLY');assert.ok(noSource.missing.includes('GAME_CONTEXT'));
