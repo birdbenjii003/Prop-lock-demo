@@ -54,6 +54,16 @@ function nbaRenderScenarios(profile,line){
  }
  if(extension.added){const recent=extension.profile.records.filter(x=>!profile.records.some(r=>r.gameId===x.gameId));add('p','Recent retrieved appearances average: '+fmt(recent.reduce((n,r)=>n+r.value,0)/recent.length)+' ('+recent.length+' games; incomplete season).');}
  for(const item of combined.rotation||[]){const e=item.evidence;add('p','Rotation comparison — '+item.playerId+': '+e.status.replaceAll('_',' '));if(e.withTeammate&&e.withoutTeammate){for(const [label,g] of [['With teammate',e.withTeammate],['Without teammate',e.withoutTeammate]])add('p',label+': '+g.games+' games; average '+fmt(g.average)+'; minutes '+fmt(g.averageMinutes)+'; FGA '+fmt(g.averageFGA)+'; FTA '+fmt(g.averageFTA)+'; turnovers '+fmt(g.averageTOV));}}
+ if(sources.recentHistory){
+  const current=window.nbaCurrentRotation.analyze(profile,line,{context:currentContext,schedule:sources.schedule,roster:sources.roster,history:sources.recentHistory,participation:sources.participation});
+  add('h3','Current-season rotation evidence');
+  if(current.coverage){const v=current.coverage;add('p','Selected player: '+v.covered+'/'+v.observedFinals+' observed completed games accounted for; '+v.played+' played, '+v.explicitAbsences+' explicit absences, '+v.missing.length+' missing box scores, '+v.unknown.length+' unknown. Schedule completeness unverified.');
+   for(const item of current.comparisons){const e=item.evidence;add('p',item.name+': '+e.status.replaceAll('_',' ')+'; with '+(e.withTeammate?.games??0)+' / without '+(e.withoutTeammate?.games??0)+' games.');
+    if(e.status==='DESCRIPTIVE_ROTATION_SPLITS'){for(const [label,g] of [['With',e.withTeammate],['Without',e.withoutTeammate]])add('p',label+': average '+fmt(g.average)+'; minutes '+fmt(g.averageMinutes)+'; FGA '+fmt(g.averageFGA)+'; FTA '+fmt(g.averageFTA)+'; turnovers '+fmt(g.averageTOV));if(item.conflict)add('p','Observed cohort averages straddle the research line.');}
+   }
+  }else add('p',current.reason||'Unavailable');
+  add('p','Observed comparisons only; missing rows are not absences. No automatic adjustment.');
+ }
  add('p','Player injury: '+(combined.injury?.selectedStatus||combined.injury?.reason||'Not listed or unavailable'));
  if(combined.injury?.status==='MATCHED_REPORT_CONTEXT'){
   add('p','Diagnostic candidate report time: '+combined.injury.reportedAt+'; unlisted status is unknown.');
