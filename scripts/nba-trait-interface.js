@@ -7,9 +7,20 @@ function nbaRenderTrait(profile,line){
  const sources=nbaScenarioSources||{},context=nbaGameContext(profile,sources.roster,sources.schedule);
  const manual=document.getElementById('nbaOpponent').value;
  const opponent=manual||(context.status==='MATCHED_SOURCE_CONTEXT'?context.game.opponent:null);
+
+
+ const asOf=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const traits=window.nbaTraitCharacteristics.describe(profile,nbaProfiles,{asOf,roster:sources.roster});
+ add('h3','Player characteristics');
+ if(traits.status==='DESCRIPTIVE_PLAYER_TRAITS'){
+  add('p','Current roster position: '+(traits.position?.label||'Unavailable')+'; historical position unverified.');
+  add('p','Observed workload: '+traits.workload.replaceAll('_',' ')+'; '+traits.games+' games through '+traits.latestDate+'.');
+  for(const [stat,rate] of Object.entries(traits.rates))add('p',stat+' per 36 minutes: '+fmt(rate));
+  add('p','Descriptive rate labels: '+(traits.labels.map(x=>x.replaceAll('_',' ')).join('; ')||'No configured high-rate label'));
+  for(const l of traits.limitations)add('p',l);
+ }else add('p','Characteristics unavailable: '+traits.reason);
  if(!opponent){add('p','Select a historical opponent or enable verified upcoming game context.');return;}
  add('p','Opponent: '+opponent+' — '+(manual?'manual historical comparison':'verified upcoming matchup')+'; line '+line);
- const asOf=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const r=window.nbaTraitMatch(profile,line,{profiles:nbaProfiles,opponent,asOf});
  add('p',r.status.replaceAll('_',' '));
  if(!r.playerTrait){add('p',r.reason);return;}

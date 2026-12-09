@@ -8,7 +8,7 @@ function nbaProviderRoster(raw,team,fetchedAt){
  const players=[],ids=new Set();
  for(const p of raw.athletes){
   if(typeof p?.id!=='string'||!/^\d+$/.test(p.id)||ids.has(p.id)||typeof p.displayName!=='string'||!p.displayName.trim())throw Error('Invalid or duplicate roster athlete');
-  ids.add(p.id);players.push({id:p.id,name:p.displayName,team});
+  ids.add(p.id);const position=p.position?.abbreviation;players.push({id:p.id,name:p.displayName,team,...(['PG','SG','SF','PF','C','G','F','G-F','F-G','F-C','C-F'].includes(position)?{position}:{})});
  }
  return {provider:'ESPN',fetchedAt,players};
 }
