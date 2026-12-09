@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-09T04:10:26Z",
+  "generatedAt": "2026-12-09T12:57:40Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 30,
-    "teamsStale": 2,
+    "teamsCurrent": 26,
+    "teamsStale": 6,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -25,15 +25,15 @@
     },
     {
       "team": "ATL",
-      "state": "STALE",
-      "count": 79,
-      "fetchedAt": "2026-12-07T09:58:29Z"
+      "state": "CURRENT",
+      "count": 78,
+      "fetchedAt": "2026-12-09T12:57:37Z"
     },
     {
       "team": "BAL",
-      "state": "STALE",
-      "count": 79,
-      "fetchedAt": "2026-12-07T09:58:29Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-12-09T12:57:37Z"
     },
     {
       "team": "BUF",
@@ -67,31 +67,31 @@
     },
     {
       "team": "DAL",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 77,
       "fetchedAt": "2026-12-07T20:53:30Z"
     },
     {
       "team": "DEN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-07T20:53:30Z"
     },
     {
       "team": "DET",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 87,
       "fetchedAt": "2026-12-07T20:53:30Z"
     },
     {
       "team": "GB",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-12-07T20:53:30Z"
     },
     {
       "team": "HOU",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 86,
       "fetchedAt": "2026-12-07T20:53:30Z"
     },
@@ -103,7 +103,7 @@
     },
     {
       "team": "JAX",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 85,
       "fetchedAt": "2026-12-07T20:53:30Z"
     },
