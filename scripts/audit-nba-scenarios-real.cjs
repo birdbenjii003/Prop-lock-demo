@@ -44,8 +44,23 @@ async function main(){
    assert.equal(result.status,'DESCRIPTIVE_COMBINED_EVIDENCE');
    assert.equal(result.projection_enabled,false);assert.equal(result.overProbability,null);assert.equal(result.adjustedRange,null);
    console.log('REST_SOURCE_DIAGNOSTIC',JSON.stringify({now:new Date(now).toISOString(),context:result.context.game,teamRest:result.conditions.teamRest,opponentRest:result.conditions.opponentRest,schedules:[schedule,opponentSchedule].map(s=>({team:s.team,fetchedAt:s.fetchedAt,target:s.games.find(g=>g.id===result.context.game.id)||null,nearby:s.games.filter(g=>Math.abs(Date.parse(g.start)-now)<14*86400000).map(g=>({id:g.id,start:g.start,status:g.status,home:g.home,away:g.away}))}))}));
-   assert.equal(result.conditions.teamRest.status,'SCHEDULE_OBSERVED',result.conditions.teamRest.reason);assert.equal(result.conditions.opponentRest.status,'SCHEDULE_OBSERVED',result.conditions.opponentRest.reason);
-   assert.equal(result.conditions.teamPace.status,'HISTORICAL_ESTIMATE');assert.equal(result.conditions.opponentPace.status,'HISTORICAL_ESTIMATE');
+   for(const [side,snapshot] of [['team',schedule],['opponent',opponentSchedule]]){
+    const rest=result.conditions[side+'Rest'],pace=result.conditions[side+'Pace'];
+    if(rest.status==='SCHEDULE_OBSERVED'){assert.equal(pace.status,'HISTORICAL_ESTIMATE');continue;}
+    // An independently observed future intervening game makes confirmed rest unavailable.
+    const target=snapshot.games.find(g=>g.id===result.context.game.id);
+    assert.ok(target&&target.start===result.context.game.start&&target.status==='SCHEDULED');
+    const preceding=snapshot.games.filter(g=>Date.parse(g.start)<Date.parse(target.start));
+    const lastFinal=preceding.filter(g=>g.status==='FINAL').sort((a,b)=>Date.parse(b.start)-Date.parse(a.start))[0];
+    assert.ok(lastFinal&&Date.parse(lastFinal.start)<now);
+    const blockers=preceding.filter(g=>g.id!==lastFinal.id&&Date.parse(g.start)>=Date.parse(lastFinal.start)&&!['POSTPONED','CANCELLED'].includes(g.status));
+    assert.ok(blockers.length&&blockers.every(g=>g.status==='SCHEDULED'&&Date.parse(g.start)>now),'Unexpected unresolved historical schedule');
+    assert.equal(rest.status,'UNAVAILABLE');assert.equal(rest.reason,'INTERVENING_GAME_UNRESOLVED');
+    assert.equal(pace.status,'UNAVAILABLE');assert.equal(pace.reason,'SCHEDULE_UNVERIFIED');
+    assert.equal(result.conditions.restAdvantageDays,null);
+    assert.ok(result.missing.includes(side+'Rest'));assert.ok(result.missing.includes(side+'Pace'));
+    console.log('EXPECTED_FUTURE_REST_WITHHOLD',JSON.stringify({side,blockers:blockers.map(g=>({id:g.id,start:g.start}))}));
+   }
    const noSource=nbaScenariosCombined(profile,line,{now});
    assert.equal(noSource.status,'HISTORICAL_ONLY');assert.ok(noSource.missing.includes('GAME_CONTEXT'));
    const stale=nbaScenariosCombined(profile,line,{...opts,now:now+7200000});
