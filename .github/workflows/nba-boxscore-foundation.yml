@@ -5,6 +5,8 @@ on:
     paths:
       - 'scripts/nba-boxscore-foundation.js'
       - 'scripts/nba-current-history.js'
+      - 'scripts/nba-current-rotation*.js'
+      - 'tests/nba-current-rotation.test.cjs'
       - 'tests/nba-current-history.test.cjs'
       - 'scripts/nba-boxscore-retrieval.js'
       - 'scripts/nba-boxscore-browser-bundle.js'
@@ -22,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/nba-current-history.test.cjs tests/nba-boxscore-retrieval.test.cjs tests/nba-boxscore-foundation.test.cjs tests/nba-scenarios-conditions.test.cjs tests/nba-scenarios-rotation.test.cjs
+      - run: node --test tests/nba-current-rotation.test.cjs tests/nba-current-history.test.cjs tests/nba-boxscore-retrieval.test.cjs tests/nba-boxscore-foundation.test.cjs tests/nba-scenarios-conditions.test.cjs tests/nba-scenarios-rotation.test.cjs
 
       - name: Bounded real ESPN box score acceptance
         run: NBA_REAL_BOX=1 node --test tests/nba-boxscore-retrieval.test.cjs
