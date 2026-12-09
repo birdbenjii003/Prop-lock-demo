@@ -3,7 +3,7 @@ const nbaEl=id=>document.getElementById(id);
 let nbaProfiles=[],nbaPlayers=[];
 const nbaFmt=v=>Number.isFinite(v)?v.toFixed(1):'Unavailable';
 function nbaOption(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
-function nbaClear(){nbaContextSelect(null,{force:true});nbaEl('nbaCustomMinutes').value='';nbaRenderScenarios(null,NaN);nbaProfiles=[];nbaPlayers=[];nbaEl('nbaControls').hidden=true;nbaEl('nbaResult').hidden=true;nbaEl('nbaResult').replaceChildren();}
+function nbaClear(){nbaContextSelect(null,{force:true});nbaEl('nbaCustomMinutes').value='';nbaRenderScenarios(null,NaN);nbaRenderTrait(null,NaN);nbaProfiles=[];nbaPlayers=[];nbaEl('nbaControls').hidden=true;nbaEl('nbaResult').hidden=true;nbaEl('nbaResult').replaceChildren();}
 let nbaLoadToken=0;
 let nbaCacheQueue=Promise.resolve();
 function nbaQueue(operation){const next=nbaCacheQueue.catch(()=>{}).then(operation);nbaCacheQueue=next;return next;}
@@ -70,7 +70,7 @@ function nbaRender(){
  nbaContextSelect(p);
  const raw=nbaEl('nbaLine').value,line=Number(raw);
  const add=(tag,value,parent=out)=>{const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;};
- nbaRenderScenarios(p,raw.trim()?line:NaN);
+ nbaRenderScenarios(p,raw.trim()?line:NaN);nbaRenderTrait(p,raw.trim()?line:NaN);
  if(!p||!raw.trim()||!Number.isFinite(line)||line<0){add('p','Select a player and enter a valid research line.');return;}
  const r=nbaDeepDive(p,line,{opponent:nbaEl('nbaOpponent').value||null});
  add('h2',p.name+' · '+p.stat);add('p','Research line: '+line+' | Latest recorded game: '+(r.latestDate||'Unavailable'));
@@ -90,5 +90,5 @@ function nbaRender(){
 }
 nbaEl('nbaSearch').oninput=nbaSearchPlayers;nbaEl('nbaPlayer').onchange=nbaSelectPlayer;nbaEl('nbaStat').onchange=nbaRender;nbaEl('nbaCustomMinutes').oninput=nbaRender;nbaEl('nbaLine').oninput=nbaRender;nbaEl('nbaOpponent').onchange=nbaRender;
 
-document.addEventListener('nba-scenario-context',()=>{const p=nbaProfiles.find(p=>p.playerKey===nbaEl('nbaPlayer').value&&p.stat===nbaEl('nbaStat').value);const raw=nbaEl('nbaLine').value;nbaRenderScenarios(p,raw.trim()?Number(raw):NaN);});
+document.addEventListener('nba-scenario-context',()=>{const p=nbaProfiles.find(p=>p.playerKey===nbaEl('nbaPlayer').value&&p.stat===nbaEl('nbaStat').value);const raw=nbaEl('nbaLine').value;nbaRenderScenarios(p,raw.trim()?Number(raw):NaN);nbaRenderTrait(p,raw.trim()?Number(raw):NaN);});
 nbaRestore();
