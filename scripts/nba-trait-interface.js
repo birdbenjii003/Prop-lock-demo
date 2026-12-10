@@ -22,6 +22,23 @@ function nbaRenderTrait(profile,line){
  if(!opponent){add('p','Select a historical opponent or enable verified upcoming game context.');return;}
  add('p','Opponent: '+opponent+' — '+(manual?'manual historical comparison':'verified upcoming matchup')+'; line '+line);
  const r=window.nbaTraitMatch(profile,line,{profiles:nbaProfiles,opponent,asOf});
+ const multi=window.nbaTraitMatch(profile,line,{profiles:nbaProfiles,opponent,asOf,multiTrait:true});
+ add('h3','Stat-specific opponent tendency');
+ add('p',multi.status.replaceAll('_',' '));
+ if(multi.peerSample){
+  const p=multi.peerSample;
+  add('p','Matched production characteristics: '+multi.traitDimensions.join(', ')+'.');
+  add('p','Eligible appearances: '+p.games+' across '+p.players+' players and '+p.uniqueGames+' games; '+multi.selection.featureUnavailable+' missing or conflicting feature windows; '+multi.selection.traitMismatch+' dissimilar windows.');
+  if(multi.status==='DESCRIPTIVE_TRAIT_MATCH'){
+   add('p','Observed tendency: '+multi.tendency.replaceAll('_',' '));
+   add('p','Comparable players vs opponent: '+fmt(p.average)+'; preceding baseline '+fmt(p.meanBaseline)+'; observed change '+fmt(p.meanDelta)+'.');
+   add('p','Above / below / equal line: '+p.above+' / '+p.below+' / '+p.equal+'. Latest comparison: '+p.latestDate+'.');
+   if(multi.conflict)add('p','Multi-trait peer average and selected player average straddle the research line.');
+   if(r.status==='DESCRIPTIVE_TRAIT_MATCH'&&(r.peerSample.meanDelta*multi.peerSample.meanDelta<0))add('p','Conflict: workload-only and multi-trait samples have opposite observed changes.');
+  }else add('p','Insufficient multi-trait sample; no directional tendency assigned.');
+ }else add('p',multi.reason||'Unavailable');
+ add('p','Stat-specific rate tolerances and tendency thresholds are heuristic. Historical production is not a verified defensive assignment or forecast.');
+ add('h3','Workload-only comparison (separate reference)');
  add('p',r.status.replaceAll('_',' '));
  if(!r.playerTrait){add('p',r.reason);return;}
  const t=r.playerTrait,h=r.headToHead,p=r.peerSample;
