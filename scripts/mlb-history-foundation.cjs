@@ -26,7 +26,12 @@ function normalize(raw,g){
  const s=p.stats?.[role==='BATTER'?'batting':'pitching'];
  if(!s){withheld.push({playerId,role,reason:'STATS_MISSING'});continue;}
  const stats=role==='BATTER'?{plateAppearances:s.plateAppearances,atBats:s.atBats,hits:s.hits,totalBases:s.totalBases,homeRuns:s.homeRuns,runs:s.runs,rbi:s.rbi,walks:s.baseOnBalls,strikeouts:s.strikeOuts,stolenBases:s.stolenBases}:{outs:outs(s.inningsPitched),battersFaced:s.battersFaced,strikeouts:s.strikeOuts,hitsAllowed:s.hits,walksAllowed:s.baseOnBalls,earnedRuns:s.earnedRuns};
- if(!Object.values(stats).every(count)||(role==='BATTER'&&(stats.hits>stats.atBats||stats.atBats>stats.plateAppearances||stats.homeRuns>stats.hits||stats.totalBases<stats.hits||stats.totalBases>4*stats.hits))||(role==='PITCHER'&&stats.strikeouts>stats.battersFaced)){withheld.push({playerId,role,reason:'STAT_FIELDS_INVALID'});continue;}
+ const issues=Object.entries(stats).filter(([,v])=>!count(v)).map(([field,v])=>({field,kind:field==='outs'?'INVALID_INNINGS':v===undefined?'MISSING':v===null?'NULL':typeof v!=='number'?'WRONG_TYPE':'INVALID_COUNT'}));
+ if(role==='BATTER'){
+  for(const [a,b] of [['hits','atBats'],['atBats','plateAppearances'],['homeRuns','hits'],['hits','totalBases']])if(count(stats[a])&&count(stats[b])&&stats[a]>stats[b])issues.push({field:a+':'+b,kind:'RELATION_CONFLICT'});
+  if(count(stats.totalBases)&&count(stats.hits)&&stats.totalBases>4*stats.hits)issues.push({field:'totalBases:hits',kind:'RELATION_CONFLICT'});
+ }else if(count(stats.strikeouts)&&count(stats.battersFaced)&&stats.strikeouts>stats.battersFaced)issues.push({field:'strikeouts:battersFaced',kind:'RELATION_CONFLICT'});
+ if(issues.length){withheld.push({playerId,role,reason:'STAT_FIELDS_INVALID',issues,sourceKeys:Object.keys(s).sort(),opportunityState:role==='BATTER'?(count(s.plateAppearances)?s.plateAppearances===0?'ZERO':'POSITIVE':'UNKNOWN'):(count(s.battersFaced)?s.battersFaced===0?'ZERO':'POSITIVE':'UNKNOWN'),emptyStats:Object.keys(s).length===0});continue;}
  // A listed batter with zero plate appearances is not a zero-hit opportunity.
  if(role==='BATTER'&&stats.plateAppearances===0){withheld.push({playerId,role,reason:'NO_PLATE_APPEARANCES'});continue;}
  if(role==='PITCHER'&&stats.battersFaced===0){withheld.push({playerId,role,reason:'NO_BATTERS_FACED'});continue;}
