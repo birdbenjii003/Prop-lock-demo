@@ -9,6 +9,7 @@ const {fetchInjuries}=require('./nba-espn-injury-probe.cjs');
 const {listing}=require('./nba-espn-injury-browser');
 const {extend}=require('./nba-current-history');
 const {analyze}=require('./nba-current-rotation');
+const {nbaThreeStep}=require('./nba-three-step');
 async function main(){
  const rows=JSON.parse(fs.readFileSync('nba-audit/normalized.json','utf8'));
  const normalized=nbaHistoryFoundation(rows);
@@ -73,6 +74,13 @@ async function main(){
    assert.equal(currentRotation.projection_enabled,false);
    assert.equal(currentRotation.coverage.covered+currentRotation.coverage.missing.length+currentRotation.coverage.unknown.length,currentRotation.coverage.observedFinals);
    console.log('CURRENT_ROTATION_AUDIT',JSON.stringify({playerKey:p.playerKey,stat,coverage:currentRotation.coverage,comparisons:currentRotation.comparisons.map(x=>({id:x.id,status:x.evidence.status,with:x.evidence.withTeammate?.games,without:x.evidence.withoutTeammate?.games,conflict:x.conflict}))}));
+   const full=nbaThreeStep(profile,line,{...opts,profiles,recentHistory:expanded.history});
+   assert.equal(full.opponent,opponent);assert.equal(full.projection_enabled,false);assert.equal(full.adjustedRange,null);assert.equal(full.overProbability,null);
+   assert.ok(full.references.some(r=>r.method==='Deep Dive'));
+   assert.equal(full.traitMatch.projection_enabled,false);
+   if(full.traitMatch.status==='DESCRIPTIVE_TRAIT_MATCH'){assert.ok(full.traitMatch.peerSample.games>=15);assert.ok(full.traitMatch.peerSample.players>=5);assert.ok(full.traitMatch.peerSample.uniqueGames>=5);}
+   else assert.ok(full.missing.includes('TRAIT_SAMPLE_OR_CONTEXT'));
+   console.log('THREE_STEP_REAL_AUDIT',JSON.stringify({playerKey:p.playerKey,stat,line,status:full.status,traitStatus:full.traitMatch.status,traitReason:full.traitMatch.reason,peerSample:full.traitMatch.peerSample,selection:full.traitMatch.selection,references:full.references,ranges:full.ranges,flags:full.flags,missing:full.missing,recent:full.recent}));
    const audit=result.calibration;
    reports.push({playerKey:p.playerKey,stat,line,lineType:'HISTORICAL_MEDIAN_TEST_LINE',historyGames:profile.records.length,latestHistoricalDate:profile.records.at(-1).date,boxScoreOverlap:overlap.length,extensionStatus:extension.status,extensionReason:extension.reason,addedCurrentAppearances:extension.added,coverageComplete:false,conditions:{teamPace:result.conditions.teamPace,opponentPace:result.conditions.opponentPace},calibration:{status:audit.status,reason:audit.reason,coverage:audit.observedCoverage,target:audit.targetCoverage,mae:audit.meanAbsoluteError,holdout:audit.holdoutGames},flags:result.flags,missing:result.missing});
   }
