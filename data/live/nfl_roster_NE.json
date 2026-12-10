@@ -6,9 +6,14 @@
   "verification": "unverified",
   "scope": "controlled_batch",
   "team": "NE",
-  "fetchedAt": "2026-12-08T03:02:08Z",
+  "fetchedAt": "2026-12-10T04:17:25Z",
   "count": 79,
   "athletes": [
+    {
+      "espnId": "15718",
+      "displayName": "Greg Van Roten",
+      "position": "G"
+    },
     {
       "espnId": "16771",
       "displayName": "Morgan Moses",
@@ -23,6 +28,11 @@
       "espnId": "2574056",
       "displayName": "Kevin Byard",
       "position": "S"
+    },
+    {
+      "espnId": "2574511",
+      "displayName": "Brandon Allen",
+      "position": "QB"
     },
     {
       "espnId": "2991662",
@@ -80,11 +90,6 @@
       "position": "G"
     },
     {
-      "espnId": "4047422",
-      "displayName": "Tanner Conner",
-      "position": "TE"
-    },
-    {
       "espnId": "4047646",
       "displayName": "A.J. Brown",
       "position": "WR"
@@ -115,6 +120,11 @@
       "position": "CB"
     },
     {
+      "espnId": "4242996",
+      "displayName": "Arron Mosby",
+      "position": "DE"
+    },
+    {
       "espnId": "4244310",
       "displayName": "Mike Brown",
       "position": "S"
@@ -128,11 +138,6 @@
       "espnId": "4247722",
       "displayName": "Benton Whitley",
       "position": "LB"
-    },
-    {
-      "espnId": "4259186",
-      "displayName": "Xavier Newman-Johnson",
-      "position": "G"
     },
     {
       "espnId": "4259646",
@@ -362,11 +367,6 @@
     {
       "espnId": "4837244",
       "displayName": "Gabe Jacas",
-      "position": "LB"
-    },
-    {
-      "espnId": "4877877",
-      "displayName": "Xavier Holmes",
       "position": "LB"
     },
     {
