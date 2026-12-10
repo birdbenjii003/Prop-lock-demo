@@ -36,7 +36,8 @@ function normalize(raw,g){
  // A listed batter with zero plate appearances is not a zero-hit opportunity.
  if(role==='BATTER'&&stats.plateAppearances===0){withheld.push({playerId,role,reason:'NO_PLATE_APPEARANCES'});continue;}
  if(role==='PITCHER'&&stats.battersFaced===0){withheld.push({playerId,role,reason:'NO_BATTERS_FACED'});continue;}
- rows.push({sport:'MLB',playerKey:'mlb:'+playerId,playerId,name:p.person.fullName,role,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opponent),stats});
+ const pitchingRole=role==='PITCHER'?(s.gamesStarted===1?'STARTER':s.gamesStarted===0?'RELIEVER':null):null;
+ rows.push({pitchingRole,venueSide:side,sport:'MLB',playerKey:'mlb:'+playerId,playerId,name:p.person.fullName,role,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opponent),stats});
  }}
  return {rows,withheld};
 }
