@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/mlb-*.cjs'
       - 'scripts/audit-mlb-history.cjs'
+      - 'scripts/audit-mlb-depth.cjs'
       - 'tests/mlb-*.cjs'
       - '.github/workflows/mlb-history-foundation.yml'
   workflow_dispatch:
@@ -20,4 +21,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/mlb-history-foundation.test.cjs tests/research-evidence-core.test.cjs
-      - run: node scripts/audit-mlb-history.cjs
+      - run: node --test tests/mlb-history-cache.test.cjs
+      - run: node scripts/audit-mlb-depth.cjs
+        env:
+          MLB_CACHE_FILE: ${{ runner.temp }}/mlb-history/history.json
