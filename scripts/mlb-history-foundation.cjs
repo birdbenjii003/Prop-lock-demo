@@ -25,6 +25,7 @@ function normalize(raw,g){
  seen.add(key);
  const s=p.stats?.[role==='BATTER'?'batting':'pitching'];
  if(!s){withheld.push({playerId,role,reason:'STATS_MISSING'});continue;}
+ if(typeof s==='object'&&!Array.isArray(s)&&Object.keys(s).length===0){withheld.push({playerId,role,reason:'EMPTY_STAT_EVIDENCE',emptyStats:true,opportunityState:'UNKNOWN'});continue;}
  const stats=role==='BATTER'?{plateAppearances:s.plateAppearances,atBats:s.atBats,hits:s.hits,totalBases:s.totalBases,homeRuns:s.homeRuns,runs:s.runs,rbi:s.rbi,walks:s.baseOnBalls,strikeouts:s.strikeOuts,stolenBases:s.stolenBases}:{outs:outs(s.inningsPitched),battersFaced:s.battersFaced,strikeouts:s.strikeOuts,hitsAllowed:s.hits,walksAllowed:s.baseOnBalls,earnedRuns:s.earnedRuns};
  const issues=Object.entries(stats).filter(([,v])=>!count(v)).map(([field,v])=>({field,kind:field==='outs'?'INVALID_INNINGS':v===undefined?'MISSING':v===null?'NULL':typeof v!=='number'?'WRONG_TYPE':'INVALID_COUNT'}));
  if(role==='BATTER'){
