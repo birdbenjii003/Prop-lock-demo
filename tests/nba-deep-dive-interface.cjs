@@ -65,6 +65,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.locator('#nbaLine').fill('10');
  assert.deepEqual(errors,[],'Browser scripts must load and execute without errors');
  assert.match(await page.locator('#nbaTraitResult').innerText(),/Points per 36 minutes: 10.80/);
+ assert.match(await page.locator('#nbaThreeStepResult').innerText(),/Complete three-step research · Fixture Player · Points/);
+ assert.match(await page.locator('#nbaThreeStepResult').innerText(),/Weighted historical reference/);
+ assert.match(await page.locator('#nbaThreeStepResult').innerText(),/Alternative ranges — not combined/);
  assert.match(await page.locator('#nbaResult').innerText(),/Fixture Player/);
  assert.match(await page.locator('#nbaResult').innerText(),/40.0%/);
  assert.match(await page.locator('#nbaResult').innerText(),/Weighted historical reference: 10.5/);
