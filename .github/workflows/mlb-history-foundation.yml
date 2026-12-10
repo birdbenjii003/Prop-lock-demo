@@ -9,6 +9,9 @@ on:
       - 'tests/mlb-*.cjs'
       - '.github/workflows/mlb-history-foundation.yml'
   workflow_dispatch:
+concurrency:
+  group: mlb-history-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -22,6 +25,20 @@ jobs:
           node-version: '22'
       - run: node --test tests/mlb-history-foundation.test.cjs tests/research-evidence-core.test.cjs
       - run: node --test tests/mlb-history-cache.test.cjs
+      - name: Restore previous main collection
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/mlb-history/history.json
+          key: mlb-history-2026-aug-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            mlb-history-2026-aug-v1-
       - run: node scripts/audit-mlb-depth.cjs
         env:
           MLB_CACHE_FILE: ${{ runner.temp }}/mlb-history/history.json
+      - name: Save validated main collection
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/mlb-history/history.json
+          key: mlb-history-2026-aug-v1-${{ github.run_id }}-${{ github.run_attempt }}
