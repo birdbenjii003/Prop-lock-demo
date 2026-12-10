@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {readCache,writeCache}=require('../scripts/mlb-history-cache.cjs');
+const {collect}=require('../scripts/mlb-coverage-collector.cjs');
+const g={gameId:100,date:'2026-09-01',home:147,away:111};
+const batting={plateAppearances:4,atBats:3,hits:1,totalBases:2,homeRuns:0,runs:1,rbi:1,baseOnBalls:1,strikeOuts:1,stolenBases:0};
+const pitching={inningsPitched:'5.2',battersFaced:24,strikeOuts:6,hits:4,baseOnBalls:2,earnedRuns:1};
+const raw={teams:Object.fromEntries(['home','away'].map((side,i)=>{const id=10+i;return [side,{team:{id:g[side]},batters:[id],pitchers:[id],players:{['ID'+id]:{person:{id,fullName:'Fixture '+i},stats:{batting,pitching}}}}]}))};
+test('restore validated games without requests after disk round trip',async t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mlb-cache-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const file=path.join(dir,'history.json');assert.equal(readCache(file).size,0);const cache=new Map();const a=await collect([g],{cache,limit:1,load:async()=>raw});writeCache(file,cache);const b=await collect([g],{cache:readCache(file),limit:0,load:async()=>{throw Error('Unexpected request');}});assert.equal(b.reused,1);assert.equal(b.requests,0);assert.deepEqual(b.rows,a.rows);});
+test('reject invalid envelope, duplicates and incomplete data without replacing valid cache',t=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mlb-cache-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const file=path.join(dir,'history.json');writeCache(file,new Map([[100,{game:g,raw}]]));const original=fs.readFileSync(file,'utf8');assert.throws(()=>writeCache(file,new Map([[100,{game:g,raw:{}}]])));assert.equal(fs.readFileSync(file,'utf8'),original);fs.writeFileSync(file,JSON.stringify({version:1,entries:[{game:g,raw},{game:g,raw}]}));assert.throws(()=>readCache(file),/identity/);fs.writeFileSync(file,'{}');assert.throws(()=>readCache(file),/envelope/);});
