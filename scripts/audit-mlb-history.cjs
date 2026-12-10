@@ -20,6 +20,16 @@ async function main(){
  assert.equal(new Set(rows.map(r=>[r.playerKey,r.gameId,r.role].join(':'))).size,rows.length);
  const names=new Map();for(const r of rows){if(names.has(r.playerKey))assert.equal(names.get(r.playerKey),r.name);names.set(r.playerKey,r.name);}
  console.log('MLB_FOUNDATION_AUDIT',JSON.stringify({requests,scheduleFinals:games.length,games:counts,teams:new Set(rows.map(r=>r.team)).size,players:names.size,battingRows:rows.filter(r=>r.role==='BATTER').length,pitchingRows:rows.filter(r=>r.role==='PITCHER').length,withheld:withheld.reduce((a,r)=>(a[r.reason]=(a[r.reason]||0)+1,a),{}),coverageComplete:false}));
+ const categories={},fields={},shapes={};
+ for(const w of withheld){
+  const key=[w.role,w.reason,w.opportunityState||'NOT_CLASSIFIED',w.emptyStats?'EMPTY':'NONEMPTY'].join(':');
+  categories[key]=(categories[key]||0)+1;
+  for(const i of w.issues||[]){const k=[w.role,i.field,i.kind].join(':');fields[k]=(fields[k]||0)+1;}
+  if(w.sourceKeys){const k=w.role+':'+w.sourceKeys.join(',');shapes[k]=(shapes[k]||0)+1;}
+ }
+ console.log('MLB_WITHHELD_DIAGNOSTIC',JSON.stringify({total:withheld.length,categories,fields,shapes}));
+ assert.equal(Object.values(categories).reduce((a,b)=>a+b,0),withheld.length);
+ assert.ok(withheld.filter(w=>w.reason==='STAT_FIELDS_INVALID').every(w=>w.issues?.length));
  assert.ok(rows.filter(r=>r.role==='BATTER').length>=80&&rows.filter(r=>r.role==='PITCHER').length>=16);
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
