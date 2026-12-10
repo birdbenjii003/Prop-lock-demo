@@ -1,0 +1,23 @@
+name: Shared research evidence contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/research-evidence*'
+      - 'scripts/nba-three-step.js'
+      - 'scripts/combined-research-context.js'
+      - 'tests/research-evidence-core.test.cjs'
+      - '.github/workflows/shared-research-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/research-evidence-core.test.cjs tests/nba-three-step.test.cjs tests/combined-research-context.test.cjs
