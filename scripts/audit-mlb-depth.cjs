@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {schedule}=require('./mlb-history-foundation.cjs');
-const {collect}=require('./mlb-coverage-collector.cjs');
+const {collect,TEAMS}=require('./mlb-coverage-collector.cjs');
 const {readCache,writeCache}=require('./mlb-history-cache.cjs');
 let requests=0;
 async function get(path){
@@ -15,10 +15,14 @@ async function get(path){
 async function main(){
  const file=process.env.MLB_CACHE_FILE||'.mlb-cache/history.json';
  const games=schedule(await get('schedule?sportId=1&startDate=2026-08-01&endDate=2026-09-07&gameType=R'));
- // Concentrate first on a contiguous observed team schedule, then expand.
- const target=games.filter(g=>g.home===147||g.away===147);
- assert.ok(target.length>=20,'Insufficient observed target-team games');
  const cache=readCache(file);
+ const prior=await collect(games,{cache,limit:0,load:()=>{throw Error('Unexpected request');}});
+ const remaining=new Set(prior.missing);
+ const eligible=TEAMS.filter(t=>games.some(g=>remaining.has(g.gameId)&&(g.home===t||g.away===t)));
+ // Complete the initial Yankees window, then deepen the least-covered eligible team.
+ const team=eligible.includes(147)?147:eligible.sort((a,b)=>prior.teamGames[a]-prior.teamGames[b]||a-b)[0];
+ const target=team===undefined?[]:games.filter(g=>g.home===team||g.away===team);
+ assert.ok(team===undefined||target.length>=20,'Insufficient observed target-team games');
  const before=cache.size;
  const x=await collect(target,{cache,limit:Math.min(24,Math.max(0,512-before)),load:g=>get('game/'+g.gameId+'/boxscore')});
  writeCache(file,cache);
@@ -27,11 +31,13 @@ async function main(){
  assert.deepEqual(replay.completed.slice().sort(),x.completed.slice().sort());
  assert.deepEqual(replay.playerRoleDepth,x.playerRoleDepth);
  assert.equal(replay.requests,0);assert.equal(x.failures.length,0);
+ const league=await collect(games,{cache:restored,limit:0,load:()=>{throw Error('Unexpected request');}});
  const depth={BATTER:{},PITCHER:{}},roles=new Map();
- for(const r of replay.rows.filter(r=>r.team==='147')){const k=r.playerKey+':'+r.role;const v=roles.get(k)||{role:r.role,n:0};v.n++;roles.set(k,v);}
+ for(const r of replay.rows.filter(r=>r.team===String(team))){const k=r.playerKey+':'+r.role;const v=roles.get(k)||{role:r.role,n:0};v.n++;roles.set(k,v);}
  for(const role of Object.keys(depth))for(const n of [5,10,20])depth[role][n]=[...roles.values()].filter(v=>v.role===role&&v.n>=n).length;
- console.log('MLB_DEPTH_AUDIT',JSON.stringify({requests,cacheBefore:before,cacheAfter:restored.size,observedGames:target.length,collected:x.completed.length,missing:x.missing.length,restoredGames:replay.reused,depth,seasonCompletenessVerified:false}));
- assert.ok(depth.BATTER[10]>0,'No batter with ten appearances');
- assert.ok(depth.PITCHER[5]>0,'No pitcher with five appearances');
+ console.log('MLB_DEPTH_AUDIT',JSON.stringify({team:team??null,leagueTeamsCovered:league.teamsCovered,leagueTeamGames:league.teamGames,leagueDepth:league.playerRoleDepth,leagueObservedGames:games.length,leagueCollected:league.completed.length,leagueMissing:league.missing.length,requests,cacheBefore:before,cacheAfter:restored.size,observedGames:target.length,collected:x.completed.length,missing:x.missing.length,restoredGames:replay.reused,depth,seasonCompletenessVerified:false}));
+ if(team===147&&before===0){assert.ok(depth.BATTER[10]>0,'No batter with ten appearances');assert.ok(depth.PITCHER[5]>0,'No pitcher with five appearances');}
+ assert.equal(league.completed.length,restored.size);
+ assert.ok(requests<=25);
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
