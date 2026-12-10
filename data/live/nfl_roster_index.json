@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-10T04:17:47Z",
+  "generatedAt": "2026-12-10T08:24:29Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 18,
-    "teamsStale": 14,
+    "teamsCurrent": 24,
+    "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -97,7 +97,7 @@
     },
     {
       "team": "IND",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-08T19:38:24Z"
     },
@@ -109,7 +109,7 @@
     },
     {
       "team": "KC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 83,
       "fetchedAt": "2026-12-08T19:38:24Z"
     },
@@ -163,51 +163,51 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
-      "count": 80,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "state": "CURRENT",
+      "count": 81,
+      "fetchedAt": "2026-12-10T08:24:06Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
-      "count": 76,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "state": "CURRENT",
+      "count": 77,
+      "fetchedAt": "2026-12-10T08:24:06Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "fetchedAt": "2026-12-10T08:24:06Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
-      "count": 83,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "state": "CURRENT",
+      "count": 86,
+      "fetchedAt": "2026-12-10T08:24:06Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
-      "count": 86,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "state": "CURRENT",
+      "count": 87,
+      "fetchedAt": "2026-12-10T08:24:06Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
-      "count": 71,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "state": "CURRENT",
+      "count": 72,
+      "fetchedAt": "2026-12-10T08:24:06Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-12-10T08:24:06Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
-      "count": 79,
-      "fetchedAt": "2026-12-08T06:29:19Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-10T08:24:06Z"
     }
   ],
   "identityConflicts": [],
