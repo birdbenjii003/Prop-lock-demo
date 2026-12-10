@@ -1,0 +1,23 @@
+name: MLB history foundation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/mlb-*.cjs'
+      - 'scripts/audit-mlb-history.cjs'
+      - 'tests/mlb-*.cjs'
+      - '.github/workflows/mlb-history-foundation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/mlb-history-foundation.test.cjs tests/research-evidence-core.test.cjs
+      - run: node scripts/audit-mlb-history.cjs
