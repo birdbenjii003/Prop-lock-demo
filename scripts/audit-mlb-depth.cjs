@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const {schedule}=require('./mlb-history-foundation.cjs');
 const {collect,TEAMS}=require('./mlb-coverage-collector.cjs');
 const {readCache,writeCache}=require('./mlb-history-cache.cjs');
+const {run,fields}=require('./mlb-research.cjs');
 let requests=0;
 async function get(path){
  if(++requests>25)throw Error('Request budget exceeded');
@@ -38,6 +39,21 @@ async function main(){
  console.log('MLB_DEPTH_AUDIT',JSON.stringify({team:team??null,leagueTeamsCovered:league.teamsCovered,leagueTeamGames:league.teamGames,leagueDepth:league.playerRoleDepth,leagueObservedGames:games.length,leagueCollected:league.completed.length,leagueMissing:league.missing.length,requests,cacheBefore:before,cacheAfter:restored.size,observedGames:target.length,collected:x.completed.length,missing:x.missing.length,restoredGames:replay.reused,depth,seasonCompletenessVerified:false}));
  if(team===147&&before===0){assert.ok(depth.BATTER[10]>0,'No batter with ten appearances');assert.ok(depth.PITCHER[5]>0,'No pitcher with five appearances');}
  assert.equal(league.completed.length,restored.size);
+ const samples=new Map();
+ for(const r of league.rows){const k=r.playerKey+':'+r.role;const a=samples.get(k)||[];a.push(r);samples.set(k,a);}
+ const cases=[];
+ for(const role of ['BATTER','PITCHER']){
+  const selected=[...samples.values()].filter(a=>a[0].role===role&&a.length>=5).sort((a,b)=>b.length-a.length).slice(0,2);
+  for(const a of selected)for(const stat of fields[role]){
+   const latest=a.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+   const x=run(league.rows,{playerKey:latest.playerKey,role,stat,line:role==='BATTER'?1.5:4.5,asOf:'2026-09-08',opponent:latest.opp});
+   assert.equal(x.deepDive.status,'OBSERVED_HISTORY');assert.equal(x.projection_enabled,false);assert.equal(x.overProbability,null);
+   assert.equal(x.deepDive.all.above+x.deepDive.all.below+x.deepDive.all.equal,x.deepDive.all.games);
+   cases.push({playerKey:latest.playerKey,role,stat,history:x.deepDive.all.games,scenario:x.scenarios.status,trait:x.traitMatch.status,peerGames:x.traitMatch.sample?.games||0,flags:x.flags,missing:x.missing});
+  }
+ }
+ assert.ok(cases.some(x=>x.role==='BATTER')&&cases.some(x=>x.role==='PITCHER'));
+ console.log('MLB_RESEARCH_AUDIT',JSON.stringify({cases,requests}));
  assert.ok(requests<=25);
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
