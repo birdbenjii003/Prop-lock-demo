@@ -62,6 +62,11 @@ async function main(){
  }
  assert.equal(feedAudits.length,x.requests);
  console.log('MLB_SHARED_FEED_AUDIT',JSON.stringify({games:feedAudits,requests,knownStarterHands:researchRows.filter(r=>r.pitchingRole==='STARTER'&&r.throwsHand).length}));
+ const reconciliation=feeds.filter(f=>league.completed.includes(f.gameId)).flatMap(f=>f.reconciliation);
+ const mismatchFields={},unknownEvents={};
+ for(const r of reconciliation){for(const m of r.mismatches)mismatchFields[m.field]=(mismatchFields[m.field]||0)+1;for(const [k,v] of Object.entries(r.unknown))unknownEvents[k]=(unknownEvents[k]||0)+v;}
+ console.log('MLB_ENCOUNTER_RECONCILIATION_AUDIT',JSON.stringify({checked:reconciliation.length,reconciled:reconciliation.filter(r=>r.status==='COUNTS_RECONCILED').length,withheld:reconciliation.filter(r=>r.status==='WITHHELD').length,mismatchFields,unknownEvents}));
+ assert.equal(reconciliation.length,league.rows.filter(r=>r.role==='BATTER'&&feeds.some(f=>String(f.gameId)===r.gameId)).length);
  const samples=new Map();
  for(const r of league.rows){const k=r.playerKey+':'+r.role;const a=samples.get(k)||[];a.push(r);samples.set(k,a);}
  const cases=[];
