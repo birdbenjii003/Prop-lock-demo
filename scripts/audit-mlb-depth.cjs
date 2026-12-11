@@ -6,6 +6,7 @@ const {readCache,writeCache}=require('./mlb-history-cache.cjs');
 const {run,fields}=require('./mlb-research.cjs');
 const {prepare}=require('./mlb-advanced-evidence.cjs');
 const {normalize}=require('./mlb-history-foundation.cjs');
+const {acquire}=require('./mlb-live-context.cjs');
 let requests=0;
 async function get(path,version='v1'){
  if(++requests>25)throw Error('Request budget exceeded');
@@ -28,7 +29,7 @@ async function main(){
  assert.ok(team===undefined||target.length>=20,'Insufficient observed target-team games');
  const before=cache.size;
  const feeds=[],enriched=new Map();
- const x=await collect(target,{cache,limit:Math.min(24,Math.max(0,512-before)),load:async g=>{
+ const x=await collect(target,{cache,limit:Math.min(22,Math.max(0,512-before)),load:async g=>{
   const f=prepare(await get('game/'+g.gameId+'/feed/live','v1.1'),g);
   feeds.push(f.evidence);
   for(const r of f.rows)if(r.pitchingRole==='STARTER')enriched.set(r.gameId+':'+r.playerKey,r.throwsHand);
@@ -89,6 +90,10 @@ async function main(){
  }
  console.log('MLB_RECONCILED_HAND_AUDIT',JSON.stringify({players:uniqueHands.length,eligibleSplits:uniqueHands.flatMap(h=>Object.values(h.splits)).filter(v=>v.status==='OBSERVED_RATE').length,withheldSplits:uniqueHands.flatMap(h=>Object.values(h.splits)).filter(v=>v.status!=='OBSERVED_RATE').length,excludedGames:uniqueHands.reduce((n,h)=>n+h.excludedGames,0),unknownHands:uniqueHands.reduce((n,h)=>n+h.unknownHands,0)}));
  console.log('MLB_RESEARCH_AUDIT',JSON.stringify({cases,requests}));
+ const current=await acquire({team:147,playerId:Number(cases.find(c=>c.role==='BATTER').playerKey.slice(4)),role:'BATTER',fetcher:async (...args)=>{if(++requests>25)throw Error('Request budget exceeded');return fetch(...args);}});
+ console.log('MLB_CURRENT_CONTEXT_AUDIT',JSON.stringify({status:current.status,reason:current.reason||null,contextRequests:current.requests,totalRequests:requests}));
+ assert.ok(current.requests>=1&&current.requests<=2);
+ assert.ok(['NO_ELIGIBLE_UPCOMING_GAME','GAME_SELECTION_REQUIRED','PREGAME_IDENTITY_OR_STATUS_CONFLICT'].includes(current.reason)||current.status==='PREGAME_SOURCE_CONTEXT','Current source not accepted: '+current.reason);
  assert.ok(requests<=25);
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
