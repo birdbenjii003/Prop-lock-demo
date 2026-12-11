@@ -1,0 +1,36 @@
+name: NHL expanded history
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-history-cache.cjs'
+      - 'scripts/test-nhl-history-cache.cjs'
+      - '.github/workflows/nhl-expanded-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nhl-expanded-history-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-nhl-history-cache.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: .nhl-cache
+          key: nhl-history-20252026-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nhl-history-20252026-v1-
+      - run: node scripts/nhl-history-cache.cjs
+        if: github.event_name == 'workflow_dispatch'
+      - uses: actions/cache/save@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          path: .nhl-cache
+          key: nhl-history-20252026-v1-${{ github.run_id }}-${{ github.run_attempt }}
