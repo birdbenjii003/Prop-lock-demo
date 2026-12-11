@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {collect,expandedGoalieConflict}=require('./nhl-history-foundation.cjs');
+const g={gameId:2025020184,date:'2025-11-01',home:28,away:21};
+const evidence={gameId:String(g.gameId),playerId:8482137,team:'28',seconds:3708,goalieRole:'STARTER',stats:{saves:37,shotsAgainst:38,goalsAgainst:2}};
+assert.equal(expandedGoalieConflict(evidence),true);
+for(const patch of [{gameId:'2025020185'},{playerId:8482138},{team:'21'},{seconds:3709},{goalieRole:null},{stats:{...evidence.stats,saves:36}}])assert.equal(expandedGoalieConflict({...evidence,...patch}),false);
+const skater=id=>({playerId:id,name:{default:'Skater'},toi:'20:00',position:'C',goals:0,assists:0,points:0,sog:3,hits:0,blockedShots:0,pim:0,powerPlayGoals:0});
+const goalie=(id,toi,starter,saveShotsAgainst,goalsAgainst)=>({playerId:id,name:{default:'Goalie'},toi,starter,saveShotsAgainst,goalsAgainst});
+const raw={id:g.gameId,gameDate:g.date,gameType:2,gameState:'OFF',homeTeam:{id:28},awayTeam:{id:21},playerByGameStats:{homeTeam:{forwards:[skater(1)],defense:[],goalies:[goalie(8482137,'61:48',true,'37/38',2),goalie(8477968,'00:00',false,'0/0',0)]},awayTeam:{forwards:[skater(2)],defense:[],goalies:[goalie(3,'61:48',true,'30/33',3)]}}};
+(async()=>{
+ const cache=new Map();
+ const x=await collect([g],{load:async()=>raw,cache});
+ assert.deepEqual(x.partial,[g.gameId]);assert.equal(x.completed.length,0);assert.equal(x.failures.length,0);assert.equal(x.rows.length,3);assert.ok(!x.rows.some(r=>r.playerId===8482137));assert.equal(x.withheld[0].reason,'DOCUMENTED_EXPANDED_GOALIE_SOURCE_CONFLICT');
+ const reused=await collect([g],{load:async()=>{throw Error('Unexpected fetch');},cache});assert.equal(reused.reused,1);assert.equal(reused.requests,0);
+ const bad=structuredClone(raw);bad.playerByGameStats.homeTeam.goalies[0].saveShotsAgainst='35/38';
+ const y=await collect([g],{load:async()=>bad});assert.equal(y.failures.length,1);assert.equal(y.rows.length,0);
+ const corrected=structuredClone(raw);corrected.playerByGameStats.homeTeam.goalies[0].saveShotsAgainst='36/38';
+ const z=await collect([g],{load:async()=>corrected});assert.equal(z.completed.length,1);assert.equal(z.partial.length,0);
+ console.log('NHL_EXPANDED_GOALIE_CONFLICT_PASS');
+})().catch(e=>{console.error(e);process.exitCode=1;});
