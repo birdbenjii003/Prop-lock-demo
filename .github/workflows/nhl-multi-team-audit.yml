@@ -8,6 +8,7 @@ on:
       - 'scripts/test-nhl-trait-profile.cjs'
       - 'scripts/test-nhl-combined-evidence.cjs'
       - 'scripts/test-nhl-backtest.cjs'
+      - 'scripts/test-nhl-range-calibration.cjs'
       - '.github/workflows/nhl-multi-team-audit.yml'
   workflow_dispatch:
 permissions:
@@ -25,4 +26,5 @@ jobs:
       - run: node scripts/test-nhl-trait-profile.cjs
       - run: node scripts/test-nhl-combined-evidence.cjs
       - run: node scripts/test-nhl-backtest.cjs
+      - run: node scripts/test-nhl-range-calibration.cjs
       - run: node scripts/audit-nhl-multi-team.cjs
