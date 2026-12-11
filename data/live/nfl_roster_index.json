@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-10T15:29:09Z",
+  "generatedAt": "2026-12-11T00:24:30Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 30,
-    "teamsStale": 2,
+    "teamsCurrent": 32,
+    "teamsStale": 0,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -97,9 +97,9 @@
     },
     {
       "team": "IND",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 78,
-      "fetchedAt": "2026-12-08T19:38:24Z"
+      "fetchedAt": "2026-12-11T00:24:26Z"
     },
     {
       "team": "JAX",
@@ -109,9 +109,9 @@
     },
     {
       "team": "KC",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-08T19:38:24Z"
+      "fetchedAt": "2026-12-11T00:24:26Z"
     },
     {
       "team": "LAC",
