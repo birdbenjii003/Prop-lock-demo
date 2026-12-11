@@ -12,3 +12,13 @@ test('unused backup goalie and missing stats do not become zero performance',()=
 test('wrong game, duplicated identity and conflicting statistics rejected or withheld',()=>{assert.throws(()=>normalize(feed(),{...g,away:9}),/identity/);const f=feed();f.playerByGameStats.awayTeam.forwards[0].playerId=1;assert.throws(()=>normalize(f,g),/identity/);const a=feed();a.playerByGameStats.homeTeam.goalies[0].goalsAgainst=3;assert.equal(normalize(a,g).withheld[0].reason,'INVALID_GOALIE_STATS');});
 test('bounded collection, cache reuse, missing coverage and no fabricated rows',async()=>{const games=[g,{...g,gameId:g.gameId+1}],cache=new Map();let calls=0;const load=async g=>{calls++;return feed(g);};const a=await collect(games,{load,cache,limit:1});assert.equal(a.completed.length,1);assert.equal(a.missing.length,1);const b=await collect(games,{load,cache,limit:1});assert.equal(b.completed.length,2);assert.equal(b.reused,1);assert.equal(calls,2);assert.equal(b.seasonCompletenessVerified,false);});
 test('incomplete role evidence quarantines a game',async()=>{const f=feed();f.playerByGameStats.awayTeam.goalies=[];const x=await collect([g],{load:async()=>f});assert.equal(x.rows.length,0);assert.equal(x.failures.length,1);});
+
+test('documented own-goal conflict retains valid skaters but never accepts conflicting goalie counts',async()=>{
+ const game={gameId:2025020307,date:'2025-11-18',home:10,away:19};
+ const f=feed(game);
+ f.playerByGameStats.homeTeam.goalies=[{...goalie(8483710),toi:'00:00',starter:false,saveShotsAgainst:'0/0',goalsAgainst:0},{...goalie(8479361),toi:'64:06',saveShotsAgainst:'28/29',goalsAgainst:2}];
+ const x=await collect([game],{load:async()=>f});
+ assert.deepEqual(x.completed,[]);assert.deepEqual(x.partial,[game.gameId]);assert.deepEqual(x.missing,[game.gameId]);assert.equal(x.failures.length,0);assert.equal(x.rows.length,3);assert.ok(!x.rows.some(r=>r.playerId===8479361));assert.ok(x.withheld.some(r=>r.reason==='DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT'));
+ f.playerByGameStats.homeTeam.goalies[1].goalsAgainst=3;
+ const y=await collect([game],{load:async()=>f});assert.equal(y.failures.length,1);assert.equal(y.rows.length,0);assert.deepEqual(y.partial,[]);
+});
