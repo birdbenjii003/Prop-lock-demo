@@ -1,0 +1,16 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {selectGame,pregame}=require('../scripts/mlb-current-context.cjs');
+const now=Date.parse('2026-08-01T15:00:00Z'),fetchedAt=new Date(now).toISOString(),start='2026-08-01T19:00:00Z';
+const status={abstractGameState:'Preview',codedGameState:'S'};
+const g={gamePk:100,gameDate:start,officialDate:'2026-08-01',gameType:'R',status,teams:{home:{team:{id:147},probablePitcher:{id:10}},away:{team:{id:111},probablePitcher:{id:20}}},venue:{id:17}};
+const opts={team:147,now,fetchedAt};
+const schedule=(...games)=>({dates:[{games}]});
+const game=selectGame(schedule(g),opts);
+const lineup=(team,first)=>{const battingOrder=Array.from({length:9},(_,i)=>first+i);return {team:{id:team},battingOrder,players:Object.fromEntries(battingOrder.map(i=>['ID'+i,{person:{id:i}}]))};};
+const feed=()=>({gamePk:100,gameData:{teams:{home:{id:147},away:{id:111}},datetime:{officialDate:g.officialDate,dateTime:start},status,probablePitchers:{home:{id:10},away:{id:20}},venue:{id:17},weather:{temp:'80',wind:'5 mph'}},liveData:{boxscore:{teams:{home:lineup(147,30),away:lineup(111,50)}}}});
+test('scheduled game identity, probable starters and offseason absence',()=>{assert.equal(game.status,'SCHEDULED_GAME');assert.equal(game.opponent,111);assert.equal(game.opposingProbablePitcherId,20);assert.equal(selectGame(schedule(),opts).reason,'NO_ELIGIBLE_UPCOMING_GAME');});
+test('stale schedules, final games and doubleheaders withhold selection',()=>{assert.equal(selectGame(schedule(g),{...opts,now:now+31*60000}).reason,'INVALID_OR_STALE_SCHEDULE');assert.equal(selectGame(schedule({...g,status:{abstractGameState:'Final',codedGameState:'F'}}),opts).status,'UNAVAILABLE');assert.equal(selectGame(schedule(g,{...g,gamePk:101}),opts).reason,'GAME_SELECTION_REQUIRED');assert.equal(selectGame(schedule(g,{...g,gamePk:101}),{...opts,gameId:101}).gameId,101);});
+test('pregame listed order stays unconfirmed and weather descriptive',()=>{const x=pregame(feed(),game,{now,fetchedAt,playerId:31,role:'BATTER'});assert.equal(x.status,'PREGAME_SOURCE_CONTEXT');assert.equal(x.battingOrder,2);assert.equal(x.lineupStatus,'SOURCE_LISTED_NOT_CONFIRMED');assert.equal(x.selectedAvailability,'UNKNOWN');assert.equal(x.weatherKind,'SOURCE_REPORTED_NOT_FORECAST');assert.equal(x.adjustment,null);});
+test('probable conflicts and missing lineup never imply player absence',()=>{const f=feed();f.gameData.probablePitchers.home.id=99;delete f.liveData.boxscore.teams.home.battingOrder;const x=pregame(f,game,{now,fetchedAt,playerId:10,role:'PITCHER'});assert.equal(x.probablePitcherConflict,true);assert.equal(x.selectedProbableStarter,null);assert.equal(x.lineupStatus,'UNKNOWN');assert.equal(x.selectedAvailability,'UNKNOWN');});
+test('stale or mismatched feed and venue rejected or withheld',()=>{const f=feed(),o={now,fetchedAt,playerId:31,role:'BATTER'};assert.equal(pregame({...f,gamePk:101},game,o).reason,'PREGAME_IDENTITY_OR_STATUS_CONFLICT');assert.equal(pregame(f,game,{...o,now:now+16*60000}).reason,'INVALID_OR_STALE_CONTEXT');f.gameData.venue.id=99;assert.equal(pregame(f,game,o).weather,null);});
