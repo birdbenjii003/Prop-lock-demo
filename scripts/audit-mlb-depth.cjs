@@ -46,6 +46,7 @@ async function main(){
  const starterKeys=starters.map(r=>r.gameId+':'+r.team);
  assert.equal(new Set(starterKeys).size,starterKeys.length,'Conflicting explicit starters');
  console.log('MLB_BASEBALL_CONTEXT_AUDIT',JSON.stringify({roleCounts,teamGameStarters:starterKeys.length,expectedTeamGames:league.completed.length*2,venueKnown:league.rows.filter(r=>['home','away'].includes(r.venueSide)).length,totalRows:league.rows.length}));
+ console.log('MLB_HAND_SOURCE_AUDIT',JSON.stringify({starterHands:starters.reduce((o,r)=>(o[r.throwsHand||'UNKNOWN']=(o[r.throwsHand||'UNKNOWN']||0)+1,o),{})}));
  const samples=new Map();
  for(const r of league.rows){const k=r.playerKey+':'+r.role;const a=samples.get(k)||[];a.push(r);samples.set(k,a);}
  const cases=[];
@@ -53,10 +54,10 @@ async function main(){
   const selected=[...samples.values()].filter(a=>a[0].role===role&&a.length>=5).sort((a,b)=>b.length-a.length).slice(0,2);
   for(const a of selected)for(const stat of fields[role]){
    const latest=a.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
-   const x=run(league.rows,{playerKey:latest.playerKey,role,stat,line:role==='BATTER'?1.5:4.5,asOf:'2026-09-08',opponent:latest.opp});
-   assert.equal(x.deepDive.status,'OBSERVED_HISTORY');assert.equal(x.projection_enabled,false);assert.equal(x.overProbability,null);
+   const x=run(league.rows,{playerKey:latest.playerKey,role,pitchingRole:role==='PITCHER'?latest.pitchingRole:null,stat,line:role==='BATTER'?1.5:4.5,asOf:'2026-09-08',opponent:latest.opp});
+   assert.ok(['OBSERVED_HISTORY','INSUFFICIENT_HISTORY'].includes(x.deepDive.status));assert.equal(x.projection_enabled,false);assert.equal(x.overProbability,null);
    assert.equal(x.deepDive.all.above+x.deepDive.all.below+x.deepDive.all.equal,x.deepDive.all.games);
-   cases.push({playerKey:latest.playerKey,role,stat,history:x.deepDive.all.games,scenario:x.scenarios.status,trait:x.traitMatch.status,peerGames:x.traitMatch.sample?.games||0,baseball:x.baseball,flags:x.flags,missing:x.missing});
+   cases.push({playerKey:latest.playerKey,role,stat,pitchingRole:x.pitchingRole,handEvidence:x.handEvidence,history:x.deepDive.all.games,scenario:x.scenarios.status,trait:x.traitMatch.status,peerGames:x.traitMatch.sample?.games||0,baseball:x.baseball,flags:x.flags,missing:x.missing});
   }
  }
  assert.ok(cases.some(x=>x.role==='BATTER')&&cases.some(x=>x.role==='PITCHER'));
