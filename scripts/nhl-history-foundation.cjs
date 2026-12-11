@@ -50,7 +50,7 @@ async function collect(games,{load,limit=12,cache=new Map()}={}){
    if(raw){try{normalize(raw,g);reused++;}catch{cache.delete(g.gameId);raw=null;}}
    if(!raw){if(requests>=limit)continue;requests++;raw=await load(g);}
    const x=normalize(raw,g);
-   for(const team of [g.home,g.away])for(const role of ['SKATER','GOALIE'])if(!x.rows.some(r=>r.team===String(team)&&r.role===role))throw Error('Incomplete team role evidence');
+   for(const team of [g.home,g.away])for(const role of ['SKATER','GOALIE'])if(!x.rows.some(r=>r.team===String(team)&&r.role===role)){const group=raw.playerByGameStats?.[(team===g.home?'home':'away')+'Team'];const details={team,role,withheld:x.withheld.filter(r=>r.team===team&&r.role===role),goalies:role==='GOALIE'?group?.goalies?.map(p=>({playerId:p.playerId,toi:p.toi,starter:p.starter,saveShotsAgainst:p.saveShotsAgainst,goalsAgainst:p.goalsAgainst})):undefined};console.log('NHL_ROLE_EVIDENCE_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,...details}));throw Error('Incomplete team role evidence');}
    rows.push(...x.rows);withheld.push(...x.withheld);completed.push(g.gameId);cache.set(g.gameId,raw);
   }catch(e){failures.push({gameId:g.gameId,reason:String(e.message||e).slice(0,200)});}
  }
