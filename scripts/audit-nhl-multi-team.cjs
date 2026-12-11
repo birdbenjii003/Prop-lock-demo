@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {schedule,collect,fields}=require('./nhl-history-foundation.cjs');
+const {backtest}=require('./nhl-backtest.cjs');
 const {run}=require('./nhl-research.cjs');
 let requests=0;
 async function get(path){
@@ -48,6 +49,10 @@ async function get(path){
  assert.equal(cases.length,11);
  assert.ok(cases.every(c=>c.hockey&&c.hockey.adjustment===null));
  console.log('NHL_HOCKEY_CONTEXT_AUDIT',JSON.stringify({powerPlayRows:x.rows.filter(r=>r.powerPlaySeconds!==null).length,skaterRows:x.rows.filter(r=>r.role==='SKATER').length,peerAccepted:cases.filter(c=>c.trait==='DESCRIPTIVE_PEER_MATCH').length,opponentCoverage:cases.map(c=>({stat:c.stat,games:c.hockey.opponent.games}))}));
+ const b=backtest(x.rows);
+ assert.equal(Object.keys(b.results).length,11);
+ assert.ok(Object.values(b.results).some(v=>v.cases>0));
+ console.log('NHL_WALK_FORWARD_AUDIT',JSON.stringify(b));
  assert.ok(requests<=27);
  assert.ok(x.teamsCovered>=3);
  console.log('NHL_MULTI_TEAM_AUDIT',JSON.stringify({clubs,uniqueGames:games.length,teamsCovered:x.teamsCovered,requests,seasonCompletenessVerified:false}));
