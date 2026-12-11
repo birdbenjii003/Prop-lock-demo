@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {parse,starterHands}=require('../scripts/mlb-game-feed.cjs');
+const g={gameId:100,date:'2026-08-01',home:147,away:111};
+const play=(i,hand='L')=>({about:{isComplete:true,atBatIndex:i,isTopInning:true},matchup:{batter:{id:12},pitcher:{id:13},pitchHand:{code:hand},batSide:{code:'R'}},result:{eventType:'single'},playEvents:[{isPitch:true,details:{type:{code:'FF'}},pitchData:{startSpeed:95}},{isPitch:false}]});
+const feed=p=>({gamePk:100,gameData:{teams:{home:{id:147},away:{id:111}},datetime:{officialDate:g.date},status:{abstractGameState:'Final'},venue:{id:1},weather:{temp:'80',wind:'5 mph'}},liveData:{plays:{allPlays:p}}});
+test('explicit encounter identity, hands, pitch metadata and venue',()=>{const x=parse(feed([play(0)]),g);assert.equal(x.encounters[0].pitchHand,'L');assert.equal(x.encounters[0].battingTeam,111);assert.equal(x.encounters[0].pitchingTeam,147);assert.deepEqual(x.encounters[0].pitches,[{type:'FF',speed:95}]);assert.equal(x.pitchTypes.FF,1);assert.equal(x.venueId,1);});
+test('reject wrong game and duplicate encounter',()=>{assert.throws(()=>parse(feed([]),{...g,gameId:101}),/identity/);assert.throws(()=>parse(feed([play(0),play(0)]),g),/Duplicate/);});
+test('starter evidence requires exact game, pitcher and team and consistent hands',()=>{const r={role:'PITCHER',pitchingRole:'STARTER',playerId:13,gameId:'100',team:'147'};assert.equal(starterHands(parse(feed([play(0)]),g),[r])[0].throwsHand,'L');assert.equal(starterHands(parse(feed([play(0),play(1,'R')]),g),[r])[0].throwsHand,null);assert.equal(starterHands(parse(feed([play(0)]),g),[{...r,team:'111'}])[0].throwsHand,null);});
+test('incomplete encounters and missing hand metadata remain explicit',()=>{const a=play(0,'S');const b=play(1);b.about.isComplete=false;const x=parse(feed([a,b]),g);assert.equal(x.withheld.incomplete,1);assert.equal(x.withheld.hand,1);assert.equal(x.encounters[0].pitchHand,null);});
