@@ -1,0 +1,23 @@
+name: NHL history foundation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nhl-*.cjs'
+      - 'scripts/audit-nhl-history.cjs'
+      - 'tests/nhl-*.cjs'
+      - '.github/workflows/nhl-history-foundation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nhl-history-foundation.test.cjs tests/research-evidence-core.test.cjs
+      - run: node scripts/audit-nhl-history.cjs
