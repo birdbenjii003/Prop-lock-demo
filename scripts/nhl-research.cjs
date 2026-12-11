@@ -1,5 +1,6 @@
 'use strict';
 const {report}=require('./research-evidence-core');
+const {profile,compare,opponentEvidence}=require('./nhl-trait-profile.cjs');
 const {conditions}=require('./nhl-scenario-conditions.cjs');
 const {context}=require('./nhl-hockey-context.cjs');
 const {fields}=require('./nhl-history-foundation.cjs');
@@ -41,6 +42,7 @@ function traitMatch(own,peers,role,stat,line,opponent){
   const prior=a.slice(Math.max(0,i-10),i).filter(r=>r.date<g.date);
   if(prior.length<5||prior.some(r=>r.team!==g.team||(role==='SKATER'&&r.position!==pos)))continue;
   if(Math.abs(mean(prior.map(r=>r.seconds))-workload)>Math.max(120,workload*.25)||Math.abs(rate(prior,stat)-production)>Math.max(.03,production*.3))continue;
+  if(!compare(recent,prior,role).compatible)continue;
   matched.push({row:g,baseline:mean(prior.map(r=>r.stats[stat]))});
  }
  const sample=summary(matched.map(x=>x.row),stat,line),players=new Set(matched.map(x=>x.row.playerKey)).size,uniqueGames=new Set(matched.map(x=>x.row.gameId)).size;
@@ -61,6 +63,11 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  if(!own.length)return fail('PLAYER_HISTORY_UNAVAILABLE');
  const d=deepDive(own,stat,line,opponent),s=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:scenarios(own,stat,customMinutes),t=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:traitMatch(own,groups,role,stat,line,opponent);
  if(s.status==='HYPOTHETICAL_ICE_TIME')s.conditions=conditions(own,{stat,line,role,opponent});
+ if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
+  t.profile=profile(own.slice(-10),role);
+  t.opponentEvidence=opponentEvidence(relevant,{role,position:own.at(-1).position,opponent,stat,line,asOf,playerKey,goalieRole});
+  t.conflict=t.status==='DESCRIPTIVE_PEER_MATCH'&&t.opponentEvidence.average!==null&&(t.sample.average-line)*(t.opponentEvidence.average-line)<0;
+ }
  const references=[],ranges=[],missing=['FULL_HISTORY_COVERAGE','VERIFIED_GAME_CONTEXT','LINE_COMBINATIONS','SPECIAL_TEAMS_USAGE','CONFIRMED_GOALIE'],flags=[];
  const add=(method,label,value,kind='HISTORICAL')=>references.push({method,label,value,kind});
  if(d.status==='OBSERVED_HISTORY'){add('Deep Dive','Observed historical average',d.all.average);add('Deep Dive','Last ten observed average',d.recent.average);if(d.h2h.games>=5)add('Deep Dive','Observed opponent average',d.h2h.average);else missing.push('HEAD_TO_HEAD_SAMPLE');ranges.push({source:'Observed historical percentiles',kind:'OBSERVED',...d.range});}else missing.push('DEEP_DIVE_SAMPLE');
