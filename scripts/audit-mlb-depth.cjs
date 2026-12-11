@@ -4,7 +4,7 @@ const {schedule}=require('./mlb-history-foundation.cjs');
 const {collect,TEAMS}=require('./mlb-coverage-collector.cjs');
 const {readCache,writeCache}=require('./mlb-history-cache.cjs');
 const {run,fields}=require('./mlb-research.cjs');
-const {parse,starterHands}=require('./mlb-game-feed.cjs');
+const {prepare}=require('./mlb-advanced-evidence.cjs');
 const {normalize}=require('./mlb-history-foundation.cjs');
 let requests=0;
 async function get(path,version='v1'){
@@ -27,7 +27,13 @@ async function main(){
  const target=team===undefined?[]:games.filter(g=>g.home===team||g.away===team);
  assert.ok(team===undefined||target.length>=20,'Insufficient observed target-team games');
  const before=cache.size;
- const x=await collect(target,{cache,limit:Math.min(22,Math.max(0,512-before)),load:g=>get('game/'+g.gameId+'/boxscore')});
+ const feeds=[],enriched=new Map();
+ const x=await collect(target,{cache,limit:Math.min(24,Math.max(0,512-before)),load:async g=>{
+  const f=prepare(await get('game/'+g.gameId+'/feed/live','v1.1'),g);
+  feeds.push(f.evidence);
+  for(const r of f.rows)if(r.pitchingRole==='STARTER')enriched.set(r.gameId+':'+r.playerKey,r.throwsHand);
+  return f.raw;
+ }});
  writeCache(file,cache);
  const restored=readCache(file);
  const replay=await collect(target,{cache:restored,limit:0,load:()=>{throw Error('Unexpected request');}});
@@ -49,26 +55,13 @@ async function main(){
  assert.equal(new Set(starterKeys).size,starterKeys.length,'Conflicting explicit starters');
  console.log('MLB_BASEBALL_CONTEXT_AUDIT',JSON.stringify({roleCounts,teamGameStarters:starterKeys.length,expectedTeamGames:league.completed.length*2,venueKnown:league.rows.filter(r=>['home','away'].includes(r.venueSide)).length,totalRows:league.rows.length}));
  console.log('MLB_HAND_SOURCE_AUDIT',JSON.stringify({starterHands:starters.reduce((o,r)=>(o[r.throwsHand||'UNKNOWN']=(o[r.throwsHand||'UNKNOWN']||0)+1,o),{})}));
+ const researchRows=league.rows.map(r=>r.pitchingRole==='STARTER'&&enriched.has(r.gameId+':'+r.playerKey)?{...r,throwsHand:enriched.get(r.gameId+':'+r.playerKey)}:r);
  const feedAudits=[];
- for(const g of games.filter(g=>league.completed.includes(g.gameId)).slice(0,2)){
-  const feed=await get('game/'+g.gameId+'/feed/live','v1.1');
-  const evidence=parse(feed,g);
-  const rows=league.rows.filter(r=>r.gameId===String(g.gameId));
-  const hands=starterHands(evidence,rows);
-  const batters=new Set(rows.filter(r=>r.role==='BATTER').map(r=>r.playerId+':'+r.team));
-  const pitchersInBox=new Set(rows.filter(r=>r.role==='PITCHER').map(r=>r.playerId+':'+r.team));
-  const matched=evidence.encounters.filter(e=>batters.has(e.batterId+':'+e.battingTeam)&&pitchersInBox.has(e.pitcherId+':'+e.pitchingTeam));
-  const box=normalize(feed.liveData.boxscore,g);
-  const key=r=>r.playerKey+':'+r.role;
-  const expected=new Map(rows.map(r=>[key(r),r]));
-  const comparable=box.rows.filter(r=>expected.has(key(r)));
-  const conflicts=comparable.filter(r=>JSON.stringify(r.stats)!==JSON.stringify(expected.get(key(r)).stats)).length;
-  feedAudits.push({gameId:g.gameId,encounters:evidence.encounters.length,matched:matched.length,knownHands:matched.filter(e=>e.pitchHand&&e.batSide).length,starterHands:hands.map(r=>r.throwsHand),pitchTypes:evidence.pitchTypes,typedPitches:matched.flatMap(e=>e.pitches).filter(p=>p.type).length,velocityPitches:matched.flatMap(e=>e.pitches).filter(p=>p.speed!==null).length,venueId:evidence.venueId,weather:evidence.weather,boxRows:box.rows.length,boxComparable:comparable.length,boxConflicts:conflicts,withheld:evidence.withheld});
-  assert.ok(matched.length>0,'No matched encounters');
-  assert.equal(conflicts,0,'Game feed box score conflicts');
+ for(const f of feeds.filter(f=>league.completed.includes(f.gameId))){
+  feedAudits.push({gameId:f.gameId,encounters:f.encounters.length,unmatched:f.unmatched,knownHands:f.encounters.filter(e=>e.pitchHand&&e.batSide).length,pitches:f.encounters.flatMap(e=>e.pitches).length,venueId:f.venueId,weather:f.weather});
  }
- assert.equal(feedAudits.length,2);
- console.log('MLB_GAME_FEED_AUDIT',JSON.stringify({games:feedAudits,requests}));
+ assert.equal(feedAudits.length,x.requests);
+ console.log('MLB_SHARED_FEED_AUDIT',JSON.stringify({games:feedAudits,requests,knownStarterHands:researchRows.filter(r=>r.pitchingRole==='STARTER'&&r.throwsHand).length}));
  const samples=new Map();
  for(const r of league.rows){const k=r.playerKey+':'+r.role;const a=samples.get(k)||[];a.push(r);samples.set(k,a);}
  const cases=[];
@@ -76,10 +69,10 @@ async function main(){
   const selected=[...samples.values()].filter(a=>a[0].role===role&&a.length>=5).sort((a,b)=>b.length-a.length).slice(0,2);
   for(const a of selected)for(const stat of fields[role]){
    const latest=a.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
-   const x=run(league.rows,{playerKey:latest.playerKey,role,pitchingRole:role==='PITCHER'?latest.pitchingRole:null,stat,line:role==='BATTER'?1.5:4.5,asOf:'2026-09-08',opponent:latest.opp});
+   const x=run(researchRows,{feeds:feeds.filter(f=>league.completed.includes(f.gameId)),playerKey:latest.playerKey,role,pitchingRole:role==='PITCHER'?latest.pitchingRole:null,stat,line:role==='BATTER'?1.5:4.5,asOf:'2026-09-08',opponent:latest.opp});
    assert.ok(['OBSERVED_HISTORY','INSUFFICIENT_HISTORY'].includes(x.deepDive.status));assert.equal(x.projection_enabled,false);assert.equal(x.overProbability,null);
    assert.equal(x.deepDive.all.above+x.deepDive.all.below+x.deepDive.all.equal,x.deepDive.all.games);
-   cases.push({playerKey:latest.playerKey,role,stat,pitchingRole:x.pitchingRole,handEvidence:x.handEvidence,history:x.deepDive.all.games,scenario:x.scenarios.status,trait:x.traitMatch.status,peerGames:x.traitMatch.sample?.games||0,baseball:x.baseball,flags:x.flags,missing:x.missing});
+   cases.push({playerKey:latest.playerKey,role,stat,pitchingRole:x.pitchingRole,handEvidence:x.handEvidence,advanced:x.advanced,history:x.deepDive.all.games,scenario:x.scenarios.status,trait:x.traitMatch.status,peerGames:x.traitMatch.sample?.games||0,baseball:x.baseball,flags:x.flags,missing:x.missing});
   }
  }
  assert.ok(cases.some(x=>x.role==='BATTER')&&cases.some(x=>x.role==='PITCHER'));

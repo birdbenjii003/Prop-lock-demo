@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {advanced,prepare}=require('../scripts/mlb-advanced-evidence.cjs');
+const g={gameId:100,date:'2026-08-01',home:147,away:111};
+const batter={sport:'MLB',role:'BATTER',playerKey:'mlb:12',playerId:12,gameId:'100',date:g.date,team:'111',opp:'147',stats:{hits:1}};
+const play={gameId:100,date:g.date,index:0,batterId:12,pitcherId:13,battingTeam:111,pitchingTeam:147,pitchHand:'L',batSide:'R',eventType:'single',pitches:[{type:'FF',speed:95}]};
+const f={gameId:100,date:g.date,encounters:[play],venueId:17,weather:{temp:'71',condition:'Overcast',wind:'13 mph'}};
+const opts={playerKey:'mlb:12',role:'BATTER',stat:'hits',asOf:'2026-09-01',opponent:'147'};
+test('advanced evidence retains counts, conditions and pitch profile without predictive adjustment',()=>{const x=advanced([batter],[f],opts);assert.equal(x.deepDive.matchups.L.observedHitEvents,1);assert.equal(x.deepDive.matchups.R.completedEncounters,0);assert.equal(x.deepDive.opponent.completedEncounters,1);assert.equal(x.scenarios.historicalConditions[0].observedValue,1);assert.equal(x.scenarios.adjustment,null);assert.equal(x.traitMatch.pitchProfile.FF.meanVelocity,null);assert.equal(x.traitMatch.similarityEnabled,false);});
+test('future, unrelated and duplicate feeds withheld',()=>{assert.equal(advanced([batter],[f],{...opts,asOf:g.date}).status,'UNAVAILABLE');assert.equal(advanced([batter],[{...f,gameId:101}],opts).status,'UNAVAILABLE');assert.equal(advanced([batter],[f,f],opts).reason,'DUPLICATE_FEED');});
+test('prepare requires valid feed identity and embedded box score',()=>{assert.throws(()=>prepare({},g),/identity/);const feed={gamePk:100,gameData:{teams:{home:{id:147},away:{id:111}},datetime:{officialDate:g.date},status:{abstractGameState:'Final'}},liveData:{plays:{allPlays:[]}}};assert.throws(()=>prepare(feed,g),/team/);});
+test('pitcher evidence respects explicit role',()=>{const pitcher={...batter,playerKey:'mlb:13',playerId:13,role:'PITCHER',team:'147',opp:'111',pitchingRole:'RELIEVER',stats:{strikeouts:0}};assert.equal(advanced([pitcher],[f],{...opts,playerKey:'mlb:13',role:'PITCHER',stat:'strikeouts',pitchingRole:'STARTER'}).status,'UNAVAILABLE');});
