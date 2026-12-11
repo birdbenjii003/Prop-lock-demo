@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/audit-nhl-multi-team.cjs'
       - 'scripts/nhl-*.cjs'
+      - 'scripts/test-nhl-scenario-conditions.cjs'
       - '.github/workflows/nhl-multi-team-audit.yml'
   workflow_dispatch:
 permissions:
@@ -17,4 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node scripts/test-nhl-scenario-conditions.cjs
       - run: node scripts/audit-nhl-multi-team.cjs
