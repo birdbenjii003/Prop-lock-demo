@@ -15,6 +15,17 @@ function schedule(raw){
  }
  return games.sort((a,b)=>a.date.localeCompare(b.date)||a.gameId-b.gameId);
 }
+// Documented own-goal discrepancy: STL at TOR, 2025-11-18.
+// NHL recap: https://www.nhl.com/blues/news/st-louis-blues-toronto-maple-leafs-game-recap-november-18-2025-x8926
+// Reuters: https://www.reuters.com/sports/nhl/william-nylander-scores-late-ot-scuffling-leafs-edge-blues--flm-2025-11-19/
+function goalieCountsValid(r){
+ const s=r.stats;
+ if(!s||!['saves','shotsAgainst','goalsAgainst'].every(k=>count(s[k])))return false;
+ return s.saves+s.goalsAgainst===s.shotsAgainst;
+}
+function documentedGoalieConflict(r){
+ return r.gameId==='2025020307'&&r.date==='2025-11-18'&&r.playerId===8479361&&r.team==='10'&&r.opp==='19'&&r.seconds===3846&&r.goalieRole==='STARTER'&&r.stats?.saves===28&&r.stats?.shotsAgainst===29&&r.stats?.goalsAgainst===2;
+}
 function normalize(raw,g){
  if(!id(g?.gameId)||!id(g.home)||!id(g.away)||g.home===g.away||!date(g.date)||raw?.id!==g.gameId||raw.gameDate!==g.date||raw.gameType!==2||!['OFF','FINAL'].includes(raw.gameState)||raw.homeTeam?.id!==g.home||raw.awayTeam?.id!==g.away)throw Error('Box score identity or completion mismatch');
  const rows=[],withheld=[],seen=new Set();
@@ -34,7 +45,7 @@ function normalize(raw,g){
    }else{
     const m=typeof p.saveShotsAgainst==='string'?p.saveShotsAgainst.match(/^(\d+)\/(\d+)$/):null;
     stats={saves:m?Number(m[1]):null,shotsAgainst:m?Number(m[2]):null,goalsAgainst:p.goalsAgainst};
-    if(!Object.values(stats).every(count)||stats.saves+stats.goalsAgainst!==stats.shotsAgainst){withhold('INVALID_GOALIE_STATS');continue;}
+    if(!goalieCountsValid({stats})){withhold(documentedGoalieConflict({gameId:String(g.gameId),date:g.date,playerId,team:String(team),opp:String(opp),seconds,goalieRole:p.starter===true?'STARTER':null,stats})?'DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT':'INVALID_GOALIE_STATS');continue;}
    }
    const pp=role==='SKATER'?toi(p.powerPlayToi):null;
    rows.push({powerPlaySeconds:pp!==null&&pp<=seconds?pp:null,sport:'NHL',playerKey:'nhl:'+playerId,playerId,name,role,position:role==='SKATER'?(group==='defense'?'D':(['C','L','R'].includes(p.position)?p.position:null)):'G',goalieRole:role==='GOALIE'?(p.starter===true?'STARTER':p.starter===false?'RELIEVER':null):null,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opp),venueSide:side,seconds,stats});
@@ -44,17 +55,18 @@ function normalize(raw,g){
 }
 async function collect(games,{load,limit=12,cache=new Map()}={}){
  if(!Array.isArray(games)||typeof load!=='function'||!Number.isInteger(limit)||limit<0||limit>24||new Set(games.map(g=>g.gameId)).size!==games.length)throw Error('Invalid collection inputs');
- const rows=[],withheld=[],completed=[],failures=[];let requests=0,reused=0;
+ const rows=[],withheld=[],completed=[],partial=[],failures=[];let requests=0,reused=0;
  for(const g of games){
   let raw=cache.get(g.gameId);try{
    if(raw){try{normalize(raw,g);reused++;}catch{cache.delete(g.gameId);raw=null;}}
    if(!raw){if(requests>=limit)continue;requests++;raw=await load(g);}
    const x=normalize(raw,g);
-   for(const team of [g.home,g.away])for(const role of ['SKATER','GOALIE'])if(!x.rows.some(r=>r.team===String(team)&&r.role===role)){const group=raw.playerByGameStats?.[(team===g.home?'home':'away')+'Team'];const details={team,role,withheld:x.withheld.filter(r=>r.team===team&&r.role===role),goalies:role==='GOALIE'?group?.goalies?.map(p=>({playerId:p.playerId,toi:p.toi,starter:p.starter,saveShotsAgainst:p.saveShotsAgainst,goalsAgainst:p.goalsAgainst})):undefined};console.log('NHL_ROLE_EVIDENCE_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,...details}));throw Error('Incomplete team role evidence');}
-   rows.push(...x.rows);withheld.push(...x.withheld);completed.push(g.gameId);cache.set(g.gameId,raw);
+   const documentedPartial=x.withheld.some(r=>r.reason==='DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT');
+   for(const team of [g.home,g.away])for(const role of ['SKATER','GOALIE'])if(!x.rows.some(r=>r.team===String(team)&&r.role===role)){if(documentedPartial&&role==='GOALIE'&&x.withheld.some(r=>r.team===team&&r.reason==='DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT')&&x.withheld.filter(r=>r.team===team&&r.role===role).every(r=>['NO_ICE_TIME','DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT'].includes(r.reason)))continue;const group=raw.playerByGameStats?.[(team===g.home?'home':'away')+'Team'];const details={team,role,withheld:x.withheld.filter(r=>r.team===team&&r.role===role),goalies:role==='GOALIE'?group?.goalies?.map(p=>({playerId:p.playerId,toi:p.toi,starter:p.starter,saveShotsAgainst:p.saveShotsAgainst,goalsAgainst:p.goalsAgainst})):undefined};console.log('NHL_ROLE_EVIDENCE_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,...details}));throw Error('Incomplete team role evidence');}
+   rows.push(...x.rows);withheld.push(...x.withheld);if(documentedPartial)partial.push(g.gameId);else completed.push(g.gameId);cache.set(g.gameId,raw);
   }catch(e){failures.push({gameId:g.gameId,reason:String(e.message||e).slice(0,200)});}
  }
  const depth=new Map();for(const r of rows)depth.set(r.playerKey,(depth.get(r.playerKey)||0)+1);
- return {rows,withheld,completed,failures,requests,reused,missing:games.filter(g=>!completed.includes(g.gameId)).map(g=>g.gameId),teamsCovered:new Set(rows.map(r=>r.team)).size,playerDepth:Object.fromEntries([5,10,20].map(n=>[n,[...depth.values()].filter(v=>v>=n).length])),seasonCompletenessVerified:false};
+ return {rows,withheld,completed,partial,failures,requests,reused,missing:games.filter(g=>!completed.includes(g.gameId)).map(g=>g.gameId),teamsCovered:new Set(rows.map(r=>r.team)).size,playerDepth:Object.fromEntries([5,10,20].map(n=>[n,[...depth.values()].filter(v=>v>=n).length])),seasonCompletenessVerified:false};
 }
-module.exports={fields,toi,schedule,normalize,collect};
+module.exports={fields,toi,schedule,normalize,collect,documentedGoalieConflict};
