@@ -1,0 +1,6 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const paths=["research-evidence-core.js","mlb-history-foundation.cjs","mlb-coverage-collector.cjs","mlb-game-feed.cjs","mlb-encounter-reconciliation.cjs","mlb-advanced-evidence.cjs","mlb-baseball-context.cjs","mlb-handedness.cjs","mlb-research.cjs","mlb-current-context.cjs","mlb-live-context.cjs"];
+const output="(function(root){'use strict';const modules={\n"+paths.map(p=>JSON.stringify('./'+p)+':function(module,exports,require){\n'+fs.readFileSync(path.join(__dirname,p),'utf8')+'\n}').join(',\n')+"\n};const cache={};function load(p){if(!modules[p]&&modules[p+'.js'])p+='.js';if(!Object.hasOwn(modules,p))throw Error('Unknown module');if(!cache[p]){const m={exports:{}};cache[p]=m;modules[p](m,m.exports,load);}return cache[p].exports;}root.mlbResearchEngine={...load('./mlb-research.cjs'),...load('./mlb-live-context.cjs'),...load('./mlb-history-foundation.cjs'),...load('./mlb-advanced-evidence.cjs'),...load('./mlb-coverage-collector.cjs')};})(globalThis);\n";
+const dest=path.join(__dirname,'mlb-browser-bundle.js');
+if(process.argv.includes('--check')){if(fs.readFileSync(dest,'utf8')!==output)throw Error('Stale MLB browser bundle');}else fs.writeFileSync(dest,output);
