@@ -36,7 +36,8 @@ function normalize(raw,g){
     stats={saves:m?Number(m[1]):null,shotsAgainst:m?Number(m[2]):null,goalsAgainst:p.goalsAgainst};
     if(!Object.values(stats).every(count)||stats.saves+stats.goalsAgainst!==stats.shotsAgainst){withhold('INVALID_GOALIE_STATS');continue;}
    }
-   rows.push({sport:'NHL',playerKey:'nhl:'+playerId,playerId,name,role,position:role==='SKATER'?(group==='defense'?'D':(['C','L','R'].includes(p.position)?p.position:null)):'G',goalieRole:role==='GOALIE'?(p.starter===true?'STARTER':p.starter===false?'RELIEVER':null):null,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opp),venueSide:side,seconds,stats});
+   const pp=role==='SKATER'?toi(p.powerPlayToi):null;
+   rows.push({powerPlaySeconds:pp!==null&&pp<=seconds?pp:null,sport:'NHL',playerKey:'nhl:'+playerId,playerId,name,role,position:role==='SKATER'?(group==='defense'?'D':(['C','L','R'].includes(p.position)?p.position:null)):'G',goalieRole:role==='GOALIE'?(p.starter===true?'STARTER':p.starter===false?'RELIEVER':null):null,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opp),venueSide:side,seconds,stats});
   }
  }
  return {rows,withheld};
