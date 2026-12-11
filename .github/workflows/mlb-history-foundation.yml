@@ -24,9 +24,9 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/mlb-history-foundation.test.cjs tests/research-evidence-core.test.cjs
-      - run: node --test tests/mlb-history-cache.test.cjs tests/mlb-research.test.cjs tests/mlb-baseball-context.test.cjs tests/mlb-game-feed.test.cjs tests/mlb-advanced-evidence.test.cjs
+      - run: node --test tests/mlb-history-cache.test.cjs tests/mlb-research.test.cjs tests/mlb-baseball-context.test.cjs tests/mlb-game-feed.test.cjs tests/mlb-advanced-evidence.test.cjs tests/mlb-encounter-reconciliation.test.cjs
       - name: Restore previous main collection
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.MLB_RETENTION_AUTHORIZED == 'true'
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/mlb-history/history.json
@@ -37,7 +37,7 @@ jobs:
         env:
           MLB_CACHE_FILE: ${{ runner.temp }}/mlb-history/history.json
       - name: Save validated main collection
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.MLB_RETENTION_AUTHORIZED == 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/mlb-history/history.json
