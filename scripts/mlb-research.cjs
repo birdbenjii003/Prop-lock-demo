@@ -1,5 +1,6 @@
 'use strict';
 const {report}=require('./research-evidence-core');
+const {advanced}=require('./mlb-advanced-evidence.cjs');
 const {context}=require('./mlb-baseball-context.cjs');
 const {starterHandSplits}=require('./mlb-handedness.cjs');
 const {TEAMS}=require('./mlb-coverage-collector.cjs');
@@ -51,9 +52,9 @@ function traitMatch(own,peers,role,stat,line,opponent){
  const enough=sample.games>=15&&players>=5&&games>=5;
  return {status:enough?'DESCRIPTIVE_PEER_MATCH':'INSUFFICIENT_PEER_SAMPLE',sample,players,uniqueGames:games,meanBaseline:enough?mean(matched.map(x=>x.baseline)):null,meanDelta:enough?mean(matched.map(x=>value(x.row,stat)-x.baseline)):null};
 }
-function run(rows,{playerKey,role,stat,line,asOf,opponent=null,customExposure=null,pitchingRole=null}={}){
+function run(rows,{playerKey,role,stat,line,asOf,opponent=null,customExposure=null,pitchingRole=null,feeds=[]}={}){
  const fail=reason=>({status:'UNAVAILABLE',reason,projection_enabled:false,overProbability:null,underProbability:null,adjustedRange:null});
- if(!Array.isArray(rows)||!/^mlb:[1-9]\d*$/.test(playerKey)||!fields[role]?.includes(stat)||!Number.isFinite(line)||line<0||!date(asOf)||(opponent!==null&&!TEAMS.includes(Number(opponent)))||(customExposure!==null&&(!count(customExposure)||customExposure>100)))return fail('INVALID_INPUT');
+ if(!Array.isArray(feeds)||!Array.isArray(rows)||!/^mlb:[1-9]\d*$/.test(playerKey)||!fields[role]?.includes(stat)||!Number.isFinite(line)||line<0||!date(asOf)||(opponent!==null&&!TEAMS.includes(Number(opponent)))||(customExposure!==null&&(!count(customExposure)||customExposure>100)))return fail('INVALID_INPUT');
  if(pitchingRole!==null&&(role!=='PITCHER'||!['STARTER','RELIEVER'].includes(pitchingRole)))return fail('INVALID_PITCHING_ROLE');
  opponent=opponent===null?null:String(opponent);
  const relevant=rows.filter(r=>r?.role===role);
@@ -77,6 +78,6 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,customExposure=nu
  if(d.status==='OBSERVED_HISTORY'){add('Deep Dive','Observed historical average',d.all.average);add('Deep Dive','Last ten observed average',d.recent.average);if(d.h2h.games>=5)add('Deep Dive','Observed opponent average',d.h2h.average);else missing.push('HEAD_TO_HEAD_SAMPLE');ranges.push({source:'Observed historical percentiles',kind:'OBSERVED',...d.range});}else missing.push('DEEP_DIVE_SAMPLE');
  if(s.status==='HYPOTHETICAL_OPPORTUNITY'){for(const r of s.references)add('Scenarios',r.label,r.estimate,'CONDITIONAL');ranges.push({source:'Hypothetical opportunities',kind:'CONDITIONAL',...s.range});}else missing.push('SCENARIO_SAMPLE');
  if(t.status==='DESCRIPTIVE_PEER_MATCH')add('Trait Match','Observed comparable-player average',t.sample.average);else missing.push('TRAIT_SAMPLE_OR_CONTEXT');
- return {...report({sport:'MLB',playerKey,stat:role+':'+stat,line,references,ranges,missing,flags}),role,pitchingRole,asOf,opponent,deepDive:d,scenarios:s,traitMatch:t,baseball,handEvidence,limitations:['Observed appearances are not necessarily contiguous.','Pitching scenarios and peer comparisons require an explicit historical role selection, not a confirmed future assignment.','Trait matching uses opportunity and production rate proxies, not verified pitch or batted-ball characteristics.','Hypothetical opportunity estimates are not calibrated forecasts.']};
+ return {...report({sport:'MLB',playerKey,stat:role+':'+stat,line,references,ranges,missing,flags}),role,pitchingRole,asOf,opponent,deepDive:d,scenarios:s,traitMatch:t,baseball,handEvidence,advanced:advanced(relevant,feeds,{playerKey,role,stat,asOf,opponent,pitchingRole}),limitations:['Observed appearances are not necessarily contiguous.','Pitching scenarios and peer comparisons require an explicit historical role selection, not a confirmed future assignment.','Trait matching uses opportunity and production rate proxies, not verified pitch or batted-ball characteristics.','Hypothetical opportunity estimates are not calibrated forecasts.']};
 }
 module.exports={run,deepDive,scenarios,traitMatch,fields};
