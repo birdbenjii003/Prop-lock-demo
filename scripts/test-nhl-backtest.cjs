@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {backtest}=require('./nhl-backtest.cjs');
+const rows=Array.from({length:6},(_,i)=>({sport:'NHL',playerId:1,playerKey:'nhl:1',gameId:String(i+1),date:'2025-10-'+String(i+1).padStart(2,'0'),team:'10',opp:'19',role:'SKATER',position:'C',venueSide:'home',seconds:1200,powerPlaySeconds:0,stats:{goals:0,assists:0,points:0,shots:i===5?9:1,hits:0,blockedShots:0,penaltyMinutes:0,powerPlayGoals:0}}));
+const b=backtest(rows),s=b.results['SKATER:shots'];
+assert.equal(b.skipped,5);
+assert.equal(s.cases,1);
+assert.equal(s.methods.baseline.mae,8);
+assert.equal(s.methods.deepDive.mae,8);
+assert.equal(s.rangeHits,0);
+assert.equal(s.rangeCases,1);
+assert.equal(b.calibrated,false);
+assert.equal(b.marketLinesVerified,false);
+assert.deepEqual(backtest([...rows].reverse()),b);
+console.log('NHL_BACKTEST_PASS');
