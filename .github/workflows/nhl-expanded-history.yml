@@ -3,11 +3,18 @@ on:
   pull_request:
     paths:
       - 'scripts/nhl-history-cache.cjs'
+      - 'scripts/audit-nhl-expanded-calibration.cjs'
+      - 'scripts/test-nhl-expanded-calibration.cjs'
       - 'scripts/nhl-history-foundation.cjs'
       - 'scripts/test-nhl-expanded-goalie-conflict.cjs'
       - 'scripts/test-nhl-history-cache.cjs'
       - '.github/workflows/nhl-expanded-history.yml'
   workflow_dispatch:
+    inputs:
+      calibrate:
+        description: Run offline calibration on complete cached sample
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -23,6 +30,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-nhl-history-cache.cjs
+      - run: node scripts/test-nhl-expanded-calibration.cjs
       - run: node scripts/test-nhl-expanded-goalie-conflict.cjs
       - uses: actions/cache/restore@v4
         if: github.event_name == 'workflow_dispatch'
@@ -31,9 +39,11 @@ jobs:
           key: nhl-history-20252026-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: nhl-history-20252026-v1-
       - run: node scripts/nhl-history-cache.cjs
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.calibrate
+      - run: node scripts/audit-nhl-expanded-calibration.cjs
+        if: github.event_name == 'workflow_dispatch' && inputs.calibrate
       - uses: actions/cache/save@v4
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && github.event_name == 'workflow_dispatch' && !inputs.calibrate
         with:
           path: .nhl-cache
           key: nhl-history-20252026-v1-${{ github.run_id }}-${{ github.run_attempt }}
