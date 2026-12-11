@@ -4,7 +4,7 @@ const {schedule,collect,fields}=require('./nhl-history-foundation.cjs');
 const {run}=require('./nhl-research.cjs');
 let requests=0;
 async function get(path){
- if(++requests>13)throw Error('Request budget exceeded');
+ if(++requests>25)throw Error('Request budget exceeded');
  const r=await fetch('https://api-web.nhle.com/v1/'+path,{redirect:'error',signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error('HTTP '+r.status);
  const reader=r.body.getReader(),parts=[];let size=0;
@@ -12,12 +12,17 @@ async function get(path){
  return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
 (async()=>{
- const games=schedule(await get('club-schedule-season/TOR/20252026')).slice(0,12);
- assert.equal(games.length,12);
- const x=await collect(games,{load:g=>get('gamecenter/'+g.gameId+'/boxscore'),limit:12});
+ const games=schedule(await get('club-schedule-season/TOR/20252026')).slice(0,24);
+ assert.equal(games.length,24);
+ const x=await collect(games,{load:g=>get('gamecenter/'+g.gameId+'/boxscore'),limit:24});
  const reasons={};for(const r of x.withheld)reasons[r.reason]=(reasons[r.reason]||0)+1;
- console.log('NHL_HISTORY_AUDIT',JSON.stringify({requests,games:x.completed.length,teams:x.teamsCovered,skaters:x.rows.filter(r=>r.role==='SKATER').length,goalies:x.rows.filter(r=>r.role==='GOALIE').length,playerDepth:x.playerDepth,withheld:reasons,failures:x.failures,fields,seasonCompletenessVerified:false}));
- assert.equal(x.completed.length,12,'Incomplete real game sample');
+ console.log('NHL_HISTORY_AUDIT',JSON.stringify({requests,games:x.completed.length,partialGames:x.partial,teams:x.teamsCovered,skaters:x.rows.filter(r=>r.role==='SKATER').length,goalies:x.rows.filter(r=>r.role==='GOALIE').length,playerDepth:x.playerDepth,withheld:reasons,failures:x.failures,fields,seasonCompletenessVerified:false}));
+ assert.equal(x.failures.length,0,'Unexpected rejected game');
+ assert.equal(x.completed.length+x.partial.length,24,'Incomplete real game sample');
+ assert.ok(x.partial.every(id=>id===2025020307),'Unexpected partial game');
+ assert.ok(x.partial.length<=1);
+ if(x.partial.length){assert.ok(x.withheld.some(r=>r.gameId===2025020307&&r.playerId===8479361&&r.reason==='DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT'));assert.ok(!x.rows.some(r=>r.gameId==='2025020307'&&r.playerId===8479361));}
+ console.log('NHL_PARTIAL_COVERAGE_AUDIT',JSON.stringify({fullyAccepted:x.completed.length,partial:x.partial,missing:x.missing}));
  assert.ok(x.playerDepth[5]>0);
  assert.ok(x.rows.every(r=>r.stats&&r.seconds>0));
  const groups=new Map();
@@ -33,10 +38,12 @@ async function get(path){
    assert.equal(report.projection_enabled,false);
    assert.equal(report.overProbability,null);
    assert.equal(report.deepDive.all.above+report.deepDive.all.below+report.deepDive.all.equal,report.deepDive.all.games);
-   cases.push({role,stat,history:report.deepDive.status,scenario:report.scenarios.status,trait:report.traitMatch.status,games:report.deepDive.all.games});
+   cases.push({role,stat,history:report.deepDive.status,scenario:report.scenarios.status,trait:report.traitMatch.status,games:report.deepDive.all.games,hockey:report.hockey});
   }
  }
  console.log('NHL_RESEARCH_AUDIT',JSON.stringify({cases,requests}));
  assert.equal(cases.length,11);
- assert.ok(requests<=13);
+ assert.ok(cases.every(c=>c.hockey&&c.hockey.adjustment===null));
+ console.log('NHL_HOCKEY_CONTEXT_AUDIT',JSON.stringify({powerPlayRows:x.rows.filter(r=>r.powerPlaySeconds!==null).length,skaterRows:x.rows.filter(r=>r.role==='SKATER').length,peerAccepted:cases.filter(c=>c.trait==='DESCRIPTIVE_PEER_MATCH').length,opponentCoverage:cases.map(c=>({stat:c.stat,games:c.hockey.opponent.games}))}));
+ assert.ok(requests<=25);
 })().catch(e=>{console.error(e);process.exitCode=1;});

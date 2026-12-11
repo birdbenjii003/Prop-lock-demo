@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {context}=require('../scripts/nhl-hockey-context.cjs');
+const skater=i=>({role:'SKATER',date:'2025-10-'+String(i+1).padStart(2,'0'),team:'10',opp:'8',gameId:String(100+i),seconds:1200,powerPlaySeconds:120,stats:{shots:4,goals:1,powerPlayGoals:1}});
+const goalie=i=>({role:'GOALIE',goalieRole:'STARTER',date:'2025-10-'+String(i+1).padStart(2,'0'),team:'8',opp:'10',gameId:String(100+i),seconds:3600,stats:{shotsAgainst:30,saves:27,goalsAgainst:3}});
+const a=Array.from({length:5},(_,i)=>skater(i)),g=Array.from({length:5},(_,i)=>goalie(i));
+const o={role:'SKATER',opponent:'8',asOf:'2025-11-01'};
+test('pooled shooting efficiency and explicit power play time',()=>{const x=context(a,g,o);assert.equal(x.traits.shotsPer60,12);assert.equal(x.traits.shootingPercentage,25);assert.equal(x.traits.powerPlay.averageMinutes,2);assert.equal(x.opponent.shotsAgainstGoaliesAverage,30);assert.equal(x.appearanceGaps.consecutiveCalendarDays,4);assert.equal(x.appearanceGaps.verifiedTeamRest,false);assert.equal(x.adjustment,null);});
+test('small denominators and missing special teams evidence withheld',()=>{const x=context(a.slice(0,4).map(r=>({...r,powerPlaySeconds:null})),g.slice(0,4),o);assert.equal(x.traits.shootingPercentage,null);assert.equal(x.traits.powerPlay.averageMinutes,null);assert.equal(x.opponent.shotsAgainstGoaliesAverage,null);});
+test('goalie save percentage and future or incomplete opponent games',()=>{const x=context(g,g,{...o,role:'GOALIE',asOf:'2025-10-05'});assert.equal(x.traits.savePercentage,90);assert.equal(x.opponent.games,4);assert.equal(x.traits.powerPlay.averageMinutes,null);const y=context(a,g.map(r=>({...r,seconds:1200})),o);assert.equal(y.opponent.games,0);});
