@@ -81,6 +81,13 @@ async function main(){
   }
  }
  assert.ok(cases.some(x=>x.role==='BATTER')&&cases.some(x=>x.role==='PITCHER'));
+ const handCases=cases.filter(c=>c.role==='BATTER'&&c.advanced?.deepDive?.handRates);
+ const uniqueHands=[...new Map(handCases.map(c=>[c.playerKey,c.advanced.deepDive.handRates])).values()];
+ for(const h of uniqueHands)for(const v of Object.values(h.splits)){
+  assert.ok(v.hits<=v.atBats&&v.atBats<=v.plateAppearances);
+  if(v.battingAverage!==null){assert.ok(v.atBats>=20&&v.games>=5);assert.equal(v.battingAverage,v.hits/v.atBats);}
+ }
+ console.log('MLB_RECONCILED_HAND_AUDIT',JSON.stringify({players:uniqueHands.length,eligibleSplits:uniqueHands.flatMap(h=>Object.values(h.splits)).filter(v=>v.status==='OBSERVED_RATE').length,withheldSplits:uniqueHands.flatMap(h=>Object.values(h.splits)).filter(v=>v.status!=='OBSERVED_RATE').length,excludedGames:uniqueHands.reduce((n,h)=>n+h.excludedGames,0),unknownHands:uniqueHands.reduce((n,h)=>n+h.unknownHands,0)}));
  console.log('MLB_RESEARCH_AUDIT',JSON.stringify({cases,requests}));
  assert.ok(requests<=25);
 }
