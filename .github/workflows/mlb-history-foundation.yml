@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/mlb-*.cjs'
+      - 'scripts/mlb-*.js'
+      - 'scripts/build-mlb-browser.cjs'
+      - 'mlb.html'
       - 'scripts/audit-mlb-history.cjs'
       - 'scripts/audit-mlb-depth.cjs'
       - 'tests/mlb-*.cjs'
@@ -23,6 +26,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node scripts/build-mlb-browser.cjs --check
+      - run: node --check scripts/mlb-workspace.js
+      - run: node --test tests/mlb-browser-bundle.test.cjs
       - run: node --test tests/mlb-history-foundation.test.cjs tests/research-evidence-core.test.cjs
       - run: node --test tests/mlb-history-cache.test.cjs tests/mlb-research.test.cjs tests/mlb-baseball-context.test.cjs tests/mlb-game-feed.test.cjs tests/mlb-advanced-evidence.test.cjs tests/mlb-encounter-reconciliation.test.cjs tests/mlb-current-context.test.cjs tests/mlb-live-context.test.cjs
       - name: Restore previous main collection
