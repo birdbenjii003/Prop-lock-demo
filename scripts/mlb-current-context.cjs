@@ -27,7 +27,7 @@ function selectGame(raw,{team,gameId=null,now,fetchedAt}={}){
 function pregame(feed,game,{now,fetchedAt,playerId,role}={}){
  const fetched=stamp(fetchedAt),d=feed?.gameData;
  if(game?.status!=='SCHEDULED_GAME'||!id(playerId)||!['BATTER','PITCHER'].includes(role)||!Number.isFinite(now)||!Number.isFinite(fetched)||fetched>now||now-fetched>15*60000||!Number.isFinite(stamp(game.fetchedAt))||stamp(game.fetchedAt)>now||now-stamp(game.fetchedAt)>30*60000||stamp(game.start)<=now)return unavailable('INVALID_OR_STALE_CONTEXT');
- if(feed.gamePk!==game.gameId||d?.teams?.home?.id!==game.home||d?.teams?.away?.id!==game.away||d?.datetime?.officialDate!==game.date||stamp(d?.datetime?.dateTime)!==stamp(game.start)||d?.status?.abstractGameState!=='Preview'||!['S','P'].includes(d.status?.codedGameState))return unavailable('PREGAME_IDENTITY_OR_STATUS_CONFLICT');
+ if(feed?.gamePk!==game.gameId||d?.teams?.home?.id!==game.home||d?.teams?.away?.id!==game.away||d?.datetime?.officialDate!==game.date||stamp(d?.datetime?.dateTime)!==stamp(game.start)||d?.status?.abstractGameState!=='Preview'||!['S','P'].includes(d.status?.codedGameState))return unavailable('PREGAME_IDENTITY_OR_STATUS_CONFLICT');
  const side=game.home===game.team?'home':'away',other=side==='home'?'away':'home';
  const box=feed.liveData?.boxscore?.teams;
  function lineup(s){
