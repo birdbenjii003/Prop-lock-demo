@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {acquire,research}=require('../scripts/mlb-live-context.cjs');
+const now=Date.parse('2026-08-01T15:00:00Z'),clock=()=>now;
+const status={abstractGameState:'Preview',codedGameState:'S'},start='2026-08-01T19:00:00Z';
+const game={gamePk:100,gameDate:start,officialDate:'2026-08-01',gameType:'R',status,teams:{home:{team:{id:147}},away:{team:{id:111}}},venue:{id:17}};
+const opts={team:147,playerId:12,role:'BATTER',clock};
+const json=x=>new Response(JSON.stringify(x),{status:200});
+test('empty schedule performs one request and never invents a game',async()=>{const x=await acquire({...opts,fetcher:async()=>json({dates:[]})});assert.equal(x.reason,'NO_ELIGIBLE_UPCOMING_GAME');assert.equal(x.requests,1);});
+test('two bounded requests connect schedule and matching pregame feed',async()=>{const calls=[];const x=await acquire({...opts,fetcher:async url=>{calls.push(url);return json(calls.length===1?{dates:[{games:[game]}]}:{gamePk:100,gameData:{teams:{home:{id:147},away:{id:111}},datetime:{officialDate:game.officialDate,dateTime:start},status,venue:{id:17}}});}});assert.equal(x.status,'PREGAME_SOURCE_CONTEXT');assert.equal(x.requests,2);assert.equal(x.opponent,111);assert.equal(x.selectedAvailability,'UNKNOWN');assert.ok(calls[0].includes('teamId=147'));assert.ok(calls[1].endsWith('/100/feed/live'));});
+test('invalid team and network failure do not fabricate context',async()=>{const x=await acquire({...opts,team:999,fetcher:async()=>{throw Error('unexpected');}});assert.equal(x.requests,0);const y=await acquire({...opts,fetcher:async()=>{throw Error('offline');}});assert.equal(y.reason,'SOURCE_UNAVAILABLE');assert.equal(y.requests,1);});
+test('invalid research does not trigger live acquisition',async()=>{const x=await research([],{}, {team:147,clock,fetcher:async()=>{throw Error('unexpected');}});assert.equal(x.status,'UNAVAILABLE');assert.equal(x.projection_enabled,false);});
