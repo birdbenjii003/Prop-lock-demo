@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {schedule,collect,fields}=require('./nhl-history-foundation.cjs');
+const {run}=require('./nhl-research.cjs');
 let requests=0;
 async function get(path){
  if(++requests>13)throw Error('Request budget exceeded');
@@ -19,5 +20,23 @@ async function get(path){
  assert.equal(x.completed.length,12,'Incomplete real game sample');
  assert.ok(x.playerDepth[5]>0);
  assert.ok(x.rows.every(r=>r.stats&&r.seconds>0));
+ const groups=new Map();
+ for(const row of x.rows){const key=row.playerKey+':'+row.role;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
+ const cases=[];
+ for(const role of ['SKATER','GOALIE']){
+  const sample=[...groups.values()].filter(a=>a[0].role===role).sort((a,b)=>b.length-a.length)[0];
+  assert.ok(sample&&sample.length>=5,'Insufficient actual player history for '+role);
+  for(const stat of fields[role]){
+   const o={playerKey:sample[0].playerKey,role,stat,line:sample.reduce((n,r)=>n+r.stats[stat],0)/sample.length,asOf:'2026-07-01',opponent:sample.at(-1).opp,goalieRole:role==='GOALIE'?'STARTER':null};
+   const report=run(x.rows,o);
+   assert.ok(report.deepDive&&report.scenarios&&report.traitMatch);
+   assert.equal(report.projection_enabled,false);
+   assert.equal(report.overProbability,null);
+   assert.equal(report.deepDive.all.above+report.deepDive.all.below+report.deepDive.all.equal,report.deepDive.all.games);
+   cases.push({role,stat,history:report.deepDive.status,scenario:report.scenarios.status,trait:report.traitMatch.status,games:report.deepDive.all.games});
+  }
+ }
+ console.log('NHL_RESEARCH_AUDIT',JSON.stringify({cases,requests}));
+ assert.equal(cases.length,11);
  assert.ok(requests<=13);
 })().catch(e=>{console.error(e);process.exitCode=1;});
