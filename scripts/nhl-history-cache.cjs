@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const {schedule,collect}=require('./nhl-history-foundation.cjs');
+const {schedule,collect,conflictReasons}=require('./nhl-history-foundation.cjs');
 const clubs='ANA BOS BUF CAR CBJ CGY CHI COL DAL DET EDM FLA LAK MIN MTL NJD NSH NYI NYR OTT PHI PIT SEA SJS STL TBL TOR UTA VAN VGK WPG WSH'.split(' ');
 function mergeSchedules(schedules){
  const map=new Map();
@@ -39,8 +39,8 @@ async function main(){
  const result=await collectBatch(games,cache,g=>get('gamecenter/'+g.gameId+'/boxscore'));
  for(const [id,raw] of cache)save('game-'+id+'.json',raw);
  const covered=[...new Set(result.rows.map(r=>r.team))].sort();
- const unexpected=result.withheld.filter(r=>!['NO_ICE_TIME','DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT'].includes(r.reason));
- const report={target:192,selected:games.length,completed:result.completed.length,partial:result.partial,failures:result.failures,unexpectedWithheld:unexpected,remaining:games.length-result.completed.length-result.partial.length,teams:covered,playerDepth:result.playerDepth,requests,reused:result.reused,seasonCompletenessVerified:false,calibrationEnabled:false};
+ const unexpected=result.withheld.filter(r=>!['NO_ICE_TIME',...conflictReasons].includes(r.reason));
+ const report={target:192,selected:games.length,completed:result.completed.length,partial:result.partial,documentedWithheld:result.withheld.filter(r=>conflictReasons.includes(r.reason)),failures:result.failures,unexpectedWithheld:unexpected,remaining:games.length-result.completed.length-result.partial.length,teams:covered,playerDepth:result.playerDepth,requests,reused:result.reused,seasonCompletenessVerified:false,calibrationEnabled:false};
  console.log('NHL_EXPANDED_HISTORY_AUDIT',JSON.stringify(report));
  if(result.failures.length||unexpected.length)process.exitCode=1;
 }
