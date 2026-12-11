@@ -11,8 +11,8 @@ async function acquire({team,playerId,role,gameId=null,fetcher=fetch,clock=Date.
   const response=await fetcher('https://statsapi.mlb.com/api/'+path,{redirect:'error',signal:AbortSignal.timeout(12000),cache:'no-store'});
   if(!response.ok)throw Error('SOURCE_HTTP_ERROR');
   const reader=response.body.getReader(),parts=[];let size=0;
-  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw Error('RESPONSE_LIMIT');parts.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});}
-  return JSON.parse(Buffer.concat(parts).toString('utf8'));
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw Error('RESPONSE_LIMIT');parts.push(value);}}finally{await reader.cancel().catch(()=>{});}
+  const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}return JSON.parse(new TextDecoder().decode(bytes));
  }
  try{
   const start=clock(),day=t=>new Date(t).toISOString().slice(0,10);
