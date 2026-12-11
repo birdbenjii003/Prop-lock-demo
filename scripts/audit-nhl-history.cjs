@@ -16,8 +16,13 @@ async function get(path){
  assert.equal(games.length,24);
  const x=await collect(games,{load:g=>get('gamecenter/'+g.gameId+'/boxscore'),limit:24});
  const reasons={};for(const r of x.withheld)reasons[r.reason]=(reasons[r.reason]||0)+1;
- console.log('NHL_HISTORY_AUDIT',JSON.stringify({requests,games:x.completed.length,teams:x.teamsCovered,skaters:x.rows.filter(r=>r.role==='SKATER').length,goalies:x.rows.filter(r=>r.role==='GOALIE').length,playerDepth:x.playerDepth,withheld:reasons,failures:x.failures,fields,seasonCompletenessVerified:false}));
- assert.equal(x.completed.length,24,'Incomplete real game sample');
+ console.log('NHL_HISTORY_AUDIT',JSON.stringify({requests,games:x.completed.length,partialGames:x.partial,teams:x.teamsCovered,skaters:x.rows.filter(r=>r.role==='SKATER').length,goalies:x.rows.filter(r=>r.role==='GOALIE').length,playerDepth:x.playerDepth,withheld:reasons,failures:x.failures,fields,seasonCompletenessVerified:false}));
+ assert.equal(x.failures.length,0,'Unexpected rejected game');
+ assert.equal(x.completed.length+x.partial.length,24,'Incomplete real game sample');
+ assert.ok(x.partial.every(id=>id===2025020307),'Unexpected partial game');
+ assert.ok(x.partial.length<=1);
+ if(x.partial.length){assert.ok(x.withheld.some(r=>r.gameId===2025020307&&r.playerId===8479361&&r.reason==='DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT'));assert.ok(!x.rows.some(r=>r.gameId==='2025020307'&&r.playerId===8479361));}
+ console.log('NHL_PARTIAL_COVERAGE_AUDIT',JSON.stringify({fullyAccepted:x.completed.length,partial:x.partial,missing:x.missing}));
  assert.ok(x.playerDepth[5]>0);
  assert.ok(x.rows.every(r=>r.stats&&r.seconds>0));
  const groups=new Map();
