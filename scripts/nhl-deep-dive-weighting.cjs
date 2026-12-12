@@ -30,7 +30,10 @@ function audit(rows,fields){
    for(const stat of fields[target.role]){
     const e=candidates(own,stat).estimates;
     if(!Number.isFinite(e.baseline))continue;
-    e.opponentAdjusted=matchup(own,stat,Math.floor(e.baseline)+.5,target.opp).experimentalEstimate;
+    const m=matchup(own,stat,Math.floor(e.baseline)+.5,target.opp);
+    e.opponentAdjusted=m.experimentalEstimate;
+    e.adaptiveOpponent=m.adaptive.estimate;
+    e.adaptiveOtherBaseline=Number.isFinite(m.adaptive.estimate)?m.currentRoleOtherOpponents.average:null;
     const bucket=results[target.role+':'+stat]??={development:{},holdout:{}};
     const split=bucket[target.date<cutoff?'development':'holdout'];
     for(const [name,v] of Object.entries(e)){
