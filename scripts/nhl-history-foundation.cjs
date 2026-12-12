@@ -47,16 +47,16 @@ function normalize(raw,g,{quarantine=false}={}){
    const role=group==='goalies'?'GOALIE':'SKATER',playerId=p.playerId,name=p.name?.default;
    if(!id(playerId)||typeof name!=='string'||!name.trim()||seen.has(playerId))throw Error('Player identity conflict');
    seen.add(playerId);const seconds=toi(p.toi);
-   const withhold=reason=>withheld.push({gameId:g.gameId,playerId,team,role,reason});
-   if(seconds===null||seconds<=0||seconds>3900){withhold(seconds===0?'NO_ICE_TIME':'INVALID_ICE_TIME');continue;}
+   const withhold=(reason,sourceEvidence)=>withheld.push({gameId:g.gameId,playerId,team,role,reason,...(sourceEvidence?{sourceEvidence}:{})});
+   if(seconds===null||seconds<=0||seconds>3900){withhold(seconds===0?'NO_ICE_TIME':'INVALID_ICE_TIME',seconds===0?null:{toi:p.toi??null});continue;}
    let stats;
    if(role==='SKATER'){
     stats={goals:p.goals,assists:p.assists,points:p.points,shots:p.sog,hits:p.hits,blockedShots:p.blockedShots,penaltyMinutes:p.pim,powerPlayGoals:p.powerPlayGoals};
-    if(!Object.values(stats).every(count)||stats.points!==stats.goals+stats.assists||stats.goals>stats.shots||stats.powerPlayGoals>stats.goals){withhold('INVALID_SKATER_STATS');continue;}
+    if(!Object.values(stats).every(count)||stats.points!==stats.goals+stats.assists||stats.goals>stats.shots||stats.powerPlayGoals>stats.goals){withhold('INVALID_SKATER_STATS',{stats:Object.fromEntries(Object.entries(stats).map(([k,v])=>[k,v??null])),toi:p.toi});continue;}
    }else{
     const m=typeof p.saveShotsAgainst==='string'?p.saveShotsAgainst.match(/^(\d+)\/(\d+)$/):null;
     stats={saves:m?Number(m[1]):null,shotsAgainst:m?Number(m[2]):null,goalsAgainst:p.goalsAgainst};
-    if(!goalieCountsValid({stats})){const evidence={gameId:String(g.gameId),date:g.date,playerId,team:String(team),opp:String(opp),seconds,goalieRole:p.starter===true?'STARTER':null,stats};withhold(documentedGoalieConflict(evidence)?conflictReasons[0]:expandedGoalieConflict(evidence)?conflictReasons[1]:quarantine&&arithmeticConflict(evidence)?pendingReason:'INVALID_GOALIE_STATS');if(withheld.at(-1).reason===pendingReason)withheld.at(-1).sourceEvidence=evidence;continue;}
+    if(!goalieCountsValid({stats})){const evidence={gameId:String(g.gameId),date:g.date,playerId,team:String(team),opp:String(opp),seconds,goalieRole:p.starter===true?'STARTER':null,stats};withhold(documentedGoalieConflict(evidence)?conflictReasons[0]:expandedGoalieConflict(evidence)?conflictReasons[1]:quarantine&&arithmeticConflict(evidence)?pendingReason:'INVALID_GOALIE_STATS');if([pendingReason,'INVALID_GOALIE_STATS'].includes(withheld.at(-1).reason))withheld.at(-1).sourceEvidence={...evidence,rawSaveShotsAgainst:p.saveShotsAgainst??null};continue;}
    }
    const pp=role==='SKATER'?toi(p.powerPlayToi):null;
    rows.push({powerPlaySeconds:pp!==null&&pp<=seconds?pp:null,sport:'NHL',playerKey:'nhl:'+playerId,playerId,name,role,position:role==='SKATER'?(group==='defense'?'D':(['C','L','R'].includes(p.position)?p.position:null)):'G',goalieRole:role==='GOALIE'?(p.starter===true?'STARTER':p.starter===false?'RELIEVER':null):null,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opp),venueSide:side,seconds,stats});
@@ -73,7 +73,12 @@ async function collect(games,{load,limit=12,cache=new Map(),quarantine=false}={}
    if(!raw){if(requests>=limit)continue;requests++;raw=await load(g);}
    const x=normalize(raw,g,{quarantine});
    const permitted=quarantine?[...conflictReasons,pendingReason]:conflictReasons;
-   if(quarantine&&x.withheld.some(r=>!['NO_ICE_TIME',...permitted].includes(r.reason)))throw Error('Unexpected withheld evidence');
+   if(quarantine&&x.withheld.some(r=>!['NO_ICE_TIME',...permitted].includes(r.reason))){
+    const rejected=x.withheld.filter(r=>!['NO_ICE_TIME',...permitted].includes(r.reason));
+    console.log('NHL_UNEXPECTED_WITHHELD_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,rejected}));
+    withheld.push(...x.withheld);
+    throw Error('Unexpected withheld evidence');
+   }
    const documentedPartial=x.withheld.some(r=>permitted.includes(r.reason));
    for(const team of [g.home,g.away])for(const role of ['SKATER','GOALIE'])if(!x.rows.some(r=>r.team===String(team)&&r.role===role)){if(documentedPartial&&role==='GOALIE'&&x.withheld.some(r=>r.team===team&&permitted.includes(r.reason))&&x.withheld.filter(r=>r.team===team&&r.role===role).every(r=>['NO_ICE_TIME',...permitted].includes(r.reason)))continue;const group=raw.playerByGameStats?.[(team===g.home?'home':'away')+'Team'];const details={team,role,withheld:x.withheld.filter(r=>r.team===team&&r.role===role),goalies:role==='GOALIE'?group?.goalies?.map(p=>({playerId:p.playerId,toi:p.toi,starter:p.starter,saveShotsAgainst:p.saveShotsAgainst,goalsAgainst:p.goalsAgainst})):undefined};console.log('NHL_ROLE_EVIDENCE_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,...details}));throw Error('Incomplete team role evidence');}
    rows.push(...x.rows);withheld.push(...x.withheld);if(documentedPartial)partial.push(g.gameId);else completed.push(g.gameId);cache.set(g.gameId,raw);

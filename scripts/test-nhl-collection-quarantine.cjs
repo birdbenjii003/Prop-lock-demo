@@ -17,6 +17,10 @@ const raw={id:g.gameId,gameDate:g.date,gameType:2,gameState:'OFF',homeTeam:{id:1
   const y=await collect([g],{load:async()=>bad,quarantine:true});assert.equal(y.failures.length,1);assert.equal(y.rows.length,0);
  }
  const mixed=structuredClone(raw);mixed.playerByGameStats.awayTeam.forwards.push({...skater(4),points:9});
- assert.equal((await collect([g],{load:async()=>mixed,quarantine:true})).failures.length,1);
+ const rejected=await collect([g],{load:async()=>mixed,quarantine:true});
+ assert.equal(rejected.failures.length,1);assert.equal(rejected.rows.length,0);
+ const invalid=rejected.withheld.find(r=>r.reason==='INVALID_SKATER_STATS');
+ assert.equal(invalid.playerId,4);assert.equal(invalid.sourceEvidence.stats.points,9);
+ assert.ok(rejected.withheld.some(r=>r.reason===pendingReason));
  console.log('NHL_COLLECTION_QUARANTINE_PASS');
 })().catch(e=>{console.error(e);process.exitCode=1;});
