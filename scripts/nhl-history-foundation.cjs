@@ -31,7 +31,13 @@ function expandedGoalieConflict(r){
  return r.gameId==='2025020184'&&r.playerId===8482137&&r.team==='28'&&r.seconds===3708&&r.goalieRole==='STARTER'&&r.stats?.saves===37&&r.stats?.shotsAgainst===38&&r.stats?.goalsAgainst===2;
 }
 const conflictReasons=['DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT','DOCUMENTED_EXPANDED_GOALIE_SOURCE_CONFLICT'];
-function normalize(raw,g){
+// Collection-only quarantine: arithmetic discrepancy, not a verified own-goal cause.
+const pendingReason='PENDING_GOALIE_ARITHMETIC_REVIEW';
+function arithmeticConflict(r){
+ const s=r.stats;
+ return r.goalieRole==='STARTER'&&r.seconds>=3300&&r.seconds<=3900&&s&&['saves','shotsAgainst','goalsAgainst'].every(k=>count(s[k]))&&s.shotsAgainst>0&&s.saves<=s.shotsAgainst&&s.goalsAgainst<=s.shotsAgainst&&s.saves+s.goalsAgainst===s.shotsAgainst+1;
+}
+function normalize(raw,g,{quarantine=false}={}){
  if(!id(g?.gameId)||!id(g.home)||!id(g.away)||g.home===g.away||!date(g.date)||raw?.id!==g.gameId||raw.gameDate!==g.date||raw.gameType!==2||!['OFF','FINAL'].includes(raw.gameState)||raw.homeTeam?.id!==g.home||raw.awayTeam?.id!==g.away)throw Error('Box score identity or completion mismatch');
  const rows=[],withheld=[],seen=new Set();
  for(const side of ['home','away']){
@@ -50,7 +56,7 @@ function normalize(raw,g){
    }else{
     const m=typeof p.saveShotsAgainst==='string'?p.saveShotsAgainst.match(/^(\d+)\/(\d+)$/):null;
     stats={saves:m?Number(m[1]):null,shotsAgainst:m?Number(m[2]):null,goalsAgainst:p.goalsAgainst};
-    if(!goalieCountsValid({stats})){const evidence={gameId:String(g.gameId),date:g.date,playerId,team:String(team),opp:String(opp),seconds,goalieRole:p.starter===true?'STARTER':null,stats};withhold(documentedGoalieConflict(evidence)?conflictReasons[0]:expandedGoalieConflict(evidence)?conflictReasons[1]:'INVALID_GOALIE_STATS');continue;}
+    if(!goalieCountsValid({stats})){const evidence={gameId:String(g.gameId),date:g.date,playerId,team:String(team),opp:String(opp),seconds,goalieRole:p.starter===true?'STARTER':null,stats};withhold(documentedGoalieConflict(evidence)?conflictReasons[0]:expandedGoalieConflict(evidence)?conflictReasons[1]:quarantine&&arithmeticConflict(evidence)?pendingReason:'INVALID_GOALIE_STATS');if(withheld.at(-1).reason===pendingReason)withheld.at(-1).sourceEvidence=evidence;continue;}
    }
    const pp=role==='SKATER'?toi(p.powerPlayToi):null;
    rows.push({powerPlaySeconds:pp!==null&&pp<=seconds?pp:null,sport:'NHL',playerKey:'nhl:'+playerId,playerId,name,role,position:role==='SKATER'?(group==='defense'?'D':(['C','L','R'].includes(p.position)?p.position:null)):'G',goalieRole:role==='GOALIE'?(p.starter===true?'STARTER':p.starter===false?'RELIEVER':null):null,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opp),venueSide:side,seconds,stats});
@@ -58,20 +64,22 @@ function normalize(raw,g){
  }
  return {rows,withheld};
 }
-async function collect(games,{load,limit=12,cache=new Map()}={}){
+async function collect(games,{load,limit=12,cache=new Map(),quarantine=false}={}){
  if(!Array.isArray(games)||typeof load!=='function'||!Number.isInteger(limit)||limit<0||limit>24||new Set(games.map(g=>g.gameId)).size!==games.length)throw Error('Invalid collection inputs');
  const rows=[],withheld=[],completed=[],partial=[],failures=[];let requests=0,reused=0;
  for(const g of games){
   let raw=cache.get(g.gameId);try{
-   if(raw){try{normalize(raw,g);reused++;}catch{cache.delete(g.gameId);raw=null;}}
+   if(raw){try{normalize(raw,g,{quarantine});reused++;}catch{cache.delete(g.gameId);raw=null;}}
    if(!raw){if(requests>=limit)continue;requests++;raw=await load(g);}
-   const x=normalize(raw,g);
-   const documentedPartial=x.withheld.some(r=>conflictReasons.includes(r.reason));
-   for(const team of [g.home,g.away])for(const role of ['SKATER','GOALIE'])if(!x.rows.some(r=>r.team===String(team)&&r.role===role)){if(documentedPartial&&role==='GOALIE'&&x.withheld.some(r=>r.team===team&&conflictReasons.includes(r.reason))&&x.withheld.filter(r=>r.team===team&&r.role===role).every(r=>['NO_ICE_TIME',...conflictReasons].includes(r.reason)))continue;const group=raw.playerByGameStats?.[(team===g.home?'home':'away')+'Team'];const details={team,role,withheld:x.withheld.filter(r=>r.team===team&&r.role===role),goalies:role==='GOALIE'?group?.goalies?.map(p=>({playerId:p.playerId,toi:p.toi,starter:p.starter,saveShotsAgainst:p.saveShotsAgainst,goalsAgainst:p.goalsAgainst})):undefined};console.log('NHL_ROLE_EVIDENCE_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,...details}));throw Error('Incomplete team role evidence');}
+   const x=normalize(raw,g,{quarantine});
+   const permitted=quarantine?[...conflictReasons,pendingReason]:conflictReasons;
+   if(quarantine&&x.withheld.some(r=>!['NO_ICE_TIME',...permitted].includes(r.reason)))throw Error('Unexpected withheld evidence');
+   const documentedPartial=x.withheld.some(r=>permitted.includes(r.reason));
+   for(const team of [g.home,g.away])for(const role of ['SKATER','GOALIE'])if(!x.rows.some(r=>r.team===String(team)&&r.role===role)){if(documentedPartial&&role==='GOALIE'&&x.withheld.some(r=>r.team===team&&permitted.includes(r.reason))&&x.withheld.filter(r=>r.team===team&&r.role===role).every(r=>['NO_ICE_TIME',...permitted].includes(r.reason)))continue;const group=raw.playerByGameStats?.[(team===g.home?'home':'away')+'Team'];const details={team,role,withheld:x.withheld.filter(r=>r.team===team&&r.role===role),goalies:role==='GOALIE'?group?.goalies?.map(p=>({playerId:p.playerId,toi:p.toi,starter:p.starter,saveShotsAgainst:p.saveShotsAgainst,goalsAgainst:p.goalsAgainst})):undefined};console.log('NHL_ROLE_EVIDENCE_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,...details}));throw Error('Incomplete team role evidence');}
    rows.push(...x.rows);withheld.push(...x.withheld);if(documentedPartial)partial.push(g.gameId);else completed.push(g.gameId);cache.set(g.gameId,raw);
   }catch(e){failures.push({gameId:g.gameId,reason:String(e.message||e).slice(0,200)});}
  }
  const depth=new Map();for(const r of rows)depth.set(r.playerKey,(depth.get(r.playerKey)||0)+1);
  return {rows,withheld,completed,partial,failures,requests,reused,missing:games.filter(g=>!completed.includes(g.gameId)).map(g=>g.gameId),teamsCovered:new Set(rows.map(r=>r.team)).size,playerDepth:Object.fromEntries([5,10,20].map(n=>[n,[...depth.values()].filter(v=>v>=n).length])),seasonCompletenessVerified:false};
 }
-module.exports={fields,toi,schedule,normalize,collect,documentedGoalieConflict,expandedGoalieConflict,conflictReasons};
+module.exports={fields,toi,schedule,normalize,collect,documentedGoalieConflict,expandedGoalieConflict,conflictReasons,pendingReason,arithmeticConflict};
