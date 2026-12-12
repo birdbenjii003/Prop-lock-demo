@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
+const {audit:finalAudit}=require('./nhl-deep-dive-final-audit.cjs');
 const {audit:weightingAudit}=require('./nhl-deep-dive-weighting.cjs');
 const {conflictReasons,pendingReasons,fields}=require('./nhl-history-foundation.cjs');
 const {backtest}=require('./nhl-backtest.cjs');
@@ -33,6 +34,10 @@ async function main(){
  assert.ok(excluded.every(r=>x.partial.includes(r.gameId)),'Untracked exclusion');
  console.log('NHL_CALIBRATION_INPUT',JSON.stringify({target,excluded,exploratoryOnly:true,completed:x.completed.length,partial:x.partial,reused:x.reused,requests:x.requests,teams:x.teamsCovered,rows:x.rows.length,playerDepth:x.playerDepth}));
  console.log('NHL_DEEP_DIVE_WEIGHTING_AUDIT',JSON.stringify(weightingAudit(x.rows,fields)));
+ const final=finalAudit(x.rows);
+ assert.equal(Object.keys(final.results).length,11);
+ assert.ok(Object.values(final.results).every(r=>r.ready>0&&r.insufficient>0));
+ console.log('NHL_DEEP_DIVE_FINAL_AUDIT',JSON.stringify(final));
  if(process.env.NHL_WEIGHTING_ONLY==='true')return;
  const b=backtest(x.rows);
  assert.equal(Object.keys(b.results).length,11);
