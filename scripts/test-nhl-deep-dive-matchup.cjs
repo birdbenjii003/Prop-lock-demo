@@ -19,6 +19,10 @@ assert.equal(matchup(rows,'shots',3,null).status,'OPPONENT_UNAVAILABLE');
 assert.deepEqual(matchup([...rows].reverse(),'shots',3,'3'),x);
 assert.deepEqual(deepDive(rows,'shots',3,'3').matchupHistory,x);
 const a=audit(rows,{SKATER:['shots']});
-assert.equal(a.results['SKATER:shots'].holdout.opponentAdjusted.n,1);
+assert.equal(a.results['SKATER:shots'].holdout.opponentAdjusted,undefined);
+// The next appearance has ten prior current-role games (five per opponent).
+const next={...rows.at(-1),date:'2025-11-13',gameId:'13',opp:'3'};
+const eligible=audit([...rows,next],{SKATER:['shots']});
+assert.equal(eligible.results['SKATER:shots'].holdout.opponentAdjusted.n,1);
 assert.equal(a.productionEnabled,false);
 console.log('NHL_DEEP_DIVE_MATCHUP_PASS');
