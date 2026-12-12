@@ -1,4 +1,5 @@
 'use strict';
+const {matchup}=require('./nhl-deep-dive-matchup.cjs');
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const sameRole=(a,b)=>a.team===b.team&&a.position===b.position&&a.goalieRole===b.goalieRole;
 function candidates(rows,stat){
@@ -29,6 +30,7 @@ function audit(rows,fields){
    for(const stat of fields[target.role]){
     const e=candidates(own,stat).estimates;
     if(!Number.isFinite(e.baseline))continue;
+    e.opponentAdjusted=matchup(own,stat,Math.floor(e.baseline)+.5,target.opp).experimentalEstimate;
     const bucket=results[target.role+':'+stat]??={development:{},holdout:{}};
     const split=bucket[target.date<cutoff?'development':'holdout'];
     for(const [name,v] of Object.entries(e)){
