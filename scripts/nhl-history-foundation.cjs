@@ -69,11 +69,11 @@ function normalize(raw,g,{quarantine=false}={}){
   for(const team of [g.home,g.away]){
    const opp=team===g.home?g.away:g.home;
    const skaters=withheld.filter(r=>r.team===team&&r.reason==='INVALID_SKATER_STATS');
-   const goalies=withheld.filter(r=>r.team===opp&&r.reason===pendingReason);
+   const goalies=withheld.filter(r=>r.team===opp&&r.role==='GOALIE'&&[pendingReason,...conflictReasons].includes(r.reason));
    if(skaters.length!==1||goalies.length!==1)continue;
    const r=skaters[0],s=r.sourceEvidence?.stats;
    if(s&&fields.SKATER.every(k=>count(s[k]))&&s.goals===s.shots+1&&s.points===s.goals+s.assists&&s.powerPlayGoals<=s.goals){
-    r.reason=pendingSkaterReason;r.sourceEvidence.pairedGoalieId=goalies[0].playerId;
+    r.reason=pendingSkaterReason;r.sourceEvidence.pairedGoalieId=goalies[0].playerId;r.sourceEvidence.pairedGoalieReason=goalies[0].reason;
    }
   }
  }
