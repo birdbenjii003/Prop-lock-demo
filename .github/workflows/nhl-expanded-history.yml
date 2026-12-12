@@ -2,6 +2,8 @@ name: NHL expanded history
 on:
   pull_request:
     paths:
+      - 'scripts/nhl-deep-dive-distribution.cjs'
+      - 'scripts/test-nhl-deep-dive-distribution.cjs'
       - 'scripts/nhl-deep-dive-matchup.cjs'
       - 'scripts/test-nhl-deep-dive-matchup.cjs'
       - 'scripts/nhl-deep-dive-weighting.cjs'
@@ -50,6 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node scripts/test-nhl-deep-dive-distribution.cjs
       - run: node scripts/test-nhl-deep-dive-matchup.cjs
       - run: node scripts/test-nhl-deep-dive-weighting.cjs
       - run: node scripts/test-nhl-deep-dive-opportunity.cjs
