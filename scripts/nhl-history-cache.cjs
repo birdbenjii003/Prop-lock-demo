@@ -11,7 +11,7 @@ function mergeSchedules(schedules){
  return [...map.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.gameId-b.gameId);
 }
 function select(games,n=192){
- if(!Number.isInteger(n)||n<1||n>192)throw Error('Invalid sample size');
+ if(!Number.isInteger(n)||n<1||n>384)throw Error('Invalid sample size');
  // Contiguous league-wide opening window preserves appearance depth better than sparse random games.
  return games.slice(0,n);
 }
@@ -19,6 +19,8 @@ async function collectBatch(games,cache,load,limit=24){
  return collect(games,{cache,load,limit});
 }
 async function main(){
+ const target=Number(process.env.NHL_HISTORY_TARGET||192);
+ if(![192,384].includes(target))throw Error('Unsupported historical target');
  const dir=process.env.NHL_CACHE_DIR||'.nhl-cache';
  fs.mkdirSync(dir,{recursive:true});
  let requests=0;
@@ -34,13 +36,13 @@ async function main(){
  function save(name,value){const dest=path.join(dir,name);fs.writeFileSync(dest+'.tmp',JSON.stringify(value));fs.renameSync(dest+'.tmp',dest);}
  const schedules=[];
  for(const club of clubs){const name='schedule-'+club+'.json';let raw=read(name);if(raw){try{schedule(raw);}catch{raw=null;}}if(!raw){raw=await get('club-schedule-season/'+club+'/20252026');schedule(raw);save(name,raw);}schedules.push(raw);}
- const games=select(mergeSchedules(schedules)),cache=new Map();
+ const games=select(mergeSchedules(schedules),target),cache=new Map();
  for(const g of games){const raw=read('game-'+g.gameId+'.json');if(raw)cache.set(g.gameId,raw);}
  const result=await collectBatch(games,cache,g=>get('gamecenter/'+g.gameId+'/boxscore'));
  for(const [id,raw] of cache)save('game-'+id+'.json',raw);
  const covered=[...new Set(result.rows.map(r=>r.team))].sort();
  const unexpected=result.withheld.filter(r=>!['NO_ICE_TIME',...conflictReasons].includes(r.reason));
- const report={target:192,selected:games.length,completed:result.completed.length,partial:result.partial,documentedWithheld:result.withheld.filter(r=>conflictReasons.includes(r.reason)),failures:result.failures,unexpectedWithheld:unexpected,remaining:games.length-result.completed.length-result.partial.length,teams:covered,playerDepth:result.playerDepth,requests,reused:result.reused,seasonCompletenessVerified:false,calibrationEnabled:false};
+ const report={target,selected:games.length,completed:result.completed.length,partial:result.partial,documentedWithheld:result.withheld.filter(r=>conflictReasons.includes(r.reason)),failures:result.failures,unexpectedWithheld:unexpected,remaining:games.length-result.completed.length-result.partial.length,teams:covered,playerDepth:result.playerDepth,requests,reused:result.reused,seasonCompletenessVerified:false,calibrationEnabled:false};
  console.log('NHL_EXPANDED_HISTORY_AUDIT',JSON.stringify(report));
  if(result.failures.length||unexpected.length)process.exitCode=1;
 }

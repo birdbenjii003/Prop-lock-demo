@@ -11,6 +11,13 @@ on:
       - '.github/workflows/nhl-expanded-history.yml'
   workflow_dispatch:
     inputs:
+      target:
+        description: Historical collection target (calibration audit remains 192 for now)
+        type: choice
+        options:
+          - '192'
+          - '384'
+        default: '192'
       calibrate:
         description: Run offline calibration on complete cached sample
         type: boolean
@@ -39,6 +46,8 @@ jobs:
           key: nhl-history-20252026-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: nhl-history-20252026-v1-
       - run: node scripts/nhl-history-cache.cjs
+        env:
+          NHL_HISTORY_TARGET: ${{ inputs.target }}
         if: github.event_name == 'workflow_dispatch' && !inputs.calibrate
       - run: node scripts/audit-nhl-expanded-calibration.cjs
         if: github.event_name == 'workflow_dispatch' && inputs.calibrate
