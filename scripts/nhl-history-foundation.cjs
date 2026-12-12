@@ -33,6 +33,8 @@ function expandedGoalieConflict(r){
 const conflictReasons=['DOCUMENTED_OWN_GOAL_SOURCE_CONFLICT','DOCUMENTED_EXPANDED_GOALIE_SOURCE_CONFLICT'];
 // Collection-only quarantine: arithmetic discrepancy, not a verified own-goal cause.
 const pendingReason='PENDING_GOALIE_ARITHMETIC_REVIEW';
+const pendingSkaterReason='PENDING_PAIRED_SCORING_REVIEW';
+const pendingReasons=[pendingReason,pendingSkaterReason];
 function arithmeticConflict(r){
  const s=r.stats;
  return r.goalieRole==='STARTER'&&r.seconds>=3300&&r.seconds<=3900&&s&&['saves','shotsAgainst','goalsAgainst'].every(k=>count(s[k]))&&s.shotsAgainst>0&&s.saves<=s.shotsAgainst&&s.goalsAgainst<=s.shotsAgainst&&s.saves+s.goalsAgainst===s.shotsAgainst+1;
@@ -62,6 +64,19 @@ function normalize(raw,g,{quarantine=false}={}){
    rows.push({powerPlaySeconds:pp!==null&&pp<=seconds?pp:null,sport:'NHL',playerKey:'nhl:'+playerId,playerId,name,role,position:role==='SKATER'?(group==='defense'?'D':(['C','L','R'].includes(p.position)?p.position:null)):'G',goalieRole:role==='GOALIE'?(p.starter===true?'STARTER':p.starter===false?'RELIEVER':null):null,gameId:String(g.gameId),date:g.date,team:String(team),opp:String(opp),venueSide:side,seconds,stats});
   }
  }
+ if(quarantine){
+  // Only isolate a single excess credited goal paired with a single opposing goalie discrepancy.
+  for(const team of [g.home,g.away]){
+   const opp=team===g.home?g.away:g.home;
+   const skaters=withheld.filter(r=>r.team===team&&r.reason==='INVALID_SKATER_STATS');
+   const goalies=withheld.filter(r=>r.team===opp&&r.reason===pendingReason);
+   if(skaters.length!==1||goalies.length!==1)continue;
+   const r=skaters[0],s=r.sourceEvidence?.stats;
+   if(s&&fields.SKATER.every(k=>count(s[k]))&&s.goals===s.shots+1&&s.points===s.goals+s.assists&&s.powerPlayGoals<=s.goals){
+    r.reason=pendingSkaterReason;r.sourceEvidence.pairedGoalieId=goalies[0].playerId;
+   }
+  }
+ }
  return {rows,withheld};
 }
 async function collect(games,{load,limit=12,cache=new Map(),quarantine=false}={}){
@@ -72,7 +87,7 @@ async function collect(games,{load,limit=12,cache=new Map(),quarantine=false}={}
    if(raw){try{normalize(raw,g,{quarantine});reused++;}catch{cache.delete(g.gameId);raw=null;}}
    if(!raw){if(requests>=limit)continue;requests++;raw=await load(g);}
    const x=normalize(raw,g,{quarantine});
-   const permitted=quarantine?[...conflictReasons,pendingReason]:conflictReasons;
+   const permitted=quarantine?[...conflictReasons,...pendingReasons]:conflictReasons;
    if(quarantine&&x.withheld.some(r=>!['NO_ICE_TIME',...permitted].includes(r.reason))){
     const rejected=x.withheld.filter(r=>!['NO_ICE_TIME',...permitted].includes(r.reason));
     console.log('NHL_UNEXPECTED_WITHHELD_DIAGNOSTIC',JSON.stringify({gameId:g.gameId,rejected}));
@@ -87,4 +102,4 @@ async function collect(games,{load,limit=12,cache=new Map(),quarantine=false}={}
  const depth=new Map();for(const r of rows)depth.set(r.playerKey,(depth.get(r.playerKey)||0)+1);
  return {rows,withheld,completed,partial,failures,requests,reused,missing:games.filter(g=>!completed.includes(g.gameId)).map(g=>g.gameId),teamsCovered:new Set(rows.map(r=>r.team)).size,playerDepth:Object.fromEntries([5,10,20].map(n=>[n,[...depth.values()].filter(v=>v>=n).length])),seasonCompletenessVerified:false};
 }
-module.exports={fields,toi,schedule,normalize,collect,documentedGoalieConflict,expandedGoalieConflict,conflictReasons,pendingReason,arithmeticConflict};
+module.exports={fields,toi,schedule,normalize,collect,documentedGoalieConflict,expandedGoalieConflict,conflictReasons,pendingReason,pendingSkaterReason,pendingReasons,arithmeticConflict};
