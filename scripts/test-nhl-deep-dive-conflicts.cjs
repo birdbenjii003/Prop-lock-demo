@@ -19,4 +19,12 @@ assert.equal(deepDive(rows.slice(0,4),'shots',3.5,'3').conflictAnalysis.status,'
 assert.equal(deepDive(rows,'shots',null,'3').conflictAnalysis.status,'LINE_UNAVAILABLE');
 assert.equal(deepDive(rows.map(r=>({...r,stats:{shots:2}})),'shots',2,'3').conflictAnalysis.status,'NO_DETECTED_CONFLICT');
 assert.equal(deepDive(rows,'shots',3.5,null).conflictAnalysis.refs.some(r=>r.id==='adaptiveOpponent'),false);
+const {audit}=require('./nhl-deep-dive-weighting.cjs');
+const next={...rows.at(-1),date:'2025-11-11',gameId:'11'};
+const a=audit([...rows,next],{SKATER:['shots']});
+const q=a.conflictCoverage['SKATER:shots'].holdout;
+assert.equal(q.n,a.results['SKATER:shots'].holdout.baseline.n);
+assert.equal(Object.values(q.statuses).reduce((s,v)=>s+v,0),q.n);
+assert.equal(a.conflictLineType,'SYNTHETIC_BASELINE_FLOOR_PLUS_HALF');
+assert.equal(a.productionEnabled,false);
 console.log('NHL_DEEP_DIVE_CONFLICTS_PASS');
