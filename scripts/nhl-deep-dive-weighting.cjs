@@ -1,0 +1,47 @@
+'use strict';
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const sameRole=(a,b)=>a.team===b.team&&a.position===b.position&&a.goalieRole===b.goalieRole;
+function candidates(rows,stat){
+ const a=[...rows].sort((x,y)=>x.date.localeCompare(y.date)||Number(x.gameId)-Number(y.gameId));
+ const last=a.at(-1);let start=a.length-1;
+ while(start>0&&sameRole(a[start-1],last))start--;
+ const current=last?a.slice(start):[],recent=current.slice(-5);
+ const workload=mean(recent.map(r=>r.seconds));
+ const comparable=recent.length>=5?current.filter(r=>Math.abs(r.seconds-workload)<=workload*.2):[];
+ const avg=b=>b.length>=5?mean(b.map(r=>r.stats[stat])):null;
+ const weights=current.map((r,i)=>2**(-(current.length-1-i)/5));
+ const sum=weights.reduce((s,w)=>s+w,0);
+ const weighted=current.length>=5?current.reduce((s,r,i)=>s+r.stats[stat]*weights[i],0)/sum:null;
+ const exposure=current.reduce((s,r)=>s+r.seconds,0);
+ return {status:'EXPERIMENTAL_ONLY',productionEnabled:false,estimates:{baseline:avg(a),currentRole:avg(current),recent5:avg(recent),recencyWeighted:weighted,comparableWorkload:avg(comparable),usageAdjusted:recent.length>=5&&exposure>0?current.reduce((s,r)=>s+r.stats[stat],0)/exposure*workload:null},samples:{all:a.length,currentRole:current.length,recent5:recent.length,comparableWorkload:comparable.length},assumptions:{halfLifeAppearances:5,workloadTolerance:.2,minimumGames:5},limitations:['Historical workload only; upcoming usage unconfirmed.','Candidate weights are provisional and not selected for production.']};
+}
+function audit(rows,fields){
+ const ordered=[...rows].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.gameId)-Number(b.gameId));
+ const dates=[...new Set(ordered.map(r=>r.date))],cutoff=dates[Math.floor(dates.length*.6)]??null;
+ const groups=new Map(),results={};
+ for(let i=0;i<ordered.length;){
+  let j=i+1;while(j<ordered.length&&ordered[j].date===ordered[i].date)j++;
+  for(const target of ordered.slice(i,j)){
+   const key=target.playerKey+':'+target.role,prior=groups.get(key)||[];
+   const goalieRole=prior.at(-1)?.goalieRole;
+   if(target.role==='GOALIE'&&!['STARTER','RELIEVER'].includes(goalieRole))continue;
+   const own=target.role==='GOALIE'?prior.filter(r=>r.goalieRole===goalieRole):prior;
+   for(const stat of fields[target.role]){
+    const e=candidates(own,stat).estimates;
+    if(!Number.isFinite(e.baseline))continue;
+    const bucket=results[target.role+':'+stat]??={development:{},holdout:{}};
+    const split=bucket[target.date<cutoff?'development':'holdout'];
+    for(const [name,v] of Object.entries(e)){
+     if(!Number.isFinite(v))continue;
+     const m=split[name]??={n:0,error:0,matchedBaselineError:0};
+     m.n++;m.error+=Math.abs(v-target.stats[stat]);m.matchedBaselineError+=Math.abs(e.baseline-target.stats[stat]);
+    }
+   }
+  }
+  for(const r of ordered.slice(i,j)){const key=r.playerKey+':'+r.role;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+  i=j;
+ }
+ for(const b of Object.values(results))for(const s of Object.values(b))for(const m of Object.values(s)){m.mae=m.error/m.n;m.matchedBaselineMAE=m.matchedBaselineError/m.n;}
+ return {status:'EXPLORATORY_COMPARISON',cutoff,results,productionEnabled:false,marketLinesVerified:false};
+}
+module.exports={candidates,audit};
