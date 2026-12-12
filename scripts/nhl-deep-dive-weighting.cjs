@@ -1,4 +1,5 @@
 'use strict';
+const {compareRanges}=require('./nhl-deep-dive-ranges.cjs');
 const {conflicts}=require('./nhl-deep-dive-conflicts.cjs');
 const {distribution:describeHistory,describe}=require('./nhl-deep-dive-distribution.cjs');
 const {usage}=require('./nhl-deep-dive-usage.cjs');
@@ -23,7 +24,7 @@ function candidates(rows,stat){
 function audit(rows,fields){
  const ordered=[...rows].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.gameId)-Number(b.gameId));
  const dates=[...new Set(ordered.map(r=>r.date))],cutoff=dates[Math.floor(dates.length*.6)]??null;
- const groups=new Map(),results={},conflictCoverage={};
+ const groups=new Map(),results={},conflictCoverage={},rangeCases={};
  for(let i=0;i<ordered.length;){
   let j=i+1;while(j<ordered.length&&ordered[j].date===ordered[i].date)j++;
   for(const target of ordered.slice(i,j)){
@@ -45,6 +46,7 @@ function audit(rows,fields){
     const evidence=conflicts({line,consistency:describeHistory(own,stat,line),weighting,matchupHistory:m,usage:usage(own,{stat,opponent:target.opp}),opportunity:opportunity(own,{opponent:target.opp})});
     const key=target.role+':'+stat,period=target.date<cutoff?'development':'holdout';
     const group=conflictCoverage[key]??={development:{n:0,statuses:{},flags:{},context:{}},holdout:{n:0,statuses:{},flags:{},context:{}}};
+    (rangeCases[key]??=[]).push({date:target.date,gameId:target.gameId,playerKey:target.playerKey,estimate:e.baseline,actual:target.stats[stat],sd:distribution.sd,depth:own.length,conflict:evidence.status==='OBSERVED_CONFLICT',line});
     const q=group[period];q.n++;
     q.statuses[evidence.status]=(q.statuses[evidence.status]||0)+1;
     for(const f of evidence.flags)q.flags[f.code]=(q.flags[f.code]||0)+1;
@@ -62,6 +64,6 @@ function audit(rows,fields){
   i=j;
  }
  for(const b of Object.values(results))for(const s of Object.values(b))for(const m of Object.values(s)){m.mae=m.error/m.n;m.matchedBaselineMAE=m.matchedBaselineError/m.n;}
- return {status:'EXPLORATORY_COMPARISON',cutoff,results,conflictCoverage,conflictLineType:'SYNTHETIC_BASELINE_FLOOR_PLUS_HALF',productionEnabled:false,marketLinesVerified:false};
+ return {status:'EXPLORATORY_COMPARISON',cutoff,results,rangeEvaluation:Object.fromEntries(Object.entries(rangeCases).map(([key,cases])=>[key,compareRanges(cases)])),conflictCoverage,conflictLineType:'SYNTHETIC_BASELINE_FLOOR_PLUS_HALF',productionEnabled:false,marketLinesVerified:false};
 }
 module.exports={candidates,audit};
