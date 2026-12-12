@@ -1,6 +1,7 @@
 'use strict';
 const {report}=require('./research-evidence-core');
 const {profile,compare,opponentEvidence}=require('./nhl-trait-profile.cjs');
+const {opponentEnvironment}=require('./nhl-scenario-opponent-environment.cjs');
 const {personnel}=require('./nhl-scenario-personnel.cjs');
 const {environment}=require('./nhl-scenario-environment.cjs');
 const {workloadScenarios}=require('./nhl-scenario-workload.cjs');
@@ -81,6 +82,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  const own=groups.get(playerKey)||[];groups.delete(playerKey);
  if(!own.length)return fail('PLAYER_HISTORY_UNAVAILABLE');
  const d=deepDive(own,stat,line,opponent),s=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:scenarios(own,stat,customMinutes),t=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:traitMatch(own,groups,role,stat,line,opponent);
+ if(s.status!=='GOALIE_ROLE_REQUIRED')s.opponentEnvironment=opponentEnvironment(rows.filter(valid),{opponent,asOf});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.personnel=personnel(own,rows.filter(valid),{stat,line,asOf});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.environment=environment(own,{stat,line,role});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.workloadSensitivity=workloadScenarios(own,{stat,line,customMinutes});
