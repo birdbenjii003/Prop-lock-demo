@@ -3,6 +3,7 @@ const {report}=require('./research-evidence-core');
 const {profile,compare,opponentEvidence}=require('./nhl-trait-profile.cjs');
 const {conditions}=require('./nhl-scenario-conditions.cjs');
 const {usage}=require('./nhl-deep-dive-usage.cjs');
+const {opportunity}=require('./nhl-deep-dive-opportunity.cjs');
 const {context}=require('./nhl-hockey-context.cjs');
 const {fields}=require('./nhl-history-foundation.cjs');
 const id=x=>typeof x==='string'&&/^[1-9]\d*$/.test(x);
@@ -17,11 +18,12 @@ function valid(r){
 }
 function deepDive(own,stat,line,opponent){
  const workload=usage(own,{stat,opponent});
+ const opportunityEvidence=opportunity(own,{opponent});
  const all=summary(own,stat,line),recent=summary(own.slice(-10),stat,line),h2h=summary(own.filter(r=>r.opp===opponent),stat,line);
  const venue=Object.fromEntries(['home','away'].map(side=>[side,summary(own.filter(r=>r.venueSide===side),stat,line)]));
- if(own.length<5)return {status:'INSUFFICIENT_HISTORY',all,recent,h2h,venue,usage:workload};
+ if(own.length<5)return {status:'INSUFFICIENT_HISTORY',all,recent,h2h,venue,usage:workload,opportunity:opportunityEvidence};
  const a=own.map(r=>r.stats[stat]).sort((a,b)=>a-b);
- return {status:'OBSERVED_HISTORY',all,recent,h2h,venue,usage:workload,range:{low:a[Math.floor((a.length-1)*.1)],high:a[Math.ceil((a.length-1)*.9)]}};
+ return {status:'OBSERVED_HISTORY',all,recent,h2h,venue,usage:workload,opportunity:opportunityEvidence,range:{low:a[Math.floor((a.length-1)*.1)],high:a[Math.ceil((a.length-1)*.9)]}};
 }
 const rate=(a,stat)=>60*a.reduce((s,r)=>s+r.stats[stat],0)/a.reduce((s,r)=>s+r.seconds,0);
 function scenarios(own,stat,customMinutes){
