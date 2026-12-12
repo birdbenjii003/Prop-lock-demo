@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
-const {conflictReasons,pendingReasons}=require('./nhl-history-foundation.cjs');
+const {audit:weightingAudit}=require('./nhl-deep-dive-weighting.cjs');
+const {conflictReasons,pendingReasons,fields}=require('./nhl-history-foundation.cjs');
 const {backtest}=require('./nhl-backtest.cjs');
 const clubs='ANA BOS BUF CAR CBJ CGY CHI COL DAL DET EDM FLA LAK MIN MTL NJD NSH NYI NYR OTT PHI PIT SEA SJS STL TBL TOR UTA VAN VGK WPG WSH'.split(' ');
 function gate(games,x,target=192){
@@ -31,6 +32,8 @@ async function main(){
  assert.ok(x.rows.every(r=>!excludedKeys.has(r.gameId+':'+r.playerId)),'Quarantined record admitted');
  assert.ok(excluded.every(r=>x.partial.includes(r.gameId)),'Untracked exclusion');
  console.log('NHL_CALIBRATION_INPUT',JSON.stringify({target,excluded,exploratoryOnly:true,completed:x.completed.length,partial:x.partial,reused:x.reused,requests:x.requests,teams:x.teamsCovered,rows:x.rows.length,playerDepth:x.playerDepth}));
+ console.log('NHL_DEEP_DIVE_WEIGHTING_AUDIT',JSON.stringify(weightingAudit(x.rows,fields)));
+ if(process.env.NHL_WEIGHTING_ONLY==='true')return;
  const b=backtest(x.rows);
  assert.equal(Object.keys(b.results).length,11);
  assert.equal(Object.keys(b.intervalEvaluation).length,11);
