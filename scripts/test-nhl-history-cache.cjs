@@ -6,5 +6,6 @@ const games=mergeSchedules([{games:[game]},{games:[game]}]);
 assert.equal(games.length,1);
 assert.throws(()=>mergeSchedules([{games:[game]},{games:[{...game,awayTeam:{id:20}}]}]));
 assert.equal(select(games,1).length,1);
-assert.throws(()=>select(games,193));
+assert.equal(select(games,384).length,1);
+assert.throws(()=>select(games,385));
 (async()=>{let calls=0;const r=await collectBatch(games,new Map(),async()=>{calls++;throw Error('unexpected');},0);assert.equal(calls,0);assert.equal(r.missing.length,1);console.log('NHL_HISTORY_CACHE_PASS');})().catch(e=>{console.error(e);process.exitCode=1;});
