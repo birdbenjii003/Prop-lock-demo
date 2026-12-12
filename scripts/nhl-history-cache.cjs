@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const {schedule,collect,conflictReasons,pendingReason}=require('./nhl-history-foundation.cjs');
+const {schedule,collect,conflictReasons,pendingReasons}=require('./nhl-history-foundation.cjs');
 const clubs='ANA BOS BUF CAR CBJ CGY CHI COL DAL DET EDM FLA LAK MIN MTL NJD NSH NYI NYR OTT PHI PIT SEA SJS STL TBL TOR UTA VAN VGK WPG WSH'.split(' ');
 function mergeSchedules(schedules){
  const map=new Map();
@@ -41,8 +41,8 @@ async function main(){
  const result=await collectBatch(games,cache,g=>get('gamecenter/'+g.gameId+'/boxscore'),24,true);
  for(const [id,raw] of cache)save('game-'+id+'.json',raw);
  const covered=[...new Set(result.rows.map(r=>r.team))].sort();
- const unexpected=result.withheld.filter(r=>!['NO_ICE_TIME',...conflictReasons,pendingReason].includes(r.reason));
- const report={target,selected:games.length,completed:result.completed.length,partial:result.partial,pendingReview:result.withheld.filter(r=>r.reason===pendingReason),documentedWithheld:result.withheld.filter(r=>conflictReasons.includes(r.reason)),failures:result.failures,unexpectedWithheld:unexpected,remaining:games.length-result.completed.length-result.partial.length,teams:covered,playerDepth:result.playerDepth,requests,reused:result.reused,seasonCompletenessVerified:false,calibrationEnabled:false};
+ const unexpected=result.withheld.filter(r=>!['NO_ICE_TIME',...conflictReasons,...pendingReasons].includes(r.reason));
+ const report={target,selected:games.length,completed:result.completed.length,partial:result.partial,pendingReview:result.withheld.filter(r=>pendingReasons.includes(r.reason)),documentedWithheld:result.withheld.filter(r=>conflictReasons.includes(r.reason)),failures:result.failures,unexpectedWithheld:unexpected,remaining:games.length-result.completed.length-result.partial.length,teams:covered,playerDepth:result.playerDepth,requests,reused:result.reused,seasonCompletenessVerified:false,calibrationEnabled:false};
  console.log('NHL_EXPANDED_HISTORY_AUDIT',JSON.stringify(report));
  if(result.failures.length||unexpected.length)process.exitCode=1;
 }
