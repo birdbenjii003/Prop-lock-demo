@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {select,combine,acquire}=require('../scripts/nhl-current-context.cjs');
+const now=Date.parse('2026-12-11T15:00:00Z'),fetchedAt=new Date(now).toISOString();
+const game=(id,date,home,away,state)=>({id,gameType:2,gameDate:date,startTimeUTC:date+'T23:00:00Z',gameState:state,homeTeam:{id:home,abbrev:home===10?'TOR':'MTL'},awayTeam:{id:away,abbrev:away===10?'TOR':'MTL'}});
+const next=game(3,'2026-12-11',10,8,'FUT');
+const own={games:[game(1,'2026-12-10',10,9,'OFF'),next]},other={games:[game(2,'2026-12-08',8,9,'OFF'),next]};
+const o={team:10,now,fetchedAt,opponentFetchedAt:fetchedAt};
+test('matching schedules expose observed calendar gaps not confirmed availability',()=>{const x=combine(own,other,o);assert.equal(x.status,'MATCHED_SCHEDULE_CONTEXT');assert.equal(x.teamRest.backToBack,true);assert.equal(x.opponentRest.calendarDaysBetween,3);assert.equal(x.teamRest.completenessVerified,false);assert.equal(x.startingGoalie,'UNKNOWN');assert.equal(x.adjustment,null);});
+test('stale schedules and mismatching opponent identities withheld',()=>{assert.equal(select(own,{...o,now:now+31*60000}).reason,'STALE_SCHEDULE');assert.equal(combine(own,{games:[{...next,id:4}]},o).reason,'OPPONENT_GAME_CONFLICT');assert.equal(combine(own,other,{...o,opponentFetchedAt:'2026-12-11T13:00:00Z'}).reason,'STALE_OPPONENT_SCHEDULE');});
+test('missing games and unresolved prior fixtures never imply rest',()=>{assert.equal(select({games:[]},o).reason,'NO_ELIGIBLE_UPCOMING_GAME');const x=combine({games:[{...own.games[0],gameState:'FUT'},next]},other,o);assert.equal(x.teamRest.status,'UNKNOWN');});
+test('bounded retrieval uses two requests only when upcoming game is found',async()=>{let calls=0;const x=await acquire({team:10,club:'TOR',season:'20262027',clock:()=>now,fetcher:async()=>new Response(JSON.stringify(++calls===1?own:other))});assert.equal(x.status,'MATCHED_SCHEDULE_CONTEXT');assert.equal(x.requests,2);const y=await acquire({team:10,club:'TOR',season:'20262027',clock:()=>now,fetcher:async()=>new Response('{"games":[]}')});assert.equal(y.requests,1);assert.equal(y.reason,'NO_ELIGIBLE_UPCOMING_GAME');});

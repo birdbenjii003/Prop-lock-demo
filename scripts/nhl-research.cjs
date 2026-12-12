@@ -85,3 +85,15 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  return {...report({sport:'NHL',playerKey,stat:role+':'+stat,line,references,ranges,missing,flags}),role,goalieRole,asOf,opponent,deepDive:d,scenarios:s,traitMatch:t,hockey:context(own,rows.filter(valid),{role,opponent,asOf}),evidenceDependence:{independentMethods:false,combinedScore:null,groups:[{methods:['Deep Dive','Scenarios'],reason:'Shared player appearances'},{methods:['Trait Match'],reason:'Peer and opponent samples may overlap and use player profile'}]},limitations:['Observed appearances need not be contiguous.','Goalie roles are historical, not confirmed upcoming assignments.','Peer matching uses position, ice time and production-rate proxies, not verified tactical traits.','Conditional ice-time estimates are not calibrated forecasts.']};
 }
 module.exports={run,deepDive,scenarios,traitMatch,fields};
+
+async function research(rows,options,{team,club,season,fetcher=fetch,clock=Date.now}={}){
+ const historical=run(rows,options);
+ if(!historical.deepDive)return historical;
+ if(options.asOf!==new Date(clock()).toISOString().slice(0,10))return {...historical,currentContext:{status:'UNAVAILABLE',reason:'HISTORICAL_RESEARCH_DATE',requests:0}};
+ const currentContext=await require('./nhl-current-context.cjs').acquire({team,club,season,fetcher,clock});
+ if(currentContext.status!=='MATCHED_SCHEDULE_CONTEXT')return {...historical,currentContext};
+ if(options.opponent!=null&&String(options.opponent)!==String(currentContext.opponent))return {...historical,currentContext:{status:'UNAVAILABLE',reason:'RESEARCH_OPPONENT_CONFLICT',requests:currentContext.requests}};
+ const updated=run(rows,{...options,opponent:String(currentContext.opponent)});
+ return {...updated,currentContext,contextAdjustmentsEnabled:false,currentTeamMembershipVerified:false};
+}
+module.exports.research=research;
