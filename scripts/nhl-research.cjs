@@ -1,6 +1,7 @@
 'use strict';
 const {report}=require('./research-evidence-core');
 const {profile,compare,opponentEvidence}=require('./nhl-trait-profile.cjs');
+const {workloadScenarios}=require('./nhl-scenario-workload.cjs');
 const {conditions}=require('./nhl-scenario-conditions.cjs');
 const {summarize}=require('./nhl-deep-dive-summary.cjs');
 const {conflicts}=require('./nhl-deep-dive-conflicts.cjs');
@@ -78,6 +79,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  const own=groups.get(playerKey)||[];groups.delete(playerKey);
  if(!own.length)return fail('PLAYER_HISTORY_UNAVAILABLE');
  const d=deepDive(own,stat,line,opponent),s=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:scenarios(own,stat,customMinutes),t=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:traitMatch(own,groups,role,stat,line,opponent);
+ if(s.status!=='GOALIE_ROLE_REQUIRED')s.workloadSensitivity=workloadScenarios(own,{stat,line,customMinutes});
  if(s.status==='HYPOTHETICAL_ICE_TIME')s.conditions=conditions(own,{stat,line,role,opponent});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
   t.profile=profile(own.slice(-10),role);
