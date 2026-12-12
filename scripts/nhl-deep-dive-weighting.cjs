@@ -1,5 +1,8 @@
 'use strict';
-const {describe}=require('./nhl-deep-dive-distribution.cjs');
+const {conflicts}=require('./nhl-deep-dive-conflicts.cjs');
+const {distribution:describeHistory,describe}=require('./nhl-deep-dive-distribution.cjs');
+const {usage}=require('./nhl-deep-dive-usage.cjs');
+const {opportunity}=require('./nhl-deep-dive-opportunity.cjs');
 const {matchup}=require('./nhl-deep-dive-matchup.cjs');
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const sameRole=(a,b)=>a.team===b.team&&a.position===b.position&&a.goalieRole===b.goalieRole;
@@ -20,7 +23,7 @@ function candidates(rows,stat){
 function audit(rows,fields){
  const ordered=[...rows].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.gameId)-Number(b.gameId));
  const dates=[...new Set(ordered.map(r=>r.date))],cutoff=dates[Math.floor(dates.length*.6)]??null;
- const groups=new Map(),results={};
+ const groups=new Map(),results={},conflictCoverage={};
  for(let i=0;i<ordered.length;){
   let j=i+1;while(j<ordered.length&&ordered[j].date===ordered[i].date)j++;
   for(const target of ordered.slice(i,j)){
@@ -29,7 +32,7 @@ function audit(rows,fields){
    if(target.role==='GOALIE'&&!['STARTER','RELIEVER'].includes(goalieRole))continue;
    const own=target.role==='GOALIE'?prior.filter(r=>r.goalieRole===goalieRole):prior;
    for(const stat of fields[target.role]){
-    const e=candidates(own,stat).estimates;
+    const weighting=candidates(own,stat),e={...weighting.estimates};
     if(!Number.isFinite(e.baseline))continue;
     const distribution=describe(own.map(r=>r.stats[stat]));
     e.historicalMedian=distribution.median;
@@ -38,6 +41,14 @@ function audit(rows,fields){
     e.opponentAdjusted=m.experimentalEstimate;
     e.adaptiveOpponent=m.adaptive.estimate;
     e.adaptiveOtherBaseline=Number.isFinite(m.adaptive.estimate)?m.currentRoleOtherOpponents.average:null;
+    const line=Math.floor(e.baseline)+.5;
+    const evidence=conflicts({line,consistency:describeHistory(own,stat,line),weighting,matchupHistory:m,usage:usage(own,{stat,opponent:target.opp}),opportunity:opportunity(own,{opponent:target.opp})});
+    const key=target.role+':'+stat,period=target.date<cutoff?'development':'holdout';
+    const group=conflictCoverage[key]??={development:{n:0,statuses:{},flags:{},context:{}},holdout:{n:0,statuses:{},flags:{},context:{}}};
+    const q=group[period];q.n++;
+    q.statuses[evidence.status]=(q.statuses[evidence.status]||0)+1;
+    for(const f of evidence.flags)q.flags[f.code]=(q.flags[f.code]||0)+1;
+    for(const f of evidence.context)q.context[f.code]=(q.context[f.code]||0)+1;
     const bucket=results[target.role+':'+stat]??={development:{},holdout:{}};
     const split=bucket[target.date<cutoff?'development':'holdout'];
     for(const [name,v] of Object.entries(e)){
@@ -51,6 +62,6 @@ function audit(rows,fields){
   i=j;
  }
  for(const b of Object.values(results))for(const s of Object.values(b))for(const m of Object.values(s)){m.mae=m.error/m.n;m.matchedBaselineMAE=m.matchedBaselineError/m.n;}
- return {status:'EXPLORATORY_COMPARISON',cutoff,results,productionEnabled:false,marketLinesVerified:false};
+ return {status:'EXPLORATORY_COMPARISON',cutoff,results,conflictCoverage,conflictLineType:'SYNTHETIC_BASELINE_FLOOR_PLUS_HALF',productionEnabled:false,marketLinesVerified:false};
 }
 module.exports={candidates,audit};
