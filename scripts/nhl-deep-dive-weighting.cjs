@@ -1,4 +1,5 @@
 'use strict';
+const {describe}=require('./nhl-deep-dive-distribution.cjs');
 const {matchup}=require('./nhl-deep-dive-matchup.cjs');
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const sameRole=(a,b)=>a.team===b.team&&a.position===b.position&&a.goalieRole===b.goalieRole;
@@ -30,6 +31,9 @@ function audit(rows,fields){
    for(const stat of fields[target.role]){
     const e=candidates(own,stat).estimates;
     if(!Number.isFinite(e.baseline))continue;
+    const distribution=describe(own.map(r=>r.stats[stat]));
+    e.historicalMedian=distribution.median;
+    e.historicalTrimmedMean=distribution.trimmedMean;
     const m=matchup(own,stat,Math.floor(e.baseline)+.5,target.opp);
     e.opponentAdjusted=m.experimentalEstimate;
     e.adaptiveOpponent=m.adaptive.estimate;
