@@ -2,6 +2,8 @@ name: NHL expanded history
 on:
   pull_request:
     paths:
+      - 'scripts/nhl-trait-matchup-time.cjs'
+      - 'scripts/test-nhl-trait-matchup-time.cjs'
       - 'scripts/nhl-trait-comparable-players.cjs'
       - 'scripts/test-nhl-trait-comparable-players.cjs'
       - 'scripts/nhl-trait-opponent-profile.cjs'
@@ -85,6 +87,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node scripts/test-nhl-trait-matchup-time.cjs
       - run: node scripts/test-nhl-trait-comparable-players.cjs
       - run: node scripts/test-nhl-trait-opponent-profile.cjs
       - run: node scripts/test-nhl-trait-detailed-profile.cjs
