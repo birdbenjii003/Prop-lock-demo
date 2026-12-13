@@ -1,6 +1,7 @@
 'use strict';
 const {report}=require('./research-evidence-core');
 const {profile,compare,opponentEvidence}=require('./nhl-trait-profile.cjs');
+const {scenarioSummary}=require('./nhl-scenario-summary.cjs');
 const {liveContext}=require('./nhl-scenario-live-context.cjs');
 const {scenarioConflicts}=require('./nhl-scenario-conflicts.cjs');
 const {interactions}=require('./nhl-scenario-interactions.cjs');
@@ -93,6 +94,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  if(s.status==='HYPOTHETICAL_ICE_TIME')s.conditions=conditions(own,{stat,line,role,opponent});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.conflictAnalysis=scenarioConflicts(s,line);
  s.liveContext=liveContext(gameContext,{playerKey,team:own.at(-1).team,opponent,asOf,role});
+ s.researchSummary=scenarioSummary(s,{stat,line,role,opponent});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
   t.profile=profile(own.slice(-10),role);
   t.opponentEvidence=opponentEvidence(relevant,{role,position:own.at(-1).position,opponent,stat,line,asOf,playerKey,goalieRole});
