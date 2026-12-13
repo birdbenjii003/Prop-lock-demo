@@ -2,6 +2,8 @@ name: NHL expanded history
 on:
   pull_request:
     paths:
+      - 'scripts/nhl-scenario-summary.cjs'
+      - 'scripts/test-nhl-scenario-summary.cjs'
       - 'scripts/nhl-scenario-live-context.cjs'
       - 'scripts/test-nhl-scenario-live-context.cjs'
       - 'scripts/nhl-scenario-conflicts.cjs'
@@ -75,6 +77,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node scripts/test-nhl-scenario-summary.cjs
       - run: node scripts/test-nhl-scenario-live-context.cjs
       - run: node scripts/test-nhl-scenario-conflicts.cjs
       - run: node scripts/test-nhl-scenario-interactions.cjs
