@@ -1,6 +1,7 @@
 'use strict';
 const {report}=require('./research-evidence-core');
 const {profile,compare,opponentEvidence}=require('./nhl-trait-profile.cjs');
+const {liveContext}=require('./nhl-scenario-live-context.cjs');
 const {scenarioConflicts}=require('./nhl-scenario-conflicts.cjs');
 const {interactions}=require('./nhl-scenario-interactions.cjs');
 const {opponentEnvironment}=require('./nhl-scenario-opponent-environment.cjs');
@@ -71,7 +72,7 @@ function traitMatch(own,peers,role,stat,line,opponent){
  const enough=sample.games>=15&&players>=5&&uniqueGames>=5;
  return {status:enough?'DESCRIPTIVE_PEER_MATCH':'INSUFFICIENT_PEER_SAMPLE',sample,players,uniqueGames,meanBaseline:enough?mean(matched.map(x=>x.baseline)):null,meanDelta:enough?mean(matched.map(x=>x.row.stats[stat]-x.baseline)):null};
 }
-function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,customMinutes=null}={}){
+function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,customMinutes=null,gameContext=null}={}){
  const fail=reason=>({status:'UNAVAILABLE',reason,projection_enabled:false,overProbability:null,underProbability:null,adjustedRange:null});
  if(!Array.isArray(rows)||typeof playerKey!=='string'||!/^nhl:[1-9]\d*$/.test(playerKey)||!fields[role]?.includes(stat)||!Number.isFinite(line)||line<0||!date(asOf)||(opponent!==null&&!id(String(opponent)))||(customMinutes!==null&&(!Number.isFinite(customMinutes)||customMinutes<0||customMinutes>65)))return fail('INVALID_INPUT');
  if(goalieRole!==null&&(role!=='GOALIE'||!['STARTER','RELIEVER'].includes(goalieRole)))return fail('INVALID_GOALIE_ROLE');
@@ -91,6 +92,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.interactions=interactions(own,{stat,line,role,opponent,asOf,workload:s.workloadSensitivity});
  if(s.status==='HYPOTHETICAL_ICE_TIME')s.conditions=conditions(own,{stat,line,role,opponent});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.conflictAnalysis=scenarioConflicts(s,line);
+ s.liveContext=liveContext(gameContext,{playerKey,team:own.at(-1).team,opponent,asOf,role});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
   t.profile=profile(own.slice(-10),role);
   t.opponentEvidence=opponentEvidence(relevant,{role,position:own.at(-1).position,opponent,stat,line,asOf,playerKey,goalieRole});
