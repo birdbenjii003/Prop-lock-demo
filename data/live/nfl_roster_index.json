@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-13T14:34:25Z",
+  "generatedAt": "2026-12-13T22:57:59Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 26,
-    "teamsStale": 6,
+    "teamsCurrent": 16,
+    "teamsStale": 16,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -67,33 +67,33 @@
     },
     {
       "team": "DAL",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 77,
-      "fetchedAt": "2026-12-12T00:39:43Z"
+      "fetchedAt": "2026-12-13T22:57:43Z"
     },
     {
       "team": "DEN",
-      "state": "STALE",
-      "count": 78,
-      "fetchedAt": "2026-12-12T00:39:43Z"
+      "state": "CURRENT",
+      "count": 79,
+      "fetchedAt": "2026-12-13T22:57:43Z"
     },
     {
       "team": "DET",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 89,
-      "fetchedAt": "2026-12-12T00:39:43Z"
+      "fetchedAt": "2026-12-13T22:57:43Z"
     },
     {
       "team": "GB",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-12T00:39:43Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-13T22:57:43Z"
     },
     {
       "team": "HOU",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 87,
-      "fetchedAt": "2026-12-12T00:39:43Z"
+      "fetchedAt": "2026-12-13T22:57:43Z"
     },
     {
       "team": "IND",
@@ -103,9 +103,9 @@
     },
     {
       "team": "JAX",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 85,
-      "fetchedAt": "2026-12-12T00:39:43Z"
+      "fetchedAt": "2026-12-13T22:57:43Z"
     },
     {
       "team": "KC",
@@ -115,97 +115,97 @@
     },
     {
       "team": "LAC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "LAR",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 87,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "LV",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 76,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "MIA",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "MIN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "NE",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "NO",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "NYG",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 84,
       "fetchedAt": "2026-12-12T06:37:08Z"
     },
     {
       "team": "NYJ",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-12T10:12:23Z"
     },
     {
       "team": "PHI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-12T10:12:23Z"
     },
     {
       "team": "PIT",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-12T10:12:23Z"
     },
     {
       "team": "SEA",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 86,
       "fetchedAt": "2026-12-12T10:12:23Z"
     },
     {
       "team": "SF",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 87,
       "fetchedAt": "2026-12-12T10:12:23Z"
     },
     {
       "team": "TB",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 72,
       "fetchedAt": "2026-12-12T10:12:23Z"
     },
     {
       "team": "TEN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-12-12T10:12:23Z"
     },
     {
       "team": "WSH",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-12T10:12:23Z"
     }
