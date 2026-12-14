@@ -4,6 +4,8 @@ on:
     paths:
       - 'scripts/nhl-trait-final-audit.cjs'
       - 'scripts/test-nhl-trait-final-audit.cjs'
+      - 'scripts/nhl-trait-lifecycle.cjs'
+      - 'scripts/test-nhl-trait-lifecycle.cjs'
       - 'scripts/nhl-trait-resistance.cjs'
       - 'scripts/test-nhl-trait-resistance.cjs'
       - 'scripts/nhl-trait-combined.cjs'
@@ -114,6 +116,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-nhl-trait-final-audit.cjs
+      - run: node scripts/test-nhl-trait-lifecycle.cjs
       - run: node scripts/test-nhl-trait-resistance.cjs
       - run: node scripts/test-nhl-trait-combined.cjs
       - run: node scripts/test-nhl-trait-pattern-discovery.cjs

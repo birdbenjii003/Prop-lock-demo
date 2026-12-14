@@ -1,5 +1,6 @@
 'use strict';
 const {report}=require('./research-evidence-core');
+const {lifecycle}=require('./nhl-trait-lifecycle.cjs');
 const {resistance}=require('./nhl-trait-resistance.cjs');
 const {combinedTraits}=require('./nhl-trait-combined.cjs');
 const {discoverPatterns}=require('./nhl-trait-pattern-discovery.cjs');
@@ -125,6 +126,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  t.patternDiscovery=discoverPatterns(t,{line});
  t.combinedTraits=combinedTraits(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,gameDate,requestedVenue});
  t.resistance=resistance(own,relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
+ t.lifecycle=lifecycle(own,relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
  t.conflictAnalysis=traitConflicts(t,line);
  t.researchSummary=traitSummary(t,{role,stat,line,opponent});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
