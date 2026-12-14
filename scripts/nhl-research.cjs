@@ -1,5 +1,6 @@
 'use strict';
 const {report}=require('./research-evidence-core');
+const {discoverPatterns}=require('./nhl-trait-pattern-discovery.cjs');
 const {environmentalTraits}=require('./nhl-trait-environment.cjs');
 const {calendarTraits}=require('./nhl-trait-calendar.cjs');
 const {competitionAdjusted}=require('./nhl-trait-competition-adjusted.cjs');
@@ -119,6 +120,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  t.competitionAdjusted=competitionAdjusted(relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
  t.calendarTraits=calendarTraits(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,gameDate});
  t.environmentalTraits=environmentalTraits(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,requestedVenue});
+ t.patternDiscovery=discoverPatterns(t,{line});
  t.conflictAnalysis=traitConflicts(t,line);
  t.researchSummary=traitSummary(t,{role,stat,line,opponent});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
