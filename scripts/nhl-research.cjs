@@ -1,5 +1,6 @@
 'use strict';
 const {report}=require('./research-evidence-core');
+const {calendarTraits}=require('./nhl-trait-calendar.cjs');
 const {competitionAdjusted}=require('./nhl-trait-competition-adjusted.cjs');
 const {similarOpponents}=require('./nhl-trait-similar-opponents.cjs');
 const {opponentFoundation}=require('./nhl-trait-opponent-foundation.cjs');
@@ -84,7 +85,7 @@ function traitMatch(own,peers,role,stat,line,opponent){
  const enough=sample.games>=15&&players>=5&&uniqueGames>=5;
  return {status:enough?'DESCRIPTIVE_PEER_MATCH':'INSUFFICIENT_PEER_SAMPLE',sample,players,uniqueGames,meanBaseline:enough?mean(matched.map(x=>x.baseline)):null,meanDelta:enough?mean(matched.map(x=>x.row.stats[stat]-x.baseline)):null};
 }
-function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,customMinutes=null,gameContext=null}={}){
+function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,customMinutes=null,gameContext=null,gameDate=null}={}){
  const fail=reason=>({status:'UNAVAILABLE',reason,projection_enabled:false,overProbability:null,underProbability:null,adjustedRange:null});
  if(!Array.isArray(rows)||typeof playerKey!=='string'||!/^nhl:[1-9]\d*$/.test(playerKey)||!fields[role]?.includes(stat)||!Number.isFinite(line)||line<0||!date(asOf)||(opponent!==null&&!id(String(opponent)))||(customMinutes!==null&&(!Number.isFinite(customMinutes)||customMinutes<0||customMinutes>65)))return fail('INVALID_INPUT');
  if(goalieRole!==null&&(role!=='GOALIE'||!['STARTER','RELIEVER'].includes(goalieRole)))return fail('INVALID_GOALIE_ROLE');
@@ -115,6 +116,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  t.opponentFoundation=opponentFoundation(relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
  t.similarOpponents=similarOpponents(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
  t.competitionAdjusted=competitionAdjusted(relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
+ t.calendarTraits=calendarTraits(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,gameDate});
  t.conflictAnalysis=traitConflicts(t,line);
  t.researchSummary=traitSummary(t,{role,stat,line,opponent});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
