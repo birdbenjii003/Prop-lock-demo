@@ -25,7 +25,7 @@ function matchupTime(own,rows,{role,stat,line,asOf,playerKey,opponent,goalieRole
    eligible++;
    const match=matchProfile(target,p,spec);
    if(!match)continue;
-   matches.push({playerKey:key,gameId:g.gameId,date:g.date,team:g.team,priorGames:p.games,priorMetrics:p.metrics,...match,value:g.stats[stat],minutes:g.seconds/60,baseline:p.metrics.propRate*p.metrics.minutes/60});
+   matches.push({playerKey:key,gameId:g.gameId,date:g.date,team:g.team,priorGames:p.games,priorMetrics:p.metrics,...match,value:g.stats[stat],minutes:g.seconds/60,observedShots:g.stats[role==='SKATER'?'shots':'shotsAgainst'],observedConverted:g.stats[role==='SKATER'?'goals':'saves'],baseline:p.metrics.propRate*p.metrics.minutes/60});
   }
  }
  matches.sort((a,b)=>a.date.localeCompare(b.date)||Number(a.gameId)-Number(b.gameId)||a.playerKey.localeCompare(b.playerKey));
