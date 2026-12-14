@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {competitionAdjusted}=require('./nhl-trait-competition-adjusted.cjs');
+const rows=[];
+for(let p=1;p<=5;p++)for(let i=1;i<=12;i++){
+ const target=i>=7;
+ rows.push({playerKey:'nhl:'+p,gameId:String(i*100+p),role:'SKATER',position:'C',goalieRole:null,team:'1',opp:target?'2':'3',date:'2025-11-'+String(i).padStart(2,'0'),seconds:target?900:1200,stats:{shots:target?2:4,goals:target?0:1}});
+}
+const opts={role:'SKATER',stat:'shots',opponent:'2',asOf:'2025-11-13',playerKey:'nhl:99',position:'C'};
+const q=competitionAdjusted(rows,opts);
+assert.equal(q.status,'DESCRIPTIVE_COMPETITION_ADJUSTED');
+assert.equal(q.all.appearances,30);
+assert.equal(q.all.expected,4);
+assert.equal(q.all.actual,2);
+assert.equal(q.all.delta,-2);
+assert.equal(q.all.workloadDelta,-1);
+assert.equal(q.all.rateDelta,-1);
+assert.equal(q.all.percentDifference,-50);
+assert.equal(q.other.production,undefined);
+assert.equal(q.other.expected,null);
+assert.equal(q.contrast,null);
+assert.equal(q.productionEnabled,false);
+assert.equal(q.causalEffectVerified,false);
+assert.deepEqual(competitionAdjusted([...rows].reverse(),opts),q);
+assert.deepEqual(competitionAdjusted([...rows,{...rows.at(-1),gameId:'9999',date:opts.asOf,stats:{shots:100}}],opts),q);
+assert.equal(competitionAdjusted(rows,{...opts,opponent:null}).status,'OPPONENT_REQUIRED');
+assert.equal(competitionAdjusted([...rows,rows[0]],opts).status,'HISTORY_CONFLICT');
+assert.equal(competitionAdjusted(rows,{...opts,asOf:'2025-11-09'}).all.expected,null);
+assert.equal(competitionAdjusted(rows,{...opts,stat:'goals'}).all.expected,1);
+assert.deepEqual(JSON.parse(JSON.stringify(q)),q);
+console.log('NHL_TRAIT_COMPETITION_ADJUSTED_PASS');

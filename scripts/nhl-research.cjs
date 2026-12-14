@@ -1,5 +1,6 @@
 'use strict';
 const {report}=require('./research-evidence-core');
+const {competitionAdjusted}=require('./nhl-trait-competition-adjusted.cjs');
 const {similarOpponents}=require('./nhl-trait-similar-opponents.cjs');
 const {opponentFoundation}=require('./nhl-trait-opponent-foundation.cjs');
 const {traitSummary}=require('./nhl-trait-summary.cjs');
@@ -113,6 +114,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  t.opponentProfile=opponentProfile(relevant,{role,position:own.at(-1).position,goalieRole,opponent,asOf,playerKey,stat,line});
  t.opponentFoundation=opponentFoundation(relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
  t.similarOpponents=similarOpponents(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
+ t.competitionAdjusted=competitionAdjusted(relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
  t.conflictAnalysis=traitConflicts(t,line);
  t.researchSummary=traitSummary(t,{role,stat,line,opponent});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){
