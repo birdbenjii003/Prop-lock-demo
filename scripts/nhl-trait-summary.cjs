@@ -3,8 +3,10 @@
 function traitSummary(t,{role,stat,line,opponent}){
  const p=t.detailedProfile,o=t.opponentProfile,c=t.comparablePlayers,m=t.matchupTime,d=t.productionDrivers,w=t.adaptiveWeighting,f=t.conflictAnalysis;
  const valid=Number.isFinite(line)&&line>=0;
+ const foundation=t.opponentFoundation??null;
  const warnings=new Set([...(p?.missing??[]),...(f?.missing??[]),'SHARED_HISTORICAL_EVIDENCE','PREDICTIVE_ADJUSTMENT_NOT_APPROVED','UPCOMING_ROLE_UNVERIFIED','VERIFIED_TACTICAL_TRAITS']);
  if(!valid)warnings.add('LINE_UNAVAILABLE');
+ if(foundation&&foundation.status!=='OPPONENT_EVIDENCE_AVAILABLE')warnings.add('MANDATORY_OPPONENT_EVIDENCE_LIMITED');
  if(p?.roleBoundaryDetected)warnings.add('OBSERVED_ROLE_BOUNDARY');
  if(p?.status!=='DESCRIPTIVE_TRAIT_PROFILE')warnings.add('PLAYER_PROFILE_UNAVAILABLE');
  if(o?.status!=='DESCRIPTIVE_OPPONENT_PROFILE')warnings.add('OPPONENT_PROFILE_UNAVAILABLE');
@@ -18,6 +20,9 @@ function traitSummary(t,{role,stat,line,opponent}){
  const ready=p?.status==='DESCRIPTIVE_TRAIT_PROFILE'&&m?.status==='DESCRIPTIVE_MATCHUP_TIME_SAMPLE';
  return {version:'nhl-trait-summary-v1',status:!valid?'LINE_UNAVAILABLE':t.status==='GOALIE_ROLE_REQUIRED'?'GOALIE_ROLE_REQUIRED':!opponent?'OPPONENT_UNAVAILABLE':ready?'DESCRIPTIVE_TRAIT_RESEARCH_READY':p?.status==='DESCRIPTIVE_TRAIT_PROFILE'?'LIMITED_MATCHUP_EVIDENCE':'INSUFFICIENT_PLAYER_TRAITS',
  role,stat,line:valid?line:null,opponent:opponent??null,
+ opponentFoundation:foundation,
+ opponentEvidenceStatus:foundation?.status??'NOT_EVALUATED',
+ evidenceTier:!foundation?'NOT_EVALUATED':foundation.status==='OPPONENT_EVIDENCE_AVAILABLE'?(ready?'DIRECT_MATCHUP_AND_OPPONENT':'OPPONENT_ROLE_ONLY'):foundation.status==='TEAM_CONTEXT_ONLY'?'TEAM_CONTEXT_ONLY':'INSUFFICIENT_OPPONENT_EVIDENCE',
  player:{status:p?.status??'UNAVAILABLE',team:p?.team??null,position:p?.position??null,goalieRole:p?.goalieRole??null,roleBoundaryDetected:p?.roleBoundaryDetected??false,current:window(p?.current),recent:window(p?.recent),previous:window(p?.previous),verifiedTacticalTraits:false},
  opponentProfile:{status:o?.status??'UNAVAILABLE',against:o?.against??null,other:o?.other??null,recent:o?.recent??null,venue:o?.venue??null,contrast:o?.contrast??null},
  comparablePool:{status:c?.status??'UNAVAILABLE',eligiblePlayers:c?.eligiblePlayers??0,matchedPlayers:peers.length,fullProfiles:peers.filter(r=>r.evidenceLevel==='ALL_SELECTED_METRICS').length,partialProfiles:peers.filter(r=>r.evidenceLevel==='PARTIAL_PROFILE').length,examples:peers.slice(0,5),exampleLimit:5},
