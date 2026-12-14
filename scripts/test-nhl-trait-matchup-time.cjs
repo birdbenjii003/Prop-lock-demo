@@ -27,4 +27,17 @@ assert.equal(matchupTime(own,rows,{...opts,opponent:null}).status,'OPPONENT_UNAV
 assert.equal(matchupTime(own,rows.slice(0,13),opts).sample.production,null);
 assert.equal(matchupTime(own,rows.map(r=>r.opp==='2'?{...r,team:'9'}:r),opts).sample.appearances,0);
 assert.deepEqual(JSON.parse(JSON.stringify(x)),x);
+assert.equal(x.diagnostics.strictMatched,15);
+assert.equal(x.diagnostics.conversionEligible,15);
+const different=rows.map(r=>r.playerKey!=='nhl:1'&&r.date<'2025-11-06'?{...r,stats:{...r.stats,goals:2}}:r);
+const y=matchupTime(own,different,opts);
+assert.equal(y.diagnostics.outsideTolerance.efficiency,15);
+assert.equal(y.diagnostics.strictRejected,15);
+assert.equal(y.matches.length,0);
+assert.equal(y.broader.additionalSample.appearances,15);
+assert.equal(y.broader.combinedSample.production.mean,8);
+assert.equal(y.broader.productionEnabled,false);
+const far=matchupTime(own,rows.map(r=>r.playerKey!=='nhl:1'&&r.date<'2025-11-06'?{...r,seconds:600}:r),opts);
+assert.equal(far.broader.additionalMatches.length,0);
+assert.equal(far.diagnostics.outsideTolerance.minutes,15);
 console.log('NHL_TRAIT_MATCHUP_TIME_PASS');
