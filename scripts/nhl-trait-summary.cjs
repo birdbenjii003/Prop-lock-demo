@@ -6,6 +6,7 @@ function traitSummary(t,{role,stat,line,opponent}){
  const foundation=t.opponentFoundation??null;
  const warnings=new Set([...(p?.missing??[]),...(f?.missing??[]),'SHARED_HISTORICAL_EVIDENCE','PREDICTIVE_ADJUSTMENT_NOT_APPROVED','UPCOMING_ROLE_UNVERIFIED','VERIFIED_TACTICAL_TRAITS']);
  if(!valid)warnings.add('LINE_UNAVAILABLE');
+ if(t.similarOpponents&&t.similarOpponents.status!=='DESCRIPTIVE_SIMILAR_OPPONENT_HISTORY')warnings.add('SIMILAR_OPPONENT_HISTORY_LIMITED');
  if(foundation&&foundation.status!=='OPPONENT_EVIDENCE_AVAILABLE')warnings.add('MANDATORY_OPPONENT_EVIDENCE_LIMITED');
  if(p?.roleBoundaryDetected)warnings.add('OBSERVED_ROLE_BOUNDARY');
  if(p?.status!=='DESCRIPTIVE_TRAIT_PROFILE')warnings.add('PLAYER_PROFILE_UNAVAILABLE');
@@ -21,6 +22,7 @@ function traitSummary(t,{role,stat,line,opponent}){
  return {version:'nhl-trait-summary-v1',status:!valid?'LINE_UNAVAILABLE':t.status==='GOALIE_ROLE_REQUIRED'?'GOALIE_ROLE_REQUIRED':!opponent?'OPPONENT_UNAVAILABLE':ready?'DESCRIPTIVE_TRAIT_RESEARCH_READY':p?.status==='DESCRIPTIVE_TRAIT_PROFILE'?'LIMITED_MATCHUP_EVIDENCE':'INSUFFICIENT_PLAYER_TRAITS',
  role,stat,line:valid?line:null,opponent:opponent??null,
  opponentFoundation:foundation,
+ similarOpponents:t.similarOpponents??null,
  opponentEvidenceStatus:foundation?.status??'NOT_EVALUATED',
  evidenceTier:!foundation?'NOT_EVALUATED':foundation.status==='OPPONENT_EVIDENCE_AVAILABLE'?(ready?'DIRECT_MATCHUP_AND_OPPONENT':'OPPONENT_ROLE_ONLY'):foundation.status==='TEAM_CONTEXT_ONLY'?'TEAM_CONTEXT_ONLY':'INSUFFICIENT_OPPONENT_EVIDENCE',
  player:{status:p?.status??'UNAVAILABLE',team:p?.team??null,position:p?.position??null,goalieRole:p?.goalieRole??null,roleBoundaryDetected:p?.roleBoundaryDetected??false,current:window(p?.current),recent:window(p?.recent),previous:window(p?.previous),verifiedTacticalTraits:false},
