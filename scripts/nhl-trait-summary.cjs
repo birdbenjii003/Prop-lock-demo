@@ -6,6 +6,7 @@ function traitSummary(t,{role,stat,line,opponent}){
  const foundation=t.opponentFoundation??null;
  const warnings=new Set([...(p?.missing??[]),...(f?.missing??[]),'SHARED_HISTORICAL_EVIDENCE','PREDICTIVE_ADJUSTMENT_NOT_APPROVED','UPCOMING_ROLE_UNVERIFIED','VERIFIED_TACTICAL_TRAITS']);
  if(!valid)warnings.add('LINE_UNAVAILABLE');
+ if(t.patternDiscovery)warnings.add('DISCOVERED_PATTERNS_NOT_VALIDATED');
  if(t.environmentalTraits){warnings.add('ENVIRONMENTAL_PATTERNS_EXPLORATORY');for(const k of t.environmentalTraits.missing??[])warnings.add(k);}
  if(t.calendarTraits){warnings.add('CALENDAR_PATTERNS_EXPLORATORY');for(const k of t.calendarTraits.missing??[])warnings.add(k);}
  if(t.competitionAdjusted&&t.competitionAdjusted.status!=='DESCRIPTIVE_COMPETITION_ADJUSTED')warnings.add('COMPETITION_EVIDENCE_LIMITED');
@@ -29,6 +30,7 @@ function traitSummary(t,{role,stat,line,opponent}){
  competitionAdjusted:t.competitionAdjusted??null,
  calendarTraits:t.calendarTraits??null,
  environmentalTraits:t.environmentalTraits??null,
+ patternDiscovery:t.patternDiscovery??null,
  opponentEvidenceStatus:foundation?.status??'NOT_EVALUATED',
  evidenceTier:!foundation?'NOT_EVALUATED':foundation.status==='OPPONENT_EVIDENCE_AVAILABLE'?(ready?'DIRECT_MATCHUP_AND_OPPONENT':'OPPONENT_ROLE_ONLY'):foundation.status==='TEAM_CONTEXT_ONLY'?'TEAM_CONTEXT_ONLY':'INSUFFICIENT_OPPONENT_EVIDENCE',
  player:{status:p?.status??'UNAVAILABLE',team:p?.team??null,position:p?.position??null,goalieRole:p?.goalieRole??null,roleBoundaryDetected:p?.roleBoundaryDetected??false,current:window(p?.current),recent:window(p?.recent),previous:window(p?.previous),verifiedTacticalTraits:false},
