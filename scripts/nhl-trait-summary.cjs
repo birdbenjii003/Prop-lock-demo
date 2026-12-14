@@ -6,6 +6,7 @@ function traitSummary(t,{role,stat,line,opponent}){
  const foundation=t.opponentFoundation??null;
  const warnings=new Set([...(p?.missing??[]),...(f?.missing??[]),'SHARED_HISTORICAL_EVIDENCE','PREDICTIVE_ADJUSTMENT_NOT_APPROVED','UPCOMING_ROLE_UNVERIFIED','VERIFIED_TACTICAL_TRAITS']);
  if(!valid)warnings.add('LINE_UNAVAILABLE');
+ if(t.lifecycle)warnings.add('TRAIT_LIFECYCLE_EXPLORATORY');
  if(t.resistance)warnings.add('RESISTANCE_CLASSIFICATION_EXPLORATORY');
  if(t.combinedTraits)warnings.add('COMBINED_PATTERNS_EXPLORATORY');
  if(t.patternDiscovery)warnings.add('DISCOVERED_PATTERNS_NOT_VALIDATED');
@@ -35,6 +36,7 @@ function traitSummary(t,{role,stat,line,opponent}){
  patternDiscovery:t.patternDiscovery??null,
  combinedTraits:t.combinedTraits??null,
  resistance:t.resistance??null,
+ lifecycle:t.lifecycle??null,
  opponentEvidenceStatus:foundation?.status??'NOT_EVALUATED',
  evidenceTier:!foundation?'NOT_EVALUATED':foundation.status==='OPPONENT_EVIDENCE_AVAILABLE'?(ready?'DIRECT_MATCHUP_AND_OPPONENT':'OPPONENT_ROLE_ONLY'):foundation.status==='TEAM_CONTEXT_ONLY'?'TEAM_CONTEXT_ONLY':'INSUFFICIENT_OPPONENT_EVIDENCE',
  player:{status:p?.status??'UNAVAILABLE',team:p?.team??null,position:p?.position??null,goalieRole:p?.goalieRole??null,roleBoundaryDetected:p?.roleBoundaryDetected??false,current:window(p?.current),recent:window(p?.recent),previous:window(p?.previous),verifiedTacticalTraits:false},
