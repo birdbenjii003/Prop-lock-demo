@@ -2,6 +2,8 @@ name: NHL expanded history
 on:
   pull_request:
     paths:
+      - 'scripts/nhl-trait-summary.cjs'
+      - 'scripts/test-nhl-trait-summary.cjs'
       - 'scripts/nhl-trait-conflicts.cjs'
       - 'scripts/test-nhl-trait-conflicts.cjs'
       - 'scripts/nhl-trait-adaptive-weighting.cjs'
@@ -93,6 +95,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node scripts/test-nhl-trait-summary.cjs
       - run: node scripts/test-nhl-trait-conflicts.cjs
       - run: node scripts/test-nhl-trait-adaptive-weighting.cjs
       - run: node scripts/test-nhl-trait-production-drivers.cjs
