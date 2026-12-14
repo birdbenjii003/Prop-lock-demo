@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {fields}=require('./nhl-history-foundation.cjs');
+const {opponentFoundation}=require('./nhl-trait-opponent-foundation.cjs');
 const {detailedProfile}=require('./nhl-trait-detailed-profile.cjs');
 const {opponentProfile}=require('./nhl-trait-opponent-profile.cjs');
 const {comparablePlayers,cohort}=require('./nhl-trait-comparable-players.cjs');
@@ -42,6 +43,7 @@ function audit(rows,{stride=8}={}){
     const line=Math.floor(mean(own.map(r=>r.stats[stat])))+.5,opts={role,stat,line,asOf,playerKey,opponent,goalieRole,position};
     const o=opponentProfile(relevant,opts),c=comparablePlayers(own,relevant,opts),m=matchupTime(own,relevant,opts),d=productionDrivers(m,opts),w=adaptiveWeighting(m,opts);
     const t={detailedProfile:p,opponentProfile:o,comparablePlayers:c,matchupTime:m,productionDrivers:d,adaptiveWeighting:w};
+    t.opponentFoundation=opponentFoundation(relevant,opts);
     t.conflictAnalysis=traitConflicts(t,line);const q=traitSummary(t,opts);
     for(const a of [p,o,c,m,d,w,t.conflictAnalysis,q]){assert.equal(a.productionEnabled,false);assert.equal(a.adjustment,null);}
     assert.equal(q.independentEvidence,false);assert.equal(q.overProbability,null);assert.equal(q.underProbability,null);assert.equal(q.ranges.predictiveRange,null);assert.equal(q.weighting.selectedMethod,null);assert.equal(q.player.verifiedTacticalTraits,false);assert.equal(q.drivers.causalEffectVerified,false);
@@ -72,6 +74,15 @@ function audit(rows,{stride=8}={}){
     for(const f of t.conflictAnalysis.flags){const a=f.references.map(id=>t.conflictAnalysis.refs.find(r=>r.id===id));assert.ok(a.every(Boolean));assert.deepEqual(a.map(r=>r.side).sort(),['ABOVE','BELOW']);}
     assert.deepEqual(JSON.parse(JSON.stringify(q)),q);
     const b=results[role+':'+stat]??={cases:0,ready:0,insufficient:0,playerProfile:0,opponentProfile:0,comparablePool:0,matchedSample:0,conversion:0,weightedReference:0,conflicts:0};
+    const diag=m.diagnostics;
+    assert.equal(diag.evaluated,diag.priorProfileUnavailable+diag.roleOrTeamBoundary+diag.eligible);
+    assert.equal(diag.eligible,diag.strictMatched+diag.strictRejected);
+    assert.equal(diag.strictMatched,matched.length);
+    const counts=b.diagnostics??={evaluated:0,priorProfileUnavailable:0,roleOrTeamBoundary:0,eligible:0,strictMatched:0,strictRejected:0,conversionEligible:0,conversionMissingPriorEfficiency:0,conversionInvalidObserved:0,broaderOnly:0,outsideTolerance:{},optionalMissing:{},missingRequired:{}};
+    for(const [k,v] of Object.entries(diag)){if(typeof v==='number')counts[k]+=v;else for(const [metric,n] of Object.entries(v))counts[k][metric]=(counts[k][metric]??0)+n;}
+    if(m.broader){assert.equal(m.broader.additionalMatches.length,diag.broaderOnly);assert.equal(new Set([...matched,...m.broader.additionalMatches].map(key)).size,matched.length+diag.broaderOnly);checkSample(m.broader.additionalSample,m.broader.additionalMatches,line);checkSample(m.broader.combinedSample,[...matched,...m.broader.additionalMatches],line);}
+    b.broaderReady=(b.broaderReady??0)+Number(Boolean(m.broader?.combinedSample.production));
+    b.opponentEvidenceReady=(b.opponentEvidenceReady??0)+Number(t.opponentFoundation.status==='OPPONENT_EVIDENCE_AVAILABLE');
     b.cases++;b.ready+=Number(q.status==='DESCRIPTIVE_TRAIT_RESEARCH_READY');b.insufficient+=Number(q.status!=='DESCRIPTIVE_TRAIT_RESEARCH_READY');b.playerProfile+=Number(p.status==='DESCRIPTIVE_TRAIT_PROFILE');b.opponentProfile+=Number(o.status==='DESCRIPTIVE_OPPONENT_PROFILE');b.comparablePool+=Number(c.status==='DESCRIPTIVE_COMPARABLE_POOL');b.matchedSample+=Number(Boolean(m.sample?.production));b.conversion+=Number(Boolean(d.conversion));b.weightedReference+=Number(Object.values(w.methods??{}).some(z=>z?.mean!=null));b.conflicts+=Number(t.conflictAnalysis.flags.length>0);
    }
   }
