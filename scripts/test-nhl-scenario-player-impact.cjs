@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {playerImpact}=require('./nhl-scenario-player-impact.cjs');
+const sample=(games,minutes,per60)=>({games,minutes,per60,production:{mean:minutes*per60/60}});
+const input={status:'DESCRIPTIVE_GAME_OUTCOME_ENVIRONMENT',acceptedGames:10,windowGames:12,rejectedGames:2,cases:[{axis:'goalie_facing_total_shots',level:'high',matched:sample(5,20,12),other:sample(5,15,16)}]};
+const r=playerImpact(input),c=r.cases[0];
+assert.equal(r.status,'DESCRIPTIVE_PLAYER_IMPACT');
+assert.equal(r.productionEnabled,false);
+assert.equal(r.predictiveProbability,null);
+assert.equal(c.conflict,true);
+assert.ok(Math.abs(c.usageContribution+c.efficiencyContribution-c.productionDelta)<1e-10);
+assert.equal(c.productionDelta,0);
+assert.equal(playerImpact({...input,windowGames:20,rejectedGames:10}).status,'WITHHELD');
+assert.equal(playerImpact({...input,cases:[{...input.cases[0],matched:sample(4,20,12),other:sample(6,15,16)}]}).status,'WITHHELD');
+assert.equal(playerImpact(null).status,'WITHHELD');
+const {scenarioSummary}=require('./nhl-scenario-summary.cjs');
+assert.deepEqual(scenarioSummary({gameScript:input},{stat:'shots',line:3.5,role:'SKATER'}).playerImpact,r);
+console.log('NHL_SCENARIO_PLAYER_IMPACT_PASS');
