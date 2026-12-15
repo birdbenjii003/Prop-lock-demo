@@ -114,6 +114,10 @@ on:
         description: Run offline calibration on complete cached sample
         type: boolean
         default: false
+      scenario_only:
+        description: Run only Scenario Phase 6 and 7 audits (requires calibrate)
+        type: boolean
+        default: false
       weighting_only:
         description: Run only Deep Dive weighting comparison (requires calibrate)
         type: boolean
@@ -186,12 +190,24 @@ jobs:
           path: .nhl-cache
           key: nhl-history-20252026-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: nhl-history-20252026-v1-
+      - name: Validate audit mode
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SCENARIO_ONLY: ${{ inputs.scenario_only }}
+          CALIBRATE: ${{ inputs.calibrate }}
+          WEIGHTING_ONLY: ${{ inputs.weighting_only }}
+        run: |
+          if [ "$SCENARIO_ONLY" = true ] && { [ "$CALIBRATE" != true ] || [ "$WEIGHTING_ONLY" = true ]; }; then
+            echo 'Scenario-only requires calibrate and excludes weighting-only'
+            exit 1
+          fi
       - run: node scripts/nhl-history-cache.cjs
         env:
           NHL_HISTORY_TARGET: ${{ inputs.target }}
         if: github.event_name == 'workflow_dispatch' && !inputs.calibrate
       - run: node scripts/audit-nhl-expanded-calibration.cjs
         env:
+          NHL_SCENARIO_ONLY: ${{ inputs.scenario_only }}
           NHL_WEIGHTING_ONLY: ${{ inputs.weighting_only }}
           NHL_HISTORY_TARGET: ${{ inputs.target }}
         if: github.event_name == 'workflow_dispatch' && inputs.calibrate
