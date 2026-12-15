@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {redistribution}=require('./nhl-scenario-redistribution.cjs');
+const own=[],rows=[];
+for(let i=0;i<12;i++){
+ const date=new Date(Date.UTC(2025,10,1+i)).toISOString().slice(0,10),gameId=String(i+1),present=i<6;
+ const make=(p,seconds,shots,pp)=>({playerKey:'nhl:'+p,gameId,date,role:'SKATER',position:'C',team:'1',opp:'2',seconds,stats:{shots},powerPlaySeconds:pp});
+ const g=make(1,present?600:1200,present?2:4,present?60:120);
+ own.push(g);rows.push(g);
+ for(let p=2;p<=12;p++)rows.push(make(p,600,2,60));
+ if(present)rows.push(make(99,600,2,60));
+}
+const opts={role:'SKATER',asOf:'2025-11-14'};
+const q=redistribution(own,rows,opts);
+assert.equal(q.status,'DESCRIPTIVE_REDISTRIBUTION');
+const c=q.comparisons.find(r=>r.teammate==='nhl:99');
+assert.equal(c.presentGames,6);assert.equal(c.unobservedGames,6);
+const target=c.recipients.find(r=>r.playerKey==='nhl:1');
+assert.equal(target.measures.iceTime.absoluteDelta,600);
+assert.equal(target.measures.shots.absoluteDelta,2);
+assert.ok(Math.abs(target.measures.shots.shareDelta-1/13)<1e-9);
+assert.equal(target.measures.powerPlay.absoluteDelta,60);
+assert.equal(q.absenceVerified,false);assert.equal(q.productionEnabled,false);
+const missing=rows.map(r=>({...r,powerPlaySeconds:null}));
+assert.equal(redistribution(own,missing,opts).comparisons[0].recipients[0].measures.powerPlay.shareDelta,null);
+assert.equal(redistribution(own,[...rows,rows[0]],opts).status,'HISTORY_CONFLICT');
+assert.equal(redistribution(own,rows,{...opts,role:'GOALIE'}).status,'SKATER_SHARE_ONLY');
+assert.deepEqual(redistribution([...own].reverse(),[...rows].reverse(),opts),q);
+assert.deepEqual(JSON.parse(JSON.stringify(q)),q);
+console.log('NHL_SCENARIO_REDISTRIBUTION_PASS');
