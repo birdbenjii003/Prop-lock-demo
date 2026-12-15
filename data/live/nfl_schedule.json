@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-14T05:06:59Z",
+  "fetchedAt": "2026-12-15T05:15:13Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 15,
@@ -232,7 +232,7 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post"
     }
   ],
   "notice": "Third-party schedule snapshot, not independently verified, no guaranteed refresh time or player matchup."
