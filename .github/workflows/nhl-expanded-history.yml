@@ -2,6 +2,7 @@ name: NHL expanded history
 on:
   pull_request:
     paths:
+      - 'scripts/nhl-trait-expanded.cjs'
       - 'scripts/nhl-trait-final-audit.cjs'
       - 'scripts/test-nhl-trait-final-audit.cjs'
       - 'scripts/nhl-trait-reliability.cjs'

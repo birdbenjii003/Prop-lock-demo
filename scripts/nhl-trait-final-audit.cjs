@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const {complete}=require('./nhl-trait-expanded.cjs');
 const {fields}=require('./nhl-history-foundation.cjs');
 const {opponentFoundation}=require('./nhl-trait-opponent-foundation.cjs');
 const {detailedProfile}=require('./nhl-trait-detailed-profile.cjs');
@@ -13,8 +14,9 @@ const {traitSummary}=require('./nhl-trait-summary.cjs');
 const near=(a,b)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-8,`Mismatch: ${a} vs ${b}`);
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const key=r=>r.playerKey+':'+r.gameId;
-function audit(rows,{stride=8}={}){
+function audit(rows,{stride=8,expandedStride=4}={}){
  assert.ok(Number.isInteger(stride)&&stride>=1);
+ assert.ok(Number.isInteger(expandedStride)&&expandedStride>=1);
  const ordered=[...rows].sort((a,b)=>a.date.localeCompare(b.date)||Number(a.gameId)-Number(b.gameId)||a.playerKey.localeCompare(b.playerKey));
  assert.equal(new Set(ordered.map(key)).size,ordered.length);
  const results={},groups=new Map(),past={SKATER:[],GOALIE:[]},seen={SKATER:0,GOALIE:0},tested={SKATER:0,GOALIE:0};
@@ -44,6 +46,8 @@ function audit(rows,{stride=8}={}){
     const o=opponentProfile(relevant,opts),c=comparablePlayers(own,relevant,opts),m=matchupTime(own,relevant,opts),d=productionDrivers(m,opts),w=adaptiveWeighting(m,opts);
     const t={detailedProfile:p,opponentProfile:o,comparablePlayers:c,matchupTime:m,productionDrivers:d,adaptiveWeighting:w};
     t.opponentFoundation=opponentFoundation(relevant,opts);
+    const expanded=(tested[role]-1)%expandedStride===0;
+    if(expanded)complete(t,own,relevant,{...opts,gameDate:asOf,requestedVenue:target.venueSide==='home'||target.venueSide==='away'?target.venueSide:null});
     t.conflictAnalysis=traitConflicts(t,line);const q=traitSummary(t,opts);
     for(const a of [p,o,c,m,d,w,t.conflictAnalysis,q]){assert.equal(a.productionEnabled,false);assert.equal(a.adjustment,null);}
     assert.equal(q.independentEvidence,false);assert.equal(q.overProbability,null);assert.equal(q.underProbability,null);assert.equal(q.ranges.predictiveRange,null);assert.equal(q.weighting.selectedMethod,null);assert.equal(q.player.verifiedTacticalTraits,false);assert.equal(q.drivers.causalEffectVerified,false);
@@ -83,12 +87,60 @@ function audit(rows,{stride=8}={}){
     if(m.broader){assert.equal(m.broader.additionalMatches.length,diag.broaderOnly);assert.equal(new Set([...matched,...m.broader.additionalMatches].map(key)).size,matched.length+diag.broaderOnly);checkSample(m.broader.additionalSample,m.broader.additionalMatches,line);checkSample(m.broader.combinedSample,[...matched,...m.broader.additionalMatches],line);}
     b.broaderReady=(b.broaderReady??0)+Number(Boolean(m.broader?.combinedSample.production));
     b.opponentEvidenceReady=(b.opponentEvidenceReady??0)+Number(t.opponentFoundation.status==='OPPONENT_EVIDENCE_AVAILABLE');
+    if(expanded){
+     const e=b.expanded??={cases:0,similarReady:0,competitionReady:0,calendarObserved:0,environmentObserved:0,combinedObserved:0,interactionReady:0,resistanceClassified:0,lifecycleClassified:0,patternsTested:0,reliabilityTested:0,reliabilityCounts:{},missingMetadata:{}};
+     e.cases++;
+     for(const k of ['similarOpponents','competitionAdjusted','calendarTraits','environmentalTraits','combinedTraits','resistance','lifecycle','patternDiscovery','reliability']){
+      assert.equal(t[k].productionEnabled,false);assert.equal(t[k].adjustment,null);assert.equal(t[k].probability,null);assert.equal(t[k].independentEvidence,false);
+      assert.deepEqual(q[k],t[k]);
+     }
+     const s=t.similarOpponents;
+     assert.ok(s.similarTeams.every(r=>r.team!==opponent&&r.distance>=0&&r.distance<=1));
+     if(s.fitCutoff)assert.ok(s.fitCutoff<asOf);
+     e.similarReady+=Number(Boolean(s.matched?.production));
+     const ca=t.competitionAdjusted;
+     if(ca.all?.delta!=null){near(ca.all.actual-ca.all.expected,ca.all.delta);near(ca.all.delta,ca.all.workloadDelta+ca.all.rateDelta);e.competitionReady++;}
+     for(const k of ['calendarTraits','environmentalTraits','combinedTraits']){
+      for(const scope of ['player','ownTeam','opponent']){
+       const g=t[k][scope];if(!g)continue;
+       for(const z of g.traits){
+        const a=k==='combinedTraits'?z.cells.both:z.matched,other=k==='combinedTraits'?z.comparison:z.other;
+        assert.equal(a.appearances+other.appearances+(z.unknownAppearances??0),g.appearances);
+        if(z.delta!==null){near(z.delta,a.production.mean-other.production.mean);e[k==='calendarTraits'?'calendarObserved':k==='environmentalTraits'?'environmentObserved':'combinedObserved']++;}
+        if(k==='combinedTraits'){
+         assert.equal(Object.values(z.cells).reduce((n,v)=>n+v.appearances,0)+z.unknownAppearances,g.appearances);
+         if(z.interactionContrast!==null){near(z.interactionContrast,z.cells.both.production.mean-z.cells.firstOnly.production.mean-z.cells.secondOnly.production.mean+z.cells.neither.production.mean);e.interactionReady++;}
+        }
+       }
+      }
+     }
+     const rs=t.resistance;
+     e.resistanceClassified+=Number(!['UNCONFIRMED','MIXED_OR_NEUTRAL'].includes(rs.classification));
+     for(const scope of ['player','ownTeam','opponent']){
+      const g=t.lifecycle[scope];if(!g)continue;
+      if(g.cutoff)assert.ok(g.cutoff<asOf);
+      for(const z of g.traits){
+       if(z.change!==null){near(z.change,z.later.delta-z.earlier.delta);e.lifecycleClassified++;}
+       else assert.equal(z.classification,'UNCONFIRMED');
+      }
+     }
+     const pd=t.patternDiscovery,rel=t.reliability;
+     assert.equal(pd.counts.tested,pd.patterns.length);assert.equal(pd.counts.observed+pd.counts.insufficient,pd.counts.tested);
+     assert.equal(rel.tested,rel.results.length);assert.equal(Object.values(rel.counts).reduce((n,v)=>n+v,0),rel.tested);
+     assert.equal(rel.multipleTestingControlled,false);
+     const combinedCount=['player','ownTeam','opponent'].reduce((n,k)=>n+(t.combinedTraits[k]?.traits.length??0),0);
+     assert.equal(rel.tested,pd.counts.tested+combinedCount);
+     assert.ok(rel.results.every(z=>z.predictiveWeight===null&&z.pValue===null&&z.adjustedPValue===null));
+     e.patternsTested+=pd.counts.tested;e.reliabilityTested+=rel.tested;
+     for(const [k,v] of Object.entries(rel.counts))e.reliabilityCounts[k]=(e.reliabilityCounts[k]??0)+v;
+     for(const k of pd.missing)e.missingMetadata[k]=(e.missingMetadata[k]??0)+1;
+    }
     b.cases++;b.ready+=Number(q.status==='DESCRIPTIVE_TRAIT_RESEARCH_READY');b.insufficient+=Number(q.status!=='DESCRIPTIVE_TRAIT_RESEARCH_READY');b.playerProfile+=Number(p.status==='DESCRIPTIVE_TRAIT_PROFILE');b.opponentProfile+=Number(o.status==='DESCRIPTIVE_OPPONENT_PROFILE');b.comparablePool+=Number(c.status==='DESCRIPTIVE_COMPARABLE_POOL');b.matchedSample+=Number(Boolean(m.sample?.production));b.conversion+=Number(Boolean(d.conversion));b.weightedReference+=Number(Object.values(w.methods??{}).some(z=>z?.mean!=null));b.conflicts+=Number(t.conflictAnalysis.flags.length>0);
    }
   }
   for(const r of day){const k=r.playerKey+':'+r.role;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);past[r.role].push(r);}
   i=j;
  }
- return {status:'DESCRIPTIVE_TRAIT_INTEGRATION_AUDIT',sampling:{strategy:'EVERY_NTH_ELIGIBLE_APPEARANCE_BY_ROLE_CHRONOLOGICAL',stride,eligible:seen,tested},results,productionEnabled:false,independentValidation:false,marketLinesVerified:false,liveSourcesVerified:false};
+ return {status:'DESCRIPTIVE_TRAIT_INTEGRATION_AUDIT',sampling:{strategy:'EVERY_NTH_ELIGIBLE_APPEARANCE_BY_ROLE_CHRONOLOGICAL',stride,expandedStride,expandedEffectiveStride:stride*expandedStride,eligible:seen,tested},results,productionEnabled:false,independentValidation:false,marketLinesVerified:false,liveSourcesVerified:false};
 }
 module.exports={audit};

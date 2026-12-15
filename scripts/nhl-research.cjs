@@ -1,14 +1,6 @@
 'use strict';
 const {report}=require('./research-evidence-core');
-const {reliability}=require('./nhl-trait-reliability.cjs');
-const {lifecycle}=require('./nhl-trait-lifecycle.cjs');
-const {resistance}=require('./nhl-trait-resistance.cjs');
-const {combinedTraits}=require('./nhl-trait-combined.cjs');
-const {discoverPatterns}=require('./nhl-trait-pattern-discovery.cjs');
-const {environmentalTraits}=require('./nhl-trait-environment.cjs');
-const {calendarTraits}=require('./nhl-trait-calendar.cjs');
-const {competitionAdjusted}=require('./nhl-trait-competition-adjusted.cjs');
-const {similarOpponents}=require('./nhl-trait-similar-opponents.cjs');
+const {complete}=require('./nhl-trait-expanded.cjs');
 const {opponentFoundation}=require('./nhl-trait-opponent-foundation.cjs');
 const {traitSummary}=require('./nhl-trait-summary.cjs');
 const {traitConflicts}=require('./nhl-trait-conflicts.cjs');
@@ -120,15 +112,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  t.adaptiveWeighting=adaptiveWeighting(t.matchupTime,{asOf,line});
  t.opponentProfile=opponentProfile(relevant,{role,position:own.at(-1).position,goalieRole,opponent,asOf,playerKey,stat,line});
  t.opponentFoundation=opponentFoundation(relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
- t.similarOpponents=similarOpponents(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
- t.competitionAdjusted=competitionAdjusted(relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
- t.calendarTraits=calendarTraits(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,gameDate});
- t.environmentalTraits=environmentalTraits(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,requestedVenue});
- t.patternDiscovery=discoverPatterns(t,{line});
- t.combinedTraits=combinedTraits(own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,gameDate,requestedVenue});
- t.resistance=resistance(own,relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
- t.lifecycle=lifecycle(own,relevant,{role,stat,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole});
- t.reliability=reliability(t);
+ complete(t,own,relevant,{role,stat,line,opponent,asOf,playerKey,position:own.at(-1).position,goalieRole,gameDate,requestedVenue});
  t.conflictAnalysis=traitConflicts(t,line);
  t.researchSummary=traitSummary(t,{role,stat,line,opponent});
  if(t.status==='DESCRIPTIVE_PEER_MATCH'||t.status==='INSUFFICIENT_PEER_SAMPLE'){

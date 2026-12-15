@@ -14,6 +14,10 @@ assert.equal(q.sampling.tested.SKATER,22);
 assert.equal(q.sampling.tested.GOALIE,22);
 for(const r of Object.values(q.results)){
  assert.equal(r.cases,22);
+ assert.equal(r.expanded.cases,6);
+ assert.ok(r.expanded.patternsTested>0);
+ assert.ok(r.expanded.reliabilityTested>=r.expanded.patternsTested);
+ assert.equal(Object.values(r.expanded.reliabilityCounts).reduce((n,v)=>n+v,0),r.expanded.reliabilityTested);
  assert.equal(r.ready+r.insufficient,r.cases);
  assert.ok(r.ready>0&&r.insufficient>0);
  assert.ok(r.matchedSample>0&&r.weightedReference>0&&r.conversion>0);
