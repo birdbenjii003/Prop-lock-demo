@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
 const {audit:traitAudit}=require('./nhl-trait-final-audit.cjs');
+const {audit:scenarioCalibration}=require('./nhl-scenario-calibration.cjs');
 const {audit:scenarioAudit}=require('./nhl-scenario-final-audit.cjs');
 const {audit:finalAudit}=require('./nhl-deep-dive-final-audit.cjs');
 const {audit:weightingAudit}=require('./nhl-deep-dive-weighting.cjs');
@@ -40,6 +41,8 @@ async function main(){
  assert.equal(Object.keys(final.results).length,11);
  assert.ok(Object.values(final.results).every(r=>r.ready>0&&r.insufficient>0));
  console.log('NHL_DEEP_DIVE_FINAL_AUDIT',JSON.stringify(final));
+ const likelihood=scenarioCalibration(x.rows);
+ console.log('NHL_SCENARIO_CALIBRATION_AUDIT',JSON.stringify(likelihood));
  const scenario=scenarioAudit(x.rows);
  assert.equal(Object.keys(scenario.results).length,11);
  assert.ok(Object.values(scenario.results).every(r=>r.ready>0&&r.insufficient>0));
