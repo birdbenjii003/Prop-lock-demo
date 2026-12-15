@@ -17,6 +17,7 @@ const {liveContext}=require('./nhl-scenario-live-context.cjs');
 const {scenarioConflicts}=require('./nhl-scenario-conflicts.cjs');
 const {interactions}=require('./nhl-scenario-interactions.cjs');
 const {opponentEnvironment}=require('./nhl-scenario-opponent-environment.cjs');
+const {personnelImpact}=require('./nhl-scenario-personnel-impact.cjs');
 const {personnel}=require('./nhl-scenario-personnel.cjs');
 const {environment}=require('./nhl-scenario-environment.cjs');
 const {workloadScenarios}=require('./nhl-scenario-workload.cjs');
@@ -106,6 +107,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.conflictAnalysis=scenarioConflicts(s,line);
  s.liveContext=liveContext(gameContext,{playerKey,team:own.at(-1).team,opponent,asOf,role});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.gameEnvironment=gameEnvironment(rows.filter(valid),{team:own.at(-1).team,opponent,asOf,requestedVenue});
+ if(s.status!=='GOALIE_ROLE_REQUIRED')s.personnelImpact=personnelImpact(own,rows.filter(valid),{role,stat,line,asOf,opponent});
  s.researchSummary=scenarioSummary(s,{stat,line,role,opponent});
  t.detailedProfile=detailedProfile(own,{role,asOf,goalieRole});
  t.comparablePlayers=comparablePlayers(own,relevant,{role,stat,asOf,playerKey,goalieRole});
