@@ -37,6 +37,23 @@ async function main(){
  assert.ok(x.rows.every(r=>!excludedKeys.has(r.gameId+':'+r.playerId)),'Quarantined record admitted');
  assert.ok(excluded.every(r=>x.partial.includes(r.gameId)),'Untracked exclusion');
  console.log('NHL_CALIBRATION_INPUT',JSON.stringify({target,excluded,exploratoryOnly:true,completed:x.completed.length,partial:x.partial,reused:x.reused,requests:x.requests,teams:x.teamsCovered,rows:x.rows.length,playerDepth:x.playerDepth}));
+ if(process.env.NHL_SCENARIO_ONLY==='true'){
+  assert.notEqual(process.env.NHL_WEIGHTING_ONLY,'true','Conflicting audit modes');
+  const start=Date.now();
+  const adaptive=scenarioAdaptive(x.rows),baseline=scenarioCalibration(x.rows);
+  assert.equal(adaptive.games,baseline.games);
+  assert.equal(adaptive.games+adaptive.rejected,target);
+  assert.equal(adaptive.productionEnabled,false);
+  for(const b of Object.values(adaptive.results)){
+   assert.ok(b.cases>0);
+   assert.equal(b.models.adaptive.n,b.models.league.n);
+   assert.ok(Object.values(b.models).every(m=>m.n===b.cases&&Number.isFinite(m.brier)&&Number.isFinite(m.logLoss)));
+  }
+  console.log('NHL_SCENARIO_ADAPTIVE_AUDIT',JSON.stringify(adaptive));
+  console.log('NHL_SCENARIO_CALIBRATION_AUDIT',JSON.stringify(baseline));
+  console.log('NHL_SCENARIO_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
+  return;
+ }
  console.log('NHL_DEEP_DIVE_WEIGHTING_AUDIT',JSON.stringify(weightingAudit(x.rows,fields)));
  const final=finalAudit(x.rows);
  assert.equal(Object.keys(final.results).length,11);
