@@ -55,6 +55,8 @@ on:
       - 'scripts/test-nhl-scenario-interactions.cjs'
       - 'scripts/nhl-scenario-opponent-environment.cjs'
       - 'scripts/test-nhl-scenario-opponent-environment.cjs'
+      - 'scripts/nhl-scenario-redistribution.cjs'
+      - 'scripts/test-nhl-scenario-redistribution.cjs'
       - 'scripts/nhl-scenario-personnel-impact.cjs'
       - 'scripts/test-nhl-scenario-personnel-impact.cjs'
       - 'scripts/nhl-scenario-personnel.cjs'
@@ -148,6 +150,7 @@ jobs:
       - run: node scripts/test-nhl-scenario-conflicts.cjs
       - run: node scripts/test-nhl-scenario-interactions.cjs
       - run: node scripts/test-nhl-scenario-opponent-environment.cjs
+      - run: node scripts/test-nhl-scenario-redistribution.cjs
       - run: node scripts/test-nhl-scenario-personnel-impact.cjs
       - run: node scripts/test-nhl-scenario-personnel.cjs
       - run: node scripts/test-nhl-scenario-environment.cjs
