@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {scenarioLikelihood}=require('./nhl-scenario-likelihood.cjs');
+const axes={goalie_facing_goal_margin:['negative','close','positive'],goalie_facing_total_goals:['low','middle','high'],goalie_facing_shot_margin:['negative','balanced','positive'],goalie_facing_total_shots:['low','middle','high']};
+const cases=Object.entries(axes).flatMap(([axis,levels])=>levels.map((level,i)=>({axis,level,matched:{games:[2,5,3][i]},other:{games:10-[2,5,3][i]}})));
+const input={status:'DESCRIPTIVE_GAME_OUTCOME_ENVIRONMENT',windowGames:12,acceptedGames:10,rejectedGames:2,cases,direct:null};
+const r=scenarioLikelihood(input);
+assert.equal(r.status,'HISTORICAL_FREQUENCIES_ONLY');
+assert.equal(r.predictiveProbability,null);
+assert.equal(r.productionEnabled,false);
+for(const a of r.overall)assert.equal(a.levels.reduce((s,x)=>s+x.frequency,0),1);
+assert.equal(scenarioLikelihood({...input,windowGames:20,rejectedGames:10}).overall[0].levels[0].frequency,null);
+assert.equal(scenarioLikelihood({...input,cases:[...cases.slice(0,11),cases[0]]}).status,'WITHHELD');
+assert.equal(scenarioLikelihood(null).status,'UNAVAILABLE');
+console.log('NHL_SCENARIO_LIKELIHOOD_PASS');
