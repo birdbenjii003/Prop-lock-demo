@@ -1,4 +1,5 @@
 'use strict';
+const {playerImpact}=require('./nhl-scenario-player-impact.cjs');
 const {scenarioLikelihood}=require('./nhl-scenario-likelihood.cjs');
 // Summarize existing evidence; no recalculation, voting or live-context promotion.
 function scenarioSummary(s,{stat,line,role,opponent}){
@@ -26,6 +27,7 @@ function scenarioSummary(s,{stat,line,role,opponent}){
  redistribution:s.redistribution??null,
  gameScript:s.gameScript??null,
  scenarioLikelihood:scenarioLikelihood(s.gameScript),
+ playerImpact:playerImpact(s.gameScript),
  workload:{status:w?.status??'UNAVAILABLE',games:w?.games??0,cases:w?.cases??[],ratePerMinute:w?.ratePerMinute??null,upcomingUsageVerified:false},
  environment:{status:e?.status??'UNAVAILABLE',windowGames:e?.windowGames??0,coverage:e?.coverage??null,splits:e?.splits??[],contrasts:e?.contrasts??[],verifiedTeamRest:false},
  personnel:{status:p?.status??'UNAVAILABLE',teammates:p?.teammates??[],injuryStatus:'UNAVAILABLE',confirmedAbsences:[],upcomingLineupVerified:false},
