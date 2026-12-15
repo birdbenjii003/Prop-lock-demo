@@ -12,4 +12,10 @@ for(const a of r.overall)assert.equal(a.levels.reduce((s,x)=>s+x.frequency,0),1)
 assert.equal(scenarioLikelihood({...input,windowGames:20,rejectedGames:10}).overall[0].levels[0].frequency,null);
 assert.equal(scenarioLikelihood({...input,cases:[...cases.slice(0,11),cases[0]]}).status,'WITHHELD');
 assert.equal(scenarioLikelihood(null).status,'UNAVAILABLE');
+const {scenarioSummary}=require('./nhl-scenario-summary.cjs');
+const summary=scenarioSummary({gameScript:input},{stat:'shots',line:3.5,role:'SKATER',opponent:'2'});
+assert.deepEqual(summary.scenarioLikelihood,r);
+assert.equal(summary.overProbability,null);
+assert.equal(summary.adjustment,null);
+assert.equal(scenarioSummary({status:'GOALIE_ROLE_REQUIRED'},{role:'GOALIE'}).scenarioLikelihood.status,'UNAVAILABLE');
 console.log('NHL_SCENARIO_LIKELIHOOD_PASS');
