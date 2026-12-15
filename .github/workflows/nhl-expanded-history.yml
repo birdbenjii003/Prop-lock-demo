@@ -41,6 +41,8 @@ on:
       - 'scripts/test-nhl-trait-opponent-profile.cjs'
       - 'scripts/nhl-trait-detailed-profile.cjs'
       - 'scripts/test-nhl-trait-detailed-profile.cjs'
+      - 'scripts/nhl-scenario-game-environment.cjs'
+      - 'scripts/test-nhl-scenario-game-environment.cjs'
       - 'scripts/nhl-scenario-final-audit.cjs'
       - 'scripts/test-nhl-scenario-final-audit.cjs'
       - 'scripts/nhl-scenario-summary.cjs'
@@ -137,6 +139,7 @@ jobs:
       - run: node scripts/test-nhl-trait-comparable-players.cjs
       - run: node scripts/test-nhl-trait-opponent-profile.cjs
       - run: node scripts/test-nhl-trait-detailed-profile.cjs
+      - run: node scripts/test-nhl-scenario-game-environment.cjs
       - run: node scripts/test-nhl-scenario-final-audit.cjs
       - run: node scripts/test-nhl-scenario-summary.cjs
       - run: node scripts/test-nhl-scenario-live-context.cjs
