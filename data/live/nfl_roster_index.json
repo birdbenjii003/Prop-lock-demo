@@ -4,7 +4,7 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-15T14:44:00Z",
+  "generatedAt": "2026-12-15T20:27:23Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
@@ -19,51 +19,51 @@
   "teams": [
     {
       "team": "ARI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 86,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "ATL",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "BAL",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "BUF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "CAR",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "CHI",
-      "state": "STALE",
-      "count": 85,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "state": "CURRENT",
+      "count": 86,
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "CIN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "CLE",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-13T14:34:03Z"
+      "fetchedAt": "2026-12-15T20:27:01Z"
     },
     {
       "team": "DAL",
@@ -115,49 +115,49 @@
     },
     {
       "team": "LAC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
     {
       "team": "LAR",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 87,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
     {
       "team": "LV",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 76,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
     {
       "team": "MIA",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
     {
       "team": "MIN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
     {
       "team": "NE",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
     {
       "team": "NO",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
     {
       "team": "NYG",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 83,
       "fetchedAt": "2026-12-14T04:27:44Z"
     },
