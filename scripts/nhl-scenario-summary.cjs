@@ -12,6 +12,7 @@ function scenarioSummary(s,{stat,line,role,opponent}){
  if(w?.status!=='HYPOTHETICAL_WORKLOAD_SCENARIOS')warnings.add('INSUFFICIENT_CURRENT_ROLE_WORKLOAD');
  if(c?.status==='OBSERVED_DISAGREEMENT'||c?.status==='CONDITIONAL_SENSITIVITY')warnings.add(c.status);
  if(!valid)warnings.add('LINE_UNAVAILABLE');
+ if(s.gameScript){warnings.add('OUTCOME_ENVIRONMENT_NOT_SCORE_STATE');for(const k of s.gameScript.missing??[])warnings.add(k);}
  if(s.redistribution)warnings.add('OBSERVED_OPPORTUNITY_SHARES_NOT_CAUSAL');
  if(s.personnelImpact){warnings.add('PERSONNEL_COAPPEARANCE_NOT_INJURY_EFFECT');for(const k of s.personnelImpact.missing??[])warnings.add(k);}
  if(s.gameEnvironment){warnings.add('GAME_ENVIRONMENT_DESCRIPTIVE_ONLY');for(const k of s.gameEnvironment.missing??[])warnings.add(k);}
@@ -22,6 +23,7 @@ function scenarioSummary(s,{stat,line,role,opponent}){
  gameEnvironment:s.gameEnvironment??null,
  personnelImpact:s.personnelImpact??null,
  redistribution:s.redistribution??null,
+ gameScript:s.gameScript??null,
  workload:{status:w?.status??'UNAVAILABLE',games:w?.games??0,cases:w?.cases??[],ratePerMinute:w?.ratePerMinute??null,upcomingUsageVerified:false},
  environment:{status:e?.status??'UNAVAILABLE',windowGames:e?.windowGames??0,coverage:e?.coverage??null,splits:e?.splits??[],contrasts:e?.contrasts??[],verifiedTeamRest:false},
  personnel:{status:p?.status??'UNAVAILABLE',teammates:p?.teammates??[],injuryStatus:'UNAVAILABLE',confirmedAbsences:[],upcomingLineupVerified:false},
