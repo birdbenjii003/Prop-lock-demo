@@ -15,4 +15,8 @@ assert.equal(playerImpact({...input,cases:[{...input.cases[0],matched:sample(4,2
 assert.equal(playerImpact(null).status,'WITHHELD');
 const {scenarioSummary}=require('./nhl-scenario-summary.cjs');
 assert.deepEqual(scenarioSummary({gameScript:input},{stat:'shots',line:3.5,role:'SKATER'}).playerImpact,r);
+const direct={...input,direct:input.cases,directCoverage:{windowGames:12,acceptedGames:10}};
+assert.equal(playerImpact(direct).direct[0].status,'OBSERVED_ASSOCIATION');
+assert.deepEqual(playerImpact({...direct,directCoverage:{windowGames:13,acceptedGames:10}}).direct,[]);
+assert.deepEqual(playerImpact({...direct,directCoverage:{windowGames:12,acceptedGames:9}}).direct,[]);
 console.log('NHL_SCENARIO_PLAYER_IMPACT_PASS');

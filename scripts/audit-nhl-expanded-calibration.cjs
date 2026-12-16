@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
 const {audit:traitAudit}=require('./nhl-trait-final-audit.cjs');
+const {audit:playerImpactAudit}=require('./nhl-scenario-player-impact-audit.cjs');
 const {audit:scenarioAdaptive}=require('./nhl-scenario-adaptive.cjs');
 const {audit:scenarioCalibration}=require('./nhl-scenario-calibration.cjs');
 const {audit:scenarioAudit}=require('./nhl-scenario-final-audit.cjs');
@@ -51,6 +52,10 @@ async function main(){
   }
   console.log('NHL_SCENARIO_ADAPTIVE_AUDIT',JSON.stringify(adaptive));
   console.log('NHL_SCENARIO_CALIBRATION_AUDIT',JSON.stringify(baseline));
+  const impact=playerImpactAudit(x.rows);
+  assert.equal(Object.keys(impact.results).length,11);
+  assert.ok(Object.values(impact.results).every(b=>b.players>0&&b.ready+b.withheld===b.players));
+  console.log('NHL_SCENARIO_PLAYER_IMPACT_AUDIT',JSON.stringify(impact));
   console.log('NHL_SCENARIO_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
   return;
  }

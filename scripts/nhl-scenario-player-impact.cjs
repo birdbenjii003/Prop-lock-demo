@@ -17,7 +17,9 @@ function playerImpact(script){
   });
  }
  const cases=analyze(script.cases,n);
- // Direct opponent coverage denominator is unavailable: do not promote subgroup evidence.
- return {...base,status:cases.some(c=>c.status==='OBSERVED_ASSOCIATION')?'DESCRIPTIVE_PLAYER_IMPACT':'WITHHELD',cases,direct:[],limitations:['Symmetric arithmetic decomposition, not causal impact.','Outcome-conditioned groups share historical evidence; not pregame forecasts.','Direct opponent coverage not established.','Provisional five games per group and 80% overall coverage.']};
+ const d=script.directCoverage;
+ const directReady=Number.isInteger(d?.windowGames)&&Number.isInteger(d?.acceptedGames)&&d.acceptedGames>=10&&d.windowGames>=d.acceptedGames&&d.windowGames<=w&&d.acceptedGames<=n&&d.windowGames-d.acceptedGames<=w-n&&d.acceptedGames/d.windowGames>=0.8;
+ const direct=directReady?analyze(script.direct,d.acceptedGames):[];
+ return {...base,status:cases.some(c=>c.status==='OBSERVED_ASSOCIATION')?'DESCRIPTIVE_PLAYER_IMPACT':'WITHHELD',cases,direct,directCoverage:d??null,limitations:['Symmetric arithmetic decomposition, not causal impact.','Outcome-conditioned groups share historical evidence; not pregame forecasts.','Direct opponent comparisons require their own coverage and sample gates.','Provisional five games per group and 80% overall coverage.']};
 }
 module.exports={playerImpact};
