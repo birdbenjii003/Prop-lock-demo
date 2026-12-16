@@ -95,6 +95,8 @@ on:
       - 'scripts/test-nhl-deep-dive-matchup.cjs'
       - 'scripts/nhl-deep-dive-weighting.cjs'
       - 'scripts/test-nhl-deep-dive-weighting.cjs'
+      - 'scripts/nhl-deep-dive-opportunity-volume.cjs'
+      - 'scripts/test-nhl-deep-dive-opportunity-volume.cjs'
       - 'scripts/nhl-deep-dive-opportunity.cjs'
       - 'scripts/test-nhl-deep-dive-opportunity.cjs'
       - 'scripts/nhl-deep-dive-advanced-usage-audit.cjs'
@@ -196,6 +198,7 @@ jobs:
       - run: node scripts/test-nhl-deep-dive-matchup.cjs
       - run: node scripts/test-nhl-deep-dive-weighting.cjs
       - run: node scripts/test-nhl-deep-dive-opportunity.cjs
+      - run: node scripts/test-nhl-deep-dive-opportunity-volume.cjs
       - run: node scripts/test-nhl-deep-dive-usage.cjs
       - run: node scripts/test-nhl-deep-dive-advanced-usage.cjs
       - run: node scripts/test-nhl-history-cache.cjs
