@@ -6,7 +6,7 @@
   "verification": "unverified",
   "scope": "controlled_batch",
   "team": "GB",
-  "fetchedAt": "2026-12-13T22:57:43Z",
+  "fetchedAt": "2026-12-16T03:00:21Z",
   "count": 80,
   "athletes": [
     {
@@ -85,6 +85,11 @@
       "position": "OT"
     },
     {
+      "espnId": "4240677",
+      "displayName": "Jordon Riley",
+      "position": "DT"
+    },
+    {
       "espnId": "4240706",
       "displayName": "Jason Pinnock",
       "position": "S"
@@ -108,11 +113,6 @@
       "espnId": "4248789",
       "displayName": "Daniel Whelan",
       "position": "P"
-    },
-    {
-      "espnId": "4249836",
-      "displayName": "Pierre Strong Jr.",
-      "position": "RB"
     },
     {
       "espnId": "4258206",
@@ -310,11 +310,6 @@
       "position": "G"
     },
     {
-      "espnId": "4608762",
-      "displayName": "John Saunders Jr.",
-      "position": "S"
-    },
-    {
       "espnId": "4635009",
       "displayName": "J. Michael Sturdivant",
       "position": "WR"
@@ -408,6 +403,11 @@
       "espnId": "5076652",
       "displayName": "Brandon Cisse",
       "position": "CB"
+    },
+    {
+      "espnId": "5164887",
+      "displayName": "Xavier Williams",
+      "position": "S"
     }
   ],
   "notice": "Unverified third-party roster listing; not a player eligibility or team identity confirmation."
