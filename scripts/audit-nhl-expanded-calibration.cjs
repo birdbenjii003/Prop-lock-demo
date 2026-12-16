@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
+const {audit:opponentAdjustmentAudit}=require('./nhl-deep-dive-opponent-adjustment-audit.cjs');
 const {audit:opportunityVolumeAudit}=require('./nhl-deep-dive-opportunity-volume-audit.cjs');
 const {audit:advancedUsageAudit}=require('./nhl-deep-dive-advanced-usage-audit.cjs');
 const {audit:traitAudit}=require('./nhl-trait-final-audit.cjs');
@@ -50,6 +51,10 @@ async function main(){
   assert.equal(opportunity.status,'OPPORTUNITY_VOLUME_INTEGRITY_AUDIT');
   assert.equal(opportunity.productionEnabled,false);
   console.log('NHL_OPPORTUNITY_VOLUME_AUDIT',JSON.stringify(opportunity));
+  const opponent=opponentAdjustmentAudit(x.rows);
+  assert.equal(opponent.status,'OPPONENT_ADJUSTMENT_INTEGRITY_AUDIT');
+  assert.equal(opponent.productionEnabled,false);
+  console.log('NHL_OPPONENT_ADJUSTMENT_AUDIT',JSON.stringify(opponent));
   console.log('NHL_USAGE_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
   return;
  }
