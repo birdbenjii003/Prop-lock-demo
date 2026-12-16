@@ -91,6 +91,7 @@ on:
       - 'scripts/test-nhl-deep-dive-conflicts.cjs'
       - 'scripts/nhl-deep-dive-distribution.cjs'
       - 'scripts/test-nhl-deep-dive-distribution.cjs'
+      - 'scripts/nhl-deep-dive-opponent-adjustment-audit.cjs'
       - 'scripts/nhl-deep-dive-opponent-adjustment.cjs'
       - 'scripts/test-nhl-deep-dive-opponent-adjustment.cjs'
       - 'scripts/nhl-deep-dive-matchup.cjs'
@@ -130,7 +131,7 @@ on:
         type: boolean
         default: false
       usage_only:
-        description: Run only Deep Dive usage and opportunity audits (requires calibrate)
+        description: Run only Deep Dive usage, opportunity and opponent audits (requires calibrate)
         type: boolean
         default: false
       scenario_only:
