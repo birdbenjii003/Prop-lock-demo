@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {alternateReferences}=require('./nhl-deep-dive-alternate-references.cjs');
+const {audit,verify}=require('./nhl-deep-dive-alternate-references-audit.cjs');
 const {deepDive}=require('./nhl-research.cjs');
 const sample=(mean,games=5)=>({status:'OBSERVED',mean,median:mean,games});
 const d={lineConsistency:{current:sample(4,10),all:sample(5,20),recent5:sample(2),recent10:sample(4,10),opponent:{status:'INSUFFICIENT_SAMPLE',games:2,mean:null},workloadBands:[{id:'COMPARABLE',...sample(2.5)}]},adaptiveUsageWeighting:{estimates:{adaptiveRecency:2.8,adaptiveWorkload:3,adaptiveUsageRate:2},evidence:{currentGames:10,usageChange:-.5}},opponentAdjustment:{baseline:{production:4},peer:{status:'OBSERVED_CONTRAST',appearances:20,players:6,games:7,delta:{productionDelta:-1.2}}}};
@@ -30,4 +31,19 @@ const rows=Array.from({length:10},(_,i)=>({playerKey:'nhl:1',role:'SKATER',posit
 const out=deepDive(rows,'shots',3.5,'2');
 assert.equal(out.alternateReferences.status,'OBSERVED_CONFLICT');
 assert.deepEqual(out.researchSummary.alternateReferences,out.alternateReferences);
+const tie=verify(d,4);
+const {fields}=require('./nhl-history-foundation.cjs');
+assert.equal(tie.baseline.side,'AT_LINE');
+assert.ok(tie.alternatives.some(r=>r.id==='allHistory'));
+assert.ok(tie.alternatives.some(r=>r.id==='recent5'));
+assert.ok(!tie.alternatives.some(r=>r.id==='currentRole'));
+assert.ok(alternateReferences({lineConsistency:{current:{status:'INSUFFICIENT_SAMPLE',median:2,games:2}}},{line:2}).missing.includes('median'));
+const cohort=[];
+for(const [role,stats] of Object.entries(fields))for(let p=0;p<12;p++)for(let i=0;i<(p<8?15:3);i++){
+ cohort.push({role,playerKey:role+':'+p,team:String(p+1),opp:String((p+i+1)%12+1),position:role==='SKATER'?'C':'G',goalieRole:role==='GOALIE'?'STARTER':null,date:'2025-11-'+String(i+1).padStart(2,'0'),gameId:role+':'+p+':'+i,seconds:role==='GOALIE'?3600:1000+i*10,stats:Object.fromEntries(stats.map((s,k)=>[s,(p+i+k)%7])),venueSide:i%2?'home':'away'});
+}
+const checked=audit(cohort);
+assert.equal(checked.status,'ALTERNATE_REFERENCE_INTEGRITY_AUDIT');
+assert.equal(Object.keys(checked.results).length,11);
+assert.ok(Object.values(checked.results).every(b=>b.baselineAtLine>0&&b.insufficient>0));
 console.log('NHL_DEEP_DIVE_ALTERNATE_REFERENCES_PASS');
