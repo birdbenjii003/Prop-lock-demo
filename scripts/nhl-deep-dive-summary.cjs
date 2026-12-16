@@ -19,6 +19,7 @@ function summarize(d,{stat,line,opponent}){
  history:{all:history(c.all),currentRole:history(c.currentRole),recentCurrentRole:history(c.recent),venue:validLine?d.venue:null},
  usage:{currentRole:u.currentRole,recent:u.recentRole,previous:u.previousRole,trend:u.trend,change:u.usageChange,roleBoundaryDetected:u.roleBoundaryDetected},
  advancedUsage:d.advancedUsage??null,
+ adaptiveUsageWeighting:d.adaptiveUsageWeighting??null,
  opportunityVolume:d.opportunityVolume??null,
  opportunity:{role:o.role,current:o.current,recent:o.recent,previous:o.previous,conversionChange:o.conversionChange,quality:o.quality},
  matchup:{status:m.status,evidenceLevel:m.evidenceLevel,allRoles:m.allRoleHistory,currentRole:m.currentRoleMatchup,otherOpponents:opponent==null?null:m.currentRoleOtherOpponents,comparableWorkload:m.comparableWorkload,delta:m.delta,adaptive:m.adaptive},
