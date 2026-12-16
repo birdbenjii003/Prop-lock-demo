@@ -15,7 +15,7 @@ function alternateReferences(d,{line}={}){
  observed('recent10',c.recent10,'Latest ten current-role appearances');
  observed('directOpponent',c.opponent,'Current-role direct opponent history');
  observed('comparableWorkload',c.workloadBands?.find(b=>b.id==='COMPARABLE'),'Historical ice time near recent workload');
- add('median',c.current?.median,'OBSERVED','PLAYER_HISTORY',c.current?.games??0,'Typical current-role production');
+ add('median',c.current?.status==='OBSERVED'?c.current.median:null,'OBSERVED','PLAYER_HISTORY',c.current?.games??0,'Typical current-role production');
  for(const id of ['adaptiveRecency','adaptiveWorkload','adaptiveUsageRate'])add(id,a.estimates?.[id],'EXPERIMENTAL','PLAYER_HISTORY',a.evidence?.currentGames??0,'Unpromoted adaptive weighting reference');
  for(const kind of ['direct','peer']){
   const x=o?.[kind];
@@ -33,7 +33,7 @@ function alternateReferences(d,{line}={}){
   conflicts.push({references:[x.id,y.id],kind:x.kind==='OBSERVED'&&y.kind==='OBSERVED'?'OBSERVED':'EXPERIMENTAL_OR_CONDITIONAL',gap:Math.abs(x.value-y.value)});
  }
  const baseline=references.find(r=>r.id==='currentRole')??null,observedRefs=references.filter(r=>r.kind==='OBSERVED');
- const alternatives=baseline?references.filter(r=>r.id!==baseline.id&&r.side!==baseline.side&&r.side!=='AT_LINE'&&baseline.side!=='AT_LINE'):references.filter(r=>conflicts.some(c=>c.references.includes(r.id)));
+ const alternatives=baseline&&baseline.side!=='AT_LINE'?references.filter(r=>r.id!==baseline.id&&r.side!==baseline.side&&r.side!=='AT_LINE'&&baseline.side!=='AT_LINE'):references.filter(r=>conflicts.some(c=>c.references.includes(r.id)));
  const status=observedRefs.length<2?'INSUFFICIENT_OBSERVED_EVIDENCE':conflicts.some(c=>c.kind==='OBSERVED')?'OBSERVED_CONFLICT':conflicts.length?'EXPERIMENTAL_OR_CONDITIONAL_DISAGREEMENT':'NO_DETECTED_CONFLICT';
  return {...base,status,baseline,references,conflicts,context,missing,alternatives,referenceSpan:observedRefs.length?{low:Math.min(...observedRefs.map(r=>r.value)),high:Math.max(...observedRefs.map(r=>r.value)),kind:'OBSERVED_REFERENCE_SPAN_NOT_PREDICTION_INTERVAL'}:null,limitations:['All references may overlap; no voting or averaging.','Opponent conditional references are hypothetical and not approved adjustments.','Agreement does not imply confidence; no prediction or probability is supplied.']};
 }
