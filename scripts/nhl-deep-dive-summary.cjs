@@ -18,6 +18,7 @@ function summarize(d,{stat,line,opponent}){
  return {version:'nhl-deep-dive-summary-v1',status:d.all.games<5?'INSUFFICIENT_HISTORY':!validLine?'LINE_UNAVAILABLE':'DESCRIPTIVE_RESEARCH_READY',stat,line:validLine?line:null,opponent:opponent==null?null:String(opponent),
  history:{all:history(c.all),currentRole:history(c.currentRole),recentCurrentRole:history(c.recent),venue:validLine?d.venue:null},
  usage:{currentRole:u.currentRole,recent:u.recentRole,previous:u.previousRole,trend:u.trend,change:u.usageChange,roleBoundaryDetected:u.roleBoundaryDetected},
+ advancedUsage:d.advancedUsage??null,
  opportunity:{role:o.role,current:o.current,recent:o.recent,previous:o.previous,conversionChange:o.conversionChange,quality:o.quality},
  matchup:{status:m.status,evidenceLevel:m.evidenceLevel,allRoles:m.allRoleHistory,currentRole:m.currentRoleMatchup,otherOpponents:opponent==null?null:m.currentRoleOtherOpponents,comparableWorkload:m.comparableWorkload,delta:m.delta,adaptive:m.adaptive},
  conflicts:{status:f.status,flags:f.flags,context:f.context,missing:f.missing},
