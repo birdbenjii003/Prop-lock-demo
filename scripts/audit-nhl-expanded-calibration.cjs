@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
+const {audit:advancedUsageAudit}=require('./nhl-deep-dive-advanced-usage-audit.cjs');
 const {audit:traitAudit}=require('./nhl-trait-final-audit.cjs');
 const {audit:endToEndScenarioAudit}=require('./nhl-scenario-end-to-end.cjs');
 const {audit:playerImpactAudit}=require('./nhl-scenario-player-impact-audit.cjs');
@@ -39,6 +40,14 @@ async function main(){
  assert.ok(x.rows.every(r=>!excludedKeys.has(r.gameId+':'+r.playerId)),'Quarantined record admitted');
  assert.ok(excluded.every(r=>x.partial.includes(r.gameId)),'Untracked exclusion');
  console.log('NHL_CALIBRATION_INPUT',JSON.stringify({target,excluded,exploratoryOnly:true,completed:x.completed.length,partial:x.partial,reused:x.reused,requests:x.requests,teams:x.teamsCovered,rows:x.rows.length,playerDepth:x.playerDepth}));
+ if(process.env.NHL_USAGE_ONLY==='true'){
+  assert.notEqual(process.env.NHL_SCENARIO_ONLY,'true','Conflicting audit modes');
+  assert.notEqual(process.env.NHL_WEIGHTING_ONLY,'true','Conflicting audit modes');
+  const start=Date.now(),usage=advancedUsageAudit(x.rows);
+  console.log('NHL_ADVANCED_USAGE_AUDIT',JSON.stringify(usage));
+  console.log('NHL_USAGE_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
+  return;
+ }
  if(process.env.NHL_SCENARIO_ONLY==='true'){
   assert.notEqual(process.env.NHL_WEIGHTING_ONLY,'true','Conflicting audit modes');
   const start=Date.now();
