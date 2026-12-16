@@ -97,6 +97,7 @@ on:
       - 'scripts/test-nhl-deep-dive-weighting.cjs'
       - 'scripts/nhl-deep-dive-opportunity.cjs'
       - 'scripts/test-nhl-deep-dive-opportunity.cjs'
+      - 'scripts/nhl-deep-dive-advanced-usage-audit.cjs'
       - 'scripts/nhl-deep-dive-advanced-usage.cjs'
       - 'scripts/test-nhl-deep-dive-advanced-usage.cjs'
       - 'scripts/nhl-deep-dive-usage.cjs'
@@ -123,8 +124,12 @@ on:
         description: Run offline calibration on complete cached sample
         type: boolean
         default: false
+      usage_only:
+        description: Run only advanced Deep Dive usage audit (requires calibrate)
+        type: boolean
+        default: false
       scenario_only:
-        description: Run only Scenario Phase 6 and 7 audits (requires calibrate)
+        description: Run only Scenario audits (requires calibrate)
         type: boolean
         default: false
       weighting_only:
@@ -206,10 +211,15 @@ jobs:
       - name: Validate audit mode
         if: github.event_name == 'workflow_dispatch'
         env:
+          USAGE_ONLY: ${{ inputs.usage_only }}
           SCENARIO_ONLY: ${{ inputs.scenario_only }}
           CALIBRATE: ${{ inputs.calibrate }}
           WEIGHTING_ONLY: ${{ inputs.weighting_only }}
         run: |
+          if [ "$USAGE_ONLY" = true ] && { [ "$CALIBRATE" != true ] || [ "$SCENARIO_ONLY" = true ] || [ "$WEIGHTING_ONLY" = true ]; }; then
+            echo 'Usage-only requires calibrate and excludes other audit modes'
+            exit 1
+          fi
           if [ "$SCENARIO_ONLY" = true ] && { [ "$CALIBRATE" != true ] || [ "$WEIGHTING_ONLY" = true ]; }; then
             echo 'Scenario-only requires calibrate and excludes weighting-only'
             exit 1
@@ -220,6 +230,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && !inputs.calibrate
       - run: node scripts/audit-nhl-expanded-calibration.cjs
         env:
+          NHL_USAGE_ONLY: ${{ inputs.usage_only }}
           NHL_SCENARIO_ONLY: ${{ inputs.scenario_only }}
           NHL_WEIGHTING_ONLY: ${{ inputs.weighting_only }}
           NHL_HISTORY_TARGET: ${{ inputs.target }}
