@@ -55,7 +55,11 @@ async function main(){
   const impact=playerImpactAudit(x.rows);
   assert.equal(Object.keys(impact.results).length,11);
   assert.ok(Object.values(impact.results).every(b=>b.players>0&&b.ready+b.withheld===b.players));
+  assert.equal(impact.unifiedStatus,'UNIFIED_EVIDENCE_INTEGRITY_AUDIT');
+  assert.ok(Object.values(impact.results).every(b=>b.unifiedReady===b.ready&&b.unifiedWithheld===b.withheld&&b.matchedFrequencies+b.frequencyWithheld===b.contrasts));
+  assert.ok(Object.values(impact.results).some(b=>b.matchedFrequencies>0),'No matched historical frequency evidence');
   console.log('NHL_SCENARIO_PLAYER_IMPACT_AUDIT',JSON.stringify(impact));
+  console.log('NHL_SCENARIO_UNIFIED_AUDIT',JSON.stringify({status:impact.unifiedStatus,results:Object.fromEntries(Object.entries(impact.results).map(([k,b])=>[k,{ready:b.unifiedReady,withheld:b.unifiedWithheld,matchedFrequencies:b.matchedFrequencies,frequencyWithheld:b.frequencyWithheld}])),productionEnabled:false,requests:x.requests}));
   console.log('NHL_SCENARIO_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
   return;
  }
