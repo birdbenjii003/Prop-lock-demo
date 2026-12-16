@@ -5,7 +5,7 @@
   "source": "ESPN",
   "verification": "unverified",
   "scope": "league_injury_pilot",
-  "fetchedAt": "2026-12-16T14:50:45Z",
+  "fetchedAt": "2026-12-16T22:45:57Z",
   "teamsReported": [
     "ARI",
     "ATL",
@@ -170,7 +170,7 @@
     },
     {
       "espnId": "4428512",
-      "sourceInjuryId": "sha256:d71aac70114606237cb1048a061cf2f700d1df038b869cad9415ce3a567a8c9d",
+      "sourceInjuryId": "sha256:6aa791f9d660312038bf885dd9179fdd2c0ea233ce3f3097f53b76ca794a280a",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Kedon Slovis",
       "team": "ARI",
@@ -188,7 +188,7 @@
     },
     {
       "espnId": "4430841",
-      "sourceInjuryId": "sha256:2364dad6584b743011564655d7b31d9e3befb46eb57c62e28491bbc052fba9c3",
+      "sourceInjuryId": "sha256:e9ed68cd1aac15be33c696fad52c39bd57777751d2f1e6e9aacbb99960ca3b3d",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Carson Beck",
       "team": "ARI",
@@ -242,7 +242,7 @@
     },
     {
       "espnId": "4870808",
-      "sourceInjuryId": "sha256:9b9560ce33de8489827f271565f4f97e66213a17f17ee7080798c7354d38e008",
+      "sourceInjuryId": "sha256:73dc223b8213c26ee40d133149a29fa3f3146f5bc207980039ef207fb9e4a7b1",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Jeremiyah Love",
       "team": "ARI",
@@ -277,15 +277,6 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "3043275",
-      "sourceInjuryId": "sha256:aa0d450731c8fe4902072b88194f2021950aad931776e94ebdda5660a241cce1",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Austin Hooper",
-      "team": "ATL",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "3045527",
       "sourceInjuryId": "sha256:f0b9515c8b72261af80cac65773ada7181f32f319143766a2d386f14aa576880",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -313,12 +304,30 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
+      "espnId": "4240596",
+      "sourceInjuryId": "sha256:6edc43e4b6c153fe1c36a442621c9319231cefd134b2e12048cba63e5704608f",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "C.J. Henderson",
+      "team": "ATL",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4241474",
+      "sourceInjuryId": "sha256:b5485f889f3323b68a81f0348bcfc5fa05d285b5964a0d25edf1e0391b487cb2",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Brian Robinson Jr.",
+      "team": "ATL",
+      "designation": "Injured Reserve",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
       "espnId": "4360248",
-      "sourceInjuryId": "sha256:b369551ac49c30e87a499c5d75f246f2fe97e006f16cbd86ce4c224949abd4fe",
+      "sourceInjuryId": "sha256:07411fe36be28bafa51228454ad10a425d6fe06304548d7f1c985fe13b0b3026",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Kyle Pitts Sr.",
       "team": "ATL",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -328,15 +337,6 @@
       "displayName": "Sydney Brown",
       "team": "ATL",
       "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "4360423",
-      "sourceInjuryId": "sha256:1382fd2df1be08c8740499e45a59f225a66a61a9c957172bfa61149b2649324d",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Michael Penix Jr.",
-      "team": "ATL",
-      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -376,6 +376,15 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
+      "espnId": "4427090",
+      "sourceInjuryId": "sha256:90348838942963a7ea1619daba363ad47b20e565d45cb9e02ace9108e290ffd8",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Brandon Dorlus",
+      "team": "ATL",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
       "espnId": "4427479",
       "sourceInjuryId": "sha256:8fdb075c0c341a6da1925fbb1bf0a07d86a7afdb9e0b41d3b198eed25d241689",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -386,11 +395,11 @@
     },
     {
       "espnId": "4429014",
-      "sourceInjuryId": "sha256:aeaf651bf953734eccd0a466d86d585810b512b1b609348c6c87fc74e58fa870",
+      "sourceInjuryId": "sha256:0b566a68ddb3fd5bc809fa323407641aca6676a96cfa830cb129870a5ff1716f",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Gervon Dexter Sr.",
       "team": "ATL",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -398,15 +407,6 @@
       "sourceInjuryId": "sha256:37c5f74ff52121feb14983119b03ea2c3438d4b31a4b322115a0e47f66cf139c",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Bijan Robinson",
-      "team": "ATL",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "4431005",
-      "sourceInjuryId": "sha256:ad8a21b8b70b047a7423bd8ca0d77c2e60be207adfafcd663c36b22832829b56",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Xavier Watts",
       "team": "ATL",
       "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
@@ -467,11 +467,11 @@
     },
     {
       "espnId": "4685590",
-      "sourceInjuryId": "sha256:62e3fe804da4f25a9a59aa7dd86558e014d9234839b128ae4dd9e3eaeeceb538",
+      "sourceInjuryId": "sha256:77d1d38aa0b8b3833639bc380f583436a56e87149f4c55fd7beb5c10fc34d543",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Cameron Williams",
       "team": "ATL",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -593,20 +593,20 @@
     },
     {
       "espnId": "4360939",
-      "sourceInjuryId": "sha256:73ffaf755623241628ef1095021cda7c30628903d53d2121a106f264f4767667",
+      "sourceInjuryId": "sha256:c999938a76236fb5cd739b3b749f9bb66bcec698494e7e519c3e0f6391d0ae8c",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Rashod Bateman",
       "team": "BAL",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
       "espnId": "4429615",
-      "sourceInjuryId": "sha256:da126108549df220a693104798d835d0f8ae78a947bfa7591252cd03b883d606",
+      "sourceInjuryId": "sha256:660334d164133da75dba1baf0c7f85f0c8542e4a68b78d2ca3c68e30da8e83d1",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Zay Flowers",
       "team": "BAL",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -656,7 +656,7 @@
     },
     {
       "espnId": "4696882",
-      "sourceInjuryId": "sha256:f651e7ee3122274d1df2aa4b2a61bc5e0b43c218dee4a06d53410cbe49248d01",
+      "sourceInjuryId": "sha256:44f9dbdd5b466b7ce861209488a16512902da166cb475e774cd9653178552025",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Devontez Walker",
       "team": "BAL",
@@ -665,7 +665,7 @@
     },
     {
       "espnId": "4697745",
-      "sourceInjuryId": "sha256:c5cba0af5bfb43c104ba9b495eb21c83889de55cf1fcc40948d15cf7862cc3c8",
+      "sourceInjuryId": "sha256:5f59273ada87df23f1a81ecd227630ebf0017a283f9ea3fd1a13159a21d9f257",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Tyler Loop",
       "team": "BAL",
@@ -683,11 +683,11 @@
     },
     {
       "espnId": "4832793",
-      "sourceInjuryId": "sha256:beb89d3132a843ba0c4e9feb529e2eb5d770bb602281ada319af4665e8bfa0a3",
+      "sourceInjuryId": "sha256:f220094b59a2ab39f2bfec1c6f1bf93b52d20cc0bcf42d41e40d71e8c7e89ded",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Olaivavega Ioane",
       "team": "BAL",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -944,7 +944,7 @@
     },
     {
       "espnId": "2576925",
-      "sourceInjuryId": "sha256:ad874b407ea2ec9883eb6f107c404aed0d891d7dc3a6a529fb29daf186672d02",
+      "sourceInjuryId": "sha256:043c0c542b7f37daafbb582592a920dbbaaee6754f54cf613c4a8346659b4f13",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Darren Waller",
       "team": "CAR",
@@ -962,11 +962,20 @@
     },
     {
       "espnId": "4034948",
-      "sourceInjuryId": "sha256:bd30dcb7e041514472b4a11a4517175d43dc1262f543ffb71ceee7ee26d12c9d",
+      "sourceInjuryId": "sha256:1a1669b115173af29fbbc79033dd3c392fd9d50c41a73e109e2787f8e5a253a7",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Feleipe Franks",
       "team": "CAR",
-      "designation": "Active",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4035495",
+      "sourceInjuryId": "sha256:43bdca358023e6f3544770f820eb8c6e0642cd0f05c0e1d6e395467d621ca5ed",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Derrick Brown",
+      "team": "CAR",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -1006,21 +1015,12 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "4362487",
-      "sourceInjuryId": "sha256:3ed88b91825c1c7b1097a0d0723bf5071a8c260b71caa23d20bda1127e074ee7",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Tre'von Moehrig",
-      "team": "CAR",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "4362647",
-      "sourceInjuryId": "sha256:3f318550f1ab8a937618d10fb9b4c34536d807ed4c991dc9bb5d1b1302325f84",
+      "sourceInjuryId": "sha256:84a0fb6d33e019c26b64e490c4ace912974c7e3f8b85b4bbe7922c27cfb1bf3f",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Damien Lewis",
       "team": "CAR",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -1412,11 +1412,11 @@
     },
     {
       "espnId": "3116748",
-      "sourceInjuryId": "sha256:7ae5824f335b0b9e3101c8e09e783a51e1df8f8fe8cd4dd59f1d86ec596966d1",
+      "sourceInjuryId": "sha256:1993ae65f78758e985b012df31e23759df26d0a1929a849b19b13994caf570a2",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "B.J. Hill",
       "team": "CIN",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -1618,6 +1618,15 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
+      "espnId": "3040471",
+      "sourceInjuryId": "sha256:51244ffb8ec47e62c78e4155f373149e54f335d28ac4145838b1ae7c4e86b74b",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Maliek Collins",
+      "team": "CLE",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
       "espnId": "3110565",
       "sourceInjuryId": "sha256:0c56b89f6d7feaf90e67126d8f169b904f8d8ff2cba1bedc800ccc7160586728",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -1637,29 +1646,20 @@
     },
     {
       "espnId": "3115485",
-      "sourceInjuryId": "sha256:eefb149331618ec2b3244a9dcf3158dba07a8789d10d6761643184eeb0d3bbfe",
+      "sourceInjuryId": "sha256:86b1c0e9a3168770a68f15cda90f3305556a28abbdecfc50cc4fce23d9f97b24",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Elgton Jenkins",
       "team": "CLE",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
       "espnId": "3131498",
-      "sourceInjuryId": "sha256:537a60dac8614a8d7186e6c50d27b4273c8572566e4912755dea019ccbafef51",
+      "sourceInjuryId": "sha256:ca55b9fc34d4e139b5bc25c7d131899656c8e28809186a2f216490790f1fcdc0",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Tytus Howard",
       "team": "CLE",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "3915535",
-      "sourceInjuryId": "sha256:59612f273c03a39b0c075e612394139b99b18a14ba7055a8b14d259ad0d4c279",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Denzel Ward",
-      "team": "CLE",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -1690,6 +1690,15 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
+      "espnId": "4427963",
+      "sourceInjuryId": "sha256:8f1aaf4a2971252297fb8658058167b522f01ad97a548b40e83ea9758c5bfaa3",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Isaiah McGuire",
+      "team": "CLE",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
       "espnId": "4431325",
       "sourceInjuryId": "sha256:1b325039a56f5307d155c80515ae1fee4632f4fca8af4f988d6c66383f821f20",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -1705,6 +1714,15 @@
       "displayName": "Shedeur Sanders",
       "team": "CLE",
       "designation": "Active",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4578085",
+      "sourceInjuryId": "sha256:548ea659a4a2d15d5ce50ae1834627fa66c01b1463eb1d2cf626b707086c9252",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Jared Verse",
+      "team": "CLE",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -1736,7 +1754,7 @@
     },
     {
       "espnId": "4685702",
-      "sourceInjuryId": "sha256:8a1fff9f8f1fc35379b5c4a200d3133faf884f96141907b31ceedf524431f1c0",
+      "sourceInjuryId": "sha256:732c43056bcd971c5745b19264d30625d28312e4e706d9e18f69d3caee2605ee",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Quinshon Judkins",
       "team": "CLE",
@@ -1781,7 +1799,7 @@
     },
     {
       "espnId": "4832800",
-      "sourceInjuryId": "sha256:fadb382276c8a4b52a2f6d72d18ab8ea4ea54779b5e6dff8ff3aec3fc392b5db",
+      "sourceInjuryId": "sha256:11984e3c69d17bc2fc875c51f35316f32794c124ea818053974269f91097c543",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Denzel Boston",
       "team": "CLE",
@@ -1798,24 +1816,6 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "4873232",
-      "sourceInjuryId": "sha256:0c750a39e0abe904c9d0e616595582bec1f4fec3d24b63627e5bd08a1a6e8ab3",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Mason Graham",
-      "team": "CLE",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "4876006",
-      "sourceInjuryId": "sha256:310493dc540f3fb22d3e99201c7d2ca3ae3a00253fd4429d48f3ed9335f260ba",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Zaire Mitchell-Paden",
-      "team": "CLE",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "5081397",
       "sourceInjuryId": "sha256:ccb269df034445460fb1db11ba744b6f59fb206ffeff75915fa075319c0c0bb5",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -1826,11 +1826,11 @@
     },
     {
       "espnId": "5083076",
-      "sourceInjuryId": "sha256:2aa2239136666a122958ac391a1a99f9a6c100042adbc648923b1e4fbe8346b2",
+      "sourceInjuryId": "sha256:6a946c434b572cde65e2c48d9a84bc2f385cf07e106ebdde10f8b8ddbfdb922e",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Harold Fannin Jr.",
       "team": "CLE",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -1898,7 +1898,7 @@
     },
     {
       "espnId": "4242355",
-      "sourceInjuryId": "sha256:42a9e38793cabe26339491ac7de034fdfe7d50fa1cc2e8f15cff0ff3ec3ee44a",
+      "sourceInjuryId": "sha256:120fe5a7be843b61060ed777f0760dff97c22adc3a98a33d0aedce8c748a77d0",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Jake Ferguson",
       "team": "DAL",
@@ -1916,11 +1916,11 @@
     },
     {
       "espnId": "4361579",
-      "sourceInjuryId": "sha256:1aa385c91d4c048cc955e6432fa502003bfe7b5f0a4df131e504db313f68d693",
+      "sourceInjuryId": "sha256:8754244fab13cbda7ea6a4b7b1e2bd6ee4a5f53bf5afd0294ea7f3a7e7c2e0fd",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Javonte Williams",
       "team": "DAL",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -2438,7 +2438,7 @@
     },
     {
       "espnId": "4429795",
-      "sourceInjuryId": "sha256:d134b896721374748f07e3196927a82643b72b298b12d0b9f909b85cae0b8e92",
+      "sourceInjuryId": "sha256:7875c69336bf49a2c30744208988b7931b712fcec4db7c494b4e96eb01432f0c",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Jahmyr Gibbs",
       "team": "DET",
@@ -2483,7 +2483,7 @@
     },
     {
       "espnId": "4912274",
-      "sourceInjuryId": "sha256:13383af9aa94c83272cd6adaec563613ca13c219db073f6ea1b4177646ffe876",
+      "sourceInjuryId": "sha256:6b47f07e029ff43fe42a5568fb15be606601d27cf2e523b1041ee7a6dae73994",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Sione Vaki",
       "team": "DET",
@@ -2546,11 +2546,11 @@
     },
     {
       "espnId": "4047365",
-      "sourceInjuryId": "sha256:4fd37cda44deccbe957e58ab1c22726f2d586a8486524c10ea75d5394c1116d6",
+      "sourceInjuryId": "sha256:0bf9634b5a606b2d4ffbaef25cd01e9dc11023d31d6e8391bdf02ac0fd04a3d3",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Josh Jacobs",
       "team": "GB",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -2681,11 +2681,11 @@
     },
     {
       "espnId": "4572680",
-      "sourceInjuryId": "sha256:d206aab9a2839182358e6e5cf59229932c3eaad004d31a519da0b8b8966601ad",
+      "sourceInjuryId": "sha256:eaea9baa083b513882e6f30e47a96bfa40e870cf3ddc729276c3d39e21f6cfff",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Tucker Kraft",
       "team": "GB",
-      "designation": "Out",
+      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -2910,7 +2910,7 @@
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Blake Fisher",
       "team": "HOU",
-      "designation": "Out",
+      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -2978,7 +2978,7 @@
     },
     {
       "espnId": "3843843",
-      "sourceInjuryId": "sha256:07611bdde432e617692efcbe9fd399d2bd80d85e936f286bc99484e5cea4d87a",
+      "sourceInjuryId": "sha256:ae8489b0c62808a668e3659b4ef4de679bf6cc96022306365a05d8055136c30e",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Arden Key",
       "team": "IND",
@@ -3023,7 +3023,7 @@
     },
     {
       "espnId": "4061956",
-      "sourceInjuryId": "sha256:7d4c72684136eefdd715db24ee585ee5d1bef4bf93717e9898ad3fc56a8e5e2a",
+      "sourceInjuryId": "sha256:db15dffb64a91b4b773e91229f89e07c1e5e028927bbb6cb87202309c3d70988",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Ashton Dulin",
       "team": "IND",
@@ -3050,7 +3050,7 @@
     },
     {
       "espnId": "4360078",
-      "sourceInjuryId": "sha256:1afd941c92e99ac87f780e5bf6088a30b0056a47d2cef3cae3535777a97b29b5",
+      "sourceInjuryId": "sha256:5e392112d0d2f204794d5d4cdebcfbe7a999812088725c28c8eb1aa48ad4e0aa",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Alec Pierce",
       "team": "IND",
@@ -3059,7 +3059,7 @@
     },
     {
       "espnId": "4362523",
-      "sourceInjuryId": "sha256:cb22062e1c24acc59f8fe15ce43b6c47bc24f65b8f063a792901f995601f585b",
+      "sourceInjuryId": "sha256:fed7c7170bf3cb930676b07650bcbb256c1fc6da90852edf6b764e54d962b29a",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Will Mallory",
       "team": "IND",
@@ -3068,11 +3068,11 @@
     },
     {
       "espnId": "4427250",
-      "sourceInjuryId": "sha256:c7cc3921423ee6bcf1d4aa73574e527f386ca1db0e5ef3198b0a1bec30d918be",
+      "sourceInjuryId": "sha256:7797466b6cc5fa925096c9f1f5d9aa9b1321000a83cb15610c3387c58d65cabe",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Sauce Gardner",
       "team": "IND",
-      "designation": "Out",
+      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3131,7 +3131,7 @@
     },
     {
       "espnId": "4686468",
-      "sourceInjuryId": "sha256:6b18d7ca094348fe5bc146b3760171f3b62358e9f935050f53ea9c89d35b72b0",
+      "sourceInjuryId": "sha256:4e1993edf3796531568095a65ef4ea476afb8aa22f8ff73f105cacdd6490ec59",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Seth McGowan",
       "team": "IND",
@@ -3149,11 +3149,11 @@
     },
     {
       "espnId": "4722908",
-      "sourceInjuryId": "sha256:f5ca39c7a8a53440831f9e133df310915f4098ee5587d1408a4c5d791e45ddad",
+      "sourceInjuryId": "sha256:b57a1f1db064eb3f837b2454bef1fb4654ab44e862872ae9d21d189c72027dd1",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Drew Ogletree",
       "team": "IND",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3230,7 +3230,7 @@
     },
     {
       "espnId": "4360310",
-      "sourceInjuryId": "sha256:6738ebbaed49451a361db466d692d90b7f7fc94bb33334a1389c551f5111eb4d",
+      "sourceInjuryId": "sha256:26cbc7b996113fdc80d1e3409240ef0b8682dfb66a3529faa3b5d4c49cc12578",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Trevor Lawrence",
       "team": "JAX",
@@ -3275,7 +3275,7 @@
     },
     {
       "espnId": "4432620",
-      "sourceInjuryId": "sha256:8d58813414b311ae4a1da325e187eaaf660881e3adff989627698ce5e0cb68b3",
+      "sourceInjuryId": "sha256:9f6b141b04f8807948cd7ec521bc7273428d478ffc8bd5c862c80f3e305a77ee",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Parker Washington",
       "team": "JAX",
@@ -3419,7 +3419,7 @@
     },
     {
       "espnId": "15683",
-      "sourceInjuryId": "sha256:a5c57b5aa33ff853143b341f5e0d3fdd0ba3de35f0705cdff0dd93605751e762",
+      "sourceInjuryId": "sha256:d915a0ebfd62c7cc6d670098909516b2905d742e659c28be7e6c2abe0bb0fb09",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Justin Tucker",
       "team": "KC",
@@ -3634,12 +3634,12 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "5093923",
-      "sourceInjuryId": "sha256:3ad087c5d21a5b1e99c88b60515f2b76675861c4c3dc148b648583f0b71384fc",
+      "espnId": "5278708",
+      "sourceInjuryId": "sha256:0db068b9cbeac6b818286bbd3afe5db3602a1a3739396ecca4386aaee8311932",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Andrew Armstrong",
+      "displayName": "Melvin Smith Jr.",
       "team": "KC",
-      "designation": "Active",
+      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3653,11 +3653,11 @@
     },
     {
       "espnId": "3123076",
-      "sourceInjuryId": "sha256:311c46c6fe1c60cc6916a297fe8475f40e367d6a601b3d38e744d37a4ca946d3",
+      "sourceInjuryId": "sha256:c863dd332aafd2ad5614b8673f7de9bf4e3641fbc60655f42e302be08bb4e197",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "David Njoku",
       "team": "LAC",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3702,7 +3702,7 @@
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Daiyan Henley",
       "team": "LAC",
-      "designation": "Questionable",
+      "designation": "Out",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3734,11 +3734,11 @@
     },
     {
       "espnId": "4373684",
-      "sourceInjuryId": "sha256:6eb1f685c09e0d791fd6bfd5572376b523606efdbcb8662c120fd763275d38bf",
+      "sourceInjuryId": "sha256:15aa2145fa22bc6a2d147e37d3bb575ba02adf71b636210ca648431e6ec52d0c",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Scott Matlock",
       "team": "LAC",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3761,11 +3761,11 @@
     },
     {
       "espnId": "4430968",
-      "sourceInjuryId": "sha256:d9070995c908a9beba23b3afeabebaba5a0beaa32badf160cf255ee54e2ff601",
+      "sourceInjuryId": "sha256:a49f8e8c295f4cb388adb5eddbea0a504da25942d53c9f9c47728f66c989b14a",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Kimani Vidal",
       "team": "LAC",
-      "designation": "Doubtful",
+      "designation": "Out",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3824,7 +3824,7 @@
     },
     {
       "espnId": "4686612",
-      "sourceInjuryId": "sha256:930eccc5ff58f0d9d1bbddae591a5af13e5ff8146037dadbbf6345e77ef94b25",
+      "sourceInjuryId": "sha256:5a31bcdb4043126c5049fb29a2c8e04dfde253ca381a459dfd336602f05647a7",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Tre' Harris",
       "team": "LAC",
@@ -3887,7 +3887,7 @@
     },
     {
       "espnId": "16800",
-      "sourceInjuryId": "sha256:b2d029257515cb22a431f173ede43a252a8c8404a49f9f6229e4f5bd66c3e663",
+      "sourceInjuryId": "sha256:0b4b341f14c4814a0814a28885fb962a078c86eebdc0e0aee23cfb605acee72f",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Davante Adams",
       "team": "LAR",
@@ -3914,11 +3914,11 @@
     },
     {
       "espnId": "3122132",
-      "sourceInjuryId": "sha256:387bf4063553751f900e3b1ae70004316f88be00d19969a4a8efffdc738a9492",
+      "sourceInjuryId": "sha256:2557bb120ef6a0904fd84216a91cf57a9fc24aeb095390e167afabcec88a33de",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Myles Garrett",
       "team": "LAR",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -3995,7 +3995,7 @@
     },
     {
       "espnId": "4428550",
-      "sourceInjuryId": "sha256:f0f7f68b2c70dd6c4fd611890517de82f5ea066b981b4fab396436ebae359e10",
+      "sourceInjuryId": "sha256:f4d8d34a72e504548db2d255ff488ca7d99dc87e741c4d15e4b6093a0551635f",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Omar Speights",
       "team": "LAR",
@@ -4022,11 +4022,11 @@
     },
     {
       "espnId": "4430737",
-      "sourceInjuryId": "sha256:c1e3127af563a615f0d30193668bfcfb59bfc5aab6f712f54764e25d5d5fed2d",
+      "sourceInjuryId": "sha256:535ec119affe194e5eee38bdbdb266f15f84a36e7cd263ba6fffa20465713557",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Kyren Williams",
       "team": "LAR",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -4076,11 +4076,11 @@
     },
     {
       "espnId": "4710855",
-      "sourceInjuryId": "sha256:d5dfacd7b57261402249b73d337cccdd4c905737c511901a08df35cee2164012",
+      "sourceInjuryId": "sha256:c35722a1af0efc5d66800b690f7b8619c834b07bb8a19d0004417588304ae008",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Konata Mumpfield",
       "team": "LAR",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -4328,16 +4328,25 @@
     },
     {
       "espnId": "3932335",
-      "sourceInjuryId": "sha256:94f4237e424aa08da36313f7d383f46b7e362a322140bfe9b377d931a17df8ea",
+      "sourceInjuryId": "sha256:4758ccb8063cc96c662d22b946c2311e4c903df9b3e10ee6699a78868caf1112",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Zayne Anderson",
       "team": "MIA",
-      "designation": "Active",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4046528",
+      "sourceInjuryId": "sha256:b9fbd5824a36c792cfa957669b2c31a9ccb1c60abb8461ea66127c0a0722a4b8",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Josh Uche",
+      "team": "MIA",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
       "espnId": "4242512",
-      "sourceInjuryId": "sha256:0f168315344a7c8e3beaf495e6d0a5c5a8bb7a0e884a8b543176c6f0ff059eab",
+      "sourceInjuryId": "sha256:1a1d85533696a03a39c12013e6333596dda9ba575edab1b7e37cdce503f77028",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Malik Willis",
       "team": "MIA",
@@ -4364,11 +4373,11 @@
     },
     {
       "espnId": "4271632",
-      "sourceInjuryId": "sha256:ef9a44373143f9de4c361afa857ab10edf5f919c71c98419971c3e2ccb703dd7",
+      "sourceInjuryId": "sha256:b4bbbb193bc96f7b3a183c12f275651ef8234049d055982b522ec03ab6567552",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Austin Jackson",
       "team": "MIA",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -4391,34 +4400,34 @@
     },
     {
       "espnId": "4367209",
-      "sourceInjuryId": "sha256:64a5b7c61c02d3d3158a85f47f88e3c5ad5eb82c855a6f3b99a25689bbba4dc4",
+      "sourceInjuryId": "sha256:8b19f2b0de0450eacd9f918f8000a4d3a8cc51149df3ce2957cad8ba9bb553d3",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Greg Dulcich",
       "team": "MIA",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "4426374",
-      "sourceInjuryId": "sha256:2d795dd8a46e4440ad5db54c5b8fc65fc4a950c3d9a2e1eb46f04509d8f43d80",
+      "espnId": "4431586",
+      "sourceInjuryId": "sha256:e879708bd6410634ec4673d689686ee31d079dc960f274e2a183efcd820582ef",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Tyrique Stevenson Sr.",
+      "displayName": "Chop Robinson",
       "team": "MIA",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
       "espnId": "4431664",
-      "sourceInjuryId": "sha256:ad3a4b355935a9d79e4db8ceab2a06d4e3c4330e4023bc9cd3fb4bc096850e31",
+      "sourceInjuryId": "sha256:5dbd8d01804f096bce93534dab0cb8892807fc8596e84338a92c982da8c20d4a",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Dante Trader Jr.",
       "team": "MIA",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
       "espnId": "4433971",
-      "sourceInjuryId": "sha256:a219f7224ae2094c4db53e81d8ddbd8131aba50d4a23c3b562890564750cafe5",
+      "sourceInjuryId": "sha256:73185126e95ea19f31d4b60cc56b924460d3da05c3bd00522f84478b3264de92",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Kyle McCord",
       "team": "MIA",
@@ -4462,21 +4471,12 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "4685637",
-      "sourceInjuryId": "sha256:9d21cd878ec2831d833f5c5e6c693139ac83e63555cb14ee495d3b58a0d79df9",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Jackson Woodard",
-      "team": "MIA",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "4711533",
-      "sourceInjuryId": "sha256:69fc3ea372aa499d09c6cbc7350de6e5b8d9344a784280684963e9622e179588",
+      "sourceInjuryId": "sha256:efbc36c170c57a794e676e6de47fc30f4f323d24637fcb594cd9be18870300ae",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Ollie Gordon II",
       "team": "MIA",
-      "designation": "Doubtful",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -4490,7 +4490,7 @@
     },
     {
       "espnId": "4869645",
-      "sourceInjuryId": "sha256:1f4be3f45550e33411bb1cccf19b234919f0a9e2fd981c69ecfc8e24a1ec225b",
+      "sourceInjuryId": "sha256:bd68aee477b3a7844a55d4808814572bd746f243fb73edbacb25928db30e0055",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Caleb Douglas",
       "team": "MIA",
@@ -4616,11 +4616,11 @@
     },
     {
       "espnId": "4036133",
-      "sourceInjuryId": "sha256:9b020904986bda46f73af14b4f09b7364e50abca55ae768a8d4426fa0157cd78",
+      "sourceInjuryId": "sha256:eaaae21876111a97a9d24ad255c5a99aa0a1bf919e27ec436d54920fe44157ed",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "T.J. Hockenson",
       "team": "MIN",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -4823,7 +4823,7 @@
     },
     {
       "espnId": "4240391",
-      "sourceInjuryId": "sha256:01f57f4a3acc17da30ba11fa4f89652908f236c89071f6a5a932d3a819153fc3",
+      "sourceInjuryId": "sha256:04187eef3d1eb1b03e1ceb83d31c510897883e19bc0bd510ca4da4594ab9360b",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Tommy DeVito",
       "team": "NE",
@@ -4895,7 +4895,7 @@
     },
     {
       "espnId": "4432710",
-      "sourceInjuryId": "sha256:d808200522172d04abddd6964d586aaec24fa6fab848776f79af333afcae8276",
+      "sourceInjuryId": "sha256:a38d3a67ff920ffaa5dc255194c6226c5bf93a25b21d3507778b0c8997020a80",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "TreVeyon Henderson",
       "team": "NE",
@@ -5084,7 +5084,7 @@
     },
     {
       "espnId": "4360689",
-      "sourceInjuryId": "sha256:aedaabf68f62e8298a4139156c1661403cb9e222f875e5508a09ace21d6a5f83",
+      "sourceInjuryId": "sha256:850ab44e0b8a748f6bf78c18b50523593b3701e1564cc62e3771c2e58d81a3e9",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Tyler Shough",
       "team": "NO",
@@ -5120,7 +5120,7 @@
     },
     {
       "espnId": "4426990",
-      "sourceInjuryId": "sha256:edb41e9f559bd0a8d82e34f09a318497076f500c6f8abcc38258ddf29f6188fc",
+      "sourceInjuryId": "sha256:d6cdd709090762d7e776c4cdb2bd2ec71c45f96f0b435c21c5ee8011e66f4f28",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Jalen Moreno-Cropper",
       "team": "NO",
@@ -5210,11 +5210,11 @@
     },
     {
       "espnId": "5208518",
-      "sourceInjuryId": "sha256:60b08324ee9e9c81ecab3102720be643287c57e5fe571176a6f522ee6068a285",
+      "sourceInjuryId": "sha256:a1be4dd7d02301849ac256bf8ff088e6012672f5a92872470ddd749e0d5acb00",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Charlie Smyth",
       "team": "NO",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -5246,7 +5246,7 @@
     },
     {
       "espnId": "4040655",
-      "sourceInjuryId": "sha256:7de820c2984851d1378e50b14ac4ddf96f6a780e224dc47f692ee4336a45e60f",
+      "sourceInjuryId": "sha256:5d8340923e2655616ad374e434cc61246b3359c25922f5a396654bb24d57ec53",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Darnell Mooney",
       "team": "NYG",
@@ -5300,9 +5300,18 @@
     },
     {
       "espnId": "4426489",
-      "sourceInjuryId": "sha256:f03c2b5256d2159b80a338949dd90883d961d014b4a0195871a486a5f9797729",
+      "sourceInjuryId": "sha256:e579dc769e0348a25a736c9b9db912ff56bf4192aa308a9d58d96d8942e41962",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Bryan Hudson",
+      "team": "NYG",
+      "designation": "Doubtful",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4427278",
+      "sourceInjuryId": "sha256:9cc2eb45115ae4cb9772681f6b44b61da467c3733c5c0946796e3ac375b40768",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Xavier Gipson",
       "team": "NYG",
       "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
@@ -5362,15 +5371,6 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "4692590",
-      "sourceInjuryId": "sha256:9fff2b40938eda75b98f84d5982b648e4dbb00d983564c98fe15feec392cd906",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Jalin Hyatt",
-      "team": "NYG",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "4696981",
       "sourceInjuryId": "sha256:1bc3804eb4e97c1678f34d3cc20bb49705bcf0865bbd47475758426444bb83e2",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -5390,11 +5390,11 @@
     },
     {
       "espnId": "4870914",
-      "sourceInjuryId": "sha256:32096f3e8d5f2c27fe6fd596690a06bc0de3bb5f94c8e8cba01c601037a08531",
+      "sourceInjuryId": "sha256:98b6fc70133b58936a98565d0cbc0a9ddb55885c81e579e0133d425fc2f303d4",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Francis Mauigoa",
       "team": "NYG",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -5426,7 +5426,7 @@
     },
     {
       "espnId": "5082424",
-      "sourceInjuryId": "sha256:93a1a0fc35773170d92b417c702b8ba187b71ff83c9b1312e860078d247a870e",
+      "sourceInjuryId": "sha256:2c0c9c2a1add8e201a33f4a9e07299d90e15dbd0a9ffc3edf26addbfa8ceac97",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Dominic Zvada",
       "team": "NYG",
@@ -5465,15 +5465,6 @@
       "sourceInjuryId": "sha256:ab1eb9ca683988cd80921d8d235e153b9722b618167f89e9a8a5d70f2cead679",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Jason Sanders",
-      "team": "NYJ",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "3125107",
-      "sourceInjuryId": "sha256:fdcfce80556abf0cc8094ac2e6fa86a3b9ddccd28d935d3e3f4062db335f0e8c",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Andrew Beck",
       "team": "NYJ",
       "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
@@ -5582,6 +5573,15 @@
       "sourceInjuryId": "sha256:4050f6ae68fbd80064a5b7b58113110f913b9fcc9b5ec679acc2a1d748ce4de4",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Adonai Mitchell",
+      "team": "NYJ",
+      "designation": "Active",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4682509",
+      "sourceInjuryId": "sha256:53aea883f437d2b3f31debe165540621918d5acc34a621a5f7580f9ee09fa439",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Malik McClain",
       "team": "NYJ",
       "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
@@ -5894,7 +5894,7 @@
     },
     {
       "espnId": "17372",
-      "sourceInjuryId": "sha256:e9816b5574dbc4305d6bcb3d5de0b39b30e1b9fdc2d6d7850151f851c2c81703",
+      "sourceInjuryId": "sha256:0cd421f6f8ee30f3725cdee53fa7929a195388272aaf52e1b1b4136867806bd9",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Chris Boswell",
       "team": "PIT",
@@ -5920,12 +5920,12 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "3873935",
-      "sourceInjuryId": "sha256:04d2fff65bcab485ab65a53dd78979e55e9cfe00e86e59108ccfd8e1673626bb",
+      "espnId": "3116689",
+      "sourceInjuryId": "sha256:203a59d43e5c019dce5d65c70b3e98e7e10f0eb89df535513d43ac77c43f106b",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Jamel Dean",
+      "displayName": "Cole Holcomb",
       "team": "PIT",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -5948,11 +5948,11 @@
     },
     {
       "espnId": "4037457",
-      "sourceInjuryId": "sha256:168f20815e26070b1febf80de9b86ff882b1133f00f593ec5feb7b0002f4a36c",
+      "sourceInjuryId": "sha256:bc0aec67b81638b92648f9b4c5e887d6859edfbf71a4c7047cd95cc32b413522",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Travis Homer",
       "team": "PIT",
-      "designation": "Questionable",
+      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -5983,15 +5983,6 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "4361652",
-      "sourceInjuryId": "sha256:eaa7a4232f6134b3da0af205e9ed39a0674c2f0bae88968dece8c36aff26e606",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Payton Wilson",
-      "team": "PIT",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "4368304",
       "sourceInjuryId": "sha256:b4063e5dba7c6eaf2fc1705af2dd3f8eb1d62b14a1b19e910a5697d13657a51b",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -6007,6 +5998,15 @@
       "displayName": "Lew Nichols",
       "team": "PIT",
       "designation": "Active",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4429775",
+      "sourceInjuryId": "sha256:e782a0e20cdc2ed6a58e1dcb7911762d1b906d30d68fc5610d591b2e62925010",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Zach Frazier",
+      "team": "PIT",
+      "designation": "Doubtful",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -6163,15 +6163,6 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "3120358",
-      "sourceInjuryId": "sha256:1cae2a23f24b251edb3cc870c2235175d1fd12262841b0cf70a0803653378d54",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Uchenna Nwosu",
-      "team": "SEA",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "3129308",
       "sourceInjuryId": "sha256:adf59b40f9711f343dc3d2086207cd162c77339cbbcd928c42d59e23ce2cb4fe",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -6289,6 +6280,15 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
+      "espnId": "4432734",
+      "sourceInjuryId": "sha256:c5034d2d74e56f225f24426c38351a43ba0cea79252cec5e2fac874e83b21ff0",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Jalen Milroe",
+      "team": "SEA",
+      "designation": "Active",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
       "espnId": "4567222",
       "sourceInjuryId": "sha256:29947a8d5502a28d3c424fe11af22d78a1002d40f68c1066f35a93e9f677fad3",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -6353,7 +6353,7 @@
     },
     {
       "espnId": "16737",
-      "sourceInjuryId": "sha256:37fec4050784a890085d785edcb0d6d33e63baefd6ff25d9f179724a7fb2c809",
+      "sourceInjuryId": "sha256:c50418a8ab5339d49bdb9555ac695cf7a09e5d47e172178c6e5f0a7f7d19c9ad",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Mike Evans",
       "team": "SF",
@@ -6407,7 +6407,7 @@
     },
     {
       "espnId": "3126486",
-      "sourceInjuryId": "sha256:234cd2b0200f3c79273dc4b4fc3977e1759cf159e445f5d0e4c1da2717cdcd63",
+      "sourceInjuryId": "sha256:1a7997bcdeadd191765b0848fa244c445f9d96df0882d3ff56592fd1038de2c6",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Deebo Samuel Sr.",
       "team": "SF",
@@ -6452,11 +6452,11 @@
     },
     {
       "espnId": "4241464",
-      "sourceInjuryId": "sha256:188a0ddd2017de781656b0801f15a6511ddf1d08ec4f80bc3cd12cdb897c59b8",
+      "sourceInjuryId": "sha256:3fcb1822dd62305848902ed8e4690c118e244c0fac56a32d778eebecfcfa5378",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Mac Jones",
       "team": "SF",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -6587,11 +6587,11 @@
     },
     {
       "espnId": "3116165",
-      "sourceInjuryId": "sha256:737b1fd0779f70e94342e977ac85ef39c26131e313c3db22c2d89902a305c2ad",
+      "sourceInjuryId": "sha256:d490754d6113fa6844c1b820c4306338681ff547a8286d37b4ad3cc2cba41402",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Chris Godwin Jr.",
       "team": "TB",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -6646,15 +6646,6 @@
       "displayName": "Cody Mauch",
       "team": "TB",
       "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "4371733",
-      "sourceInjuryId": "sha256:7f1faa55be078d7e58235c5ff62e9d9222a7120242789923ddc793467a3b156d",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Kenny Gainwell",
-      "team": "TB",
-      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -6731,7 +6722,7 @@
     },
     {
       "espnId": "4596448",
-      "sourceInjuryId": "sha256:5450193e454750cb97a4fca7d6dff62c534000c81de5d406c2d508ea3a2a0501",
+      "sourceInjuryId": "sha256:57124553b64156fc9cc470b750c367d726296c0aef184e499ee28fb25ee526aa",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Bucky Irving",
       "team": "TB",
@@ -6784,6 +6775,15 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
+      "espnId": "5097554",
+      "sourceInjuryId": "sha256:405295d70029a676818602b7067dba7c81c03fef6c82df9c4599c024b3cb50f8",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Kameron Johnson",
+      "team": "TB",
+      "designation": "Active",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
       "espnId": "5220680",
       "sourceInjuryId": "sha256:a17439b2f7ceb949fc7cad061ac0b8c954835b413415b24799f398400436ad0b",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -6794,11 +6794,11 @@
     },
     {
       "espnId": "3120464",
-      "sourceInjuryId": "sha256:8a625c8d8341da87ebfec4ba0cf11d12b7cab32cae30ff31cc2b0caa5c6764ca",
+      "sourceInjuryId": "sha256:b61dbb86e96ae37888458a69622cefcf2aa0450b59766ff18314364e1a022867",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "John Franklin-Myers",
       "team": "TEN",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -6812,11 +6812,11 @@
     },
     {
       "espnId": "3916148",
-      "sourceInjuryId": "sha256:ba54af1ed84bc5168e623398aa31e220bd612c4dc80cb2d0d057f44d6fd48ece",
+      "sourceInjuryId": "sha256:2d9ea12f4431f07c97212418759271c30cf5e87db2fbc8b883a5d7085aacd15f",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Tony Pollard",
       "team": "TEN",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -6938,11 +6938,11 @@
     },
     {
       "espnId": "4573318",
-      "sourceInjuryId": "sha256:e6b45a6cf06a9aba6c989dddd85615104d8c1e519d314aa88cbde0d2e9300d90",
+      "sourceInjuryId": "sha256:0f01eb8ddbab47b7ddb7e8341cbcf683e2103046a1b8050c9164b7efde466b40",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Dorian Mausi",
       "team": "TEN",
-      "designation": "Questionable",
+      "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -7018,6 +7018,15 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
+      "espnId": "2576736",
+      "sourceInjuryId": "sha256:5b442e6ffe10a064c268326166b40ceca5eabf89620c1ce8ef79086ae55176b9",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Lucas Patrick",
+      "team": "WSH",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
       "espnId": "2971586",
       "sourceInjuryId": "sha256:763aac8352ff9e8d75ab1456f78c4e3f91bfb2f4ecc6b8de24025a94c8fbe685",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
@@ -7040,15 +7049,6 @@
       "sourceInjuryId": "sha256:b817d89ffb049dd581963d4437b21d2471faedfd5e553fb7b7266db3c68692fe",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Austin Ekeler",
-      "team": "WSH",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "3127273",
-      "sourceInjuryId": "sha256:ac02f01d69df8e16cd055e2df0e7d8726bdafac6c8399f28d02d2b6a7b22c9f7",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Frankie Luvu",
       "team": "WSH",
       "designation": "Active",
       "rosterEvidence": "ROSTER_MATCH"
@@ -7082,11 +7082,20 @@
     },
     {
       "espnId": "4239694",
-      "sourceInjuryId": "sha256:d51378ba6e7c9fa773724c439aca31050687cd718052d04f6f7f965dbc81fdaf",
+      "sourceInjuryId": "sha256:ea0d4251914737c0bd87dac516fd9aa4b089c096941831a00a8c214d91feda69",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Amik Robertson",
       "team": "WSH",
-      "designation": "Active",
+      "designation": "Questionable",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4242205",
+      "sourceInjuryId": "sha256:60965113cbf74ca807e4d907559dc5ebee3e1c008ce389ce7b8442980aa06d09",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "K'Lavon Chaisson",
+      "team": "WSH",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -7099,21 +7108,21 @@
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
-      "espnId": "4360438",
-      "sourceInjuryId": "sha256:d88006e6c5cf931baa18e2f176b64dda24489f22c7d9d5f6ac1886cd53dc2e11",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Brandon Aiyuk",
-      "team": "WSH",
-      "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
       "espnId": "4360635",
       "sourceInjuryId": "sha256:1e39b3d779ed3c49c4dbea3c9e0d05d6123ceab5920ce2696b8c2ad818dfeaa5",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Chig Okonkwo",
       "team": "WSH",
       "designation": "Active",
+      "rosterEvidence": "ROSTER_MATCH"
+    },
+    {
+      "espnId": "4361088",
+      "sourceInjuryId": "sha256:a2eb03920b676006b46bdf3754c34c4a2ab1a319bb99dd934d0fa8d13f2dee8e",
+      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
+      "displayName": "Colson Yankoff",
+      "team": "WSH",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -7132,15 +7141,6 @@
       "displayName": "Jayden Daniels",
       "team": "WSH",
       "designation": "Active",
-      "rosterEvidence": "ROSTER_MATCH"
-    },
-    {
-      "espnId": "4426948",
-      "sourceInjuryId": "sha256:7f559a14139e3e532e00b8f3fdec3f256b827a9678ee9cd5feeedc4aa245a881",
-      "espnIdEvidence": "ATHLETE_PROFILE_LINK",
-      "displayName": "Luke McCaffrey",
-      "team": "WSH",
-      "designation": "Injured Reserve",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -7163,11 +7163,11 @@
     },
     {
       "espnId": "4568617",
-      "sourceInjuryId": "sha256:008fa101530a1a20382a56bbbbbbb567edb304fd854c6284d98865ca2446ceff",
+      "sourceInjuryId": "sha256:ba1d577cd340269de336bff9445cf64d4ba6603ceb401bf1e59e3b6bbc7ecd8b",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Jordan Magee",
       "team": "WSH",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -7199,11 +7199,11 @@
     },
     {
       "espnId": "4697815",
-      "sourceInjuryId": "sha256:110ac24a5d447d21d1808805096af7e11cdc3975fc6f54ede7e675e59a886438",
+      "sourceInjuryId": "sha256:5d4ffb43a4029eeac33dc07f61f8c2fca9bdf494caf28b361ad39162d3c3566c",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Rachaad White",
       "team": "WSH",
-      "designation": "Active",
+      "designation": "Questionable",
       "rosterEvidence": "ROSTER_MATCH"
     },
     {
@@ -7217,7 +7217,7 @@
     },
     {
       "espnId": "5081432",
-      "sourceInjuryId": "sha256:9864da77bb274417a4e8ff4aae51a2131d556dbd24a2e69d3c9a44be601c1f46",
+      "sourceInjuryId": "sha256:eccbd4a6bf2abfb437b5ae8fa12db90f3d980cad572309791cfd5a3a2ef4c629",
       "espnIdEvidence": "ATHLETE_PROFILE_LINK",
       "displayName": "Antonio Williams",
       "team": "WSH",
