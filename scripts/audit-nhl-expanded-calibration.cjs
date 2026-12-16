@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
 const {audit:traitAudit}=require('./nhl-trait-final-audit.cjs');
+const {audit:endToEndScenarioAudit}=require('./nhl-scenario-end-to-end.cjs');
 const {audit:playerImpactAudit}=require('./nhl-scenario-player-impact-audit.cjs');
 const {audit:scenarioAdaptive}=require('./nhl-scenario-adaptive.cjs');
 const {audit:scenarioCalibration}=require('./nhl-scenario-calibration.cjs');
@@ -60,6 +61,9 @@ async function main(){
   assert.ok(Object.values(impact.results).some(b=>b.matchedFrequencies>0),'No matched historical frequency evidence');
   console.log('NHL_SCENARIO_PLAYER_IMPACT_AUDIT',JSON.stringify(impact));
   console.log('NHL_SCENARIO_UNIFIED_AUDIT',JSON.stringify({status:impact.unifiedStatus,results:Object.fromEntries(Object.entries(impact.results).map(([k,b])=>[k,{ready:b.unifiedReady,withheld:b.unifiedWithheld,matchedFrequencies:b.matchedFrequencies,frequencyWithheld:b.frequencyWithheld}])),productionEnabled:false,requests:x.requests}));
+  const e2e=endToEndScenarioAudit(x.rows);
+  assert.equal(e2e.productionEnabled,false);
+  console.log('NHL_SCENARIO_END_TO_END_AUDIT',JSON.stringify(e2e));
   console.log('NHL_SCENARIO_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
   return;
  }
