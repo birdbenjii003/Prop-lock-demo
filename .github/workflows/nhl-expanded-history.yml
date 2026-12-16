@@ -87,6 +87,7 @@ on:
       - 'scripts/nhl-deep-dive-ranges.cjs'
       - 'scripts/test-nhl-deep-dive-ranges.cjs'
       - 'scripts/nhl-range-calibration.cjs'
+      - 'scripts/nhl-deep-dive-alternate-references-audit.cjs'
       - 'scripts/nhl-deep-dive-alternate-references.cjs'
       - 'scripts/test-nhl-deep-dive-alternate-references.cjs'
       - 'scripts/nhl-deep-dive-conflicts.cjs'
@@ -139,7 +140,7 @@ on:
         type: boolean
         default: false
       usage_only:
-        description: Run Deep Dive phases 1-5 offline audits (requires calibrate)
+        description: Run Deep Dive phases 1-6 offline audits (requires calibrate)
         type: boolean
         default: false
       scenario_only:
