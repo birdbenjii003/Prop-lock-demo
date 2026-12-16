@@ -26,6 +26,7 @@ const {workloadScenarios}=require('./nhl-scenario-workload.cjs');
 const {conditions}=require('./nhl-scenario-conditions.cjs');
 const {summarize}=require('./nhl-deep-dive-summary.cjs');
 const {conflicts}=require('./nhl-deep-dive-conflicts.cjs');
+const {lineConsistency}=require('./nhl-deep-dive-line-consistency.cjs');
 const {distribution}=require('./nhl-deep-dive-distribution.cjs');
 const {opponentAdjustment}=require('./nhl-deep-dive-opponent-adjustment.cjs');
 const {matchup}=require('./nhl-deep-dive-matchup.cjs');
@@ -56,7 +57,7 @@ function deepDive(own,stat,line,opponent){
  const conflictAnalysis=conflicts({line,consistency,weighting,matchupHistory,usage:workload,opportunity:opportunityEvidence});
  const all=summary(own,stat,line),recent=summary(own.slice(-10),stat,line),h2h=summary(own.filter(r=>r.opp===opponent),stat,line);
  const venue=Object.fromEntries(['home','away'].map(side=>[side,summary(own.filter(r=>r.venueSide===side),stat,line)]));
- const d={status:own.length<5?'INSUFFICIENT_HISTORY':'OBSERVED_HISTORY',all,recent,h2h,venue,usage:workload,advancedUsage:advancedUsage(own,{stat,line,opponent}),adaptiveUsageWeighting:adaptiveUsageWeighting(own,{stat}),consistency,conflictAnalysis,weighting,matchupHistory,opportunity:opportunityEvidence,opportunityVolume:opportunityVolume(own,{stat,line,opponent})};
+ const d={status:own.length<5?'INSUFFICIENT_HISTORY':'OBSERVED_HISTORY',all,recent,h2h,venue,usage:workload,advancedUsage:advancedUsage(own,{stat,line,opponent}),adaptiveUsageWeighting:adaptiveUsageWeighting(own,{stat}),consistency,lineConsistency:lineConsistency(own,{stat,line,opponent}),conflictAnalysis,weighting,matchupHistory,opportunity:opportunityEvidence,opportunityVolume:opportunityVolume(own,{stat,line,opponent})};
  if(own.length>=5){
   const a=own.map(r=>r.stats[stat]).sort((a,b)=>a-b);
   d.range={low:a[Math.floor((a.length-1)*.1)],high:a[Math.ceil((a.length-1)*.9)]};
