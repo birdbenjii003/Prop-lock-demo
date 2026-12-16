@@ -1,4 +1,5 @@
 'use strict';
+const {unified}=require('./nhl-scenario-unified.cjs');
 const {playerImpact}=require('./nhl-scenario-player-impact.cjs');
 const {scenarioLikelihood}=require('./nhl-scenario-likelihood.cjs');
 // Summarize existing evidence; no recalculation, voting or live-context promotion.
@@ -20,7 +21,7 @@ function scenarioSummary(s,{stat,line,role,opponent}){
  if(s.gameEnvironment){warnings.add('GAME_ENVIRONMENT_DESCRIPTIVE_ONLY');for(const k of s.gameEnvironment.missing??[])warnings.add(k);}
  const fields=Object.fromEntries(Object.entries(l?.fields||{}).map(([k,v])=>[k,{status:v.status,reportedValue:v.status==='FRESH_UNAUTHENTICATED'?v.value:null,usableForAdjustment:false,source:v.source??null,observedAt:v.observedAt??null,ageMinutes:v.ageMinutes??null}]));
  for(const [k,v] of Object.entries(fields))if(v.status!=='FRESH_UNAUTHENTICATED')warnings.add('CONTEXT_'+k+':'+v.status);
- return {version:'nhl-scenario-summary-v1',status:s.status==='GOALIE_ROLE_REQUIRED'?'GOALIE_ROLE_REQUIRED':!valid?'LINE_UNAVAILABLE':w?.status==='HYPOTHETICAL_WORKLOAD_SCENARIOS'?'DESCRIPTIVE_SCENARIOS_READY':'INSUFFICIENT_CURRENT_ROLE',
+ const summary={version:'nhl-scenario-summary-v1',status:s.status==='GOALIE_ROLE_REQUIRED'?'GOALIE_ROLE_REQUIRED':!valid?'LINE_UNAVAILABLE':w?.status==='HYPOTHETICAL_WORKLOAD_SCENARIOS'?'DESCRIPTIVE_SCENARIOS_READY':'INSUFFICIENT_CURRENT_ROLE',
  stat,line:valid?line:null,role,opponent:opponent??null,
  gameEnvironment:s.gameEnvironment??null,
  personnelImpact:s.personnelImpact??null,
@@ -37,5 +38,6 @@ function scenarioSummary(s,{stat,line,role,opponent}){
  ranges:{observedReferenceSpan:c?.observedSpan??null,hypotheticalReferenceSpan:c?.hypotheticalSpan??null,predictiveRange:null},
  liveContext:{status:l?.status??'CONTEXT_NOT_SUPPLIED',fields,sourceAuthenticated:false,upcomingVerified:false,adjustmentEnabled:false},
  warnings:[...warnings],productionEnabled:false,independentEvidence:false,adjustment:null,overProbability:null,underProbability:null};
+ return {...summary,unifiedEvidence:unified(summary)};
 }
 module.exports={scenarioSummary};
