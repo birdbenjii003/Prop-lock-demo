@@ -55,6 +55,7 @@ on:
       - 'scripts/test-nhl-scenario-interactions.cjs'
       - 'scripts/nhl-scenario-opponent-environment.cjs'
       - 'scripts/test-nhl-scenario-opponent-environment.cjs'
+      - 'scripts/nhl-scenario-player-impact-audit.cjs'
       - 'scripts/nhl-scenario-player-impact.cjs'
       - 'scripts/test-nhl-scenario-player-impact.cjs'
       - 'scripts/nhl-scenario-adaptive.cjs'
