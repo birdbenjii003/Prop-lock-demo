@@ -87,6 +87,8 @@ on:
       - 'scripts/nhl-deep-dive-ranges.cjs'
       - 'scripts/test-nhl-deep-dive-ranges.cjs'
       - 'scripts/nhl-range-calibration.cjs'
+      - 'scripts/nhl-deep-dive-alternate-references.cjs'
+      - 'scripts/test-nhl-deep-dive-alternate-references.cjs'
       - 'scripts/nhl-deep-dive-conflicts.cjs'
       - 'scripts/test-nhl-deep-dive-conflicts.cjs'
       - 'scripts/nhl-deep-dive-line-consistency-audit.cjs'
@@ -204,6 +206,7 @@ jobs:
       - run: node scripts/test-nhl-deep-dive-summary.cjs
       - run: node scripts/test-nhl-deep-dive-ranges.cjs
       - run: node scripts/test-nhl-deep-dive-conflicts.cjs
+      - run: node scripts/test-nhl-deep-dive-alternate-references.cjs
       - run: node scripts/test-nhl-deep-dive-distribution.cjs
       - run: node scripts/test-nhl-deep-dive-line-consistency.cjs
       - run: node scripts/test-nhl-deep-dive-matchup.cjs
