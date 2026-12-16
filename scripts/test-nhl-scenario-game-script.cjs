@@ -23,6 +23,7 @@ for(const [axis,level] of [['goalie_facing_goal_margin','positive'],['goalie_fac
  assert.equal(t.matched.lineComparison.above,6);
 }
 assert.deepEqual(q.direct,q.cases);
+assert.deepEqual(q.directCoverage,{windowGames:13,acceptedGames:12});
 assert.equal(q.productionEnabled,false);assert.equal(q.scoreStateVerified,false);
 assert.equal(gameScript(own,rows,{...opts,asOf:'2025-11-04'}).status,'INSUFFICIENT_GAME_ENVIRONMENT');
 assert.equal(gameScript(own,rows,{...opts,opponent:'3'}).direct[0].matched.games,0);
