@@ -48,6 +48,7 @@ function gameScript(own,rows,{role,stat,line,asOf,opponent=null}){
   }));
  }
  const cases=analyze(accepted),direct=opponent===null?null:analyze(accepted.filter(r=>r.g.opp===opponent));
- return {...base,status:accepted.length>=5?'DESCRIPTIVE_GAME_OUTCOME_ENVIRONMENT':'INSUFFICIENT_GAME_ENVIRONMENT',windowGames:window.length,acceptedGames:accepted.length,rejectedGames:window.length-accepted.length,cases,direct,missing,limitations:['Goalie-facing counts exclude empty-net events and are not verified final scores.','Whole-game outcome and shot-volume groups do not show leading, trailing, tied time or score-state exposure.','Thresholds are provisional descriptive bins, not calibrated.','Historical outcome-conditioned observations cannot be used as pregame predictions without independent validation.']};
+ const directCoverage=opponent===null?null:{windowGames:window.filter(r=>r.opp===opponent).length,acceptedGames:accepted.filter(r=>r.g.opp===opponent).length};
+ return {...base,status:accepted.length>=5?'DESCRIPTIVE_GAME_OUTCOME_ENVIRONMENT':'INSUFFICIENT_GAME_ENVIRONMENT',windowGames:window.length,acceptedGames:accepted.length,rejectedGames:window.length-accepted.length,cases,direct,directCoverage,missing,limitations:['Goalie-facing counts exclude empty-net events and are not verified final scores.','Whole-game outcome and shot-volume groups do not show leading, trailing, tied time or score-state exposure.','Thresholds are provisional descriptive bins, not calibrated.','Historical outcome-conditioned observations cannot be used as pregame predictions without independent validation.']};
 }
 module.exports={gameScript};
