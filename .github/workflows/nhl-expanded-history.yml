@@ -89,6 +89,7 @@ on:
       - 'scripts/nhl-range-calibration.cjs'
       - 'scripts/nhl-deep-dive-conflicts.cjs'
       - 'scripts/test-nhl-deep-dive-conflicts.cjs'
+      - 'scripts/nhl-deep-dive-line-consistency-audit.cjs'
       - 'scripts/nhl-deep-dive-line-consistency.cjs'
       - 'scripts/test-nhl-deep-dive-line-consistency.cjs'
       - 'scripts/nhl-deep-dive-distribution.cjs'
@@ -136,7 +137,7 @@ on:
         type: boolean
         default: false
       usage_only:
-        description: Run Deep Dive usage, opportunity, opponent and adaptive weighting audits (requires calibrate)
+        description: Run Deep Dive phases 1-5 offline audits (requires calibrate)
         type: boolean
         default: false
       scenario_only:
