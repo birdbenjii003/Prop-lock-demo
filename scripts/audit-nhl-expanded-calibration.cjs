@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
+const {audit:lineConsistencyAudit}=require('./nhl-deep-dive-line-consistency-audit.cjs');
 const {audit:adaptiveWeightingAudit}=require('./nhl-deep-dive-adaptive-weighting-audit.cjs');
 const {audit:opponentAdjustmentAudit}=require('./nhl-deep-dive-opponent-adjustment-audit.cjs');
 const {audit:opportunityVolumeAudit}=require('./nhl-deep-dive-opportunity-volume-audit.cjs');
@@ -60,6 +61,10 @@ async function main(){
   assert.equal(adaptiveUsage.status,'EXPLORATORY_MATCHED_WEIGHTING_COMPARISON');
   assert.equal(adaptiveUsage.productionEnabled,false);
   console.log('NHL_ADAPTIVE_USAGE_WEIGHTING_AUDIT',JSON.stringify(adaptiveUsage));
+  const consistency=lineConsistencyAudit(x.rows);
+  assert.equal(consistency.status,'LINE_CONSISTENCY_INTEGRITY_AUDIT');
+  assert.equal(consistency.productionEnabled,false);
+  console.log('NHL_LINE_CONSISTENCY_AUDIT',JSON.stringify(consistency));
   console.log('NHL_USAGE_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
   return;
  }
