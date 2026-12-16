@@ -20,6 +20,7 @@ function summarize(d,{stat,line,opponent}){
  usage:{currentRole:u.currentRole,recent:u.recentRole,previous:u.previousRole,trend:u.trend,change:u.usageChange,roleBoundaryDetected:u.roleBoundaryDetected},
  advancedUsage:d.advancedUsage??null,
  lineConsistency:d.lineConsistency??null,
+ alternateReferences:d.alternateReferences??null,
  adaptiveUsageWeighting:d.adaptiveUsageWeighting??null,
  opportunityVolume:d.opportunityVolume??null,
  opportunity:{role:o.role,current:o.current,recent:o.recent,previous:o.previous,conversionChange:o.conversionChange,quality:o.quality},
