@@ -12,8 +12,9 @@ function playerImpact(script){
    const m=a.minutes,k=b.minutes,p=a.per60,q=b.per60;
    if(![m,k,p,q,a.production?.mean,b.production?.mean].every(Number.isFinite)||m<=0||k<=0||p<0||q<0)return out;
    if(Math.abs(m*p/60-a.production.mean)>1e-8||Math.abs(k*q/60-b.production.mean)>1e-8)return out;
-   const usage=(m-k)*(p+q)/120,efficiency=(p-q)*(m+k)/120;
-   return {...out,status:'OBSERVED_ASSOCIATION',matchedMinutes:m,comparisonMinutes:k,matchedPer60:p,comparisonPer60:q,usageContribution:usage,efficiencyContribution:efficiency,productionDelta:a.production.mean-b.production.mean,conflict:usage*efficiency<0};
+   const normalizeZero=v=>v===0?0:v;
+   const usage=normalizeZero((m-k)*(p+q)/120),efficiency=normalizeZero((p-q)*(m+k)/120);
+   return {...out,status:'OBSERVED_ASSOCIATION',matchedMinutes:m,comparisonMinutes:k,matchedPer60:p,comparisonPer60:q,usageContribution:usage,efficiencyContribution:efficiency,productionDelta:normalizeZero(a.production.mean-b.production.mean),conflict:usage*efficiency<0};
   });
  }
  const cases=analyze(script.cases,n);
