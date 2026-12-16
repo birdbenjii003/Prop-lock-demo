@@ -96,6 +96,7 @@ on:
       - 'scripts/test-nhl-deep-dive-opponent-adjustment.cjs'
       - 'scripts/nhl-deep-dive-matchup.cjs'
       - 'scripts/test-nhl-deep-dive-matchup.cjs'
+      - 'scripts/nhl-deep-dive-adaptive-weighting-audit.cjs'
       - 'scripts/nhl-deep-dive-adaptive-usage-weighting.cjs'
       - 'scripts/test-nhl-deep-dive-adaptive-usage-weighting.cjs'
       - 'scripts/nhl-deep-dive-weighting.cjs'
@@ -133,7 +134,7 @@ on:
         type: boolean
         default: false
       usage_only:
-        description: Run only Deep Dive usage, opportunity and opponent audits (requires calibrate)
+        description: Run Deep Dive usage, opportunity, opponent and adaptive weighting audits (requires calibrate)
         type: boolean
         default: false
       scenario_only:
