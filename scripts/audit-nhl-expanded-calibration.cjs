@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {mergeSchedules,select,collectBatch}=require('./nhl-history-cache.cjs');
+const {audit:deepDiveIntegrationAudit}=require('./nhl-deep-dive-integration-audit.cjs');
 const {audit:currentRoleRangeAudit}=require('./nhl-deep-dive-current-role-range-audit.cjs');
 const {audit:alternateReferenceAudit}=require('./nhl-deep-dive-alternate-references-audit.cjs');
 const {audit:lineConsistencyAudit}=require('./nhl-deep-dive-line-consistency-audit.cjs');
@@ -76,6 +77,10 @@ async function main(){
   assert.equal(rangeAudit.productionEnabled,false);
   assert.equal(rangeAudit.selectedMethod,null);
   console.log('NHL_CURRENT_ROLE_RANGE_AUDIT',JSON.stringify(rangeAudit));
+  const integration=deepDiveIntegrationAudit(x.rows);
+  assert.equal(integration.status,'BOUNDED_DEEP_DIVE_INTEGRATION_AUDIT');
+  assert.equal(integration.productionEnabled,false);
+  console.log('NHL_DEEP_DIVE_INTEGRATION_AUDIT',JSON.stringify(integration));
   console.log('NHL_USAGE_ONLY_COMPLETE',JSON.stringify({elapsedMs:Date.now()-start,requests:x.requests}));
   return;
  }
