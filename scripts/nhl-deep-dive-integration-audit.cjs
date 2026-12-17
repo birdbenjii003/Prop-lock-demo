@@ -29,7 +29,17 @@ function verify(q,own,opts){
  assert.ok(q.deepDive&&q.scenarios&&q.traitMatch,'Missing full report: '+JSON.stringify({opts,reason:q.reason}));
  assert.notEqual(q.status,'UNAVAILABLE',JSON.stringify(q.reason));
  const d=q.deepDive,s=d.researchSummary,last=own.at(-1),standalone=deepDive(own,opts.stat,opts.line,opts.opponent);
- for(const k of ['all','usage','advancedUsage','opportunityVolume','adaptiveUsageWeighting','lineConsistency','consistency','matchupHistory','range'])assert.deepEqual(d[k],standalone[k],k);
+ for(const k of ['usage','advancedUsage','opportunityVolume','adaptiveUsageWeighting','lineConsistency','consistency','matchupHistory'])assert.deepEqual(d[k],standalone[k],k);
+ if(opts.role==='GOALIE'&&opts.goalieRole!==null){
+  const requested=deepDive(own.filter(r=>r.goalieRole===opts.goalieRole),opts.stat,opts.line,opts.opponent);
+  for(const k of ['status','all','recent','h2h','venue','range']){
+   assert.deepEqual(d[k],requested[k],'Requested-role overview: '+k);
+   assert.deepEqual(d.chronologicalOverview[k]??null,standalone[k]??null,'Complete chronology: '+k);
+  }
+  assert.equal(s.historyScope,'ALL_CHRONOLOGICAL_APPEARANCES');
+  assert.deepEqual(s.requestedRoleHistory.all,d.all);
+  assert.equal(s.requestedRoleHistory.goalieRole,opts.goalieRole);
+ }else for(const k of ['all','recent','h2h','venue','range'])assert.deepEqual(d[k],standalone[k],k);
  for(const k of ['advancedUsage','adaptiveUsageWeighting','lineConsistency','alternateReferences','opportunityVolume','opponentAdjustment','roleScope'])assert.deepEqual(s[k],d[k],k);
  assert.equal(s.roleScope.historicalTeam,last.team);assert.equal(s.roleScope.historicalGoalieRole,opts.role==='GOALIE'?(last.goalieRole??null):null);
  assert.equal(s.roleScope.upcomingRoleConfirmed,false);
