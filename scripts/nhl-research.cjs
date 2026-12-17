@@ -106,11 +106,17 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  for(const a of groups.values())a.sort((a,b)=>a.date.localeCompare(b.date)||Number(a.gameId)-Number(b.gameId));
  const own=groups.get(playerKey)||[];groups.delete(playerKey);
  if(!own.length)return fail('PLAYER_HISTORY_UNAVAILABLE');
- const d=deepDive(own,stat,line,opponent),s=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:scenarios(own,stat,customMinutes),t=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:traitMatch(own,groups,role,stat,line,opponent);
- d.opponentAdjustment=opponentAdjustment(own,groups,{role,stat,opponent,asOf,goalieRole});
- d.researchSummary.opponentAdjustment=d.opponentAdjustment;
+ // Preserve actual chronological goalie-role boundaries in Deep Dive. Scenario and Trait Match
+ // retain their separate requested-role samples.
+ const deepOwn=relevant.filter(r=>r.playerKey===playerKey&&r.date<asOf).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.gameId)-Number(b.gameId));
+ const deepPeers=new Map();
+ for(const r of relevant)if(r.playerKey!==playerKey&&r.date<asOf){const a=deepPeers.get(r.playerKey)??[];a.push(r);deepPeers.set(r.playerKey,a);}
+ const d=deepDive(deepOwn,stat,line,opponent),s=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:scenarios(own,stat,customMinutes),t=role==='GOALIE'&&goalieRole===null?{status:'GOALIE_ROLE_REQUIRED'}:traitMatch(own,groups,role,stat,line,opponent);
+ const latest=deepOwn.at(-1),historicalGoalieRole=role==='GOALIE'?(latest.goalieRole??null):null;
+ d.roleScope={historicalTeam:latest.team,historicalPosition:latest.position??null,historicalGoalieRole,requestedGoalieRole:goalieRole,requestedRoleMatchesHistory:role==='GOALIE'&&goalieRole!==null?goalieRole===historicalGoalieRole:null,upcomingRoleConfirmed:false};
+ d.opponentAdjustment=opponentAdjustment(deepOwn,deepPeers,{role,stat,opponent,asOf,goalieRole});
  d.alternateReferences=alternateReferences(d,{line});
- d.researchSummary.alternateReferences=d.alternateReferences;
+ d.researchSummary=summarize(d,{stat,line,opponent});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.opponentEnvironment=opponentEnvironment(rows.filter(valid),{opponent,asOf});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.personnel=personnel(own,rows.filter(valid),{stat,line,asOf});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.environment=environment(own,{stat,line,role});
@@ -141,6 +147,9 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  }
  const references=[],ranges=[],missing=['FULL_HISTORY_COVERAGE','VERIFIED_GAME_CONTEXT','LINE_COMBINATIONS','SPECIAL_TEAMS_USAGE','CONFIRMED_GOALIE'],flags=[];
  const add=(method,label,value,kind='HISTORICAL')=>references.push({method,label,value,kind});
+ if(d.alternateReferences.status==='OBSERVED_CONFLICT')flags.push('NHL_DEEP_DIVE_OBSERVED_CONFLICT');
+ if(d.alternateReferences.status==='EXPERIMENTAL_OR_CONDITIONAL_DISAGREEMENT')flags.push('NHL_DEEP_DIVE_EXPERIMENTAL_OR_CONDITIONAL_DISAGREEMENT');
+ if(d.roleScope.requestedRoleMatchesHistory===false)missing.push('REQUESTED_GOALIE_ROLE_DIFFERS_FROM_LATEST_HISTORY');
  if(d.status==='OBSERVED_HISTORY'){add('Deep Dive','Observed historical average',d.all.average);add('Deep Dive','Last ten observed average',d.recent.average);if(d.h2h.games>=5)add('Deep Dive','Observed opponent average',d.h2h.average);else missing.push('HEAD_TO_HEAD_SAMPLE');ranges.push({source:'Observed historical percentiles',kind:'OBSERVED',...d.range});}else missing.push('DEEP_DIVE_SAMPLE');
  if(s.status==='HYPOTHETICAL_ICE_TIME'){for(const a of s.references)add('Scenarios',a.label,a.estimate,'CONDITIONAL');ranges.push({source:'Hypothetical ice time',kind:'CONDITIONAL',...s.range});}else missing.push('SCENARIO_SAMPLE_OR_ROLE');
  if(s.conditions){
