@@ -74,10 +74,12 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  return {report,rows};
 }
 async function main(){
- const offline=process.env.NCAAB_MODE==='audit',budget=Number(process.env.NCAAB_REQUEST_BUDGET||32),{report}=await batch({offline,budget});
+ const mode=process.env.NCAAB_MODE||'collect';assert.ok(['collect','audit','research'].includes(mode));
+ const offline=mode!=='collect',budget=Number(process.env.NCAAB_REQUEST_BUDGET||32),{report,rows}=await batch({offline,budget});
  console.log('NCAAB_EXPANDED_HISTORY',JSON.stringify(report));
  if(report.blocker)throw Error('NCAAB collection blocked; inspect diagnostic before retry');
  if(offline){assert.equal(report.requests,0);assert.equal(report.status,'BOUNDED_HISTORY_READY');assert.equal(report.statTypes,11);}
+ if(mode==='research'){const result=require('./ncaab-research-audit.cjs').audit(rows);assert.equal(Object.keys(result.results).length,11);console.log('NCAAB_RESEARCH_INTEGRATION_AUDIT',JSON.stringify(result));}
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
 module.exports={batch,select,DATES};
