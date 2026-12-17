@@ -117,6 +117,16 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  d.opponentAdjustment=opponentAdjustment(deepOwn,deepPeers,{role,stat,opponent,asOf,goalieRole});
  d.alternateReferences=alternateReferences(d,{line});
  d.researchSummary=summarize(d,{stat,line,opponent});
+ // Keep the established requested-role overview contract for consumers of all/recent/h2h/venue/range.
+ // The actual chronological analysis remains in researchSummary and the advanced evidence fields.
+ if(role==='GOALIE'&&goalieRole!==null){
+  d.chronologicalOverview={status:d.status,all:d.all,recent:d.recent,h2h:d.h2h,venue:d.venue,range:d.range??null};
+  const scoped=deepDive(own,stat,line,opponent);
+  for(const k of ['status','all','recent','h2h','venue'])d[k]=scoped[k];
+  if(scoped.range)d.range=scoped.range;else delete d.range;
+  d.researchSummary.historyScope='ALL_CHRONOLOGICAL_APPEARANCES';
+  d.researchSummary.requestedRoleHistory={goalieRole,status:d.status,all:d.all,recent:d.recent,h2h:d.h2h,venue:d.venue,range:d.range?{...d.range,kind:'OBSERVED_HISTORICAL_RANGE'}:null};
+ }
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.opponentEnvironment=opponentEnvironment(rows.filter(valid),{opponent,asOf});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.personnel=personnel(own,rows.filter(valid),{stat,line,asOf});
  if(s.status!=='GOALIE_ROLE_REQUIRED')s.environment=environment(own,{stat,line,role});
