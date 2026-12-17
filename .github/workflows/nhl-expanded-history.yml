@@ -80,6 +80,8 @@ on:
       - 'scripts/test-nhl-scenario-environment.cjs'
       - 'scripts/nhl-scenario-workload.cjs'
       - 'scripts/test-nhl-scenario-workload.cjs'
+      - 'scripts/nhl-deep-dive-integration-audit.cjs'
+      - 'scripts/test-nhl-deep-dive-integration-audit.cjs'
       - 'scripts/nhl-deep-dive-final-audit.cjs'
       - 'scripts/test-nhl-deep-dive-final-audit.cjs'
       - 'scripts/nhl-deep-dive-summary.cjs'
@@ -142,7 +144,7 @@ on:
         type: boolean
         default: false
       usage_only:
-        description: Run Deep Dive phases 1-7 offline audits (requires calibrate)
+        description: Run Deep Dive phases 1-8 offline audits (requires calibrate)
         type: boolean
         default: false
       scenario_only:
@@ -206,6 +208,7 @@ jobs:
       - run: node scripts/test-nhl-scenario-environment.cjs
       - run: node scripts/test-nhl-scenario-workload.cjs
       - run: node scripts/test-nhl-deep-dive-final-audit.cjs
+      - run: node scripts/test-nhl-deep-dive-integration-audit.cjs
       - run: node scripts/test-nhl-deep-dive-summary.cjs
       - run: node scripts/test-nhl-deep-dive-ranges.cjs
       - run: node scripts/test-nhl-deep-dive-current-role-range-audit.cjs
