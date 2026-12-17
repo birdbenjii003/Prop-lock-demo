@@ -1,0 +1,24 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {batch,select}=require('../scripts/ncaab-history-cache.cjs');
+const dates=['2025-11-10','2025-11-11'],now=Date.parse('2025-11-15T00:00:00Z');
+const status={type:{name:'STATUS_FINAL',completed:true},period:2};
+const keys=['minutes','fieldGoalsMade-fieldGoalsAttempted','threePointFieldGoalsMade-threePointFieldGoalsAttempted','freeThrowsMade-freeThrowsAttempted','points','rebounds','assists','steals','blocks','turnovers'];
+const events=[],boxes=new Map();
+for(const [i,date] of dates.entries()){
+ const id=String(401+i),start=date+'T23:00:00Z',competitors=[{homeAway:'home',team:{id:'2001'},linescores:[{displayValue:'30'},{displayValue:'35'}]},{homeAway:'away',team:{id:'2002'},linescores:[{displayValue:'25'},{displayValue:'30'}]}];
+ const event={id,date:start,status,competitions:[{id,date:start,status,competitors}]};events.push(event);
+ boxes.set(id,{header:{id,competitions:event.competitions},boxscore:{players:['2001','2002'].map((team,j)=>({team:{id:team},statistics:[{keys,athletes:Array.from({length:5},(_,k)=>({athlete:{id:String(j*10+k+1),displayName:'Fixture '+k},didNotPlay:false,stats:['32','4-9','2-4','1-2','11','4','3','1','0','2']}))}]}))}});
+}
+test('selection stable across input order and duplicates rejected',()=>{const games=events.map(e=>({id:e.id,date:e.date.slice(0,10),home:'2001',away:'2002'}));assert.deepEqual(select(games,2),select([...games].reverse(),2));assert.throws(()=>select([...games,games[0]],2));});
+test('bounded collection resumes cached schedule and box scores; offline never requests',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ncaab-cache-')),calls=[];
+ const fetcher=async url=>{calls.push(url);const u=new URL(url);const raw=u.pathname.endsWith('/scoreboard')?{events:events.filter(e=>e.date.slice(0,10).replaceAll('-','')===u.searchParams.get('dates'))}:boxes.get(u.searchParams.get('event'));return new Response(JSON.stringify(raw),{status:200});};
+ const options={dir,dates,target:2,now,fetcher,pause:async()=>{}};
+ try{
+  const first=await batch({...options,budget:3});assert.equal(first.report.status,'BATCH_INCOMPLETE');assert.equal(first.report.requests,3);assert.equal(first.report.completed,1);
+  const second=await batch({...options,budget:3});assert.equal(second.report.status,'BOUNDED_HISTORY_READY');assert.equal(second.report.requests,1);assert.equal(second.report.reused,3);assert.equal(second.report.rows,20);assert.equal(second.report.statTypes,11);
+  const offline=await batch({...options,offline:true,fetcher:async()=>{throw Error('No network');}});assert.equal(offline.report.requests,0);assert.equal(offline.report.reused,4);assert.deepEqual(offline.rows,second.rows);assert.equal(calls.length,4);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test('rate limit blocks immediately without retry',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ncaab-limit-'));let calls=0;try{const result=await batch({dir,dates,target:2,now,fetcher:async()=>{calls++;return new Response('',{status:429});},pause:async()=>{}});assert.equal(calls,1);assert.equal(result.report.status,'BLOCKED');assert.equal(result.report.blocker.reason,'HTTP_429');}finally{fs.rmSync(dir,{recursive:true,force:true});}});
