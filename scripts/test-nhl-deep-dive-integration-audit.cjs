@@ -11,7 +11,7 @@ const q=audit(rows);assert.equal(q.status,'BOUNDED_DEEP_DIVE_INTEGRATION_AUDIT')
 const opts={playerKey:'nhl:14',role:'GOALIE',stat:'saves',line:25.5,asOf:'2025-11-13',opponent:'9',goalieRole:'STARTER'};
 const prior=rows.filter(r=>r.date<opts.asOf),own=prior.filter(r=>r.playerKey===opts.playerKey);
 const s=verify(run(prior,opts),own,opts);
-assert.equal(s.history.all.games,12);assert.equal(s.history.currentRole.games,3);assert.equal(s.roleScope.requestedRoleMatchesHistory,false);
+assert.equal(s.history.all.games,12);assert.equal(s.requestedRoleHistory.all.games,9);assert.equal(s.history.currentRole.games,3);assert.equal(s.roleScope.requestedRoleMatchesHistory,false);
 assert.ok(s.warnings.includes('REQUESTED_GOALIE_ROLE_DIFFERS_FROM_LATEST_HISTORY'));
 assert.equal(s.alternateReferences.baseline,null);
 assert.deepEqual(run(rows,opts).deepDive,run(prior,opts).deepDive);
