@@ -2,6 +2,9 @@ name: NCAAB expanded history
 on:
   pull_request:
     paths:
+      - 'scripts/ncaab-research.cjs'
+      - 'scripts/ncaab-research-audit.cjs'
+      - 'tests/ncaab-research.test.cjs'
       - 'scripts/ncaab-history-cache.cjs'
       - 'tests/ncaab-history-cache.test.cjs'
       - 'scripts/ncaab-history-foundation.cjs'
@@ -9,11 +12,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Collect bounded batch or validate offline
+        description: Collect bounded batch, audit history, or validate three research methods offline
         type: choice
         options:
           - collect
           - audit
+          - research
         default: collect
       budget:
         description: Maximum requests per collection run
@@ -36,7 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-history-cache.test.cjs
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-history-cache.test.cjs tests/ncaab-research.test.cjs
       - uses: actions/cache/restore@v4
         if: github.event_name == 'workflow_dispatch'
         with:
