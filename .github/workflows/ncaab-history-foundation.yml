@@ -1,0 +1,33 @@
+name: NCAAB history foundation
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-history-foundation.cjs'
+      - 'scripts/audit-ncaab-history.cjs'
+      - 'tests/ncaab-history-foundation.test.cjs'
+      - '.github/workflows/ncaab-history-foundation.yml'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Past ESPN scoreboard date (YYYY-MM-DD)
+        required: true
+        default: '2025-11-10'
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-history-foundation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs
+      - run: node scripts/audit-ncaab-history.cjs
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          NCAAB_PILOT_DATE: ${{ inputs.date }}
