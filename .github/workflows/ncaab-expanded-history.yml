@@ -1,0 +1,55 @@
+name: NCAAB expanded history
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-history-cache.cjs'
+      - 'tests/ncaab-history-cache.test.cjs'
+      - 'scripts/ncaab-history-foundation.cjs'
+      - '.github/workflows/ncaab-expanded-history.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Collect bounded batch or validate offline
+        type: choice
+        options:
+          - collect
+          - audit
+        default: collect
+      budget:
+        description: Maximum requests per collection run
+        type: choice
+        options:
+          - '16'
+          - '32'
+        default: '32'
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-expanded-history-v1
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-history-cache.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ncaab-history-202511-v1-
+      - run: node scripts/ncaab-history-cache.cjs
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          NCAAB_MODE: ${{ inputs.mode }}
+          NCAAB_REQUEST_BUDGET: ${{ inputs.budget }}
+      - uses: actions/cache/save@v4
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.mode == 'collect'
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-${{ github.run_id }}-${{ github.run_attempt }}
