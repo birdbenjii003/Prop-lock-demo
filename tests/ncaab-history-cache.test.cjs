@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {batch,select,selectExtended,selectOpponentLinked,DATES,EXTENDED_DATES}=require('../scripts/ncaab-history-cache.cjs');
+const {batch,select,selectExtended,selectOpponentLinked,selectDenseLinked,DATES,EXTENDED_DATES,DENSE_DATES}=require('../scripts/ncaab-history-cache.cjs');
 const dates=['2025-11-10','2025-11-11'],now=Date.parse('2025-11-15T00:00:00Z');
 const status={type:{name:'STATUS_FINAL',completed:true},period:2};
 const keys=['minutes','fieldGoalsMade-fieldGoalsAttempted','threePointFieldGoalsMade-threePointFieldGoalsAttempted','freeThrowsMade-freeThrowsAttempted','points','rebounds','assists','steals','blocks','turnovers'];
@@ -37,4 +37,11 @@ test('opponent-linked selection preserves cache and adds complete pre-cutoff evi
  const base=selectExtended(games),plan=selectOpponentLinked(games),byId=new Map(games.map(g=>[g.id,g])),selected=new Set(plan.games.map(g=>g.id));
  assert.ok(plan.contexts.length>0);assert.ok(plan.games.length<=320);assert.ok(base.games.every(g=>selected.has(g.id)));assert.deepEqual(plan,selectOpponentLinked([...games].reverse()));
  for(const c of plan.contexts){assert.ok(selected.has(c.gameId));assert.ok(c.exposureGames.length>=5);for(const e of c.exposureGames){assert.ok(e.date<c.date&&selected.has(e.gameId));assert.ok(e.baselineGames.length>=5);for(const id of e.baselineGames){const g=byId.get(id);assert.ok(selected.has(id)&&g.date<e.date&&(g.home===e.peerTeam||g.away===e.peerTeam));}}}
+});
+
+test('dense plan keeps all selected linked games and selects later pre-cutoff exposure histories',()=>{
+ const games=[];for(let i=0;i<DENSE_DATES.length;i++)for(let j=0;j<8;j++)games.push({id:String(1000+i*8+j),date:DENSE_DATES[i],home:String(100+j),away:String(200+(i+j)%16)});
+ const old=selectOpponentLinked(games.filter(g=>EXTENDED_DATES.includes(g.date))),plan=selectDenseLinked(games),ids=new Set(plan.games.map(g=>g.id)),byId=new Map(games.map(g=>[g.id,g]));
+ assert.ok(plan.denseContexts>0&&plan.denseContexts<=2);assert.ok(plan.games.length<=448);assert.ok(old.games.every(g=>ids.has(g.id)));assert.deepEqual(plan,selectDenseLinked([...games].reverse()));
+ for(const c of plan.contexts.slice(old.contexts.length)){assert.ok(c.date>EXTENDED_DATES.at(-1)&&ids.has(c.gameId));assert.ok(c.exposureGames.length>=12);for(const e of c.exposureGames){assert.ok(e.date<c.date&&ids.has(e.gameId));assert.ok(e.baselineGames.length>=5);for(const id of e.baselineGames){const g=byId.get(id);assert.ok(ids.has(id)&&g.date<e.date&&(g.home===e.peerTeam||g.away===e.peerTeam));}}}
 });

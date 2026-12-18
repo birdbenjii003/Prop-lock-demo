@@ -4,6 +4,7 @@ const {schedule,normalize,profiles}=require('./ncaab-history-foundation.cjs');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/';
 const DATES=Array.from({length:28},(_,i)=>new Date(Date.UTC(2025,10,3+i)).toISOString().slice(0,10));
 const EXTENDED_DATES=Array.from({length:42},(_,i)=>new Date(Date.UTC(2025,10,3+i)).toISOString().slice(0,10));
+const DENSE_DATES=Array.from({length:84},(_,i)=>new Date(Date.UTC(2025,10,3+i)).toISOString().slice(0,10));
 const order=(a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id);
 function select(games,target=96,anchorCount=16){
  assert.ok(Number.isInteger(target)&&target>0&&Number.isInteger(anchorCount)&&anchorCount>0);
@@ -69,6 +70,29 @@ function selectOpponentLinked(games,limit=320){
  return {games:[...selected.values()].sort(order),anchors:original.anchors,contexts};
 }
 
+
+function selectDenseLinked(games,limit=448){
+ const original=selectOpponentLinked(games.filter(g=>EXTENDED_DATES.includes(g.date))),selected=new Map(original.games.map(g=>[g.id,g]));
+ const byTeam=new Map(),seen=new Set();for(const g of [...games].sort(order)){assert.ok(!seen.has(g.id),'Duplicate dense schedule game');seen.add(g.id);for(const t of [g.home,g.away]){const a=byTeam.get(t)??[];a.push(g);byTeam.set(t,a);}}
+ const prior=(team,date)=>(byTeam.get(team)??[]).filter(g=>g.date<date),other=(g,t)=>g.home===t?g.away:g.home;
+ const packages=[];
+ for(const team of original.anchors)for(const target of (byTeam.get(team)??[]).filter(g=>g.date>EXTENDED_DATES.at(-1)).slice(-6).reverse()){
+  const opponent=other(target,team),own=prior(team,target.date).slice(-10);if(own.length<8)continue;
+  const exposures=prior(opponent,target.date).map(g=>({g,peerTeam:other(g,opponent)})).map(x=>({...x,baseline:prior(x.peerTeam,x.g.date).slice(-8)})).filter(x=>x.baseline.length>=5).slice(-16);
+  if(exposures.length<12)continue;
+  const bundle=new Map([target,...own,...exposures.flatMap(x=>[x.g,...x.baseline])].map(g=>[g.id,g]));
+  packages.push({target,team,opponent,exposures,bundle});
+ }
+ const addedContexts=[],usedTeams=new Set(),usedOpponents=new Set();
+ while(addedContexts.length<2){
+  const p=packages.filter(p=>!usedTeams.has(p.team)&&!usedOpponents.has(p.opponent)).map(p=>({...p,cost:[...p.bundle.keys()].filter(id=>!selected.has(id)).length})).filter(p=>selected.size+p.cost<=limit).sort((a,b)=>b.exposures.length-a.exposures.length||a.cost-b.cost||b.target.date.localeCompare(a.target.date)||a.team.localeCompare(b.team)||a.target.id.localeCompare(b.target.id))[0];
+  if(!p)break;for(const [id,g] of p.bundle)selected.set(id,g);
+  addedContexts.push({gameId:p.target.id,date:p.target.date,team:p.team,opponent:p.opponent,exposureGames:p.exposures.map(x=>({gameId:x.g.id,date:x.g.date,peerTeam:x.peerTeam,baselineGames:x.baseline.map(g=>g.id)})),added:p.cost});
+  usedTeams.add(p.team);usedOpponents.add(p.opponent);
+ }
+ return {games:[...selected.values()].sort(order),anchors:original.anchors,contexts:[...original.contexts,...addedContexts],denseContexts:addedContexts.length};
+}
+
 async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline=false,fetcher=fetch,now=Date.now(),pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  assert.ok(Array.isArray(dates)&&dates.length>0&&new Set(dates).size===dates.length&&dates.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)&&Number.isInteger(budget)&&budget>=1&&budget<=32);
  let requests=0,reused=0,blocker=null;
@@ -98,7 +122,8 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  }
  let planned={games:[],anchors:[]};
  if(entries.length===dates.length&&!blocker){
-  planned=target===320?selectOpponentLinked(results):target===192?selectExtended(results):select(results,target);
+  planned=target===448?selectDenseLinked(results):target===320?selectOpponentLinked(results):target===192?selectExtended(results):select(results,target);
+  if(target===448&&!planned.denseContexts)blocker={stage:'DENSE_OPPONENT_PLAN',reason:'NO_FEASIBLE_DENSE_CONTEXT'};
   if(target===320&&!planned.contexts.length)blocker={stage:'OPPONENT_LINKED_PLAN',reason:'NO_FEASIBLE_SCHEDULE_CONTEXT'};
   // Count/revalidate already cached games first, before spending the next request budget.
   const orderedGames=[...planned.games].sort((a,b)=>Number(fs.existsSync(path.join(dir,'game-'+b.id+'.json')))-Number(fs.existsSync(path.join(dir,'game-'+a.id+'.json')))||order(a,b));
@@ -122,14 +147,14 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  const depth={},currentTeamDepth={};
  for(const n of [5,8,10]){depth[n]=[...appearances.values()].filter(a=>a.length>=n).length;currentTeamDepth[n]=[...appearances.values()].filter(a=>{a.sort((x,y)=>x.date.localeCompare(y.date)||x.gameId.localeCompare(y.gameId));const t=a.at(-1).team;let i=a.length-1;while(i>0&&a[i-1].team===t)i--;return a.length-i>=n;}).length;}
  const scheduleDays=entries.filter(x=>x.date).length,completed=entries.filter(x=>x.gameId);
- const effectiveTarget=target===320&&planned.games.length?planned.games.length:target;
- const report={status:blocker?'BLOCKED':scheduleDays===dates.length&&planned.games.length===effectiveTarget&&completed.length===effectiveTarget&&p.status==='NORMALIZED_HISTORY'?'BOUNDED_HISTORY_READY':'BATCH_INCOMPLETE',target:effectiveTarget,requestedMaximum:target,peerContexts:planned.contexts??[],scheduleDays,scheduleTarget:dates.length,eligibleScheduleGames:results.length,scheduleWithheld,selected:planned.games.length,completed:completed.length,anchors:planned.anchors,teams:new Set(completed.flatMap(x=>x.teams)).size,rows:rows.length,players:appearances.size,depth,currentTeamDepth,withheld:completed.reduce((s,r)=>s+r.withheld,0),statTypes:new Set((p.profiles??[]).map(x=>x.stat)).size,requests,reused,blocker,offline,fullSeasonVerified:false,conferenceCoverageVerified:false,productionEnabled:false};
+ const effectiveTarget=target>=320&&planned.games.length?planned.games.length:target;
+ const report={status:blocker?'BLOCKED':scheduleDays===dates.length&&planned.games.length===effectiveTarget&&completed.length===effectiveTarget&&p.status==='NORMALIZED_HISTORY'?'BOUNDED_HISTORY_READY':'BATCH_INCOMPLETE',target:effectiveTarget,requestedMaximum:target,peerContexts:planned.contexts??[],denseContexts:planned.denseContexts??0,scheduleDays,scheduleTarget:dates.length,eligibleScheduleGames:results.length,scheduleWithheld,selected:planned.games.length,completed:completed.length,anchors:planned.anchors,teams:new Set(completed.flatMap(x=>x.teams)).size,rows:rows.length,players:appearances.size,depth,currentTeamDepth,withheld:completed.reduce((s,r)=>s+r.withheld,0),statTypes:new Set((p.profiles??[]).map(x=>x.stat)).size,requests,reused,blocker,offline,fullSeasonVerified:false,conferenceCoverageVerified:false,productionEnabled:false};
  return {report,rows};
 }
 async function main(){
  const mode=process.env.NCAAB_MODE||'collect';assert.ok(['collect','audit','research'].includes(mode));
- const target=Number(process.env.NCAAB_HISTORY_TARGET||96);assert.ok([96,192,320].includes(target),'Unsupported target');
- const dates=target>=192?EXTENDED_DATES:DATES;
+ const target=Number(process.env.NCAAB_HISTORY_TARGET||96);assert.ok([96,192,320,448].includes(target),'Unsupported target');
+ const dates=target===448?DENSE_DATES:target>=192?EXTENDED_DATES:DATES;
  const offline=mode!=='collect',budget=Number(process.env.NCAAB_REQUEST_BUDGET||32),{report,rows}=await batch({offline,budget,target,dates});
  console.log('NCAAB_EXPANDED_HISTORY',JSON.stringify(report));
  if(report.blocker)throw Error('NCAAB collection blocked; inspect diagnostic before retry');
@@ -141,4 +166,4 @@ async function main(){
  }
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={batch,select,selectExtended,selectOpponentLinked,DATES,EXTENDED_DATES};
+module.exports={batch,select,selectExtended,selectOpponentLinked,selectDenseLinked,DATES,EXTENDED_DATES,DENSE_DATES};
