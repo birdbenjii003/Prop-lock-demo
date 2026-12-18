@@ -45,20 +45,26 @@ function createResearch(rows){
   }
   const scenarios={...safe,status:workload.length?'HYPOTHETICAL_MINUTES_ONLY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',references:workload,range:workload.length?{low:Math.min(...workload.map(r=>r.estimate)),high:Math.max(...workload.map(r=>r.estimate)),kind:'CONDITIONAL'}:null,liveContext:{authenticated:false,injuries:null,rotation:null,pace:null},adjustment:null,limitations:['Minutes are assumptions, not confirmed playing time.','Opponent pace and live availability unavailable.']};
   const playerFeatures=features(c.slice(-10),stat,asOf),matched=[],opponentRows=[];
+  const peerFunnel={opponentAppearances:0,baselineEligible:0,featuresEligible:0,workloadEligible:0,traitMatched:0};
   if(opponent!==null){
    for(const [key,history] of byPlayer){
     if(key===playerKey)continue;
     const prior=history.filter(r=>r.date<asOf);
     for(let i=0;i<prior.length;i++){
      const g=prior[i];if(g.opponent!==opponent)continue;
-     opponentRows.push(g);
+     opponentRows.push(g);peerFunnel.opponentAppearances++;
      if(playerFeatures.status!=='OBSERVED_FEATURES')continue;
      const base=current(prior.slice(0,i).filter(r=>r.date<g.date)).slice(-10);
      if(base.length<5||base.at(-1).team!==g.team)continue;
+     peerFunnel.baselineEligible++;
      const f=features(base,stat,g.date);
-     if(f.status!=='OBSERVED_FEATURES'||Math.abs(f.averageMinutes-playerFeatures.averageMinutes)>5)continue;
+     if(f.status!=='OBSERVED_FEATURES')continue;
+     peerFunnel.featuresEligible++;
+     if(Math.abs(f.averageMinutes-playerFeatures.averageMinutes)>5)continue;
+     peerFunnel.workloadEligible++;
      const tolerances=Object.fromEntries(dims[stat].map(k=>[k,Math.max(floors[k],playerFeatures.rates[k]*.3)]));
      if(!traits.compare(playerFeatures,f,tolerances).matches)continue;
+     peerFunnel.traitMatched++;
      matched.push({playerKey:key,gameId:g.gameId,value:read(g),baseline:mean(base.map(read)),minutes:g.minutes});
     }
    }
@@ -66,7 +72,7 @@ function createResearch(rows){
   const players=new Set(matched.map(r=>r.playerKey)).size,games=new Set(matched.map(r=>r.gameId)).size,ready=matched.length>=15&&players>=5&&games>=5;
   const oppGames=new Set(opponentRows.map(r=>r.gameId)).size,oppPlayers=new Set(opponentRows.map(r=>r.playerKey)).size;
   const weekday=r=>[0,6].includes(new Date(r.date+'T12:00:00Z').getUTCDay())?'weekend':'weekday';
-  const traitMatch={...safe,status:opponent===null?'OPPONENT_UNAVAILABLE':playerFeatures.status!=='OBSERVED_FEATURES'?'INSUFFICIENT_PLAYER_TRAITS':ready?'DESCRIPTIVE_TRAIT_MATCH':'INSUFFICIENT_PEER_SAMPLE',opponent,playerFeatures,headToHead:h2h,peerSample:{appearances:matched.length,players,games,average:ready?mean(matched.map(r=>r.value)):null,meanDelta:ready?mean(matched.map(r=>r.value-r.baseline)):null},opponentObserved:{games:oppGames,players:oppPlayers,appearances:opponentRows.length,average:oppGames>=5&&oppPlayers>=5?mean(opponentRows.map(read)):null,kind:'OBSERVED_OPPOSING_PLAYER_APPEARANCES_NOT_TEAM_TOTAL'},calendar:{weekday:sample(c.filter(r=>weekday(r)==='weekday')),weekend:sample(c.filter(r=>weekday(r)==='weekend')),dayNight:null,birthday:null},conferenceStrength:null,automaticAdjustment:null,limitations:['Workload and multi-stat per-40 rates are proxies, not verified defensive assignments.','Opponent sample is incomplete and not team defensive efficiency.','Conference schedule strength, player positions and birthdays unverified.']};
+  const traitMatch={...safe,status:opponent===null?'OPPONENT_UNAVAILABLE':playerFeatures.status!=='OBSERVED_FEATURES'?'INSUFFICIENT_PLAYER_TRAITS':ready?'DESCRIPTIVE_TRAIT_MATCH':'INSUFFICIENT_PEER_SAMPLE',opponent,playerFeatures,headToHead:h2h,peerFunnel,peerSample:{appearances:matched.length,players,games,average:ready?mean(matched.map(r=>r.value)):null,meanDelta:ready?mean(matched.map(r=>r.value-r.baseline)):null},opponentObserved:{games:oppGames,players:oppPlayers,appearances:opponentRows.length,average:oppGames>=5&&oppPlayers>=5?mean(opponentRows.map(read)):null,kind:'OBSERVED_OPPOSING_PLAYER_APPEARANCES_NOT_TEAM_TOTAL'},calendar:{weekday:sample(c.filter(r=>weekday(r)==='weekday')),weekend:sample(c.filter(r=>weekday(r)==='weekend')),dayNight:null,birthday:null},conferenceStrength:null,automaticAdjustment:null,limitations:['Workload and multi-stat per-40 rates are proxies, not verified defensive assignments.','Opponent sample is incomplete and not team defensive efficiency.','Conference schedule strength, player positions and birthdays unverified.']};
   const references=[],ranges=[],missing=['FULL_SEASON_COVERAGE','CONFIRMED_ROTATION','CONFERENCE_STRENGTH','LIVE_CONTEXT','INDEPENDENT_CALIBRATION','VERIFIED_MARKET_LINE'],flags=[];
   for(const x of ref)references.push({method:'Deep Dive',label:x.id,value:x.value,kind:'HISTORICAL'});
   if(range)ranges.push({source:'Observed current-team history',...range,kind:'OBSERVED'});
