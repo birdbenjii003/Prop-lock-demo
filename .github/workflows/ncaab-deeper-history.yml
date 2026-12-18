@@ -1,0 +1,40 @@
+name: NCAAB deeper historical collection
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaab-deeper-history.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-expanded-history-v1
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-history-cache.test.cjs tests/ncaab-research.test.cjs
+      - uses: actions/cache/restore@v4
+        id: restore
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ncaab-history-202511-v1-
+          fail-on-cache-miss: true
+      - name: Resume 192-game cache and audit automatically when complete
+        run: node scripts/ncaab-history-cache.cjs
+        env:
+          NCAAB_MODE: collect
+          NCAAB_HISTORY_TARGET: '192'
+          NCAAB_REQUEST_BUDGET: '32'
+      - uses: actions/cache/save@v4
+        if: always() && steps.restore.outcome == 'success'
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-${{ github.run_id }}-${{ github.run_attempt }}

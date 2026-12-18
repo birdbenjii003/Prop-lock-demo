@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {batch,select}=require('../scripts/ncaab-history-cache.cjs');
+const {batch,select,selectExtended,DATES,EXTENDED_DATES}=require('../scripts/ncaab-history-cache.cjs');
 const dates=['2025-11-10','2025-11-11'],now=Date.parse('2025-11-15T00:00:00Z');
 const status={type:{name:'STATUS_FINAL',completed:true},period:2};
 const keys=['minutes','fieldGoalsMade-fieldGoalsAttempted','threePointFieldGoalsMade-threePointFieldGoalsAttempted','freeThrowsMade-freeThrowsAttempted','points','rebounds','assists','steals','blocks','turnovers'];
@@ -22,3 +22,12 @@ test('bounded collection resumes cached schedule and box scores; offline never r
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('rate limit blocks immediately without retry',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ncaab-limit-'));let calls=0;try{const result=await batch({dir,dates,target:2,now,fetcher:async()=>{calls++;return new Response('',{status:429});},pause:async()=>{}});assert.equal(calls,1);assert.equal(result.report.status,'BLOCKED');assert.equal(result.report.blocker.reason,'HTTP_429');}finally{fs.rmSync(dir,{recursive:true,force:true});}});
+
+test('192-game plan preserves all original 96 games and extends dates deterministically',()=>{
+ const games=[];for(let i=0;i<EXTENDED_DATES.length;i++)for(let j=0;j<8;j++)games.push({id:String(1000+i*8+j),date:EXTENDED_DATES[i],home:String(100+j),away:String(200+(i+j)%16)});
+ const base=select(games.filter(g=>DATES.includes(g.date)),96),extended=selectExtended(games);
+ assert.equal(base.games.length,96);assert.equal(extended.games.length,192);
+ assert.deepEqual(extended.anchors,base.anchors);
+ const ids=new Set(extended.games.map(g=>g.id));assert.equal(ids.size,192);assert.ok(base.games.every(g=>ids.has(g.id)));
+ assert.deepEqual(extended,selectExtended([...games].reverse()));
+});
