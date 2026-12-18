@@ -1,0 +1,38 @@
+name: NCAAB offline research validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaab-offline-research.yml'
+      - 'scripts/ncaab-research.cjs'
+      - 'scripts/ncaab-research-audit.cjs'
+      - 'scripts/ncaab-history-cache.cjs'
+      - 'scripts/ncaab-history-foundation.cjs'
+      - 'tests/ncaab-research.test.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-expanded-history-v1
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-history-cache.test.cjs tests/ncaab-research.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-offline-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ncaab-history-202511-v1-
+          fail-on-cache-miss: true
+      - name: Validate three research methods using cache only
+        run: node scripts/ncaab-history-cache.cjs
+        env:
+          NCAAB_MODE: research
+          NCAAB_REQUEST_BUDGET: '32'
