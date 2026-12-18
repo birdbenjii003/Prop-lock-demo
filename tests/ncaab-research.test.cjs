@@ -11,7 +11,7 @@ const opts={playerKey:'ncaab:espn:1',stat:'Points',line:11.5,asOf:'2025-11-11',o
 test('all 11 stats in three research methods; historical peer gate and conditional minutes',()=>{
  const engine=createResearch(rows);
  for(const stat of Object.keys(NBA_STATS)){
-  const q=engine.run({...opts,stat,line:1.5,customMinutes:20});assert.ok(q.deepDive&&q.scenarios&&q.traitMatch);assert.equal(q.deepDive.currentTeam.games,10);assert.equal(q.deepDive.headToHead.games,5);assert.equal(q.traitMatch.status,'DESCRIPTIVE_TRAIT_MATCH');assert.equal(q.traitMatch.peerSample.appearances,30);assert.equal(q.traitMatch.peerSample.players,6);assert.equal(q.scenarios.references.length,4);assert.equal(q.projection_enabled,false);assert.equal(q.overProbability,null);assert.equal(q.adjustedRange,null);assert.equal(q.evidenceDependence.combinedScore,null);
+  const q=engine.run({...opts,stat,line:1.5,customMinutes:20});assert.ok(q.deepDive&&q.scenarios&&q.traitMatch);assert.equal(q.deepDive.currentTeam.games,10);assert.equal(q.deepDive.headToHead.games,5);assert.equal(q.traitMatch.status,'DESCRIPTIVE_TRAIT_MATCH');assert.equal(q.traitMatch.peerSample.appearances,30);assert.equal(q.traitMatch.peerSample.players,6);assert.equal(q.traitMatch.peerFunnel.traitMatched,30);assert.equal(q.traitMatch.peerFunnel.opponentAppearances,30);assert.equal(q.scenarios.references.length,4);assert.equal(q.projection_enabled,false);assert.equal(q.overProbability,null);assert.equal(q.adjustedRange,null);assert.equal(q.evidenceDependence.combinedScore,null);
  }
  const q=engine.run({...opts,customMinutes:20});assert.equal(q.deepDive.currentTeam.average,12);assert.equal(q.scenarios.references.at(-1).estimate,8);assert.ok(q.flags.includes('HISTORICAL_CONDITIONAL_DISAGREEMENT'));
 });
@@ -30,5 +30,5 @@ test('sparse samples, absent opponent, duplicate history and invalid inputs',()=
 test('bounded audit includes ready and sparse players for 11 stats',()=>{
  const sparse=rows.filter(r=>r.playerId==='7'&&r.date<'2025-11-04').map(r=>({...r,playerId:'8',playerKey:'ncaab:espn:8',team:'3'}));
  const result=require('../scripts/ncaab-research-audit.cjs').audit([...rows,...sparse]);
- assert.equal(Object.keys(result.results).length,11);assert.ok(result.readyPlayers>0&&result.sparsePlayers>0);assert.ok(Object.values(result.results).every(b=>b.ready+b.sparse===b.reports));
+ assert.equal(Object.keys(result.results).length,11);assert.ok(result.readyPlayers>0&&result.sparsePlayers>0);assert.ok(Object.values(result.results).every(b=>b.ready+b.sparse===b.reports));assert.equal(Object.keys(result.peerDiagnostic).length,11);for(const b of Object.values(result.peerDiagnostic))assert.equal(b.evaluated,b.peerReady+b.playerTraitsMissing+b.opponentGamesBelow5+b.baselineEmpty+b.featuresEmpty+b.workloadEmpty+b.traitEmpty+b.matchedBelowGate);
 });
