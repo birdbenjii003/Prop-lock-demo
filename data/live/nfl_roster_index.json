@@ -4,17 +4,17 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-18T06:47:47Z",
+  "generatedAt": "2026-12-18T14:06:14Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 16,
-    "teamsStale": 16,
+    "teamsCurrent": 24,
+    "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 0
+    "unresolvedCrossTeamIds": 2
   },
   "teams": [
     {
@@ -67,51 +67,51 @@
     },
     {
       "team": "DAL",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 77,
-      "fetchedAt": "2026-12-16T03:00:21Z"
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "DEN",
-      "state": "STALE",
-      "count": 78,
-      "fetchedAt": "2026-12-16T03:00:21Z"
+      "state": "CURRENT",
+      "count": 79,
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "DET",
-      "state": "STALE",
-      "count": 89,
-      "fetchedAt": "2026-12-16T03:00:21Z"
+      "state": "CURRENT",
+      "count": 91,
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "GB",
-      "state": "STALE",
-      "count": 80,
-      "fetchedAt": "2026-12-16T03:00:21Z"
+      "state": "CURRENT",
+      "count": 81,
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "HOU",
-      "state": "STALE",
-      "count": 87,
-      "fetchedAt": "2026-12-16T03:00:21Z"
+      "state": "CURRENT",
+      "count": 88,
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "IND",
-      "state": "STALE",
-      "count": 77,
-      "fetchedAt": "2026-12-16T18:08:40Z"
+      "state": "CURRENT",
+      "count": 78,
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "JAX",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 85,
-      "fetchedAt": "2026-12-16T03:00:21Z"
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "KC",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-16T18:08:40Z"
+      "fetchedAt": "2026-12-18T14:05:51Z"
     },
     {
       "team": "LAC",
@@ -210,6 +210,51 @@
       "fetchedAt": "2026-12-17T22:55:15Z"
     }
   ],
-  "identityConflicts": [],
+  "identityConflicts": [
+    {
+      "espnId": "4367775",
+      "listedTeams": [
+        "DET",
+        "NO"
+      ],
+      "entries": [
+        {
+          "team": "DET",
+          "name": "Colby Sorsdal",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-18T14:05:51Z"
+        },
+        {
+          "team": "NO",
+          "name": "Colby Sorsdal",
+          "freshness": "STALE",
+          "fetchedAt": "2026-12-16T06:39:05Z"
+        }
+      ],
+      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
+    },
+    {
+      "espnId": "4683308",
+      "listedTeams": [
+        "GB",
+        "NE"
+      ],
+      "entries": [
+        {
+          "team": "GB",
+          "name": "Tanner Arkin",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-18T14:05:51Z"
+        },
+        {
+          "team": "NE",
+          "name": "Tanner Arkin",
+          "freshness": "STALE",
+          "fetchedAt": "2026-12-16T06:39:05Z"
+        }
+      ],
+      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
+    }
+  ],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
