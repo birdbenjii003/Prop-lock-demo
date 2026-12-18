@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {createResearch}=require('./ncaab-research.cjs');
 const {NBA_STATS}=require('./nba-history-foundation');
-function audit(rows){
+function audit(rows,contexts=[]){
  const groups=new Map();
  for(const r of rows){const a=groups.get(r.playerKey)??[];a.push(r);groups.set(r.playerKey,a);}
  const candidates=[];
@@ -46,6 +46,14 @@ function audit(rows){
   if(t.status==='DESCRIPTIVE_TRAIT_MATCH'){b.peerReady++;assert.ok(p.appearances>=15&&p.players>=5&&p.games>=5);}
   else {assert.equal(p.average,null);if(t.playerFeatures.status!=='OBSERVED_FEATURES')b.playerTraitsMissing++;else if(t.opponentObserved.games<5)b.opponentGamesBelow5++;else if(!f.baselineEligible)b.baselineEmpty++;else if(!f.featuresEligible)b.featuresEmpty++;else if(!f.workloadEligible)b.workloadEmpty++;else if(!f.traitMatched)b.traitEmpty++;else b.matchedBelowGate++;}
  }
- return {status:'BOUNDED_NCAAB_RESEARCH_INTEGRATION_AUDIT',peerDiagnostic,readyPlayers:ready.length,sparsePlayers:sparse.length,results,productionEnabled:false,independentValidation:false,limitations:['One historical cutoff per selected player; synthetic lines; no market or live feed verification.','College conference and rotation evidence unverified.']};
+ const linkedContexts=[];
+ for(const context of contexts){
+  const targets=rows.filter(r=>r.gameId===context.gameId&&r.team===context.team&&r.opponent===context.opponent&&r.date===context.date);assert.ok(targets.length>0,'Missing target game rows');
+  const stats={};for(const target of targets){const prior=(groups.get(target.playerKey)??[]).filter(r=>r.date<target.date);if(!prior.length||prior.at(-1).team!==target.team)continue;for(const [stat,read] of Object.entries(NBA_STATS)){
+   const q=engine.run({playerKey:target.playerKey,stat,line:Math.floor(prior.reduce((sum,r)=>sum+read(r),0)/prior.length)+.5,asOf:target.date,opponent:target.opponent});const t=q.traitMatch;assert.ok(t);const p=t.peerSample;
+   const v=stats[stat]??={evaluated:0,opponentGames:0,baselineEligibleMax:0,maxMatches:0,ready:0};v.evaluated++;v.opponentGames=Math.max(v.opponentGames,t.opponentObserved.games);v.baselineEligibleMax=Math.max(v.baselineEligibleMax,t.peerFunnel.baselineEligible);v.maxMatches=Math.max(v.maxMatches,p.appearances);v.ready+=Number(t.status==='DESCRIPTIVE_TRAIT_MATCH');if(t.status==='DESCRIPTIVE_TRAIT_MATCH')assert.ok(p.appearances>=15&&p.players>=5&&p.games>=5);else assert.equal(p.average,null);
+  }}linkedContexts.push({gameId:context.gameId,team:context.team,opponent:context.opponent,date:context.date,stats});
+ }
+ return {status:'BOUNDED_NCAAB_RESEARCH_INTEGRATION_AUDIT',linkedContexts,peerDiagnostic,readyPlayers:ready.length,sparsePlayers:sparse.length,results,productionEnabled:false,independentValidation:false,limitations:['One historical cutoff per selected player; synthetic lines; no market or live feed verification.','College conference and rotation evidence unverified.']};
 }
 module.exports={audit};

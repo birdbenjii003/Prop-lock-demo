@@ -29,6 +29,6 @@ test('sparse samples, absent opponent, duplicate history and invalid inputs',()=
 
 test('bounded audit includes ready and sparse players for 11 stats',()=>{
  const sparse=rows.filter(r=>r.playerId==='7'&&r.date<'2025-11-04').map(r=>({...r,playerId:'8',playerKey:'ncaab:espn:8',team:'3'}));
- const result=require('../scripts/ncaab-research-audit.cjs').audit([...rows,...sparse]);
+ const result=require('../scripts/ncaab-research-audit.cjs').audit([...rows,...sparse],[{gameId:'1110',date:'2025-11-11',team:'1',opponent:'9'}]);assert.equal(result.linkedContexts.length,1);assert.equal(result.linkedContexts[0].stats.Points.ready,1);
  assert.equal(Object.keys(result.results).length,11);assert.ok(result.readyPlayers>0&&result.sparsePlayers>0);assert.ok(Object.values(result.results).every(b=>b.ready+b.sparse===b.reports));assert.equal(Object.keys(result.peerDiagnostic).length,11);for(const b of Object.values(result.peerDiagnostic))assert.equal(b.evaluated,b.peerReady+b.playerTraitsMissing+b.opponentGamesBelow5+b.baselineEmpty+b.featuresEmpty+b.workloadEmpty+b.traitEmpty+b.matchedBelowGate);
 });
