@@ -1,0 +1,33 @@
+name: NCAAB peer evidence diagnostic
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaab-peer-evidence.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-expanded-history-v1
+  cancel-in-progress: false
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-history-cache.test.cjs tests/ncaab-research.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-peer-evidence-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-
+          fail-on-cache-miss: true
+      - name: Diagnose cached 192-game peer evidence without source calls
+        run: node scripts/ncaab-history-cache.cjs
+        env:
+          NCAAB_MODE: research
+          NCAAB_HISTORY_TARGET: '192'

@@ -34,6 +34,18 @@ function audit(rows){
   assert.deepEqual(JSON.parse(JSON.stringify(q)),q);
   const b=results[stat]??={reports:0,ready:0,sparse:0,peerReady:0,conflicting:0};b.reports++;b.ready+=Number(current.length>=5);b.sparse+=Number(current.length<5);b.peerReady+=Number(t.status==='DESCRIPTIVE_TRAIT_MATCH');b.conflicting+=Number(d.conflicts.length>0);
  }
- return {status:'BOUNDED_NCAAB_RESEARCH_INTEGRATION_AUDIT',readyPlayers:ready.length,sparsePlayers:sparse.length,results,productionEnabled:false,independentValidation:false,limitations:['One historical cutoff per selected player; synthetic lines; no market or live feed verification.','College conference and rotation evidence unverified.']};
+ const peerDiagnostic={};
+ // Census of latest held-out appearances for players with usable pre-game current-team history.
+ // Do not choose targets using their outcomes or relax the existing match thresholds.
+ for(const {target,prior,current} of candidates.filter(c=>c.current.length>=5&&c.current.at(-1).team===c.target.team))for(const [stat,read] of Object.entries(NBA_STATS)){
+  const center=prior.reduce((s,r)=>s+read(r),0)/prior.length,q=engine.run({playerKey:target.playerKey,stat,line:Math.floor(center)+.5,asOf:target.date,opponent:target.opponent});
+  const t=q.traitMatch;assert.ok(t);const f=t.peerFunnel,p=t.peerSample;
+  assert.ok(f.opponentAppearances>=f.baselineEligible&&f.baselineEligible>=f.featuresEligible&&f.featuresEligible>=f.workloadEligible&&f.workloadEligible>=f.traitMatched);assert.equal(f.traitMatched,p.appearances);
+  const b=peerDiagnostic[stat]??={evaluated:0,peerReady:0,playerTraitsMissing:0,opponentGamesBelow5:0,baselineEmpty:0,featuresEmpty:0,workloadEmpty:0,traitEmpty:0,matchedBelowGate:0,maxMatchedAppearances:0,maxMatchedPlayers:0,maxMatchedGames:0};b.evaluated++;
+  b.maxMatchedAppearances=Math.max(b.maxMatchedAppearances,p.appearances);b.maxMatchedPlayers=Math.max(b.maxMatchedPlayers,p.players);b.maxMatchedGames=Math.max(b.maxMatchedGames,p.games);
+  if(t.status==='DESCRIPTIVE_TRAIT_MATCH'){b.peerReady++;assert.ok(p.appearances>=15&&p.players>=5&&p.games>=5);}
+  else {assert.equal(p.average,null);if(t.playerFeatures.status!=='OBSERVED_FEATURES')b.playerTraitsMissing++;else if(t.opponentObserved.games<5)b.opponentGamesBelow5++;else if(!f.baselineEligible)b.baselineEmpty++;else if(!f.featuresEligible)b.featuresEmpty++;else if(!f.workloadEligible)b.workloadEmpty++;else if(!f.traitMatched)b.traitEmpty++;else b.matchedBelowGate++;}
+ }
+ return {status:'BOUNDED_NCAAB_RESEARCH_INTEGRATION_AUDIT',peerDiagnostic,readyPlayers:ready.length,sparsePlayers:sparse.length,results,productionEnabled:false,independentValidation:false,limitations:['One historical cutoff per selected player; synthetic lines; no market or live feed verification.','College conference and rotation evidence unverified.']};
 }
 module.exports={audit};
