@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {schedule,normalize,profiles}=require('./ncaab-history-foundation.cjs');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/';
 const DATES=Array.from({length:28},(_,i)=>new Date(Date.UTC(2025,10,3+i)).toISOString().slice(0,10));
+const EXTENDED_DATES=Array.from({length:42},(_,i)=>new Date(Date.UTC(2025,10,3+i)).toISOString().slice(0,10));
 const order=(a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id);
 function select(games,target=96,anchorCount=16){
  assert.ok(Number.isInteger(target)&&target>0&&Number.isInteger(anchorCount)&&anchorCount>0);
@@ -19,6 +20,22 @@ function select(games,target=96,anchorCount=16){
   for(const t of anchors){const g=byTeam.get(t)[i];if(g)selected.set(g.id,g);if(selected.size===target)break;}
  }
  for(const g of [...games].sort(order)){if(selected.size===target)break;selected.set(g.id,g);}
+ return {games:[...selected.values()].sort(order),anchors};
+}
+function selectExtended(games){
+ const original=select(games.filter(g=>DATES.includes(g.date)),96);
+ assert.equal(original.games.length,96,'Original sample incomplete');
+ const selected=new Map(original.games.map(g=>[g.id,g])),anchors=original.anchors;
+ const byTeam=new Map(anchors.map(t=>[t,[]]));const ids=new Set();
+ for(const g of [...games].sort(order)){
+  assert.ok(!ids.has(g.id),'Duplicate extended game: '+g.id);ids.add(g.id);
+  if(selected.has(g.id))continue;
+  for(const t of [g.home,g.away])if(byTeam.has(t))byTeam.get(t).push(g);
+ }
+ for(let i=0;i<Math.max(0,...anchors.map(t=>byTeam.get(t).length))&&selected.size<192;i++){
+  for(const t of anchors){const g=byTeam.get(t)[i];if(g)selected.set(g.id,g);if(selected.size===192)break;}
+ }
+ for(const g of [...games].sort(order)){if(selected.size===192)break;selected.set(g.id,g);}
  return {games:[...selected.values()].sort(order),anchors};
 }
 async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline=false,fetcher=fetch,now=Date.now(),pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
@@ -50,8 +67,10 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  }
  let planned={games:[],anchors:[]};
  if(entries.length===dates.length&&!blocker){
-  planned=select(results,target);
-  for(const g of planned.games){
+  planned=target===192?selectExtended(results):select(results,target);
+  // Count/revalidate already cached games first, before spending the next request budget.
+  const orderedGames=[...planned.games].sort((a,b)=>Number(fs.existsSync(path.join(dir,'game-'+b.id+'.json')))-Number(fs.existsSync(path.join(dir,'game-'+a.id+'.json')))||order(a,b));
+  for(const g of orderedGames){
    const name='game-'+g.id+'.json';let raw=read(name),cached=raw!==null;
    try{
     if(!cached){raw=await get(BASE+'summary?event='+g.id);if(!raw)break;}
@@ -75,11 +94,17 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
 }
 async function main(){
  const mode=process.env.NCAAB_MODE||'collect';assert.ok(['collect','audit','research'].includes(mode));
- const offline=mode!=='collect',budget=Number(process.env.NCAAB_REQUEST_BUDGET||32),{report,rows}=await batch({offline,budget});
+ const target=Number(process.env.NCAAB_HISTORY_TARGET||96);assert.ok([96,192].includes(target),'Unsupported target');
+ const dates=target===192?EXTENDED_DATES:DATES;
+ const offline=mode!=='collect',budget=Number(process.env.NCAAB_REQUEST_BUDGET||32),{report,rows}=await batch({offline,budget,target,dates});
  console.log('NCAAB_EXPANDED_HISTORY',JSON.stringify(report));
  if(report.blocker)throw Error('NCAAB collection blocked; inspect diagnostic before retry');
  if(offline){assert.equal(report.requests,0);assert.equal(report.status,'BOUNDED_HISTORY_READY');assert.equal(report.statTypes,11);}
- if(mode==='research'){const result=require('./ncaab-research-audit.cjs').audit(rows);assert.equal(Object.keys(result.results).length,11);console.log('NCAAB_RESEARCH_INTEGRATION_AUDIT',JSON.stringify(result));}
+ if(mode==='research'||(mode==='collect'&&target===192&&report.status==='BOUNDED_HISTORY_READY')){
+  let auditRows=rows;
+  if(!offline){const cached=await batch({offline:true,target,dates});assert.equal(cached.report.requests,0);assert.equal(cached.report.status,'BOUNDED_HISTORY_READY');auditRows=cached.rows;console.log('NCAAB_EXTENDED_OFFLINE_RECHECK',JSON.stringify(cached.report));}
+  const result=require('./ncaab-research-audit.cjs').audit(auditRows);assert.equal(Object.keys(result.results).length,11);console.log('NCAAB_RESEARCH_INTEGRATION_AUDIT',JSON.stringify(result));
+ }
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={batch,select,DATES};
+module.exports={batch,select,selectExtended,DATES,EXTENDED_DATES};
