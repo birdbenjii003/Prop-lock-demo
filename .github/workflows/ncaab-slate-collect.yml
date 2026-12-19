@@ -1,0 +1,38 @@
+name: NCAAB bounded slate collection
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-slate-collect.cjs'
+      - 'tests/ncaab-slate-collect.test.cjs'
+      - '.github/workflows/ncaab-slate-collect.yml'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaab-slate-collect.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-expanded-history-v1
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-current-season.test.cjs tests/ncaab-availability-probe.test.cjs tests/ncaab-live-context.test.cjs tests/ncaab-slate-collect.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-current-season-v1-slate-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ncaab-current-season-v1-
+      - run: node scripts/ncaab-slate-collect.cjs
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.ncaab-current-cache/game-*.json') != ''
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-current-season-v1-slate-${{ github.run_id }}-${{ github.run_attempt }}
