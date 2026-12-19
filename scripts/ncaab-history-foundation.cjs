@@ -62,17 +62,24 @@ function normalize(raw,game,{now=Date.now()}={}){
     else if(typeof p.athlete?.displayName!=='string'||!p.athlete.displayName.trim()||!Object.values(stats).every(Number.isInteger)||!fg||!three||!ft||three.made>fg.made||three.attempts>fg.attempts||stats.points!==2*fg.made+three.made+ft.made)reason='STATS_UNVERIFIED';
     if(reason){coverage[team].withheld++;withheld.push({playerId:pid,team,reason});continue;}
     coverage[team].played++;
-    rows.push({sport:'NCAAB',provider:'ESPN',playerId:pid,playerKey:'ncaab:espn:'+pid,name:p.athlete.displayName,gameId:game.id,date:game.date,team,opponent:team===game.home?game.away:game.home,venueSide:team===game.home?'home':'away',completed:true,minutes,...stats});
+    const row={sport:'NCAAB',provider:'ESPN',playerId:pid,playerKey:'ncaab:espn:'+pid,name:p.athlete.displayName,gameId:game.id,date:game.date,team,opponent:team===game.home?game.away:game.home,venueSide:team===game.home?'home':'away',completed:true,minutes,...stats,shooting:{fgMade:fg.made,fgAttempts:fg.attempts,threeMade:three.made,threeAttempts:three.attempts,ftMade:ft.made,ftAttempts:ft.attempts}};
+    if(!validShooting(row))delete row.shooting; // Preserve core stats; withhold anomalous optional shot evidence.
+    rows.push(row);
    }
   }
  }
  const status=[game.home,game.away].every(t=>coverage[t].played>=5)?'NORMALIZED_BOX_SCORE':'INSUFFICIENT_TEAM_COVERAGE';
  return {status,gameId:game.id,periods,maxMinutes,coverage,withheld,rows:status==='NORMALIZED_BOX_SCORE'?rows:[],projection_enabled:false,completeCoverageVerified:false};
 }
+function validShooting(r){
+ if(r.shooting===undefined)return true;
+ const v=r.shooting;if(!v||!['fgMade','fgAttempts','threeMade','threeAttempts','ftMade','ftAttempts'].every(k=>Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=250))return false;
+ return v.fgMade<=v.fgAttempts&&v.threeMade<=v.threeAttempts&&v.ftMade<=v.ftAttempts&&v.threeMade<=v.fgMade&&v.threeAttempts<=v.fgAttempts&&v.fgMade-v.threeMade<=v.fgAttempts-v.threeAttempts&&v.threeMade===r.threes&&2*v.fgMade+v.threeMade+v.ftMade===r.points;
+}
 function profiles(rows){
  const groups=new Map(),seen=new Set();
  for(const r of rows){
-  if(r.sport!=='NCAAB'||r.provider!=='ESPN'||!id(r.playerId)||r.playerKey!=='ncaab:espn:'+r.playerId||!id(r.gameId)||!id(r.team)||!id(r.opponent)||r.team===r.opponent||!validDate(r.date)||r.completed!==true||!Number.isFinite(r.minutes)||r.minutes<=0||!['points','rebounds','assists','threes','steals','blocks','turnovers'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||r.threes*3>r.points)return fail('HISTORY_INVALID');
+  if(r.sport!=='NCAAB'||r.provider!=='ESPN'||!id(r.playerId)||r.playerKey!=='ncaab:espn:'+r.playerId||!id(r.gameId)||!id(r.team)||!id(r.opponent)||r.team===r.opponent||!validDate(r.date)||r.completed!==true||!Number.isFinite(r.minutes)||r.minutes<=0||!['points','rebounds','assists','threes','steals','blocks','turnovers'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||r.threes*3>r.points||!validShooting(r))return fail('HISTORY_INVALID');
   const k=r.playerKey+':'+r.gameId;if(seen.has(k))return fail('DUPLICATE_APPEARANCE');seen.add(k);
   const a=groups.get(r.playerKey)??[];a.push(r);groups.set(r.playerKey,a);
  }
@@ -83,4 +90,4 @@ function profiles(rows){
  }
  return {status:result.length?'NORMALIZED_HISTORY':'NO_ELIGIBLE_HISTORY',profiles:result,appearances:seen.size,projection_enabled:false};
 }
-module.exports={schedule,normalize,profiles};
+module.exports={schedule,normalize,profiles,validShooting};
