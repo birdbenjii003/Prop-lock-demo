@@ -53,3 +53,13 @@ test('shooting opportunity volume uses only prior current-team games and never i
  const missing=enriched.map(r=>r.playerKey===opts.playerKey&&r.date==='2025-11-01'?{...r,shooting:undefined}:r);assert.equal(createResearch(missing).run(opts).deepDive.usage.shootingVolume.currentTeam.attempts,null);
  const future=enriched.map(r=>r.date===opts.asOf?{...r,shooting:{...r.shooting,fgAttempts:100}}:r);assert.deepEqual(createResearch(future).run(opts),q);
 });
+
+test('opponent game context correlates with requested stat, groups actual games and excludes future rows',()=>{
+ const games=[];for(let i=0;i<6;i++)for(let p=1;p<=10;p++){const team=p<=5?'1':'2',r=rows[0];games.push({...r,playerId:String(p),playerKey:'ncaab:espn:'+p,gameId:String(2000+i),date:'2025-11-'+String(i+1).padStart(2,'0'),team,opponent:team==='1'?'2':'1',venueSide:team==='1'?'home':'away',points:team==='1'?12:9,threes:2,assists:team==='1'?3:2});}
+ const input={playerKey:'ncaab:espn:1',line:11.5,asOf:'2025-11-06',opponent:'2',stat:'Points'};const q=createResearch(games).run(input),x=q.traitMatch.opponentGameContext;
+ assert.equal(x.all.games,5);assert.equal(x.all.allowed.average,60);assert.equal(x.all.produced.average,45);assert.equal(x.away.games,5);assert.equal(x.home.allowed,null);assert.equal(x.officialTeamTotals,false);assert.equal(x.defensiveEfficiency,null);
+ assert.equal(createResearch(games).run({...input,stat:'Points + Assists'}).traitMatch.opponentGameContext.all.allowed.average,75);
+ const future=games.map(r=>r.date===input.asOf?{...r,points:99}:r);assert.deepEqual(createResearch(future).run(input),q);
+ const missing=games.filter(r=>!(r.gameId==='2000'&&r.playerId==='10'));assert.equal(createResearch(missing).run(input).traitMatch.opponentGameContext.all.allowed,null);
+ assert.equal(createResearch(rows).run(opts).traitMatch.opponentGameContext.all.allowed,null);
+});
