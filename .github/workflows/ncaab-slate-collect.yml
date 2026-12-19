@@ -3,9 +3,13 @@ on:
   pull_request:
     paths:
       - 'scripts/ncaab-slate-collect.cjs'
+      - 'scripts/ncaab-slate-progress.cjs'
+      - 'tests/ncaab-slate-progress.test.cjs'
       - 'tests/ncaab-slate-collect.test.cjs'
       - '.github/workflows/ncaab-slate-collect.yml'
   workflow_dispatch:
+  schedule:
+    - cron: '17 14,20 * * *'
   push:
     branches: [main]
     paths:
@@ -17,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
+    if: github.event_name != 'schedule' || vars.NCAAB_AUTO_COLLECT == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-research.test.cjs tests/ncaab-result-grade.test.cjs tests/ncaab-current-season.test.cjs tests/ncaab-availability-probe.test.cjs tests/ncaab-live-context.test.cjs tests/ncaab-slate-collect.test.cjs
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-research.test.cjs tests/ncaab-result-grade.test.cjs tests/ncaab-current-season.test.cjs tests/ncaab-availability-probe.test.cjs tests/ncaab-live-context.test.cjs tests/ncaab-slate-collect.test.cjs tests/ncaab-slate-progress.test.cjs
       - uses: actions/cache/restore@v4
         with:
           path: .ncaab-current-cache
@@ -34,7 +39,7 @@ jobs:
             ncaab-current-season-v1-
       - run: node scripts/ncaab-slate-collect.cjs
       - uses: actions/cache/save@v4
-        if: always() && hashFiles('.ncaab-current-cache/game-*.json') != ''
+        if: always() && hashFiles('.ncaab-current-cache/game-*.json', '.ncaab-current-cache/slate-progress-v1.json') != ''
         with:
           path: .ncaab-current-cache
           key: ncaab-slate-cache-v1-${{ github.run_id }}-${{ github.run_attempt }}
