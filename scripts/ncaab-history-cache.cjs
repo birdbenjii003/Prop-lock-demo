@@ -97,7 +97,7 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  assert.ok(Array.isArray(dates)&&dates.length>0&&new Set(dates).size===dates.length&&dates.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)&&Number.isInteger(budget)&&budget>=1&&budget<=32);
  let requests=0,reused=0,blocker=null;
  if(!offline)fs.mkdirSync(dir,{recursive:true});
- const entries=[],rows=[],scheduleWithheld=[],results=[];
+ const entries=[],rows=[],scheduleWithheld=[],results=[],teamEvidence=new Map();
  const read=name=>{const p=path.join(dir,name);return fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')):null;};
  const save=(name,raw)=>{const p=path.join(dir,name),tmp=p+'.tmp';fs.writeFileSync(tmp,JSON.stringify(raw));fs.renameSync(tmp,p);};
  async function get(url){
@@ -136,6 +136,7 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
     if(q.status!=='NORMALIZED_BOX_SCORE'){blocker={stage:'BOX_SCORE',gameId:g.id,reason:q.reason??q.status,diagnostic:q.diagnostic??null,withheld:q.withheld??[],playerKeys:raw?.boxscore?.players?.map(t=>t.statistics?.map(s=>s.keys))??null};break;}
     if(cached)reused++;else save(name,raw);
     rows.push(...q.rows);
+    const evidence=require('./ncaab-team-reconciliation.cjs').reconcile(raw,q.rows);teamEvidence.set(g.id,{...evidence,date:g.date});
     entries.push({gameId:g.id,rows:q.rows.length,withheld:q.withheld.length,teams:[g.home,g.away]});
    }catch(e){blocker={stage:'BOX_SCORE',gameId:g.id,reason:String(e.message).slice(0,120)};break;}
   }
@@ -149,7 +150,7 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  const scheduleDays=entries.filter(x=>x.date).length,completed=entries.filter(x=>x.gameId);
  const effectiveTarget=target>=320&&planned.games.length?planned.games.length:target;
  const report={status:blocker?'BLOCKED':scheduleDays===dates.length&&planned.games.length===effectiveTarget&&completed.length===effectiveTarget&&p.status==='NORMALIZED_HISTORY'?'BOUNDED_HISTORY_READY':'BATCH_INCOMPLETE',target:effectiveTarget,requestedMaximum:target,peerContexts:planned.contexts??[],denseContexts:planned.denseContexts??0,scheduleDays,scheduleTarget:dates.length,eligibleScheduleGames:results.length,scheduleWithheld,selected:planned.games.length,completed:completed.length,anchors:planned.anchors,teams:new Set(completed.flatMap(x=>x.teams)).size,rows:rows.length,players:appearances.size,depth,currentTeamDepth,withheld:completed.reduce((s,r)=>s+r.withheld,0),statTypes:new Set((p.profiles??[]).map(x=>x.stat)).size,requests,reused,blocker,offline,fullSeasonVerified:false,conferenceCoverageVerified:false,productionEnabled:false};
- return {report,rows};
+ return {report,rows,teamEvidence};
 }
 async function main(){
  const mode=process.env.NCAAB_MODE||'collect';assert.ok(['collect','audit','research'].includes(mode));
