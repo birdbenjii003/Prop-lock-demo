@@ -87,3 +87,11 @@ test('calendar splits use Eastern scheduled start and verified neutral sites, an
  assert.equal(createResearch(rows).run(opts).traitMatch.calendar.verifiedVenue.unknownGames,10);
  const changed=data.map(r=>r.date===opts.asOf?{...r,start:'2025-11-11T12:00:00.000Z',neutralSite:true}:r);assert.deepEqual(createResearch(changed).run(opts).traitMatch.calendar,cal);
 });
+
+test('historical game scripts classify margins and overtime without affecting projection or future cutoff',()=>{
+ const data=rows.map(r=>({...r,gamePeriods:r.date<'2025-11-06'?2:3,finalMargin:r.date<'2025-11-06'?3:-18}));
+ const q=createResearch(data).run(opts),s=q.scenarios.historicalGameScript;
+ assert.equal(s.knownPeriodGames,10);assert.equal(s.knownMarginGames,10);assert.equal(s.margin.close.average,12);assert.equal(s.margin.largeLoss.games,5);assert.equal(s.margin.largeWin.average,null);assert.equal(s.overtime.regulation.games,5);assert.equal(s.overtime.overtime.average,12);assert.equal(s.automaticAdjustment,null);assert.equal(q.projection_enabled,false);
+ const changed=data.map(r=>r.date===opts.asOf?{...r,finalMargin:40,gamePeriods:2}:r);assert.deepEqual(createResearch(changed).run(opts).scenarios,q.scenarios);
+ const unknown=createResearch(rows).run(opts).scenarios.historicalGameScript;assert.equal(unknown.knownMarginGames,0);assert.equal(unknown.margin.close.average,null);
+});

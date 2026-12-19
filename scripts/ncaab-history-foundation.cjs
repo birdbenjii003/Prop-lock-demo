@@ -1,6 +1,7 @@
 'use strict';
 // Reuse the existing basketball stat readers; never use NBA team aliases in college data.
 const {NBA_STATS}=require('./nba-history-foundation');
+const {finalMargin}=require('./ncaab-game-script.cjs');
 const id=x=>typeof x==='string'&&/^[1-9]\d*$/.test(x);
 const int=x=>typeof x==='string'&&/^\d+$/.test(x)&&Number.isSafeInteger(Number(x))&&Number(x)<=250?Number(x):null;
 const validDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -62,7 +63,7 @@ function normalize(raw,game,{now=Date.now()}={}){
     else if(typeof p.athlete?.displayName!=='string'||!p.athlete.displayName.trim()||!Object.values(stats).every(Number.isInteger)||!fg||!three||!ft||three.made>fg.made||three.attempts>fg.attempts||stats.points!==2*fg.made+three.made+ft.made)reason='STATS_UNVERIFIED';
     if(reason){coverage[team].withheld++;withheld.push({playerId:pid,team,reason});continue;}
     coverage[team].played++;
-    const row={sport:'NCAAB',provider:'ESPN',playerId:pid,playerKey:'ncaab:espn:'+pid,name:p.athlete.displayName,gameId:game.id,date:game.date,start:new Date(game.start).toISOString(),neutralSite:typeof game.neutralSite==='boolean'&&game.neutralSite===c[0].neutralSite?game.neutralSite:null,team,opponent:team===game.home?game.away:game.home,venueSide:team===game.home?'home':'away',completed:true,minutes,...stats,shooting:{fgMade:fg.made,fgAttempts:fg.attempts,threeMade:three.made,threeAttempts:three.attempts,ftMade:ft.made,ftAttempts:ft.attempts}};
+    const row={sport:'NCAAB',provider:'ESPN',playerId:pid,playerKey:'ncaab:espn:'+pid,name:p.athlete.displayName,gameId:game.id,date:game.date,start:new Date(game.start).toISOString(),neutralSite:typeof game.neutralSite==='boolean'&&game.neutralSite===c[0].neutralSite?game.neutralSite:null,team,opponent:team===game.home?game.away:game.home,venueSide:team===game.home?'home':'away',completed:true,gamePeriods:periods,finalMargin:finalMargin(ss,team,periods),minutes,...stats,shooting:{fgMade:fg.made,fgAttempts:fg.attempts,threeMade:three.made,threeAttempts:three.attempts,ftMade:ft.made,ftAttempts:ft.attempts}};
     if(!validShooting(row))delete row.shooting; // Preserve core stats; withhold anomalous optional shot evidence.
     rows.push(row);
    }

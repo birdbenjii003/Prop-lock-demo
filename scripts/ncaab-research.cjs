@@ -4,6 +4,7 @@ const {profiles}=require('./ncaab-history-foundation.cjs');
 const {report}=require('./research-evidence-core');
 const traits=require('./trait-feature-core');
 const {calendarSplits}=require('./ncaab-calendar-context.cjs');
+const {historicalScript}=require('./ncaab-game-script.cjs');
 const {buildOpponentIndex,opponentContext}=require('./ncaab-opponent-context.cjs');
 const dims={Points:['Points','Three Pointers Made','Assists'],Rebounds:['Rebounds','Blocks','Points'],Assists:['Assists','Turnovers','Points'],'Three Pointers Made':['Three Pointers Made','Points','Assists'],Steals:['Steals','Blocks','Turnovers'],Blocks:['Blocks','Rebounds','Steals'],Turnovers:['Turnovers','Assists','Points'],'Points + Rebounds + Assists':['Points','Rebounds','Assists'],'Points + Rebounds':['Points','Rebounds','Blocks'],'Points + Assists':['Points','Assists','Turnovers'],'Rebounds + Assists':['Rebounds','Assists','Points']};
 const floors={Points:5,Rebounds:2.5,Assists:2,'Three Pointers Made':1,Steals:.75,Blocks:.75,Turnovers:1};
@@ -57,7 +58,7 @@ function createResearch(rows,{teamEvidence}={}){
    const v=c.slice(-10).map(r=>r.minutes);
    for(const [label,minutes] of [['Observed lower minutes',Math.min(...v)],['Observed average minutes',mean(v)],['Observed upper minutes',Math.max(...v)],...(customMinutes===null?[]:[['Custom regulation minutes',customMinutes]])])workload.push({label,minutes,estimate:minutes*r10.perMinute,kind:'CONDITIONAL'});
   }
-  const scenarios={...safe,status:workload.length?'HYPOTHETICAL_MINUTES_ONLY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',references:workload,range:workload.length?{low:Math.min(...workload.map(r=>r.estimate)),high:Math.max(...workload.map(r=>r.estimate)),kind:'CONDITIONAL'}:null,liveContext:{authenticated:false,injuries:null,rotation:null,pace:null},adjustment:null,limitations:['Minutes are assumptions, not confirmed playing time.','Opponent pace and live availability unavailable.']};
+  const scenarios={...safe,status:workload.length?'HYPOTHETICAL_MINUTES_ONLY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',references:workload,range:workload.length?{low:Math.min(...workload.map(r=>r.estimate)),high:Math.max(...workload.map(r=>r.estimate)),kind:'CONDITIONAL'}:null,historicalGameScript:historicalScript(c,sample),liveContext:{authenticated:false,injuries:null,rotation:null,pace:null},adjustment:null,limitations:['Minutes are assumptions, not confirmed playing time.','Opponent pace and live availability unavailable.']};
   const playerFeatures=features(c.slice(-10),stat,asOf),matched=[],opponentRows=[];
   const peerFunnel={opponentAppearances:0,baselineEligible:0,featuresEligible:0,workloadEligible:0,traitMatched:0};
   if(opponent!==null){
