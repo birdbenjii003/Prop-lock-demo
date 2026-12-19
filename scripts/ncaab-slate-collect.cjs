@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {scheduled}=require('./ncaab-availability-probe.cjs');
 const {collect,classify}=require('./ncaab-current-season.cjs');
 const {profiles}=require('./ncaab-history-foundation.cjs');
+const progress=require('./ncaab-slate-progress.cjs');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/';
 const day=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
 function cachedCounts(dir,season){
@@ -25,7 +26,7 @@ function choose(games,counts,max=2){
  for(const g of ranked){if(used.has(g.home)||used.has(g.away))continue;out.push(g);used.add(g.home);used.add(g.away);if(out.length===max)break;}
  return out;
 }
-function boundedFetcher(fetcher=fetch,budget=32){
+function boundedFetcher(fetcher=fetch,budget=32,onRateLimit=()=>{}){
  let requests=0,reused=0,stopped=false;const shared=new Map();
  async function get(url,opts){
   const u=new URL(url),share=u.pathname.endsWith('/scoreboard')||u.pathname.endsWith('/injuries');
@@ -33,7 +34,7 @@ function boundedFetcher(fetcher=fetch,budget=32){
   if(stopped||requests>=budget)return new Response('{}',{status:429});
   requests++;
   const r=await fetcher(url,opts);
-  if(r.status===429)stopped=true;
+  if(r.status===429){stopped=true;onRateLimit();}
   if(share&&r.ok)shared.set(url,r.clone());
   return r;
  }
@@ -54,17 +55,24 @@ function mergeRows(results){
 }
 async function main(){
  const clock=Date.now,date=day(clock()),season=Number(date.slice(0,4))+(Number(date.slice(5,7))>=8?1:0);
- const dir='.ncaab-current-cache',counts=cachedCounts(dir,season),source=boundedFetcher(fetch,32);
+ const dir='.ncaab-current-cache',ledger=progress.load(dir,date),reservation=progress.reserve(ledger,clock());
+ if(!reservation.allowed){console.log('NCAAB_SLATE_AUDIT',JSON.stringify({status:reservation.reason,date,requests:0,dailyUsed:ledger.used,dailyBudget:progress.LIMIT,cooldownUntil:ledger.cooldownUntil,productionEnabled:false}));return;}
+ progress.save(dir,ledger); // A crashed run conservatively retains its reserved budget.
+ const counts=cachedCounts(dir,season),source=boundedFetcher(fetch,reservation.budget,()=>{progress.throttle(ledger,clock());progress.save(dir,ledger);});
  const res=await source.get(BASE+'scoreboard?groups=50&limit=100&dates='+date.replaceAll('-',''),{signal:AbortSignal.timeout(15000),credentials:'omit',redirect:'error'});
  if(!res.ok)throw Error('SCOREBOARD_HTTP_'+res.status);
  const reader=res.body?.getReader();if(!reader)throw Error('SCOREBOARD_BODY_MISSING');let bytes=0,body='';const dec=new TextDecoder();try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>4000000){await reader.cancel();throw Error('SCOREBOARD_BODY_LIMIT');}body+=dec.decode(value,{stream:true});}body+=dec.decode();}finally{reader.releaseLock();}
  const raw=JSON.parse(body),slate=scheduled(raw,{date,now:clock()});
- const selected=choose(slate.games,counts);
+ if(!['SCHEDULED_EVENT_EVIDENCE','NO_VERIFIED_UPCOMING_EVENTS'].includes(slate.status))throw Error('SCOREBOARD_UNVERIFIED:'+slate.status);
+ const eligible=slate.games.filter(g=>progress.eligible(ledger,g.gameId));
+ const selected=choose(eligible,counts);
  const results=[];
  for(const event of selected){
   if(source.stats().rateLimited)break;
+  progress.begin(ledger,event.gameId);progress.save(dir,ledger);
   const q=await collect({dir,fetcher:source.get,eventId:event.gameId,limitPerTeam:5});
   results.push(q);
+  progress.finish(ledger,event.gameId,q.report.status==='BOUNDED_CURRENT_SEASON_READY');progress.save(dir,ledger);
  }
  const merged=mergeRows(results),{createResearch}=require('./ncaab-research.cjs'),{NBA_STATS}=require('./nba-history-foundation');
  const report=[];
@@ -82,7 +90,8 @@ async function main(){
   report.push({event:q.report.event,status:q.report.status,selected:q.report.selected,completed:q.report.completed,cachedGames:q.report.reused,rosterPlayers:roster.length,readyPlayers:roster.filter(r=>r.ready).length,verifiedReports,contextReady,diagnostics:q.report.diagnostics,schedules:q.report.schedules.map(s=>({team:s.team,status:s.status,reason:s.reason??null,eligibleGames:s.eligibleGames}))});
  }
  const stats=source.stats();assert.ok(stats.requests<=32);
- console.log('NCAAB_SLATE_AUDIT',JSON.stringify({status:report.length&&report.every(r=>r.status==='BOUNDED_CURRENT_SEASON_READY')?'BOUNDED_SLATE_READY':'SLATE_INCOMPLETE',date,season,upcoming:slate.games.length,selected: selected.map(g=>({...g,cachedTeamGames:[counts.get(g.home)??0,counts.get(g.away)??0]})),matchups:report,uniqueGames:new Set(merged.rows.map(r=>r.gameId)).size,appearances:merged.rows.length,cacheTeamsBefore:counts.size,cacheTeamsAfter:cachedCounts(dir,season).size,...stats,fullSeasonVerified:false,productionEnabled:false}));
+ progress.settle(ledger,stats.requests,reservation.budget);progress.save(dir,ledger);
+ console.log('NCAAB_SLATE_AUDIT',JSON.stringify({status:!eligible.length?'NO_ELIGIBLE_MATCHUPS':report.length&&report.every(r=>r.status==='BOUNDED_CURRENT_SEASON_READY')?'BOUNDED_SLATE_READY':'SLATE_INCOMPLETE',date,season,upcoming:slate.games.length,eligible:eligible.length,dailyUsed:ledger.used,dailyBudget:progress.LIMIT,cooldownUntil:ledger.cooldownUntil,completedEventsToday:Object.values(ledger.events).filter(e=>e.complete).length,selected: selected.map(g=>({...g,cachedTeamGames:[counts.get(g.home)??0,counts.get(g.away)??0]})),matchups:report,uniqueGames:new Set(merged.rows.map(r=>r.gameId)).size,appearances:merged.rows.length,cacheTeamsBefore:counts.size,cacheTeamsAfter:cachedCounts(dir,season).size,...stats,fullSeasonVerified:false,productionEnabled:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
 module.exports={choose,boundedFetcher,mergeRows,cachedCounts};
