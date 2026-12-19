@@ -1,0 +1,24 @@
+name: NCAAB live availability source probe
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-availability-probe.cjs'
+      - 'tests/ncaab-availability-probe.test.cjs'
+      - '.github/workflows/ncaab-availability-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-availability-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-availability-probe.test.cjs
+      - run: node scripts/ncaab-availability-probe.cjs
