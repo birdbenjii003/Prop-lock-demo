@@ -1,0 +1,29 @@
+name: NCAAB cumulative cache research
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-current-cache-research.cjs'
+      - 'tests/ncaab-current-cache-research.test.cjs'
+      - '.github/workflows/ncaab-cumulative-cache.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-research.test.cjs tests/ncaab-team-reconciliation.test.cjs tests/ncaab-current-cache-research.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-cumulative-audit-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+          fail-on-cache-miss: true
+      - run: node scripts/ncaab-current-cache-research.cjs
