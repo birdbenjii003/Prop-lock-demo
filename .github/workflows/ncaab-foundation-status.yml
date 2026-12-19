@@ -1,0 +1,35 @@
+name: NCAAB foundation readiness checkpoint
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-foundation-status.cjs'
+      - 'tests/ncaab-foundation-status.test.cjs'
+      - '.github/workflows/ncaab-foundation-status.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-research.test.cjs tests/ncaab-readiness-audit.test.cjs tests/ncaab-result-grade.test.cjs tests/ncaab-foundation-status.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-foundation-current-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-foundation-prior-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-coverage-
+          fail-on-cache-miss: true
+      - run: node scripts/ncaab-foundation-status.cjs
