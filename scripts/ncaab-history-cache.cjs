@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {schedule,normalize,profiles}=require('./ncaab-history-foundation.cjs');
+const {expandCoverage}=require('./ncaab-coverage-expansion.cjs');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/';
 const DATES=Array.from({length:28},(_,i)=>new Date(Date.UTC(2025,10,3+i)).toISOString().slice(0,10));
 const EXTENDED_DATES=Array.from({length:42},(_,i)=>new Date(Date.UTC(2025,10,3+i)).toISOString().slice(0,10));
@@ -122,8 +123,8 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  }
  let planned={games:[],anchors:[]};
  if(entries.length===dates.length&&!blocker){
-  planned=target===448?selectDenseLinked(results):target===320?selectOpponentLinked(results):target===192?selectExtended(results):select(results,target);
-  if(target===448&&!planned.denseContexts)blocker={stage:'DENSE_OPPONENT_PLAN',reason:'NO_FEASIBLE_DENSE_CONTEXT'};
+  planned=target===512?expandCoverage(results,selectDenseLinked(results),target):target===448?selectDenseLinked(results):target===320?selectOpponentLinked(results):target===192?selectExtended(results):select(results,target);
+  if((target===448||target===512)&&!planned.denseContexts)blocker={stage:'DENSE_OPPONENT_PLAN',reason:'NO_FEASIBLE_DENSE_CONTEXT'};
   if(target===320&&!planned.contexts.length)blocker={stage:'OPPONENT_LINKED_PLAN',reason:'NO_FEASIBLE_SCHEDULE_CONTEXT'};
   // Count/revalidate already cached games first, before spending the next request budget.
   const orderedGames=[...planned.games].sort((a,b)=>Number(fs.existsSync(path.join(dir,'game-'+b.id+'.json')))-Number(fs.existsSync(path.join(dir,'game-'+a.id+'.json')))||order(a,b));
@@ -149,13 +150,13 @@ async function batch({dir='.ncaab-cache',dates=DATES,target=96,budget=32,offline
  for(const n of [5,8,10]){depth[n]=[...appearances.values()].filter(a=>a.length>=n).length;currentTeamDepth[n]=[...appearances.values()].filter(a=>{a.sort((x,y)=>x.date.localeCompare(y.date)||x.gameId.localeCompare(y.gameId));const t=a.at(-1).team;let i=a.length-1;while(i>0&&a[i-1].team===t)i--;return a.length-i>=n;}).length;}
  const scheduleDays=entries.filter(x=>x.date).length,completed=entries.filter(x=>x.gameId);
  const effectiveTarget=target>=320&&planned.games.length?planned.games.length:target;
- const report={status:blocker?'BLOCKED':scheduleDays===dates.length&&planned.games.length===effectiveTarget&&completed.length===effectiveTarget&&p.status==='NORMALIZED_HISTORY'?'BOUNDED_HISTORY_READY':'BATCH_INCOMPLETE',target:effectiveTarget,requestedMaximum:target,peerContexts:planned.contexts??[],denseContexts:planned.denseContexts??0,scheduleDays,scheduleTarget:dates.length,eligibleScheduleGames:results.length,scheduleWithheld,selected:planned.games.length,completed:completed.length,anchors:planned.anchors,teams:new Set(completed.flatMap(x=>x.teams)).size,rows:rows.length,players:appearances.size,depth,currentTeamDepth,withheld:completed.reduce((s,r)=>s+r.withheld,0),statTypes:new Set((p.profiles??[]).map(x=>x.stat)).size,requests,reused,blocker,offline,fullSeasonVerified:false,conferenceCoverageVerified:false,productionEnabled:false};
+ const report={status:blocker?'BLOCKED':scheduleDays===dates.length&&planned.games.length===effectiveTarget&&completed.length===effectiveTarget&&p.status==='NORMALIZED_HISTORY'?'BOUNDED_HISTORY_READY':'BATCH_INCOMPLETE',target:effectiveTarget,requestedMaximum:target,peerContexts:planned.contexts??[],denseContexts:planned.denseContexts??0,coverageContexts:planned.coverageContexts??0,baseGames:planned.baseGames??null,addedGames:planned.addedGames??0,scheduleDays,scheduleTarget:dates.length,eligibleScheduleGames:results.length,scheduleWithheld,selected:planned.games.length,completed:completed.length,anchors:planned.anchors,teams:new Set(completed.flatMap(x=>x.teams)).size,rows:rows.length,players:appearances.size,depth,currentTeamDepth,withheld:completed.reduce((s,r)=>s+r.withheld,0),statTypes:new Set((p.profiles??[]).map(x=>x.stat)).size,requests,reused,blocker,offline,fullSeasonVerified:false,conferenceCoverageVerified:false,productionEnabled:false};
  return {report,rows,teamEvidence};
 }
 async function main(){
  const mode=process.env.NCAAB_MODE||'collect';assert.ok(['collect','audit','research'].includes(mode));
- const target=Number(process.env.NCAAB_HISTORY_TARGET||96);assert.ok([96,192,320,448].includes(target),'Unsupported target');
- const dates=target===448?DENSE_DATES:target>=192?EXTENDED_DATES:DATES;
+ const target=Number(process.env.NCAAB_HISTORY_TARGET||96);assert.ok([96,192,320,448,512].includes(target),'Unsupported target');
+ const dates=target>=448?DENSE_DATES:target>=192?EXTENDED_DATES:DATES;
  const offline=mode!=='collect',budget=Number(process.env.NCAAB_REQUEST_BUDGET||32),{report,rows}=await batch({offline,budget,target,dates});
  console.log('NCAAB_EXPANDED_HISTORY',JSON.stringify(report));
  if(report.blocker)throw Error('NCAAB collection blocked; inspect diagnostic before retry');

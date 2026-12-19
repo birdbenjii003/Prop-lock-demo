@@ -1,0 +1,34 @@
+name: NCAAB targeted coverage expansion
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaab-coverage-expansion.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-expanded-history-v1
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-history-foundation.test.cjs tests/ncaab-history-cache.test.cjs tests/ncaab-research.test.cjs tests/ncaab-team-reconciliation.test.cjs tests/ncaab-readiness-audit.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ncaab-history-202511-v1-
+          fail-on-cache-miss: true
+      - name: Expand linked histories in a bounded batch
+        run: node scripts/ncaab-coverage-collect.cjs
+      - uses: actions/cache/save@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-coverage-${{ github.run_id }}-${{ github.run_attempt }}

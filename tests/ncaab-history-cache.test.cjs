@@ -45,3 +45,13 @@ test('dense plan keeps all selected linked games and selects later pre-cutoff ex
  assert.ok(plan.denseContexts>0&&plan.denseContexts<=2);assert.ok(plan.games.length<=448);assert.ok(old.games.every(g=>ids.has(g.id)));assert.deepEqual(plan,selectDenseLinked([...games].reverse()));
  for(const c of plan.contexts.slice(old.contexts.length)){assert.ok(c.date>EXTENDED_DATES.at(-1)&&ids.has(c.gameId));assert.ok(c.exposureGames.length>=12);for(const e of c.exposureGames){assert.ok(e.date<c.date&&ids.has(e.gameId));assert.ok(e.baselineGames.length>=5);for(const id of e.baselineGames){const g=byId.get(id);assert.ok(ids.has(id)&&g.date<e.date&&(g.home===e.peerTeam||g.away===e.peerTeam));}}}
 });
+
+test('coverage expansion preserves all base games and adds only chronological linked context or depth games',()=>{
+ const {expandCoverage}=require('../scripts/ncaab-coverage-expansion.cjs');
+ const all=[];for(let i=0;i<30;i++)for(let j=0;j<6;j++)all.push({id:String(7000+i*6+j),date:DENSE_DATES[i],home:String(100+j),away:String(200+(i+j)%12)});
+ const base={games:all.filter((g,i)=>i%3!==0).slice(0,80),anchors:['100'],contexts:[],denseContexts:1};
+ const x=expandCoverage(all,base,110);assert.equal(x.games.length,110);assert.equal(x.addedGames,30);
+ const ids=new Set(x.games.map(g=>g.id));assert.equal(ids.size,110);assert.ok(base.games.every(g=>ids.has(g.id)));
+ const byId=new Map(all.map(g=>[g.id,g]));for(const ctx of x.contexts)for(const ex of ctx.exposureGames){assert.ok(ids.has(ex.gameId));assert.ok(ex.date<ctx.date);assert.equal(ex.baselineGames.length,5);assert.ok(ex.baselineGames.every(id=>ids.has(id)&&byId.get(id).date<ex.date));}
+ assert.deepEqual(expandCoverage([...all].reverse(),base,110),x);
+});
