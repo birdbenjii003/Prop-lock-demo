@@ -45,3 +45,11 @@ test('range audit excludes same-date and future residuals and uses identical eva
  const q=grade([...base.map(x=>({...x,observedLow:0,observedHigh:20})),target],opt);assert.equal(q.evaluated,1);assert.equal(q.empirical.above,1);assert.equal(q.observedRange.inside,0);assert.equal(q.empirical.meanWidth,4);
  const cases=buildCases(rows).Points;const changed=buildCases(rows.map(r=>r.date==='2025-11-11'?{...r,points:99}:r)).Points;assert.equal(cases.length,21);assert.deepEqual(changed.map(x=>x.estimate),cases.map(x=>x.estimate));assert.ok(changed.some((x,i)=>x.actual!==cases[i].actual));
 });
+
+test('shooting opportunity volume uses only prior current-team games and never invents missing attempts',()=>{
+ const enriched=rows.map(r=>({...r,shooting:{fgMade:5,fgAttempts:r.date<'2025-11-06'?10:15,threeMade:2,threeAttempts:5,ftMade:0,ftAttempts:2}}));
+ const q=createResearch(enriched).run(opts),v=q.deepDive.usage.shootingVolume;
+ assert.equal(v.currentTeam.attempts.fieldGoals,12.5);assert.equal(v.currentTeam.attempts.twos,7.5);assert.equal(v.currentTeam.conversion.fieldGoals,.4);assert.equal(v.recent5.per40.fieldGoals,20);assert.equal(v.headToHead.games,5);assert.equal(v.headToHead.attempts.fieldGoals,15);assert.ok(Math.abs(v.per40Change.fieldGoals-20/3)<1e-10);assert.equal(v.teamUsageRate,null);assert.equal(v.shotQuality,null);
+ const missing=enriched.map(r=>r.playerKey===opts.playerKey&&r.date==='2025-11-01'?{...r,shooting:undefined}:r);assert.equal(createResearch(missing).run(opts).deepDive.usage.shootingVolume.currentTeam.attempts,null);
+ const future=enriched.map(r=>r.date===opts.asOf?{...r,shooting:{...r.shooting,fgAttempts:100}}:r);assert.deepEqual(createResearch(future).run(opts),q);
+});

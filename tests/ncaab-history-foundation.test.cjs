@@ -28,3 +28,5 @@ test('pilot requests one scoreboard and at most four box scores',async()=>{
  const q=await pilot({date,now,fetcher});assert.equal(calls.length,5);assert.equal(q.normalized,4);assert.equal(q.acceptedRows,40);assert.equal(q.statTypes,11);
  assert.ok(calls.every(u=>u.includes('/mens-college-basketball/')));
 });
+
+test('shot attempt evidence retained; invalid two-point split withheld without changing core stats',()=>{const q=normalize(make(),g,{now});assert.deepEqual(q.rows[0].shooting,{fgMade:4,fgAttempts:9,threeMade:2,threeAttempts:4,ftMade:1,ftAttempts:2});assert.equal(profiles([{...q.rows[0],shooting:{...q.rows[0].shooting,fgAttempts:1}}]).reason,'HISTORY_INVALID');const x=make();x.boxscore.players[0].statistics[0].athletes[0].stats[1]='4-4';x.boxscore.players[0].statistics[0].athletes[0].stats[2]='2-4';const y=normalize(x,g,{now});assert.equal(y.rows.length,10);assert.equal(y.rows[0].shooting,undefined);assert.equal(y.rows[0].points,11);});

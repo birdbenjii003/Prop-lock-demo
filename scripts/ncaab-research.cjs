@@ -19,6 +19,15 @@ function summarize(a,read,line){
   minutes:ready?total/n:null,perMinute:ready?v.reduce((s,x)=>s+x,0)/total:null,standardDeviation:ready?Math.sqrt(mean(v.map(x=>(x-average)**2))):null,
   lineComparison:ready?{above:v.filter(x=>x>line).length,below:v.filter(x=>x<line).length,push:v.filter(x=>x===line).length,aboveFrequency:v.filter(x=>x>line).length/n,belowFrequency:v.filter(x=>x<line).length/n,pushFrequency:v.filter(x=>x===line).length/n,meanMargin:average-line}:null};
 }
+function shootingVolume(a){
+ const observed=a.filter(r=>r.shooting!==undefined),n=observed.length;
+ if(n<5||n!==a.length)return {status:'INSUFFICIENT_SHOOTING_EVIDENCE',games:a.length,observedGames:n,attempts:null,per40:null,conversion:null};
+ const minutes=observed.reduce((sum,r)=>sum+r.minutes,0);
+ const totals=Object.fromEntries(['fgMade','fgAttempts','threeMade','threeAttempts','ftMade','ftAttempts'].map(k=>[k,observed.reduce((sum,r)=>sum+r.shooting[k],0)]));
+ const attempts={fieldGoals:totals.fgAttempts,twos:totals.fgAttempts-totals.threeAttempts,threes:totals.threeAttempts,freeThrows:totals.ftAttempts};
+ const divide=(a,b)=>b?a/b:null;
+ return {status:'OBSERVED_SHOOTING_VOLUME',games:a.length,observedGames:n,attempts:Object.fromEntries(Object.entries(attempts).map(([k,v])=>[k,v/n])),per40:Object.fromEntries(Object.entries(attempts).map(([k,v])=>[k,40*v/minutes])),conversion:{fieldGoals:divide(totals.fgMade,totals.fgAttempts),twos:divide(totals.fgMade-totals.threeMade,attempts.twos),threes:divide(totals.threeMade,totals.threeAttempts),freeThrows:divide(totals.ftMade,totals.ftAttempts)}};
+}
 function features(a,stat,before){
  return traits.windowFeatures(dims[stat].map(k=>({stat:k,records:a.map(r=>({gameId:r.gameId,date:r.date,team:r.team,opp:r.opponent,minutes:r.minutes,value:STATS[k](r)}))})),dims[stat],{before,scale:40});
 }
@@ -37,7 +46,9 @@ function createResearch(rows){
   const conflicts=[];for(let i=0;i<ref.length;i++)for(let j=i+1;j<ref.length;j++)if(new Set([ref[i].side,ref[j].side]).has('ABOVE')&&new Set([ref[i].side,ref[j].side]).has('BELOW'))conflicts.push({references:[ref[i].id,ref[j].id],gap:Math.abs(ref[i].value-ref[j].value)});
   const sorted=c.slice(-10).map(read).sort((a,b)=>a-b),range=sorted.length>=8?{low:sorted[Math.floor((sorted.length-1)*.1)],high:sorted[Math.ceil((sorted.length-1)*.9)],kind:'OBSERVED_HISTORICAL_RANGE'}:null;
   const change=r5.status==='OBSERVED'&&p5.status==='OBSERVED'?{minutesDelta:r5.minutes-p5.minutes,productionDelta:r5.average-p5.average,perMinuteDelta:r5.perMinute-p5.perMinute}:null;
-  const deepDive={...safe,status:role.status==='OBSERVED'?'DESCRIPTIVE_HISTORY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',historicalTeam:last.team,teamBoundaryDetected:c.length!==own.length,all,currentTeam:role,recent5:r5,recent10:r10,previous5:p5,headToHead:h2h,comparableWorkload:comparable,usage:{minutes:role.minutes,perMinute:role.perMinute,change,verifiedRole:false,opportunityQuality:null},venue:{home:sample(c.filter(r=>r.venueSide==='home')),away:sample(c.filter(r=>r.venueSide==='away'))},references:ref,conflicts,referenceSpan:ref.length?{low:Math.min(...ref.map(r=>r.value)),high:Math.max(...ref.map(r=>r.value)),kind:'OBSERVED_REFERENCE_SPAN_NOT_PREDICTION_INTERVAL'}:null,observedRange:range,limitations:['Current team is historical, not a verified rotation or position.','Historical frequencies are not forecast probabilities.','Observed appearances may be incomplete.']};
+  const shotCurrent=shootingVolume(c),shotRecent=shootingVolume(recent),shotPrevious=shootingVolume(previous),shotOpponent=opponent===null?null:shootingVolume(c.filter(r=>r.opponent===opponent));
+  const shotChange=shotRecent.status==='OBSERVED_SHOOTING_VOLUME'&&shotPrevious.status==='OBSERVED_SHOOTING_VOLUME'?Object.fromEntries(Object.keys(shotRecent.per40).map(k=>[k,shotRecent.per40[k]-shotPrevious.per40[k]])):null;
+  const deepDive={...safe,status:role.status==='OBSERVED'?'DESCRIPTIVE_HISTORY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',historicalTeam:last.team,teamBoundaryDetected:c.length!==own.length,all,currentTeam:role,recent5:r5,recent10:r10,previous5:p5,headToHead:h2h,comparableWorkload:comparable,usage:{minutes:role.minutes,perMinute:role.perMinute,change,verifiedRole:false,opportunityQuality:null,shootingVolume:{currentTeam:shotCurrent,recent5:shotRecent,previous5:shotPrevious,headToHead:shotOpponent,per40Change:shotChange,teamUsageRate:null,shotQuality:null,kind:'OBSERVED_SHOOTING_ATTEMPTS_NOT_POSSESSION_SHARE_OR_SHOT_QUALITY'}},venue:{home:sample(c.filter(r=>r.venueSide==='home')),away:sample(c.filter(r=>r.venueSide==='away'))},references:ref,conflicts,referenceSpan:ref.length?{low:Math.min(...ref.map(r=>r.value)),high:Math.max(...ref.map(r=>r.value)),kind:'OBSERVED_REFERENCE_SPAN_NOT_PREDICTION_INTERVAL'}:null,observedRange:range,limitations:['Current team is historical, not a verified rotation or position.','Historical frequencies are not forecast probabilities.','Observed appearances may be incomplete.']};
   const workload=[];
   if(r10.status==='OBSERVED'){
    const v=c.slice(-10).map(r=>r.minutes);
