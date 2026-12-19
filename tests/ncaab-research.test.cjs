@@ -77,3 +77,13 @@ test('source team stats remain separate from player sums with paired samples and
  assert.equal(createResearch(games).run(input).traitMatch.opponentGameContext.sourceTeamContext.all.allowed,null);
  evidence.delete('3000');assert.equal(createResearch(games,{teamEvidence:evidence}).run(input).traitMatch.opponentGameContext.sourceTeamContext.all.allowed,null);
 });
+
+test('calendar splits use Eastern scheduled start and verified neutral sites, and withhold sparse or unknown evidence',()=>{
+ const data=rows.map(r=>({...r,start:r.date+(r.date<'2025-11-06'?'T20:00:00.000Z':'T23:00:00.000Z'),neutralSite:r.date<'2025-11-06'?true:false}));
+ const cal=createResearch(data).run(opts).traitMatch.calendar;
+ assert.equal(cal.dayNight.knownGames,10);assert.equal(cal.dayNight.daytime.games,5);assert.equal(cal.dayNight.evening.games,5);
+ assert.equal(cal.verifiedVenue.neutral.games,5);assert.equal(cal.verifiedVenue.neutral.average,12);assert.equal(cal.verifiedVenue.home.average,null);
+ assert.equal(Object.values(cal.byDay).reduce((s,x)=>s+x.games,0),10);assert.equal(createResearch(rows).run(opts).traitMatch.calendar.dayNight.knownGames,0);
+ assert.equal(createResearch(rows).run(opts).traitMatch.calendar.verifiedVenue.unknownGames,10);
+ const changed=data.map(r=>r.date===opts.asOf?{...r,start:'2025-11-11T12:00:00.000Z',neutralSite:true}:r);assert.deepEqual(createResearch(changed).run(opts).traitMatch.calendar,cal);
+});

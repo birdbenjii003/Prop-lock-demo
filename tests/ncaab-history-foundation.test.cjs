@@ -30,3 +30,11 @@ test('pilot requests one scoreboard and at most four box scores',async()=>{
 });
 
 test('shot attempt evidence retained; invalid two-point split withheld without changing core stats',()=>{const q=normalize(make(),g,{now});assert.deepEqual(q.rows[0].shooting,{fgMade:4,fgAttempts:9,threeMade:2,threeAttempts:4,ftMade:1,ftAttempts:2});assert.equal(profiles([{...q.rows[0],shooting:{...q.rows[0].shooting,fgAttempts:1}}]).reason,'HISTORY_INVALID');const x=make();x.boxscore.players[0].statistics[0].athletes[0].stats[1]='4-4';x.boxscore.players[0].statistics[0].athletes[0].stats[2]='2-4';const y=normalize(x,g,{now});assert.equal(y.rows.length,10);assert.equal(y.rows[0].shooting,undefined);assert.equal(y.rows[0].points,11);});
+
+test('schedule timestamp retained; neutral site requires two agreeing boolean fields',()=>{
+ const e=structuredClone(event);e.competitions[0].neutralSite=true;
+ const game=schedule({events:[e]},{date,now}).games[0],raw=make();raw.header.competitions[0].neutralSite=true;
+ const a=normalize(raw,game,{now});assert.equal(a.rows[0].start,'2025-11-10T23:00:00.000Z');assert.equal(a.rows[0].neutralSite,true);
+ raw.header.competitions[0].neutralSite=false;assert.equal(normalize(raw,game,{now}).rows[0].neutralSite,null);
+ assert.equal(normalize(make(),g,{now}).rows[0].neutralSite,null);
+});
