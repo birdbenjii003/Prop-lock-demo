@@ -49,7 +49,7 @@ function eventSummary(raw,event){
  const matched=h?.id===event.gameId&&c.length===1&&c[0].id===event.gameId&&s?.home===event.home&&s?.away===event.away&&Date.parse(c[0].date)===Date.parse(event.start)&&pre(c[0].status);
  return {status:matched?'PREGAME_CONTEXT_OBSERVED':'PREGAME_CONTEXT_UNVERIFIED',matched,keys:keys(raw),headerKeys:keys(h),competitionKeys:keys(c[0]),boxscoreKeys:keys(raw?.boxscore),injuryGroups:list(raw?.injuries).length,playerBoxGroups:list(raw?.boxscore?.players).length,lineupKeys:keys(raw?.lineups),confirmedLineup:false,verifiedAvailability:false};
 }
-async function probe({fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+async function probe({fetcher=fetch,clock=Date.now,onEvidence=null,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  let requests=0;const diagnostics=[];
  async function get(label,path){
   if(requests>=6)throw Error('REQUEST_BUDGET_EXCEEDED');
@@ -60,7 +60,7 @@ async function probe({fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setT
    const reader=response.body?.getReader();if(!reader)throw Error('BODY_MISSING');
    const dec=new TextDecoder();let size=0,body='';
    try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4000000){await reader.cancel();throw Error('BODY_LIMIT');}body+=dec.decode(value,{stream:true});}body+=dec.decode();}finally{reader.releaseLock();}
-   const raw=JSON.parse(body);diagnostics.push({label,status:'JSON_OBSERVED',bytes:size});return raw;
+   const raw=JSON.parse(body);diagnostics.push({label,status:'JSON_OBSERVED',bytes:size});if(onEvidence)onEvidence(label,raw,new Date(clock()).toISOString());return raw;
   }catch(e){diagnostics.push({label,status:'SOURCE_UNAVAILABLE',reason:String(e.message).slice(0,100)});return null;}
  }
  const now=clock(),dates=[day(now),day(now+86400000)];let games=[],scoreboards=[];
