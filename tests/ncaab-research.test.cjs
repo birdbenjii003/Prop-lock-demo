@@ -37,3 +37,11 @@ test('chronological reference grading pairs peer estimates with the same held-ou
  const {backtest,score}=require('../scripts/ncaab-reference-backtest.cjs');const q=backtest(rows,[{gameId:'1110',date:'2025-11-11',team:'1',opponent:'9'}]);assert.equal(q.evaluated,7);assert.equal(q.stats.Points.all.currentTeam.mae,0);assert.equal(q.stats.Points.pairedPeer.n,7);assert.equal(q.stats.Points.pairedPeer.metrics.baseline.mae,0);assert.equal(q.stats.Points.pairedPeer.metrics.peerAverage.mae,0);assert.equal(q.stats.Points.pairedPeer.status,'SMALL_SAMPLE_ONLY');assert.equal(q.productionEnabled,false);assert.equal(q.calibrationVerified,false);assert.deepEqual(score([{estimate:2,actual:4},{estimate:6,actual:4}]),{n:2,mae:2,bias:0,rmse:2});
  const changed=rows.map(r=>r.playerKey==='ncaab:espn:1'&&r.date==='2025-11-11'?{...r,points:14}:r);const z=backtest(changed);assert.equal(z.stats.Points.pairedPeer.metrics.baseline.mae,2/7);assert.equal(z.stats.Points.pairedPeer.metrics.peerAverage.mae,2/7);assert.equal(z.stats.Points.pairedPeer.n,7);
 });
+
+test('range audit excludes same-date and future residuals and uses identical evaluation cases',()=>{
+ const {buildCases,intervalFor,grade}=require('../scripts/ncaab-range-audit.cjs');const opt={minCases:2,minGames:2,minPlayers:2};
+ const base=[{date:'2025-11-01',gameId:'1',playerKey:'a',estimate:10,actual:8},{date:'2025-11-02',gameId:'2',playerKey:'b',estimate:10,actual:12}];const target={date:'2025-11-03',gameId:'3',playerKey:'a',estimate:10,actual:20,observedLow:9,observedHigh:11};
+ assert.deepEqual(intervalFor([...base,{...target,actual:1000},{...target,date:'2025-11-04',actual:2000}],target,opt),{low:8,high:12,trainingCases:2});assert.equal(intervalFor(base,target),null);
+ const q=grade([...base.map(x=>({...x,observedLow:0,observedHigh:20})),target],opt);assert.equal(q.evaluated,1);assert.equal(q.empirical.above,1);assert.equal(q.observedRange.inside,0);assert.equal(q.empirical.meanWidth,4);
+ const cases=buildCases(rows).Points;const changed=buildCases(rows.map(r=>r.date==='2025-11-11'?{...r,points:99}:r)).Points;assert.equal(cases.length,21);assert.deepEqual(changed.map(x=>x.estimate),cases.map(x=>x.estimate));assert.ok(changed.some((x,i)=>x.actual!==cases[i].actual));
+});
