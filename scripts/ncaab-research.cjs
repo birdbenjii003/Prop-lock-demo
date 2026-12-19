@@ -32,11 +32,11 @@ function shootingVolume(a){
 function features(a,stat,before){
  return traits.windowFeatures(dims[stat].map(k=>({stat:k,records:a.map(r=>({gameId:r.gameId,date:r.date,team:r.team,opp:r.opponent,minutes:r.minutes,value:STATS[k](r)}))})),dims[stat],{before,scale:40});
 }
-function createResearch(rows){
+function createResearch(rows,{teamEvidence}={}){
  if(!Array.isArray(rows)||rows.some(r=>!r||!date(r.date)||!id(r.team)||!id(r.opponent)||!Number.isFinite(r.minutes)||r.minutes>90))return {run:()=>fail('HISTORY_INVALID')};
  const checked=profiles(rows);if(checked.status==='UNAVAILABLE')return {run:()=>fail(checked.reason)};
  const byPlayer=new Map();for(const r of rows){const a=byPlayer.get(r.playerKey)??[];a.push(r);byPlayer.set(r.playerKey,a);}for(const a of byPlayer.values())a.sort(order);
- const opponentIndex=buildOpponentIndex(rows);
+ const opponentIndex=buildOpponentIndex(rows,teamEvidence);
  function run({playerKey,stat,line,asOf,opponent=null,customMinutes=null}={}){
   if(typeof playerKey!=='string'||!/^ncaab:espn:[1-9]\d*$/.test(playerKey)||!Object.hasOwn(STATS,stat)||!Number.isFinite(line)||line<0||!date(asOf)||opponent!==null&&!id(opponent)||customMinutes!==null&&(!Number.isFinite(customMinutes)||customMinutes<0||customMinutes>40))return fail('INVALID_INPUT');
   const own=(byPlayer.get(playerKey)??[]).filter(r=>r.date<asOf);if(!own.length)return fail('PLAYER_HISTORY_UNAVAILABLE');
