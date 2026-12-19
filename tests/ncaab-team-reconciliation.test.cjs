@@ -1,0 +1,12 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {reconcile}=require('../scripts/ncaab-team-reconciliation.cjs');
+function fixture(){
+ const rows=['1','2'].flatMap((team,i)=>Array.from({length:5},(_,j)=>({gameId:'99',date:'2025-11-10',team,opponent:i?'1':'2',venueSide:i?'away':'home',playerKey:team+':'+j,points:10,rebounds:3,assists:2,threes:1,steals:1,blocks:0,turnovers:1})));
+ const raw={header:{id:'99',competitions:[{id:'99',status:{type:{name:'STATUS_FINAL',completed:true}},competitors:['1','2'].map((id,i)=>({team:{id},homeAway:i?'away':'home',score:'50',linescores:[{displayValue:'25'},{displayValue:'25'}]}))}]},boxscore:{teams:['1','2'].map(id=>({team:{id},statistics:Object.entries({totalRebounds:'15',assists:'10','threePointFieldGoalsMade-threePointFieldGoalsAttempted':'5-15',steals:'5',blocks:'0',turnovers:'5'}).map(([name,displayValue])=>({name,displayValue}))}))}};
+ return {raw,rows};
+}
+test('reconciliation compares all 11 categories to source components',()=>{const {raw,rows}=fixture(),r=reconcile(raw,rows);assert.equal(r.status,'RECONCILED');for(const t of r.teams){assert.equal(Object.keys(t.checks).length,11);for(const c of Object.values(t.checks))assert.equal(c.status,'MATCH');}});
+test('team-only rebounds and turnovers differ without overwriting player rows; combo cancellation cannot pass',()=>{const {raw,rows}=fixture();raw.boxscore.teams[0].statistics[0].displayValue='16';raw.boxscore.teams[0].statistics[1].displayValue='9';const t=reconcile(raw,rows).teams[0];assert.equal(t.checks.Rebounds.status,'DIFFERENCE');assert.equal(t.checks['Rebounds + Assists'].status,'DIFFERENCE');assert.equal(t.checks['Rebounds + Assists'].observed,t.checks['Rebounds + Assists'].source);assert.equal(rows[0].rebounds,3);});
+test('missing duplicate or contradictory sources are unavailable',()=>{const {raw,rows}=fixture();const stats=raw.boxscore.teams[0].statistics;stats.push(stats[0]);stats[2].displayValue='9-3';raw.header.competitions[0].competitors[0].score='51';const t=reconcile(raw,rows).teams[0];assert.equal(t.scoreConflict,true);for(const s of ['Points','Rebounds','Three Pointers Made','Points + Rebounds'])assert.equal(t.checks[s].status,'SOURCE_UNAVAILABLE');});
+test('identity conflicts fail closed',()=>{const {raw,rows}=fixture();raw.header.id='98';assert.equal(reconcile(raw,rows).status,'INVALID_GAME_IDENTITY');raw.header.id='99';rows[0].opponent='3';assert.equal(reconcile(raw,rows).status,'INVALID_PLAYER_IDENTITY');});
