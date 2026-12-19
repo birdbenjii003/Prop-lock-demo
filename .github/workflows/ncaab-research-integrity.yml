@@ -1,0 +1,35 @@
+name: NCAAB research integrity
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-research-integrity.cjs'
+      - 'tests/ncaab-research-integrity.test.cjs'
+      - '.github/workflows/ncaab-research-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-research.test.cjs tests/ncaab-current-cache-research.test.cjs tests/ncaab-peer-validation.test.cjs tests/ncaab-trait-upgrade.test.cjs tests/ncaab-research-integrity.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-integrity-current-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-integrity-prior-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-coverage-
+          fail-on-cache-miss: true
+      - run: node scripts/ncaab-research-integrity.cjs
