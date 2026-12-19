@@ -23,7 +23,7 @@ function schedule(raw,{date,now=Date.now()}={}){
   const c=Array.isArray(e.competitions)&&e.competitions.length===1?e.competitions[0]:null;
   const side=sides(c?.competitors),start=Date.parse(e.date);
   if(!side||c.id!==e.id||!final(c.status)||!Number.isFinite(start)||Date.parse(c.date)!==start||start>=now||day(start)!==date){withheld.push({gameId:e.id,reason:'FINAL_EVENT_UNVERIFIED'});continue;}
-  games.push({id:e.id,start:new Date(start).toISOString(),date,...side,status:'FINAL'});
+  games.push({id:e.id,start:new Date(start).toISOString(),date,...side,status:'FINAL',neutralSite:typeof c.neutralSite==='boolean'?c.neutralSite:null});
  }
  return {status:'DESCRIPTIVE_SCHEDULE',date,games,withheld,events:raw.events.length,completeCoverageVerified:false,projection_enabled:false};
 }
@@ -62,7 +62,7 @@ function normalize(raw,game,{now=Date.now()}={}){
     else if(typeof p.athlete?.displayName!=='string'||!p.athlete.displayName.trim()||!Object.values(stats).every(Number.isInteger)||!fg||!three||!ft||three.made>fg.made||three.attempts>fg.attempts||stats.points!==2*fg.made+three.made+ft.made)reason='STATS_UNVERIFIED';
     if(reason){coverage[team].withheld++;withheld.push({playerId:pid,team,reason});continue;}
     coverage[team].played++;
-    const row={sport:'NCAAB',provider:'ESPN',playerId:pid,playerKey:'ncaab:espn:'+pid,name:p.athlete.displayName,gameId:game.id,date:game.date,team,opponent:team===game.home?game.away:game.home,venueSide:team===game.home?'home':'away',completed:true,minutes,...stats,shooting:{fgMade:fg.made,fgAttempts:fg.attempts,threeMade:three.made,threeAttempts:three.attempts,ftMade:ft.made,ftAttempts:ft.attempts}};
+    const row={sport:'NCAAB',provider:'ESPN',playerId:pid,playerKey:'ncaab:espn:'+pid,name:p.athlete.displayName,gameId:game.id,date:game.date,start:new Date(game.start).toISOString(),neutralSite:typeof game.neutralSite==='boolean'&&game.neutralSite===c[0].neutralSite?game.neutralSite:null,team,opponent:team===game.home?game.away:game.home,venueSide:team===game.home?'home':'away',completed:true,minutes,...stats,shooting:{fgMade:fg.made,fgAttempts:fg.attempts,threeMade:three.made,threeAttempts:three.attempts,ftMade:ft.made,ftAttempts:ft.attempts}};
     if(!validShooting(row))delete row.shooting; // Preserve core stats; withhold anomalous optional shot evidence.
     rows.push(row);
    }
