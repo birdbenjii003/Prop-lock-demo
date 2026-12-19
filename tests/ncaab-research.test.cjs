@@ -63,3 +63,17 @@ test('opponent game context correlates with requested stat, groups actual games 
  const missing=games.filter(r=>!(r.gameId==='2000'&&r.playerId==='10'));assert.equal(createResearch(missing).run(input).traitMatch.opponentGameContext.all.allowed,null);
  assert.equal(createResearch(rows).run(opts).traitMatch.opponentGameContext.all.allowed,null);
 });
+
+test('source team stats remain separate from player sums with paired samples and chronological cutoff',()=>{
+ const games=[];const evidence=new Map();
+ for(let i=0;i<6;i++){
+  const gid=String(3000+i),date='2025-11-'+String(i+1).padStart(2,'0');
+  for(let p=1;p<=10;p++){const team=p<=5?'1':'2';games.push({...rows[0],playerId:String(p),playerKey:'ncaab:espn:'+p,gameId:gid,date,team,opponent:team==='1'?'2':'1',venueSide:team==='1'?'home':'away',rebounds:4});}
+  evidence.set(gid,{date,status:'RECONCILED',teams:['1','2'].map(team=>({team,checks:{Rebounds:{status:'DIFFERENCE',observed:20,source:i===5?99:team==='1'?25:24}}}))});
+ }
+ const input={playerKey:'ncaab:espn:1',line:4.5,asOf:'2025-11-06',opponent:'2',stat:'Rebounds'};
+ const q=createResearch(games,{teamEvidence:evidence}).run(input),x=q.traitMatch.opponentGameContext;
+ assert.equal(x.all.allowed.average,20);assert.equal(x.sourceTeamContext.all.allowed.average,25);assert.equal(x.sourceTeamContext.all.produced.average,24);assert.equal(x.sourceTeamContext.all.allowedDifferences,5);assert.equal(x.sourceTeamContext.automaticAdjustment,null);
+ assert.equal(createResearch(games).run(input).traitMatch.opponentGameContext.sourceTeamContext.all.allowed,null);
+ evidence.delete('3000');assert.equal(createResearch(games,{teamEvidence:evidence}).run(input).traitMatch.opponentGameContext.sourceTeamContext.all.allowed,null);
+});
