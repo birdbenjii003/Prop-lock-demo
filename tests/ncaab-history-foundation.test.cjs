@@ -38,3 +38,9 @@ test('schedule timestamp retained; neutral site requires two agreeing boolean fi
  raw.header.competitions[0].neutralSite=false;assert.equal(normalize(raw,game,{now}).rows[0].neutralSite,null);
  assert.equal(normalize(make(),g,{now}).rows[0].neutralSite,null);
 });
+
+test('final margin requires both scores and reconciled period totals; overtime retained separately',()=>{
+ const raw=make();raw.header.competitions[0].competitors[0].score='65';raw.header.competitions[0].competitors[1].score='55';
+ let x=normalize(raw,g,{now});assert.equal(x.rows[0].finalMargin,10);assert.equal(x.rows.at(-1).finalMargin,-10);assert.equal(x.rows[0].gamePeriods,2);
+ raw.header.competitions[0].competitors[0].score='66';x=normalize(raw,g,{now});assert.equal(x.status,'NORMALIZED_BOX_SCORE');assert.ok(x.rows.every(r=>r.finalMargin===null));
+});
