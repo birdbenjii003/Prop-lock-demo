@@ -6,6 +6,7 @@ const traits=require('./trait-feature-core');
 const {calendarSplits}=require('./ncaab-calendar-context.cjs');
 const {historicalScript}=require('./ncaab-game-script.cjs');
 const {buildOpponentIndex,opponentContext}=require('./ncaab-opponent-context.cjs');
+const {context:liveContext}=require('./ncaab-live-context.cjs');
 const dims={Points:['Points','Three Pointers Made','Assists'],Rebounds:['Rebounds','Blocks','Points'],Assists:['Assists','Turnovers','Points'],'Three Pointers Made':['Three Pointers Made','Points','Assists'],Steals:['Steals','Blocks','Turnovers'],Blocks:['Blocks','Rebounds','Steals'],Turnovers:['Turnovers','Assists','Points'],'Points + Rebounds + Assists':['Points','Rebounds','Assists'],'Points + Rebounds':['Points','Rebounds','Blocks'],'Points + Assists':['Points','Assists','Turnovers'],'Rebounds + Assists':['Rebounds','Assists','Points']};
 const floors={Points:5,Rebounds:2.5,Assists:2,'Three Pointers Made':1,Steals:.75,Blocks:.75,Turnovers:1};
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -34,12 +35,12 @@ function shootingVolume(a){
 function features(a,stat,before){
  return traits.windowFeatures(dims[stat].map(k=>({stat:k,records:a.map(r=>({gameId:r.gameId,date:r.date,team:r.team,opp:r.opponent,minutes:r.minutes,value:STATS[k](r)}))})),dims[stat],{before,scale:40});
 }
-function createResearch(rows,{teamEvidence}={}){
+function createResearch(rows,{teamEvidence,liveEvidence}={}){
  if(!Array.isArray(rows)||rows.some(r=>!r||!date(r.date)||!id(r.team)||!id(r.opponent)||!Number.isFinite(r.minutes)||r.minutes>90))return {run:()=>fail('HISTORY_INVALID')};
  const checked=profiles(rows);if(checked.status==='UNAVAILABLE')return {run:()=>fail(checked.reason)};
  const byPlayer=new Map();for(const r of rows){const a=byPlayer.get(r.playerKey)??[];a.push(r);byPlayer.set(r.playerKey,a);}for(const a of byPlayer.values())a.sort(order);
  const opponentIndex=buildOpponentIndex(rows,teamEvidence);
- function run({playerKey,stat,line,asOf,opponent=null,customMinutes=null}={}){
+ function run({playerKey,stat,line,asOf,opponent=null,customMinutes=null,gameId=null,asOfTime=null}={}){
   if(typeof playerKey!=='string'||!/^ncaab:espn:[1-9]\d*$/.test(playerKey)||!Object.hasOwn(STATS,stat)||!Number.isFinite(line)||line<0||!date(asOf)||opponent!==null&&!id(opponent)||customMinutes!==null&&(!Number.isFinite(customMinutes)||customMinutes<0||customMinutes>40))return fail('INVALID_INPUT');
   const own=(byPlayer.get(playerKey)??[]).filter(r=>r.date<asOf);if(!own.length)return fail('PLAYER_HISTORY_UNAVAILABLE');
   const read=STATS[stat],c=current(own),recent=c.slice(-5),previous=c.slice(-10,-5),last=c.at(-1);
@@ -58,7 +59,7 @@ function createResearch(rows,{teamEvidence}={}){
    const v=c.slice(-10).map(r=>r.minutes);
    for(const [label,minutes] of [['Observed lower minutes',Math.min(...v)],['Observed average minutes',mean(v)],['Observed upper minutes',Math.max(...v)],...(customMinutes===null?[]:[['Custom regulation minutes',customMinutes]])])workload.push({label,minutes,estimate:minutes*r10.perMinute,kind:'CONDITIONAL'});
   }
-  const scenarios={...safe,status:workload.length?'HYPOTHETICAL_MINUTES_ONLY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',references:workload,range:workload.length?{low:Math.min(...workload.map(r=>r.estimate)),high:Math.max(...workload.map(r=>r.estimate)),kind:'CONDITIONAL'}:null,historicalGameScript:historicalScript(c,sample),liveContext:{authenticated:false,injuries:null,rotation:null,pace:null},adjustment:null,limitations:['Minutes are assumptions, not confirmed playing time.','Opponent pace and live availability unavailable.']};
+  const scenarios={...safe,status:workload.length?'HYPOTHETICAL_MINUTES_ONLY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',references:workload,range:workload.length?{low:Math.min(...workload.map(r=>r.estimate)),high:Math.max(...workload.map(r=>r.estimate)),kind:'CONDITIONAL'}:null,historicalGameScript:historicalScript(c,sample),liveContext:liveContext(liveEvidence,{playerKey,team:last.team,opponent,gameId,asOf,asOfTime}),adjustment:null,limitations:['Minutes are assumptions, not confirmed playing time.','Opponent pace and live availability unavailable.']};
   const playerFeatures=features(c.slice(-10),stat,asOf),matched=[],opponentRows=[];
   const peerFunnel={opponentAppearances:0,baselineEligible:0,featuresEligible:0,workloadEligible:0,traitMatched:0};
   if(opponent!==null){
