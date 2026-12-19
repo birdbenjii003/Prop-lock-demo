@@ -51,9 +51,9 @@ function classify(snapshot,rows,priorRows){
  }
  return players;
 }
-async function collect({dir='.ncaab-current-cache',fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms)),limitPerTeam=10}={}){
+async function collect({dir='.ncaab-current-cache',fetcher=fetch,clock=Date.now,pause=ms=>new Promise(r=>setTimeout(r,ms)),limitPerTeam=10,eventId=null}={}){
  assert.ok(Number.isInteger(limitPerTeam)&&limitPerTeam>=1&&limitPerTeam<=10);
- const observed=new Map(),p=await probe({fetcher,clock,pause,onEvidence:(label,raw,observedAt)=>observed.set(label,{raw,observedAt})});
+ const observed=new Map(),p=await probe({fetcher,clock,pause,eventId,onEvidence:(label,raw,observedAt)=>observed.set(label,{raw,observedAt})});
  const snapshot=buildSnapshot(p.event,observed,p.asOf);
  const rows=[],teamEvidence=new Map(),diagnostics=[],schedules=[];let requests=p.requests,reused=0,planned=[],completed=0;
  const result=()=>({snapshot,rows,teamEvidence,report:{status:snapshot&&planned.length&&completed===planned.length&&schedules.length===2&&schedules.every(s=>s.status==='TEAM_SCHEDULE_OBSERVED')?'BOUNDED_CURRENT_SEASON_READY':'CURRENT_SEASON_INCOMPLETE',season:snapshot?seasonOf(day(Date.parse(snapshot.event.start))):null,event:p.event,rosters:snapshot?Object.keys(snapshot.teams).length:0,requests,reused,selected:planned.length,completed,rows:rows.length,diagnostics,schedules:schedules.map(({games,...s})=>({...s,eligibleGames:games.length})),fullSeasonVerified:false,productionEnabled:false}});

@@ -49,7 +49,7 @@ function eventSummary(raw,event){
  const matched=h?.id===event.gameId&&c.length===1&&c[0].id===event.gameId&&s?.home===event.home&&s?.away===event.away&&Date.parse(c[0].date)===Date.parse(event.start)&&pre(c[0].status);
  return {status:matched?'PREGAME_CONTEXT_OBSERVED':'PREGAME_CONTEXT_UNVERIFIED',matched,keys:keys(raw),headerKeys:keys(h),competitionKeys:keys(c[0]),boxscoreKeys:keys(raw?.boxscore),injuryGroups:list(raw?.injuries).length,playerBoxGroups:list(raw?.boxscore?.players).length,lineupKeys:keys(raw?.lineups),confirmedLineup:false,verifiedAvailability:false};
 }
-async function probe({fetcher=fetch,clock=Date.now,onEvidence=null,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+async function probe({fetcher=fetch,clock=Date.now,eventId=null,onEvidence=null,pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  let requests=0;const diagnostics=[];
  async function get(label,path){
   if(requests>=6)throw Error('REQUEST_BUDGET_EXCEEDED');
@@ -66,7 +66,7 @@ async function probe({fetcher=fetch,clock=Date.now,onEvidence=null,pause=ms=>new
  const now=clock(),dates=[day(now),day(now+86400000)];let games=[],scoreboards=[];
  for(const date of [...new Set(dates)]){
   const raw=await get('scoreboard:'+date,'scoreboard?groups=50&limit=100&dates='+date.replaceAll('-',''));
-  const s=scheduled(raw,{date,now:clock()});scoreboards.push({date,status:s.status,events:s.events,upcoming:s.games.length});games=s.games;if(games.length)break;
+  const s=scheduled(raw,{date,now:clock()});scoreboards.push({date,status:s.status,events:s.events,upcoming:s.games.length});games=eventId===null?s.games:s.games.filter(g=>g.gameId===eventId);if(games.length)break;
  }
  const event=games[0]??null,rosters=[];let summary=null;
  if(event){
