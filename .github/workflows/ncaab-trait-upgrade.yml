@@ -1,0 +1,37 @@
+name: NCAAB trait evidence upgrade
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaab-trait-upgrade*.cjs'
+      - 'scripts/ncaab-research.cjs'
+      - 'scripts/ncaab-opponent-context.cjs'
+      - 'tests/ncaab-trait-upgrade.test.cjs'
+      - '.github/workflows/ncaab-trait-upgrade.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaab-research.test.cjs tests/ncaab-current-cache-research.test.cjs tests/ncaab-peer-validation.test.cjs tests/ncaab-trait-upgrade.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-trait-current-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-trait-prior-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-coverage-
+          fail-on-cache-miss: true
+      - run: node scripts/ncaab-trait-upgrade-audit.cjs

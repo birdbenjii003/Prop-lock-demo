@@ -7,6 +7,7 @@ const {calendarSplits}=require('./ncaab-calendar-context.cjs');
 const {historicalScript}=require('./ncaab-game-script.cjs');
 const {buildOpponentIndex,opponentContext}=require('./ncaab-opponent-context.cjs');
 const {context:liveContext}=require('./ncaab-live-context.cjs');
+const upgrade=require('./ncaab-trait-upgrade.cjs');
 const dims={Points:['Points','Three Pointers Made','Assists'],Rebounds:['Rebounds','Blocks','Points'],Assists:['Assists','Turnovers','Points'],'Three Pointers Made':['Three Pointers Made','Points','Assists'],Steals:['Steals','Blocks','Turnovers'],Blocks:['Blocks','Rebounds','Steals'],Turnovers:['Turnovers','Assists','Points'],'Points + Rebounds + Assists':['Points','Rebounds','Assists'],'Points + Rebounds':['Points','Rebounds','Blocks'],'Points + Assists':['Points','Assists','Turnovers'],'Rebounds + Assists':['Rebounds','Assists','Points']};
 const floors={Points:5,Rebounds:2.5,Assists:2,'Three Pointers Made':1,Steals:.75,Blocks:.75,Turnovers:1};
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -61,6 +62,7 @@ function createResearch(rows,{teamEvidence,liveEvidence}={}){
   }
   const scenarios={...safe,status:workload.length?'HYPOTHETICAL_MINUTES_ONLY':'INSUFFICIENT_CURRENT_TEAM_HISTORY',references:workload,range:workload.length?{low:Math.min(...workload.map(r=>r.estimate)),high:Math.max(...workload.map(r=>r.estimate)),kind:'CONDITIONAL'}:null,historicalGameScript:historicalScript(c,sample),liveContext:liveContext(liveEvidence,{playerKey,team:last.team,opponent,gameId,asOf,asOfTime}),adjustment:null,limitations:['Minutes are assumptions, not confirmed playing time.','Opponent pace and live availability unavailable.']};
   const playerFeatures=features(c.slice(-10),stat,asOf),matched=[],opponentRows=[];
+  const playerArchetype=upgrade.archetype(c,asOf),styleMatched=[],styleFunnel={compared:0,matched:0};
   const peerFunnel={opponentAppearances:0,baselineEligible:0,featuresEligible:0,workloadEligible:0,traitMatched:0};
   if(opponent!==null){
    for(const [key,history] of byPlayer){
@@ -81,7 +83,8 @@ function createResearch(rows,{teamEvidence,liveEvidence}={}){
      const tolerances=Object.fromEntries(dims[stat].map(k=>[k,Math.max(floors[k],playerFeatures.rates[k]*.3)]));
      if(!traits.compare(playerFeatures,f,tolerances).matches)continue;
      peerFunnel.traitMatched++;
-     matched.push({playerKey:key,gameId:g.gameId,value:read(g),baseline:mean(base.map(read)),minutes:g.minutes});
+     const match={playerKey:key,gameId:g.gameId,value:read(g),baseline:mean(base.map(read)),minutes:g.minutes};matched.push(match);
+     const cmp=upgrade.compareStyle(playerArchetype,upgrade.archetype(base,g.date));if(cmp.status==='STYLE_COMPARED')styleFunnel.compared++;if(cmp.matches){styleFunnel.matched++;styleMatched.push(match);}
     }
    }
   }
@@ -89,6 +92,8 @@ function createResearch(rows,{teamEvidence,liveEvidence}={}){
   const oppGames=new Set(opponentRows.map(r=>r.gameId)).size,oppPlayers=new Set(opponentRows.map(r=>r.playerKey)).size;
   const weekday=r=>[0,6].includes(new Date(r.date+'T12:00:00Z').getUTCDay())?'weekend':'weekday';
   const traitMatch={...safe,status:opponent===null?'OPPONENT_UNAVAILABLE':playerFeatures.status!=='OBSERVED_FEATURES'?'INSUFFICIENT_PLAYER_TRAITS':ready?'DESCRIPTIVE_TRAIT_MATCH':'INSUFFICIENT_PEER_SAMPLE',opponent,playerFeatures,headToHead:h2h,opponentGameContext:opponentContext(opponentIndex,opponent,stat,asOf),peerFunnel,peerSample:{appearances:matched.length,players,games,average:ready?mean(matched.map(r=>r.value)):null,meanDelta:ready?mean(matched.map(r=>r.value-r.baseline)):null},opponentObserved:{games:oppGames,players:oppPlayers,appearances:opponentRows.length,average:oppGames>=5&&oppPlayers>=5?mean(opponentRows.map(read)):null,kind:'OBSERVED_OPPOSING_PLAYER_APPEARANCES_NOT_TEAM_TOTAL'},calendar:{weekday:sample(c.filter(r=>weekday(r)==='weekday')),weekend:sample(c.filter(r=>weekday(r)==='weekend')),...calendarSplits(c,sample),birthday:null},conferenceStrength:null,automaticAdjustment:null,limitations:['Workload and multi-stat per-40 rates are proxies, not verified defensive assignments.','Opponent sample is incomplete and not team defensive efficiency.','Conference schedule strength, player positions and birthdays unverified.']};
+  const stylePeers=upgrade.styleSample(styleMatched),relative=upgrade.relativeOpponent(opponentIndex,opponent,stat,asOf),timing=upgrade.appearanceGaps(c,asOf,sample);
+  traitMatch.upgradedEvidence={playerArchetype,styleFunnel,stylePeers,relativeOpponent:relative,appearanceTiming:timing,reliability:upgrade.reliability({style:playerArchetype,stylePeers,relative,peer:traitMatch.peerSample,source:traitMatch.opponentGameContext?.sourceTeamContext?.all,calendar:timing}),automaticAdjustment:null};
   const references=[],ranges=[],missing=['FULL_SEASON_COVERAGE','CONFIRMED_ROTATION','CONFERENCE_STRENGTH','LIVE_CONTEXT','INDEPENDENT_CALIBRATION','VERIFIED_MARKET_LINE'],flags=[];
   for(const x of ref)references.push({method:'Deep Dive',label:x.id,value:x.value,kind:'HISTORICAL'});
   if(range)ranges.push({source:'Observed current-team history',...range,kind:'OBSERVED'});

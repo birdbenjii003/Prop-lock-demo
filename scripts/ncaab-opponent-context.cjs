@@ -24,7 +24,7 @@ function buildOpponentIndex(rows,teamEvidence=new Map()){
   };
   const as=source(teams[0],av),bs=source(teams[1],bv);
   for(const [own,other,ownRows,otherRows,team] of [[av,bv,a,b,teams[0]],[bv,av,b,a,teams[1]]]){
-   const list=index.get(team)??[];list.push({gameId,date:game[0].date,start:same('start'),neutralSite:same('neutralSite'),venueSide:ownRows[0].venueSide,venue:ownRows[0].venueSide,produced:own,allowed:other,sourceProduced:team===teams[0]?as:bs,sourceAllowed:team===teams[0]?bs:as,ownPlayers:ownRows.length,opposingPlayers:otherRows.length});index.set(team,list);
+   const list=index.get(team)??[];list.push({gameId,opponent:otherRows[0].team,date:game[0].date,start:same('start'),neutralSite:same('neutralSite'),venueSide:ownRows[0].venueSide,venue:ownRows[0].venueSide,produced:own,allowed:other,sourceProduced:team===teams[0]?as:bs,sourceAllowed:team===teams[0]?bs:as,ownPlayers:ownRows.length,opposingPlayers:otherRows.length});index.set(team,list);
   }
  }
  for(const a of index.values())a.sort((x,y)=>x.date.localeCompare(y.date)||x.gameId.localeCompare(y.gameId));
