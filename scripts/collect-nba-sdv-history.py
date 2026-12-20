@@ -83,6 +83,9 @@ def normalize(box,schedules,season):
         words=" ".join(str(r.get(k,"")) for k in ("name","short_name","notes_headline","notes","game_name","game_short_name")).lower()
         if ("nba cup" in words or "in-season tournament" in words) and ("championship" in words or "nba cup final" in words or "in-season tournament final" in words):
             skips["CUP_FINAL_EXCLUDED"]+=1;continue
+        # NBA's 2026 All-Star mini-tournament is not regular-season play.
+        if season==2026 and r["game_date"]=="2026-02-15" and {r["home_abbreviation"],r["away_abbreviation"]} <= {"STARS","STRIPES","WORLD"}:
+            skips["ALL_STAR_EXCLUDED"]+=1;continue
         g=id(r["game_id"]);h,a=team(r["home_abbreviation"]),team(r["away_abbreviation"]);d=date(r["game_date"],season)
         if g in games or h==a:raise ValueError("Schedule identity conflict")
         games[g]=(d,h,a)
