@@ -1,0 +1,27 @@
+name: NCAAF research workspace
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaaf-research-workspace*.cjs'
+      - 'tests/ncaaf-research-workspace.test.cjs'
+      - '.github/workflows/ncaaf-research-workspace.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaaf-source-foundation.test.cjs tests/ncaaf-stat-foundation.test.cjs tests/ncaaf-deep-dive.test.cjs tests/ncaaf-scenarios.test.cjs tests/ncaaf-trait-match.test.cjs tests/ncaaf-research-workspace.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-workspace-2025-v1-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-
+          fail-on-cache-miss: true
+      - run: node scripts/ncaaf-research-workspace-audit.cjs
