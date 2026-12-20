@@ -150,3 +150,40 @@ test('quality uses historical cutoff, flags sparse samples and long observation 
  assert.ok(old.quality.issues.includes('LONG_OBSERVATION_GAP_REVIEW'));
  assert.equal(old.quality.qualityScore,null);assert.equal(old.projection_enabled,false);
 });
+
+const snapshotAt='2025-11-12T15:00:00Z',observedAt='2025-11-12T14:55:00Z',startsAt='2025-11-12T23:00:00Z';
+const teams={NFL:'CHI',NBA:'ATL',MLB:'147',NHL:'10',NCAAB:'1',NCAAF:'1'};
+function liveEntry(sport,id=sport){
+ const m=selections[sport];
+ return {id,event:{sport,eventId:'fixture-'+sport,teams:[teams[sport],m.opponent],startsAt,observedAt,source:'fixture-schedule'},
+ market:{sport,eventId:'fixture-'+sport,team:teams[sport],...m,observedAt,source:'fixture-market'}};
+}
+test('pregame slate validates six supplied markets and researches five date-based sports, holds NFL calendar alignment',()=>{
+ const entries=SPORTS.map(sport=>liveEntry(sport));
+ const before=JSON.stringify(entries),result=brain.researchSlate({snapshotAt,nflThrough,entries});
+ assert.equal(result.status,'SLATE_PREPARED_UNVERIFIED');assert.equal(result.counts.accepted,6);assert.equal(result.counts.researchEligible,5);
+ assert.equal(result.asOf,'2025-11-11');assert.equal(result.rows[0].researchReason,'NFL_EVENT_WEEK_ALIGNMENT_REQUIRED');
+ assert.equal(result.rows[0].researchIndex,null);assert.equal(result.researches.length,5);
+ for(const row of result.rows.slice(1)){assert.notEqual(row.researchStatus,'UNAVAILABLE');const r=result.researches[row.researchIndex].result;assert.deepEqual(r,brain.research({sport:row.market.sport,...common,...selections[row.market.sport]}));}
+ assert.equal(result.marketLineVerified,false);assert.equal(result.liveFeedConnected,false);assert.equal(result.projection_enabled,false);assert.equal(JSON.stringify(entries),before);
+});
+test('pregame slate rejects stale, future, post-start and mismatched market metadata without suppressing valid rows',()=>{
+ const entries=['valid','stale','future','started','mismatch','bad-date'].map(id=>liveEntry('NBA',id));
+ entries[1].market.observedAt='2025-11-12T14:40:00Z';entries[2].market.observedAt='2025-11-12T15:01:00Z';
+ entries[3].event.startsAt=snapshotAt;entries[4].market.opponent='NYK';entries[5].market.observedAt='2025-11-31T14:55:00Z';
+ const r=brain.researchSlate({snapshotAt,entries});
+ assert.deepEqual(r.rows.map(x=>x.reason??null),[null,'STALE_OBSERVATION','FUTURE_OBSERVATION','EVENT_NOT_PREGAME','MARKET_EVENT_MISMATCH','INVALID_TIMESTAMP']);
+ assert.equal(r.counts.accepted,1);assert.equal(r.researches.length,1);
+ assert.equal(brain.researchSlate({snapshotAt,entries:[entries[0],entries[0]]}).reason,'INVALID_OR_DUPLICATE_ENTRY_ID');
+ assert.equal(brain.researchSlate({snapshotAt:'2025-11-12',entries:[entries[0]]}).reason,'INVALID_SNAPSHOT_TIMESTAMP');
+});
+test('context is never verified or applied to research, rejects mismatches and duplicate types',()=>{
+ const entry=liveEntry('NBA'),context={type:'availability',sport:'NBA',eventId:entry.event.eventId,playerKey:entry.market.playerKey,observedAt,source:'fixture-injury',value:{status:'out'}};
+ const r=brain.researchSlate({snapshotAt,entries:[{...entry,context:[context,{...context,type:'lineup',value:{status:'starter'},playerKey:'nba:999'},{type:'weather',sport:'NBA',eventId:entry.event.eventId,observedAt,source:'fixture-weather',value:{venue:'indoor',temperatureF:70}}]}]});
+ assert.equal(r.rows[0].reportedOutUnverified,true);assert.deepEqual(r.rows[0].contextGaps,['lineup']);
+ assert.equal(r.rows[0].context[0].automaticAdjustment,null);assert.equal(r.rows[0].context[1].reason,'CONTEXT_IDENTITY_MISMATCH');
+ assert.deepEqual(r.researches[0].result,brain.research({sport:'NBA',...common,...selections.NBA}));
+ const dup=brain.researchSlate({snapshotAt,entries:[{...entry,context:[context,{...context,value:{status:'active'}}]}]});
+ assert.equal(dup.rows[0].reportedOutUnverified,false);
+ assert.ok(dup.rows[0].context.every(c=>c.reason==='DUPLICATE_CONTEXT_TYPE'));
+});
