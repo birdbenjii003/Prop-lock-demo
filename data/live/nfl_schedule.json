@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-20T14:39:19Z",
+  "fetchedAt": "2026-12-20T23:37:27Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -22,7 +22,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "post"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "SoFi Stadium",
+        "id": "7065",
+        "indoor": false
+      }
     },
     {
       "id": "401873125",
@@ -37,7 +47,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "post"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Lincoln Financial Field",
+        "id": "3806",
+        "indoor": false
+      }
     },
     {
       "id": "401873126",
@@ -52,7 +72,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "post"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Highmark Stadium",
+        "id": "11938",
+        "indoor": false
+      }
     },
     {
       "id": "401873127",
@@ -67,7 +97,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Northwest Stadium",
+        "id": "3719",
+        "indoor": false
+      }
     },
     {
       "id": "401873128",
@@ -82,7 +122,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Acrisure Stadium",
+        "id": "3752",
+        "indoor": false
+      }
     },
     {
       "id": "401873129",
@@ -97,7 +147,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Bank of America Stadium",
+        "id": "3628",
+        "indoor": false
+      }
     },
     {
       "id": "401873130",
@@ -112,7 +172,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "MetLife Stadium",
+        "id": "3839",
+        "indoor": false
+      }
     },
     {
       "id": "401873131",
@@ -127,7 +197,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Nissan Stadium",
+        "id": "3810",
+        "indoor": false
+      }
     },
     {
       "id": "401873132",
@@ -142,7 +222,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Reliant Stadium",
+        "id": "3891",
+        "indoor": true
+      }
     },
     {
       "id": "401873133",
@@ -157,7 +247,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Lambeau Field",
+        "id": "3798",
+        "indoor": false
+      }
     },
     {
       "id": "401873134",
@@ -172,7 +272,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "post",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": true,
+      "statusName": "STATUS_FINAL",
+      "venue": {
+        "name": "Raymond James Stadium",
+        "id": "3886",
+        "indoor": false
+      }
     },
     {
       "id": "401873135",
@@ -187,7 +297,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "in",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": false,
+      "statusName": "STATUS_IN_PROGRESS",
+      "venue": {
+        "name": "State Farm Stadium",
+        "id": "3970",
+        "indoor": true
+      }
     },
     {
       "id": "401873136",
@@ -202,7 +322,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "in",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": false,
+      "statusName": "STATUS_IN_PROGRESS",
+      "venue": {
+        "name": "SoFi Stadium",
+        "id": "7065",
+        "indoor": false
+      }
     },
     {
       "id": "401873137",
@@ -217,7 +347,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "in",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": false,
+      "statusName": "STATUS_IN_PROGRESS",
+      "venue": {
+        "name": "Allegiant Stadium",
+        "id": "6501",
+        "indoor": true
+      }
     },
     {
       "id": "401873138",
@@ -232,7 +372,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "U.S. Bank Stadium",
+        "id": "5239",
+        "indoor": true
+      }
     },
     {
       "id": "401873139",
@@ -247,7 +397,17 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre"
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 15,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Arrowhead Stadium",
+        "id": "3622",
+        "indoor": false
+      }
     }
   ],
   "notice": "Third-party schedule snapshot, not independently verified, no guaranteed refresh time or player matchup."

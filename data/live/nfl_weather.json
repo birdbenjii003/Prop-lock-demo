@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "source": "Open-Meteo",
+  "verification": "unverified",
+  "fetchedAt": "2026-12-20T23:37:28Z",
+  "scheduleFetchedAt": "2026-12-20T23:37:27Z",
+  "calendarFetchedAt": "2026-12-20T23:37:27Z",
+  "rows": [
+    {
+      "eventId": "401873138",
+      "kickoff": "2026-12-21T01:20:00Z",
+      "teams": [
+        {
+          "abbreviation": "MIN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "DET",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "U.S. Bank Stadium",
+        "id": "5239",
+        "indoor": true
+      },
+      "stadiumId": "MIN01",
+      "stadiumName": "U.S. Bank Stadium",
+      "status": "FIXED_INDOOR"
+    },
+    {
+      "eventId": "401873139",
+      "kickoff": "2026-12-22T01:15:00Z",
+      "teams": [
+        {
+          "abbreviation": "KC",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "NE",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Arrowhead Stadium",
+        "id": "3622",
+        "indoor": false
+      },
+      "stadiumId": "KAN00",
+      "stadiumName": "GEHA Field at Arrowhead Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-22T01:00:00Z",
+        "temperatureF": 55.5,
+        "windMph": 20.2,
+        "precipitationProbability": 0
+      }
+    }
+  ]
+}
