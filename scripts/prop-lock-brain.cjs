@@ -61,4 +61,9 @@ function createBrain(data){
  const api={...brain,scan:input=>scanCandidates(brain,input)};
  return {...api,researchSlate:input=>researchSlate(api,input)};
 }
-module.exports={createBrain,reviewReport};
+// Automatically read retained NFL sources and select the applicable cutoff.
+function researchPublishedNflMarkets(input,options){
+ return require('./prop-lock-nfl-auto.cjs').researchPublishedNflMarkets(createBrain,input,options);
+}
+module.exports={createBrain,reviewReport,researchPublishedNflMarkets};
+
