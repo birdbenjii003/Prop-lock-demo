@@ -77,5 +77,6 @@ function researchArchivedNflQuotes(input,options={}){
  const research=bridge.markets.length?researchPublishedNflMarkets({snapshotAt,markets:bridge.markets},options):null;
  return {bridge,research,marketLineVerified:false,identityMappingVerified:false,projection_enabled:false};
 }
-module.exports={createBrain,reviewReport,researchPublishedNflMarkets,researchArchivedNflQuotes};
+const {gradeCompletedNflResearch}=require('./prop-lock-nfl-outcomes.cjs');
+module.exports={createBrain,reviewReport,researchPublishedNflMarkets,researchArchivedNflQuotes,gradeCompletedNflResearch};
 
