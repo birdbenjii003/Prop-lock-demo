@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {schedule,inspect}=require('../scripts/ncaaf-source-foundation.cjs');
+const {select,collect}=require('../scripts/ncaaf-source-cache.cjs');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const asOf='2025-09-06',start=asOf+'T19:00:00Z',status={type:{name:'STATUS_FINAL',completed:true}},competitors=[{homeAway:'home',team:{id:'1'}},{homeAway:'away',team:{id:'2'}}],c={id:'100',date:start,status,competitors};
+const board={events:[{id:'100',date:start,status,competitions:[c]}]},game=schedule(board,{asOf}).games[0];
+const raw={header:{id:'100',competitions:[c]},boxscore:{players:['1','2'].map(team=>({team:{id:team},statistics:['passing','rushing'].map(name=>({name,keys:['yards'],labels:['YDS'],athletes:[{athlete:{id:team+'0'},stats:['12']}] }))}))}};
+test('strict final scoreboard and summary identity; same player may appear in multiple categories',()=>{assert.equal(game.home,'1');assert.equal(inspect(raw,game).players,2);assert.equal(inspect(raw,game).normalizedStatsVerified,false);assert.equal(inspect({...raw,header:{...raw.header,id:'101'}},game).reason,'BOX_IDENTITY_MISMATCH');assert.equal(schedule({events:[...board.events,...board.events]},{asOf}).reason,'EVENT_IDENTITY_CONFLICT');assert.equal(schedule(board,{asOf,now:Date.parse(start)}).games.length,0);});
+test('cross-team identity cannot be joined',()=>{const x=structuredClone(raw);x.boxscore.players[1].statistics[0].athletes[0].athlete.id='10';assert.equal(inspect(x,game).reason,'CROSS_TEAM_PLAYER_IDENTITY_CONFLICT');});
+test('collector caches accepted source evidence and replays without requests',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ncaaf-source-'));try{let requests=0;const fetcher=async url=>({ok:true,json:async()=>{requests++;return url.includes('scoreboard')?board:raw;}});const q=await collect({dir,dates:[asOf],target:1,budget:2,fetcher,pause:async()=>{}});assert.equal(q.status,'BOUNDED_SOURCE_READY');assert.equal(q.requests,2);assert.equal(requests,2);const z=await collect({dir,dates:[asOf],target:1,offline:true,budget:0,fetcher});assert.equal(z.requests,0);assert.equal(z.completed,1);assert.deepEqual(z.schemas,q.schemas);}finally{fs.rmSync(dir,{recursive:true,force:true});}});
