@@ -28,3 +28,7 @@ evicted. This is not a live feed or permanent storage guarantee. Reuse is
 allowed with the attribution above, included in the archive and session
 coverage. The other sports' retention policy is not changed. No prediction,
 market verification or calibration is introduced.
+
+Expanded acceptance checks both roles across all 30 teams and all 17 supported
+stat categories using the original three-step methods. This tests evidence
+execution and parity, not completeness of every scenario or trait reference.
