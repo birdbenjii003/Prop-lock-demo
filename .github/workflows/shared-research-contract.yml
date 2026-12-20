@@ -5,10 +5,12 @@ on:
     paths:
       - 'scripts/research-evidence*'
       - 'scripts/multisport-research-workspace.cjs'
+      - 'scripts/prop-lock-brain.cjs'
       - 'scripts/nba-three-step.js'
       - 'scripts/combined-research-context.js'
       - 'tests/research-evidence-*.test.cjs'
       - 'tests/multisport-research-workspace.test.cjs'
+      - 'tests/prop-lock-brain.test.cjs'
       - '.github/workflows/shared-research-contract.yml'
   workflow_dispatch:
 permissions:
@@ -22,4 +24,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/research-evidence-core.test.cjs tests/research-evidence-gateway.test.cjs tests/multisport-research-workspace.test.cjs tests/nba-three-step.test.cjs tests/combined-research-context.test.cjs tests/ncaab-research-workspace.test.cjs tests/ncaaf-research-workspace.test.cjs tests/nhl-research.test.cjs tests/mlb-browser-bundle.test.cjs
+      - run: node --test tests/prop-lock-brain.test.cjs tests/research-evidence-core.test.cjs tests/research-evidence-gateway.test.cjs tests/multisport-research-workspace.test.cjs tests/nba-three-step.test.cjs tests/combined-research-context.test.cjs tests/ncaab-research-workspace.test.cjs tests/ncaaf-research-workspace.test.cjs tests/nhl-research.test.cjs tests/mlb-browser-bundle.test.cjs

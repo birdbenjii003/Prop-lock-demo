@@ -63,3 +63,32 @@ test('NFL import may contain missing opponent and noncanonical names; no identit
  const q=x.search({sport:'NFL',query:'Fixture',...common});assert.equal(q.totalMatches,1);assert.equal(q.coverage[0].issues.noncanonicalOrDemoProfiles,1);assert.equal(q.coverage[0].issues.missingOpponentRows,10);
  const r=x.run({sport:'NFL',...common,...selections.NFL,opponent:null});assert.notEqual(r.status,'UNAVAILABLE',r.reason);assert.equal(r.report.contextAligned,false);
 });
+
+const {createBrain}=require('../scripts/prop-lock-brain.cjs');
+const brain=createBrain(data);
+for(const sport of SPORTS)test(sport+' Brain preserves native research, method evidence and historical boundaries',()=>{
+ const selection={sport,...common,...selections[sport]};
+ const before=JSON.stringify(data),result=brain.research(selection),expected=w.run(selection);
+ assert.equal(result.contract,'prop-lock-brain-v1');
+ assert.notEqual(result.status,'UNAVAILABLE',result.reason);
+ assert.deepEqual(result.report,expected.report);
+ assert.deepEqual(result.details,expected.details);
+ assert.equal(result.sourceStatus,expected.status);
+ assert.deepEqual(result.review.historical.above,expected.report.historicalReferences.filter(r=>r.relation==='ABOVE'));
+ assert.deepEqual(result.review.historical.below,expected.report.historicalReferences.filter(r=>r.relation==='BELOW'));
+ assert.deepEqual(result.review.historical.equal,expected.report.historicalReferences.filter(r=>r.relation==='EQUAL'));
+ for(const key of Object.keys(METHODS))assert.equal(result.review.methods[key].sourceStatus,expected.report.methods[key].sourceStatus);
+ assert.equal(result.review.evidenceDependence.independentMethods,false);
+ for(const key of ['overProbability','underProbability','predictiveRange','adjustedRange','combinedScore'])assert.equal(result[key],null);
+ assert.equal(result.projection_enabled,false);assert.equal(result.marketLineVerified,false);assert.equal(result.calibrationVerified,false);
+ assert.deepEqual(brain.search({query:selection.playerKey,sport,...common}),w.search({query:selection.playerKey,sport,...common}));
+ assert.deepEqual(brain.research(selection),result);
+ assert.equal(JSON.stringify(data),before);
+});
+test('Brain fails closed on missing data, invalid selection and manual method input',()=>{
+ assert.equal(createBrain({}).research({sport:'NBA',...common,...selections.NBA}).reason,'SOURCE_NOT_LOADED');
+ assert.equal(brain.research({sport:'NBA',...common,...selections.NBA,playerKey:'mlb:1'}).reason,'PLAYER_HISTORY_UNAVAILABLE');
+ assert.equal(brain.research({sport:'NBA',...common,...selections.NBA,method:'deepDive'}).reason,'COMBINED_SELECTION_REQUIRED');
+ assert.equal(brain.research(null).status,'UNAVAILABLE');
+ assert.equal(brain.research({sport:'NFL',...selections.NFL}).reason,'NFL_COMPLETED_WEEK_REQUIRED');
+});
