@@ -1,0 +1,73 @@
+name: Multi-sport retained research audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/multisport-retained-audit.cjs'
+      - 'tests/multisport-retained-audit.test.cjs'
+      - '.github/workflows/multisport-retained-audit.yml'
+      - 'scripts/multisport-research-workspace.cjs'
+      - 'scripts/research-evidence-gateway.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        sport: [NFL, NBA, MLB, NHL, NCAAB, NCAAF]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/multisport-retained-audit.test.cjs tests/multisport-research-workspace.test.cjs
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'MLB'
+        with:
+          path: ${{ runner.temp }}/mlb-history/history.json
+          key: mlb-offline-multisport-${{ github.run_id }}
+          restore-keys: mlb-history-2026-aug-v1-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NHL'
+        with:
+          path: .nhl-cache
+          key: nhl-offline-multisport-${{ github.run_id }}
+          restore-keys: nhl-history-20252026-v1-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NCAAB'
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-offline-multisport-current-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NCAAB'
+        with:
+          path: .ncaab-cache
+          key: ncaab-offline-multisport-prior-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-coverage-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NCAAF'
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-offline-multisport-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-
+      - name: Offline retained-source acceptance
+        run: node scripts/multisport-retained-audit.cjs "$SPORT" | tee retained-audit.log
+        env:
+          SPORT: ${{ matrix.sport }}
+          MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
+        shell: bash
+      - name: Record actual audit status
+        if: always()
+        run: |
+          if [ -f retained-audit.log ]; then
+            echo '### Retained research result' >> "$GITHUB_STEP_SUMMARY"
+            echo 'A source-unavailable result is not a validated sport.' >> "$GITHUB_STEP_SUMMARY"
+            grep 'MULTISPORT_RETAINED_AUDIT' retained-audit.log >> "$GITHUB_STEP_SUMMARY" || true
+          fi
