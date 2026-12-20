@@ -25,12 +25,20 @@ jobs:
         run: python -m unittest discover -s tests -p test_nfl_schedule_collector.py -v
       - name: Collect bounded current NFL schedule
         run: python scripts/collect-nfl-schedule.py
-      - name: Commit only the successful schedule snapshot
+      - name: Reconcile calendar and retain completed week evidence
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s tests -p test_nfl_week_evidence.py -v
+          python scripts/collect-nfl-week-evidence.py
+      - name: Commit only successful schedule and week evidence snapshots
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- data/live/nfl_schedule.json
+          for f in data/live/nfl_week_calendar.json data/live/nfl_completed_weeks.json; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
           if git diff --cached --quiet; then
             echo "No schedule snapshot changes."
             exit 0
@@ -38,3 +46,4 @@ jobs:
           git commit -m "data: refresh NFL schedule snapshot"
           # No force pushes: fail safely if main changed; next run may try again.
           git push origin HEAD:main
+

@@ -30,3 +30,34 @@ test('same/future week, preseason, incomplete week, nonfinal and duplicate teams
  const unfinished=previous();unfinished.events[0].completed=false;assert.equal(run(event,cut,current(),unfinished).reason,'NFL_COMPLETED_WEEK_COVERAGE_INSUFFICIENT');
  const dup=previous();dup.events[1].teams[0].abbreviation=dup.events[0].teams[0].abbreviation;assert.equal(run(event,cut,current(),dup).reason,'NFL_COMPLETED_WEEK_COVERAGE_INSUFFICIENT');
 });
+
+test('short completed week requires exact independently enumerated season schedule',()=>{
+ let ring=[...codes],id=1000;const games=[];
+ for(let r=0;r<17;r++){
+  for(let i=0;i<16;i++){
+   const week=r<16?r+1:17+Math.floor(i/8);
+   const kickoff=new Date(Date.UTC(2026,8,6+7*(week-1),17)).toISOString();
+   games.push({id:String(++id),week,home:ring[i],away:ring[31-i],kickoff});
+  }
+  ring=[ring[0],ring[31],...ring.slice(1,31)];
+ }
+ const manifest={schemaVersion:1,source:'nflverse/nfldata',verification:'unverified',season:2026,fetchedAt:'2027-01-01T12:00:00Z',games};
+ const target=games.find(g=>g.week===18);
+ const e={sport:'NFL',eventId:target.id,startsAt:target.kickoff,teams:[target.home,target.away]};
+ const toEvent=(g,state)=>({...game(g.id,g.kickoff,g.week,g.home,g.away,state),statusName:state==='post'?'STATUS_FINAL':'STATUS_SCHEDULED'});
+ const s=snap([toEvent(target,'pre')],'2027-01-02T12:00:00Z');
+ const p=snap(games.filter(g=>g.week===17).map(g=>toEvent(g,'post')),'2027-01-01T12:00:00Z');
+ p.scope='provider_explicit_week_scoreboard';
+ const cutoff={season:2026,week:17},t='2027-01-02T13:00:00Z';
+ const result=alignNflWeek(e,cutoff,s,p,t,manifest);
+ assert.equal(result.status,'ALIGNED_SUPPLIED_UNVERIFIED');assert.equal(result.completedGames,8);assert.equal(result.byeTeams,16);assert.equal(result.cutoffVerified,false);
+ assert.equal(alignNflWeek(e,cutoff,s,p,t).reason,'NFL_COMPLETED_WEEK_COVERAGE_INSUFFICIENT');
+ const missing=structuredClone(p);missing.events.pop();missing.count--;
+ assert.equal(alignNflWeek(e,cutoff,s,missing,t,manifest).reason,'NFL_COMPLETED_WEEK_COVERAGE_INSUFFICIENT');
+ const canceled=structuredClone(p);canceled.events[0].statusName='STATUS_CANCELED';
+ assert.equal(alignNflWeek(e,cutoff,s,canceled,t,manifest).reason,'NFL_COMPLETED_WEEK_COVERAGE_INSUFFICIENT');
+ const wrong=structuredClone(manifest);wrong.games.pop();
+ assert.equal(alignNflWeek(e,cutoff,s,p,t,wrong).reason,'NFL_SEASON_CALENDAR_INVALID');
+ const noWeek=structuredClone(s);delete noWeek.events[0].week;delete noWeek.events[0].season;
+ assert.equal(alignNflWeek(e,cutoff,noWeek,p,t,manifest).status,'ALIGNED_SUPPLIED_UNVERIFIED');
+});
