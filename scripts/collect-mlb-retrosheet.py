@@ -80,7 +80,7 @@ def normalize(raw, regraw):
         fields_p={"outs":"p_ipouts","battersFaced":"p_bfp","strikeouts":"p_k","hitsAllowed":"p_h","walksAllowed":"p_w","earnedRuns":"p_er"}
         rows=[];withheld=collections.Counter();seen=set();conflicts=set()
         for role,filename,fields in [("BATTER","batting.csv",fields_b),("PITCHER","pitching.csv",fields_p)]:
-            extra=["b_d","b_t"] if role=="BATTER" else ["p_seq","gs"]
+            extra=["b_d","b_t"] if role=="BATTER" else ["p_seq","p_gs"]
             for r in table(z,filename,["gid","id","team","opp","date","vishome","stattype",*fields.values(),*extra]):
                 if r["gid"] not in games:continue
                 key=(r["gid"],r["id"],role)
@@ -105,7 +105,7 @@ def normalize(raw, regraw):
                     else:
                         if stats["strikeouts"]>stats["battersFaced"]:raise ValueError("Pitching count conflict")
                         if stats["battersFaced"]==0:withheld["ZERO_OPPORTUNITY"]+=1;continue
-                        seq,gs=integer(r["p_seq"]),integer(r["gs"])
+                        seq,gs=integer(r["p_seq"]),integer(r["p_gs"])
                         if gs not in (0,1) or (seq==1)!=(gs==1):raise ValueError("Pitching role conflict")
                         pitching="STARTER" if gs else "RELIEVER"
                 except ValueError:withheld["INVALID_STAT_OR_ROLE"]+=1;continue
