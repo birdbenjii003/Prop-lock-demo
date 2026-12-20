@@ -30,13 +30,18 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_nfl_week_evidence.py -v
           python scripts/collect-nfl-week-evidence.py
+      - name: Retain exact player crosswalk (reuse for six days)
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s tests -p test_nfl_player_crosswalk.py -v
+          python scripts/collect-nfl-player-crosswalk.py
       - name: Commit only successful schedule and week evidence snapshots
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- data/live/nfl_schedule.json
-          for f in data/live/nfl_week_calendar.json data/live/nfl_completed_weeks.json; do
+          for f in data/live/nfl_week_calendar.json data/live/nfl_completed_weeks.json data/live/nfl_player_crosswalk.json; do
             if [ -f "$f" ]; then git add -- "$f"; fi
           done
           if git diff --cached --quiet; then

@@ -8,6 +8,10 @@ on:
       - 'scripts/prop-lock-brain-live.cjs'
       - 'scripts/prop-lock-brain.cjs'
       - 'scripts/prop-lock-nfl-auto.cjs'
+      - 'scripts/prop-lock-nfl-availability.cjs'
+      - 'scripts/collect-nfl-player-crosswalk.py'
+      - 'tests/test_nfl_player_crosswalk.py'
+      - 'tests/prop-lock-nfl-availability.test.cjs'
       - 'scripts/audit-nfl-brain-auto.cjs'
       - 'tests/prop-lock-nfl-auto.test.cjs'
       - 'tests/test_nfl_schedule_collector.py'
@@ -33,11 +37,14 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_nfl_schedule_collector.py -v
           python -m unittest discover -s tests -p test_nfl_week_evidence.py -v
-          node --test tests/prop-lock-nfl-week-bridge.test.cjs tests/multisport-research-workspace.test.cjs tests/prop-lock-nfl-auto.test.cjs
+          python -m unittest discover -s tests -p test_nfl_player_crosswalk.py -v
+          node --test tests/prop-lock-nfl-week-bridge.test.cjs tests/multisport-research-workspace.test.cjs tests/prop-lock-nfl-auto.test.cjs tests/prop-lock-nfl-availability.test.cjs
       - name: Read-only actual source acceptance
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
           python scripts/collect-nfl-schedule.py --out "$tmp/nfl_schedule.json"
           python scripts/collect-nfl-week-evidence.py --schedule "$tmp/nfl_schedule.json" --calendar "$tmp/nfl_week_calendar.json" --archive "$tmp/nfl_completed_weeks.json"
+          cp data/live/nfl_roster*.json data/live/nfl_injuries.json "$tmp/"
+          python scripts/collect-nfl-player-crosswalk.py --out "$tmp/nfl_player_crosswalk.json"
           node scripts/audit-nfl-brain-auto.cjs "$tmp"
