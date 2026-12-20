@@ -43,3 +43,12 @@ test('absence overrides all evidence; diagnostic flags do not invent directional
  assert.equal(flags.status,'SOURCE_FLAGS_REVIEW');assert.equal(flags.statuses.historicalConflict,false);
  const partial=reviewReport(report(refs,{missing:['MISSING_INJURY']}));assert.equal(partial.status,'PARTIAL_RESEARCH');
 });
+
+const {scanCandidates,MAX_CANDIDATES}=require('../scripts/prop-lock-brain-scan.cjs');
+test('scan caps work, caches exact name searches, and rejects truncated name results',()=>{
+ let searchCalls=0,researchCalls=0;
+ const mock={search(){searchCalls++;return {status:'HISTORICAL_PLAYER_SEARCH',totalMatches:101,players:[{name:'Fixture',playerKey:'nba:1'}]};},research(){researchCalls++;throw Error('should not research unresolved names');}};
+ const scan=scanCandidates(mock,{asOf:'2025-11-11',candidates:Array.from({length:MAX_CANDIDATES},(_,i)=>({id:String(i),sport:'NBA',playerName:'Fixture',stat:'Points',line:20}))});
+ assert.equal(scan.status,'NO_RESEARCH_AVAILABLE');assert.equal(scan.counts.submitted,50);assert.equal(searchCalls,1);assert.equal(researchCalls,0);
+ assert.ok(scan.rows.every(r=>r.reason==='PLAYER_SEARCH_INCOMPLETE'));
+});

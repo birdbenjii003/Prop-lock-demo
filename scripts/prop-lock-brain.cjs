@@ -2,6 +2,7 @@
 // Phase 1: descriptive evidence orchestration. No scoring, forecasts, or provider calls.
 const {createWorkspace}=require('./multisport-research-workspace.cjs');
 const {METHODS}=require('./research-evidence-gateway.cjs');
+const {scanCandidates}=require('./prop-lock-brain-scan.cjs');
 const CONTRACT='prop-lock-brain-v1';
 const disabled={projection_enabled:false,overProbability:null,underProbability:null,predictiveRange:null,adjustedRange:null,combinedScore:null,marketLineVerified:false,calibrationVerified:false};
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -54,6 +55,7 @@ function createBrain(data){
   const review=reviewReport(report);
   return {...source,contract:CONTRACT,status:review.status,sourceStatus:source.status,review,...disabled};
  }
- return {search:workspace.search,research};
+ const brain={search:workspace.search,research};
+ return {...brain,scan:input=>scanCandidates(brain,input)};
 }
 module.exports={createBrain,reviewReport};
