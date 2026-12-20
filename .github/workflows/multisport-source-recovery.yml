@@ -1,0 +1,73 @@
+name: Multi-sport NBA and MLB source recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/multisport-mlb-recovery.cjs'
+      - 'scripts/multisport-recovery-acceptance.cjs'
+      - 'tests/multisport-mlb-recovery.test.cjs'
+      - '.github/workflows/multisport-source-recovery.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/multisport-source-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: multisport-source-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  nba:
+    if: github.event_name != 'push' || vars.NBA_RETENTION_AUTHORIZED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        id: nba-cache
+        with:
+          path: nba-audit
+          key: nba-history-2025-26-v1-normalized
+      - name: Recover only if normalized source is absent
+        run: |
+          if [ -s nba-audit/normalized.json ]; then
+            echo 'NBA source already retained'
+          else
+            python3 scripts/probe_nba_history.py
+          fi
+      - run: node scripts/audit-nba-history.cjs
+      - run: node scripts/multisport-recovery-acceptance.cjs NBA
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && vars.NBA_RETENTION_AUTHORIZED == 'true' && steps.nba-cache.outputs.cache-hit != 'true'
+        with:
+          path: nba-audit
+          key: nba-history-2025-26-v1-normalized
+  mlb:
+    if: github.event_name != 'push' || vars.MLB_RETENTION_AUTHORIZED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/multisport-mlb-recovery.test.cjs tests/multisport-retained-audit.test.cjs tests/multisport-research-workspace.test.cjs
+      - uses: actions/cache/restore@v4
+        id: mlb-cache
+        with:
+          path: ${{ runner.temp }}/mlb-history/history.json
+          key: mlb-history-2026-aug-v1-multisport-22
+          restore-keys: mlb-history-2026-aug-v1-
+      - run: node scripts/multisport-mlb-recovery.cjs
+      - run: node scripts/multisport-recovery-acceptance.cjs MLB
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && vars.MLB_RETENTION_AUTHORIZED == 'true' && steps.mlb-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/mlb-history/history.json
+          key: mlb-history-2026-aug-v1-multisport-22
