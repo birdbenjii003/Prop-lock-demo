@@ -49,8 +49,8 @@ def flag(v):
     raise ValueError("Missing boolean flag")
 
 def id(v):
-    if not re.fullmatch(r"[0-9]+",v) or int(v)<=0:raise ValueError("Invalid numeric identity")
-    return v
+    if not re.fullmatch(r"[0-9]+(?:\.0+)?",v) or int(v.split(".")[0])<=0:raise ValueError("Invalid numeric identity")
+    return str(int(v.split(".")[0]))
 
 def count(v):
     if not re.fullmatch(r"[0-9]+(?:\.0+)?",v):raise ValueError("Invalid count")
@@ -96,18 +96,24 @@ def normalize(box,schedules,season):
     req=["game_id","season","season_type","game_date","athlete_id","athlete_display_name","team_abbreviation","opponent_team_abbreviation","minutes","did_not_play",*FIELDS.values()]
     for r in table(box,req,"player box"):
         if r["season"]!=str(season) or r["season_type"]!="2" or r["game_id"] not in games:continue
-        g=r["game_id"];d,h,a=games[g];pid=id(r["athlete_id"]);key=(g,pid);t,o=team(r["team_abbreviation"]),team(r["opponent_team_abbreviation"])
+        g=r["game_id"];d,h,a=games[g];t,o=team(r["team_abbreviation"]),team(r["opponent_team_abbreviation"])
+        try:
+            if flag(r["did_not_play"]):skips["DID_NOT_PLAY"]+=1;continue
+        except ValueError:skips["UNKNOWN_PARTICIPATION"]+=1;continue
+        try:pid=id(r["athlete_id"])
+        except ValueError:skips["MISSING_PLAYER_ID"]+=1;continue
+        key=(g,pid)
         if (t,o) not in ((h,a),(a,h)) or date(r["game_date"],season)!=d:raise ValueError("Player schedule identity conflict")
         if key in seen:raise ValueError("Duplicate player/game row")
         seen.add(key)
         try:
-            if flag(r["did_not_play"]):skips["DID_NOT_PLAY"]+=1;continue
             if r["minutes"] in ("0","0.0","0:00"):skips["ZERO_MINUTES"]+=1;continue
             m=minutes(r["minutes"]);stats={k:count(r[v]) for k,v in FIELDS.items()};name=r["athlete_display_name"].strip()
             if not name or stats["threes"]*3>stats["points"]:raise ValueError("Invalid player or counts")
         except ValueError:skips["MISSING_OR_INVALID_PARTICIPATION_STATS"]+=1;continue
         rows.append({"playerId":pid,"gameId":g,"name":name,"team":t,"opponent":o,"date":d,"completed":True,"minutes":m,**stats});covered.add(g)
-    if len(covered)<.98*len(games) or len(rows)<16*len(games) or len({r["team"] for r in rows})!=30:raise ValueError("Insufficient player box coverage")
+    if len(covered)<.98*len(games) or len(rows)<16*len(games) or len({r["team"] for r in rows})!=30:raise ValueError(f"Insufficient player box coverage: season={season}, games={len(games)}, withRows={len(covered)}, rows={len(rows)}, diagnostics={dict(skips)}")
+    if skips["MISSING_PLAYER_ID"]+skips["UNKNOWN_PARTICIPATION"]+skips["MISSING_OR_INVALID_PARTICIPATION_STATS"]>.02*len(rows):raise ValueError(f"Too many uncertain player rows: rows={len(rows)}, diagnostics={dict(skips)}")
     return rows,{"season":season,"completedScheduleGames":len(games),"gamesWithRows":len(covered),"rows":len(rows),"teams":30,"withheld":dict(skips),"lastDate":max(r["date"] for r in rows)}
 
 def main():
