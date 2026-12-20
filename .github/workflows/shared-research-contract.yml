@@ -5,7 +5,7 @@ on:
     paths:
       - 'scripts/research-evidence*'
       - 'scripts/multisport-research-workspace.cjs'
-      - 'scripts/prop-lock-brain.cjs'
+      - 'scripts/prop-lock-brain*.cjs'
       - 'scripts/nba-three-step.js'
       - 'scripts/combined-research-context.js'
       - 'tests/research-evidence-*.test.cjs'
