@@ -2,6 +2,7 @@ name: NFL Brain calendar and completed-week evidence
 on:
   pull_request:
     paths:
+      - 'scripts/prop-lock-nfl-outcomes.cjs'
       - 'scripts/prop-lock-nfl-market-bridge.cjs'
       - 'tests/prop-lock-nfl-market-bridge.test.cjs'
       - 'scripts/collect-nfl-weather.py'

@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const {loadEvidence,loadProfiles}=require('./prop-lock-nfl-auto.cjs');
 const {loadAvailability,assessAvailability}=require('./prop-lock-nfl-availability.cjs');
-const {researchPublishedNflMarkets}=require('./prop-lock-brain.cjs');
+const {researchPublishedNflMarkets,gradeCompletedNflResearch}=require('./prop-lock-brain.cjs');
 const {loadWeather,assessWeather}=require('./prop-lock-nfl-weather.cjs');
 const root=path.join(__dirname,'..'),dir=process.argv[2];
 assert.ok(dir,'Temporary live evidence directory is required');
@@ -58,3 +58,31 @@ for(const row of result.rows){
 }
 console.log('NFL_BRAIN_AUTO_REAL_PASS',JSON.stringify({season:result.nflThrough.season,completedWeek:result.nflThrough.week,eventWeek:result.eventWeek,history:result.history,successful,blockedReportedUnavailable:blocked,thresholds:'SYNTHETIC_TEST_ONLY',marketLineVerified:false,predictionsEnabled:false}));
 console.log('NFL_BRAIN_AVAILABILITY_REAL_PASS',JSON.stringify({playersReviewed:seen.size,coverage:availability.coverage,diagnostics,successful,blockedReportedUnavailable:blocked,sourceVerified:false,upcomingAvailabilityVerified:false}));
+
+const outcomeMarkets=[],expectedOutcome=new Map();
+for(const p of loaded.profiles){
+ if(!['Passing Yards','Rushing Yards','Receiving Yards'].includes(p.stat)||!/^id:00-\d{7}$/.test(p.playerKey))continue;
+ const r=p.records.find(r=>r.season===e.cut.season&&r.week===e.cut.week&&Number.isInteger(r.value)&&r.value>0);
+ if(!r)continue;
+ const g=[...e.manifest.ids.values()].find(g=>g.week===e.cut.week&&[g.home,g.away].includes(p.team));
+ if(!g)continue;
+ for(const offset of [-.5,0,.5]){
+  const id='outcome-'+outcomeMarkets.length;
+  outcomeMarkets.push({id,eventId:g.id,playerKey:p.playerKey,stat:p.stat,team:p.team,line:r.value+offset,observedAt:new Date(Date.parse(g.kickoff)-600000).toISOString(),source:'TEST_ONLY_SYNTHETIC_THRESHOLD'});
+  expectedOutcome.set(id,{actual:r.value,outcome:offset<0?'ABOVE':offset>0?'BELOW':'EQUAL'});
+ }
+ if(outcomeMarkets.length>=24)break;
+}
+assert.ok(outcomeMarkets.length>=12);
+const outcomes=gradeCompletedNflResearch({snapshotAt,markets:outcomeMarkets},{rootDir:root,liveDir:dir});
+assert.equal(outcomes.status,'OUTCOMES_COMPARED_UNVERIFIED',JSON.stringify(outcomes));
+let compared=0;const outcomeCounts={};
+for(const row of outcomes.rows){
+ if(row.status==='WITHHELD')continue;
+ assert.equal(row.actual,expectedOutcome.get(row.id).actual);
+ assert.equal(row.outcome,expectedOutcome.get(row.id).outcome);
+ assert.equal(row.settlementVerified,false);assert.equal(row.calibrationVerified,false);
+ outcomeCounts[row.outcome]=(outcomeCounts[row.outcome]??0)+1;compared++;
+}
+assert.ok(compared>=12,JSON.stringify(outcomes.rows));
+console.log('NFL_OUTCOME_COMPARISON_REAL_PASS',JSON.stringify({submitted:outcomeMarkets.length,compared,outcomes:outcomeCounts,thresholds:'SYNTHETIC_TEST_ONLY',settlementVerified:false,calibrationVerified:false}));

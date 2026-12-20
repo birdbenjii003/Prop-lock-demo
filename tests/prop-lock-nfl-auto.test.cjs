@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {researchPublishedNflMarkets,researchArchivedNflQuotes}=require('../scripts/prop-lock-brain.cjs');
+const {researchPublishedNflMarkets,researchArchivedNflQuotes,gradeCompletedNflResearch}=require('../scripts/prop-lock-brain.cjs');
 const codes='ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WSH'.split(' ');
 const now='2027-01-02T13:00:00Z',observedAt='2027-01-02T12:55:00Z';
 const player=t=>'00-'+String(codes.indexOf(t)+1).padStart(7,'0');
@@ -81,4 +81,17 @@ test('paired archive route runs actual historical methods through automatic NFL 
  assert.deepEqual(Object.keys(result.research.researches[0].result.report.methods),['deepDive','scenarios','traitMatch']);
  assert.equal(result.marketLineVerified,false);assert.equal(result.projection_enabled,false);
  assert.equal(researchArchivedNflQuotes({...input,playerMappings:[]},{rootDir:f.root}).research,null);
+});
+
+test('completed result comparisons require exact final schedule, usage and pregame threshold',t=>{
+ const f=fixture(t),g=f.calendar.games.find(x=>x.week===17);
+ const m={id:'outcome',eventId:g.id,playerKey:'id:'+player(g.home),stat:'Rushing Yards',line:60,team:g.home,observedAt:new Date(Date.parse(g.kickoff)-600000).toISOString(),source:'TEST_ONLY_SYNTHETIC_THRESHOLD'};
+ const run=(markets)=>gradeCompletedNflResearch({snapshotAt:now,markets},{rootDir:f.root});
+ const r=run([m,{...m,id:'above',line:59.5},{...m,id:'below',line:60.5},{...m,id:'future',eventId:f.market.eventId},{...m,id:'after',observedAt:g.kickoff},{...m,id:'other',team:'ZZ'}]);
+ assert.equal(r.status,'OUTCOMES_COMPARED_UNVERIFIED');
+ assert.deepEqual(r.rows.slice(0,3).map(r=>r.outcome),['EQUAL','ABOVE','BELOW']);
+ assert.deepEqual(r.rows.slice(3).map(r=>r.reason),['COMPLETED_EVENT_NOT_RETAINED','PREGAME_LINE_TIMESTAMP_REQUIRED','OUTCOME_TEAM_CONFLICT']);
+ assert.ok(r.rows.every(r=>!r.settlementVerified&&!r.calibrationVerified));
+ f.write('nfl_completed_weeks.json',{schemaVersion:1,weeks:{}});
+ assert.equal(run([m]).status,'NO_OUTCOME_EVIDENCE');
 });

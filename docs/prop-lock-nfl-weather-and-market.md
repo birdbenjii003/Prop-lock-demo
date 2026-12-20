@@ -46,3 +46,18 @@ Archives are not authenticated and manual ID mappings may still be wrong.
 No automatic offer discovery, picks, prediction or calibration is enabled.
 Real market ingestion is blocked on a lawful current source and independently
 corroborated provider event/player IDs; synthetic fixtures only test mechanics.
+
+# NFL Brain Phase 5G: completed outcome comparisons
+
+gradeCompletedNflResearch({snapshotAt, markets}, options) accepts exact
+pregame research rows with source, playerKey, eventId, team, stat, line,
+and observedAt. The calendar and the complete retained final ESPN week
+must reconcile before a current-season weekly CSV row is considered.
+Only passing, rushing and receiving yards with positive recorded relevant
+opportunity (attempts, carries or targets) are compared. Missing, duplicated,
+wrong-team, nonfinal, stale-calendar and nonparticipation evidence stays
+withheld. A valid zero-opportunity appearance may therefore be withheld.
+Results are ABOVE, BELOW or EQUAL, not a settlement decision or a realized
+bet result. The comparator does not authenticate offered market lines,
+prove point-in-time stat provenance, apply operator void rules, predict,
+calibrate, create a betting slip, or write an outcome ledger.
