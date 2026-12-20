@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {loadNormalized}=require('./ncaaf-history-expansion.cjs'),{createTraitMatch,sourceTeamStats}=require('./ncaaf-trait-match.cjs');
+function loadSource(cache,dir='.ncaaf-source-cache'){const source=new Map();for(const g of cache.games){const raw=JSON.parse(fs.readFileSync(path.join(dir,'game-'+g.id+'.json'))),s=sourceTeamStats(raw,g);if(s)source.set(g.id,s);}return source;}
+function audit(cache,source){const {rows,games}=cache,engine=createTraitMatch(rows,games,source),grouped=new Map();for(const r of rows){const a=grouped.get(r.playerKey)??[];a.push(r);grouped.set(r.playerKey,a);}
+ const counts={reports:0,profileReady:0,peerReady:0,opponentReady:0,sourceReady:0,relativeReady:0,calendarReady:0,cutoffChecks:0},stats=new Set(),fields={};
+ for(const s of source.values())for(const x of Object.values(s.teams))for(const k of Object.keys(x))fields[k]=(fields[k]??0)+1;
+ for(const [playerKey,a] of grouped){a.sort((x,y)=>x.date.localeCompare(y.date)||x.gameId.localeCompare(y.gameId));const last=a.at(-1),asOf=new Date(Date.parse(last.date)+86400000).toISOString().slice(0,10);
+  for(const stat of new Set(a.flatMap(r=>Object.keys(r.stats)))){const q=engine.run({playerKey,stat,line:10.5,asOf,opponent:last.opponent});assert.ok(q.peerSample,q.reason);counts.reports++;stats.add(stat);assert.equal(q.projection_enabled,false);assert.equal(q.automaticAdjustment,null);assert.equal(q.reliability.combinedScore,null);assert.equal(q.opponentContext.opponent,last.opponent);const p=q.peerSample;assert.ok(p.appearances<=p.eligible);assert.equal(p.average!==null,p.appearances>=15&&p.players>=5&&p.games>=5);for(const key of ['profileReady','peerReady','sourceReady','relativeReady','calendarReady'])counts[key]+=Number(q.reliability[key]);counts.opponentReady+=Number(q.reliability.opponentGamesReady);for(const m of Object.values(q.opponentContext.sourceTeamStats.metrics))for(const s of Object.values(m))if(s.games<5)assert.equal(s.average,null);}
+ }
+ for(const [playerKey,a] of [...grouped].filter(([,a])=>a.length>=6).slice(0,10)){const last=a.at(-1),input={playerKey,stat:Object.keys(last.stats)[0],line:10.5,asOf:last.date,opponent:last.opponent};assert.deepEqual(engine.run(input),createTraitMatch(rows.filter(r=>r.date<last.date),games.filter(g=>g.date<last.date),source).run(input));counts.cutoffChecks++;}
+ assert.ok(counts.profileReady>0&&counts.opponentReady>0&&counts.cutoffChecks>0);return {games:games.length,players:grouped.size,statCategories:stats.size,...counts,sourceGames:source.size,sourceFields:fields,requests:0,calibrationPerformed:false};}
+if(require.main===module){try{const c=loadNormalized();assert.ok(c.games.length>=96);console.log('NCAAF_TRAIT_MATCH_AUDIT',JSON.stringify({status:'BOUNDED_TRAIT_MATCH_VALIDATED',...audit(c,loadSource(c))}));}catch(e){console.error(e);process.exitCode=1;}}
+module.exports={audit,loadSource};
