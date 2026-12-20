@@ -74,7 +74,18 @@ def convert(payload, now):
         state = status.get("state", "unknown")
         if state not in ("pre", "in", "post", "unknown"):
             state = "unknown"
-        items.append({"id": game_id, "kickoff": kickoff, "teams": teams, "state": state})
+        # Retain only explicit event-level ESPN calendar metadata. Never infer a
+        # week from kickoff dates or apply the scoreboard header to every event.
+        season, week = event.get("season"), event.get("week")
+        year = season.get("year") if isinstance(season, dict) else None
+        season_type = season.get("type") if isinstance(season, dict) else None
+        number = week.get("number") if isinstance(week, dict) else None
+        item = {"id": game_id, "kickoff": kickoff, "teams": teams, "state": state}
+        if type(year) is int and 1990 <= year <= 2100 and type(season_type) is int and season_type in (1, 2, 3) and type(number) is int and 1 <= number <= 23:
+            item.update(season=year, seasonType=season_type, week=number)
+        if isinstance(status.get("completed"), bool):
+            item["completed"] = status["completed"]
+        items.append(item)
     items.sort(key=lambda x: (x["kickoff"], x["id"]))
     return {
         "schemaVersion": 1,
@@ -147,3 +158,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

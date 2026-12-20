@@ -187,3 +187,21 @@ test('context is never verified or applied to research, rejects mismatches and d
  assert.equal(dup.rows[0].reportedOutUnverified,false);
  assert.ok(dup.rows[0].context.every(c=>c.reason==='DUPLICATE_CONTEXT_TYPE'));
 });
+
+
+test('NFL slate can run the existing three-step research only after supplied calendar alignment',()=>{
+ const entry=liveEntry('NFL');entry.event.eventId='987';entry.market.eventId='987';
+ const codes='ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WSH'.split(' ');
+ const game=(id,kickoff,week,a,b,state)=>({id:String(id),kickoff,season:2025,seasonType:2,week,state,completed:state==='post',teams:[{abbreviation:a,homeAway:'home'},{abbreviation:b,homeAway:'away'}]});
+ const snap=(events,fetchedAt)=>({schemaVersion:1,sport:'NFL',type:'schedule',source:'ESPN',verification:'unverified',scope:'provider_default_scoreboard',fetchedAt,count:events.length,events});
+ const nflSchedule=snap([game(987,startsAt,11,'CHI','DET','pre')],observedAt);
+ const nflCompletedSchedule=snap(Array.from({length:16},(_,i)=>game(i+1,'2025-11-09T18:00:00Z',10,codes[2*i],codes[2*i+1],'post')),'2025-11-11T12:00:00Z');
+ const input={snapshotAt,nflThrough,entries:[entry,liveEntry('NBA')],nflSchedule,nflCompletedSchedule};
+ const r=brain.researchSlate(input);
+ assert.equal(r.counts.researchEligible,2);assert.equal(r.rows[0].nflAlignment.status,'ALIGNED_SUPPLIED_UNVERIFIED');
+ assert.equal(r.nflCutoffVerified,false);assert.equal(r.marketLineVerified,false);assert.equal(r.projection_enabled,false);
+ assert.deepEqual(r.researches[r.rows[0].researchIndex].result,brain.research({sport:'NFL',...common,...selections.NFL}));
+ assert.deepEqual(r.researches[r.rows[1].researchIndex].result,brain.research({sport:'NBA',...common,...selections.NBA}));
+ const unsafe=brain.researchSlate({...input,nflThrough:{season:2025,week:11}});
+ assert.equal(unsafe.rows[0].researchReason,'NFL_CUTOFF_NOT_BEFORE_EVENT_WEEK');assert.equal(unsafe.rows[0].researchIndex,null);assert.notEqual(unsafe.rows[1].researchStatus,'UNAVAILABLE');
+});

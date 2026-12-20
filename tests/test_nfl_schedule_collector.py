@@ -35,6 +35,17 @@ class CollectorTest(unittest.TestCase):
         self.assertIsNone(snapshot["windowDays"])
         self.assertEqual(snapshot["scope"], "provider_default_scoreboard")
 
+    def test_explicit_event_calendar_only(self):
+        item = event()
+        item.update(season={"year": 2026, "type": 2}, week={"number": 12})
+        item["status"]["type"]["completed"] = False
+        row = collector.convert({"events": [item]}, NOW)["events"][0]
+        self.assertEqual((row["season"], row["seasonType"], row["week"], row["completed"]), (2026, 2, 12, False))
+        row = collector.convert({"week": {"number": 12}, "events": [event()]}, NOW)["events"][0]
+        self.assertNotIn("week", row)
+        item["week"]["number"] = True
+        self.assertNotIn("week", collector.convert({"events": [item]}, NOW)["events"][0])
+
     def test_empty_is_valid(self):
         self.assertEqual(collector.convert({"events": []}, NOW)["count"], 0)
 
@@ -97,3 +108,4 @@ class CollectorTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
