@@ -4,6 +4,7 @@ const {createWorkspace}=require('./multisport-research-workspace.cjs');
 const {METHODS}=require('./research-evidence-gateway.cjs');
 const {scanCandidates}=require('./prop-lock-brain-scan.cjs');
 const {assessEvidence}=require('./prop-lock-brain-quality.cjs');
+const {researchSlate}=require('./prop-lock-brain-live.cjs');
 const CONTRACT='prop-lock-brain-v1';
 const disabled={projection_enabled:false,overProbability:null,underProbability:null,predictiveRange:null,adjustedRange:null,combinedScore:null,marketLineVerified:false,calibrationVerified:false};
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -57,6 +58,7 @@ function createBrain(data){
   return {...source,contract:CONTRACT,status:review.status,sourceStatus:source.status,review,quality:assessEvidence(source),...disabled};
  }
  const brain={search:workspace.search,research};
- return {...brain,scan:input=>scanCandidates(brain,input)};
+ const api={...brain,scan:input=>scanCandidates(brain,input)};
+ return {...api,researchSlate:input=>researchSlate(api,input)};
 }
 module.exports={createBrain,reviewReport};
