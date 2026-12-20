@@ -1,0 +1,27 @@
+name: NCAAF Scenarios research
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaaf-scenarios*.cjs'
+      - 'tests/ncaaf-scenarios.test.cjs'
+      - '.github/workflows/ncaaf-scenarios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaaf-source-foundation.test.cjs tests/ncaaf-stat-foundation.test.cjs tests/ncaaf-deep-dive.test.cjs tests/ncaaf-scenarios.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-scenarios-2025-v1-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-
+          fail-on-cache-miss: true
+      - run: node scripts/ncaaf-scenarios-audit.cjs
