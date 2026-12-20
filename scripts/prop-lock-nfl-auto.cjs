@@ -4,6 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {alignNflWeek,validateCalendar,mappedCalendar,snapshot,timestamp}=require('./prop-lock-nfl-week-bridge.cjs');
 const {MAX_CANDIDATES}=require('./prop-lock-brain-scan.cjs');
 const {loadAvailability,assessAvailability}=require('./prop-lock-nfl-availability.cjs');
+const {loadWeather,assessWeather}=require('./prop-lock-nfl-weather.cjs');
 const CONTRACT='prop-lock-nfl-automatic-research-v1';
 const ROOT=path.join(__dirname,'..');
 const disabled={liveFeedConnected:false,marketLineVerified:false,currentRosterVerified:false,contextVerified:false,calibrationVerified:false,projection_enabled:false,overProbability:null,underProbability:null,combinedScore:null,historicalPointInTimeVerified:false};
@@ -99,11 +100,13 @@ function researchPublishedNflMarkets(createBrain,input={},options={}){
  try{loaded=loadProfiles(root,evidence);}catch(e){return {...fail('NFL_RETAINED_HISTORY_UNAVAILABLE'),...base,historyReason:String(e.message).startsWith('NFL_')?e.message:'NFL_HISTORY_READ_OR_IMPORT_FAILED',rows:rows.map(r=>r.status==='PENDING_HISTORY'?{...r,status:'WITHHELD',reason:'NFL_RETAINED_HISTORY_UNAVAILABLE'}:r)};}
  const brain=createBrain({NFL:{profiles:loaded.profiles}}),eligible=[];
  const availability=loadAvailability(options.availabilityDir??dir,snapshotAt);
+ const weather=loadWeather(dir,snapshotAt,evidence);
  for(const entry of entries){
   const m=entry.market,r=rows.find(r=>r.id===entry.id),q=brain.search({sport:'NFL',query:m.playerKey,limit:100,nflThrough:evidence.cut});
   const p=q.players?.find(p=>p.playerKey===m.playerKey);
   if(!p||p.latestObservedWeek?.season!==evidence.cut.season||canonical(p.latestObservedTeam)!==m.team){r.status='WITHHELD';r.reason='NFL_HISTORICAL_PLAYER_TEAM_NOT_ALIGNED';continue;}
   const profile=loaded.profiles.find(x=>x.playerKey===m.playerKey&&x.stat===m.stat);
+  r.scenarioWeather=assessWeather(weather,evidence.mapped.find(e=>e.id===entry.event.eventId),evidence.manifest.ids.get(entry.event.eventId),snapshotAt);
   r.scenarioAvailability=assessAvailability(availability,{...p,position:profile?.position},m.team);
   // A corroborated reported absence holds automatic pregame research. The
   // separate historical research route remains available. No forecast changes.
@@ -119,6 +122,6 @@ function researchPublishedNflMarkets(createBrain,input={},options={}){
   const found=result?.rows.find(x=>x.id===r.id);
   if(found)Object.assign(r,found,disabled);else Object.assign(r,{status:'WITHHELD',reason:result?.reason??'NFL_RESEARCH_UNAVAILABLE'});
  }
- return {contract:CONTRACT,status:rows.some(r=>r.researchStatus&&r.researchStatus!=='UNAVAILABLE')?'NFL_RESEARCH_PREPARED_UNVERIFIED':'NO_NFL_RESEARCH_AVAILABLE',...base,history:loaded.diagnostics,availabilityCoverage:{...availability.coverage,crosswalk:availability.crossStatus,injuries:availability.injuryStatus},rows,researches:result?.researches??[],...disabled};
+ return {contract:CONTRACT,status:rows.some(r=>r.researchStatus&&r.researchStatus!=='UNAVAILABLE')?'NFL_RESEARCH_PREPARED_UNVERIFIED':'NO_NFL_RESEARCH_AVAILABLE',...base,history:loaded.diagnostics,weatherSnapshotStatus:weather.status,availabilityCoverage:{...availability.coverage,crosswalk:availability.crossStatus,injuries:availability.injuryStatus},rows,researches:result?.researches??[],...disabled};
 }
 module.exports={loadEvidence,loadProfiles,researchPublishedNflMarkets};

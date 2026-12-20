@@ -2,6 +2,11 @@ name: NFL Brain calendar and completed-week evidence
 on:
   pull_request:
     paths:
+      - 'scripts/collect-nfl-weather.py'
+      - 'scripts/nfl-weather-venues.json'
+      - 'scripts/prop-lock-nfl-weather.cjs'
+      - 'tests/test_nfl_weather.py'
+      - 'tests/prop-lock-nfl-weather.test.cjs'
       - 'scripts/collect-nfl-schedule.py'
       - 'scripts/collect-nfl-week-evidence.py'
       - 'scripts/prop-lock-nfl-week-bridge.cjs'
@@ -38,7 +43,8 @@ jobs:
           python -m unittest discover -s tests -p test_nfl_schedule_collector.py -v
           python -m unittest discover -s tests -p test_nfl_week_evidence.py -v
           python -m unittest discover -s tests -p test_nfl_player_crosswalk.py -v
-          node --test tests/prop-lock-nfl-week-bridge.test.cjs tests/multisport-research-workspace.test.cjs tests/prop-lock-nfl-auto.test.cjs tests/prop-lock-nfl-availability.test.cjs
+          python -m unittest discover -s tests -p test_nfl_weather.py -v
+          node --test tests/prop-lock-nfl-week-bridge.test.cjs tests/multisport-research-workspace.test.cjs tests/prop-lock-nfl-auto.test.cjs tests/prop-lock-nfl-availability.test.cjs tests/prop-lock-nfl-weather.test.cjs
       - name: Read-only actual source acceptance
         run: |
           set -euo pipefail
@@ -47,4 +53,5 @@ jobs:
           python scripts/collect-nfl-week-evidence.py --schedule "$tmp/nfl_schedule.json" --calendar "$tmp/nfl_week_calendar.json" --archive "$tmp/nfl_completed_weeks.json"
           cp data/live/nfl_roster*.json data/live/nfl_injuries.json "$tmp/"
           python scripts/collect-nfl-player-crosswalk.py --out "$tmp/nfl_player_crosswalk.json"
+          python scripts/collect-nfl-weather.py --schedule "$tmp/nfl_schedule.json" --calendar "$tmp/nfl_week_calendar.json" --out "$tmp/nfl_weather.json"
           node scripts/audit-nfl-brain-auto.cjs "$tmp"
