@@ -124,3 +124,29 @@ test('Brain scan never guesses between shared exact historical names',()=>{
  assert.deepEqual(s.rows[0].matchingPlayerKeys.sort(),['nba:123','nba:456']);
  assert.equal(s.counts.uniqueResearchExecutions,0);
 });
+
+test('Brain quality captures sport-specific sample sizes without equating peer appearances and distinct games',()=>{
+ for(const sport of SPORTS){
+  const r=brain.research({sport,...common,...selections[sport]}),q=r.quality;
+  assert.equal(q.contract,'prop-lock-evidence-quality-v1',sport);assert.equal(q.history.all.games,10,sport);
+  assert.equal(q.matchup.historicalHeadToHead.games,10,sport);
+  assert.equal(q.matchup.upcomingMatchupVerified,false);assert.equal(q.usage.verifiedUpcomingRole,false);
+  assert.equal(q.qualityScore,null);assert.equal(q.calibratedConfidence,null);assert.equal(q.independentMethods,false);
+  assert.ok(q.issues.includes('LIVE_CONTEXT_NOT_VERIFIED'));assert.deepEqual(q.sourceGaps,r.report.missing);
+ }
+ const q=sport=>brain.research({sport,...common,...selections[sport]}).quality;
+ assert.deepEqual([q('NCAAB').peers.appearances,q('NCAAB').peers.distinctGames,q('NCAAB').peers.distinctPlayers],[25,5,5]);
+ assert.equal(q('NFL').usage.pairedGames,10);assert.equal(q('NFL').freshness.latestDate,null);
+ assert.equal(q('NBA').freshness.daysBeforeCutoff,1);assert.equal(q('MLB').usage.pairedGames,null);
+ assert.equal(q('NHL').usage.currentRoleGames,10);assert.equal(q('NCAAF').usage.pairedGames,10);
+ assert.equal(q('NCAAB').usage.shootingEvidenceGames,0);
+ assert.equal(brain.research({sport:'NBA',...common,...selections.NBA,playerKey:'nba:999'}).quality,null);
+});
+test('quality uses historical cutoff, flags sparse samples and long observation gaps without predicting',()=>{
+ const sparse=brain.research({sport:'NBA',...common,...selections.NBA,asOf:'2025-11-03'});
+ assert.equal(sparse.quality.history.all.games,2);assert.ok(sparse.quality.issues.includes('SMALL_HISTORY_SAMPLE'));
+ const old=brain.research({sport:'NBA',...common,...selections.NBA,asOf:'2026-01-01'});
+ assert.equal(old.quality.freshness.daysBeforeCutoff,52);
+ assert.ok(old.quality.issues.includes('LONG_OBSERVATION_GAP_REVIEW'));
+ assert.equal(old.quality.qualityScore,null);assert.equal(old.projection_enabled,false);
+});
