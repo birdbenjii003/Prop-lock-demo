@@ -14,6 +14,12 @@ class Retrosheet(unittest.TestCase):
         self.assertEqual(m.integer("0"),0)
         for x in ["","1.5","-1","501",None]:
             with self.assertRaises(ValueError):m.integer(x)
+    def test_documented_pitching_order(self):
+        self.assertEqual(m.pitcher_role("1","1"),"STARTER")
+        self.assertEqual(m.pitcher_role("2",""),"RELIEVER")
+        self.assertEqual(m.pitcher_role("3","0"),"RELIEVER")
+        with self.assertRaises(ValueError):m.pitcher_role("2","1")
+        with self.assertRaises(ValueError):m.pitcher_role("0","")
     def test_strict_archive(self):
         b=io.BytesIO()
         with zipfile.ZipFile(b,"w") as z:z.writestr("batting.csv","a\n1\n");z.writestr("2026batting.csv","a\n2\n")

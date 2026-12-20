@@ -51,6 +51,16 @@ def integer(x):
     if n>500: raise ValueError("Count exceeds per-game bound")
     return n
 
+def pitcher_role(seq, gs):
+    sequence=integer(seq)
+    if sequence<1:raise ValueError("Invalid pitching order")
+    # The published p_seq field independently identifies starting order.
+    # The optional p_gs flag is only corroboration, never fill it with zero.
+    if gs not in (None,""):
+        started=integer(gs)
+        if started not in (0,1) or (sequence==1)!=(started==1):raise ValueError("Pitching role conflict")
+    return "STARTER" if sequence==1 else "RELIEVER"
+
 def date(x):
     return dt.datetime.strptime(x,"%Y%m%d").date().isoformat()
 
@@ -105,9 +115,7 @@ def normalize(raw, regraw):
                     else:
                         if stats["strikeouts"]>stats["battersFaced"]:raise ValueError("Pitching count conflict")
                         if stats["battersFaced"]==0:withheld["ZERO_OPPORTUNITY"]+=1;continue
-                        seq,gs=integer(r["p_seq"]),integer(r["p_gs"])
-                        if gs not in (0,1) or (seq==1)!=(gs==1):raise ValueError("Pitching role conflict")
-                        pitching="STARTER" if gs else "RELIEVER"
+                        pitching=pitcher_role(r["p_seq"],r["p_gs"])
                 except ValueError:withheld["INVALID_STAT_OR_ROLE"]+=1;continue
                 rows.append({"sport":"MLB","playerKey":"mlb:"+str(ident),"playerId":ident,"name":person[0],"role":role,"gameId":gid,"retrosheetGameId":r["gid"],"retrosheetPlayerId":r["id"],"date":day,"team":str(team),"opp":str(opp),"venueSide":side,"pitchingRole":pitching,"throwsHand":person[1],"stats":stats})
         rows=[r for r in rows if (r["retrosheetGameId"],r["retrosheetPlayerId"],r["role"]) not in conflicts]
