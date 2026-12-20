@@ -18,6 +18,11 @@ available hour within 60 minutes of kickoff and at a forecast grid within
 precipitation probability are included. These are not actual field readings,
 confirmed roof positions or verified precipitation. The result does not
 modify projection ranges or automatically adjust historical methods.
+Actual 5E acceptance found eight aligned forecasts in 13 upcoming games.
+A repeated request during unrelated 5F CI received HTTP 429. The CI weather
+collector now runs only when relevant source/venue code changes or on
+explicit workflow dispatch. The scheduled production job still makes at most
+one weather request per run and does not retry rate-limit responses.
 
 # NFL Brain Phase 5F: opt-in archive bridge
 
