@@ -28,6 +28,14 @@ async function load(sport){
   const rows=JSON.parse(fs.readFileSync(file,'utf8'));return {data:{rows},source:'RETAINED_NORMALIZED_NBA_ROWS'};
  }
  if(sport==='MLB'){
+  const licensed=process.env.MLB_RETROSHEET_FILE||'.mlb-retrosheet/2026.json';
+  if(fs.existsSync(licensed)){
+   const st=fs.statSync(licensed);assert.ok(st.isFile()&&st.size<100000000,'Retained season archive size invalid');
+   const d=JSON.parse(fs.readFileSync(licensed,'utf8'));assert.equal(d.schemaVersion,1);assert.equal(d.source,'RETROSHEET_2026_CHADWICK_REGISTER');assert.equal(d.season,2026);
+   assert.ok(Array.isArray(d.rows)&&d.rows.length===d.coverage?.rows&&d.coverage.teams===30&&d.coverage.gamesWithRows>=2300&&d.attribution?.some(x=>x.includes('copyrighted by Retrosheet')));
+   assert.equal(new Set(d.rows.map(r=>r.team)).size,30);assert.equal(new Set(d.rows.map(r=>r.gameId)).size,d.coverage.gamesWithRows);
+   return {data:{rows:d.rows},source:d.source,sourceCounts:{...d.coverage,attribution:d.attribution}};
+  }
   const file=process.env.MLB_RETAINED_FILE||'.mlb-cache/history.json';
   if(!fs.existsSync(file))return unavailable('MLB_CACHE_NOT_RESTORED');
   const cache=require('./mlb-history-cache.cjs').readCache(file),games=[...cache.values()].map(x=>x.game);

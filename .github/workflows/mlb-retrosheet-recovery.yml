@@ -1,0 +1,47 @@
+name: MLB licensed season archive
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-mlb-retrosheet.py'
+      - 'scripts/audit-mlb-retrosheet.cjs'
+      - 'tests/test_mlb_retrosheet.py'
+      - '.github/workflows/mlb-retrosheet-recovery.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mlb-retrosheet-recovery.yml'
+      - 'scripts/collect-mlb-retrosheet.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mlb-retrosheet-2026
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -p test_mlb_retrosheet.py -v
+      - uses: actions/cache/restore@v4
+        id: archive
+        with:
+          path: .mlb-retrosheet/2026.json
+          key: mlb-retrosheet-chadwick-2026-v1
+      - name: Collect licensed public season archive only when absent
+        if: steps.archive.outputs.cache-hit != 'true'
+        run: python scripts/collect-mlb-retrosheet.py
+      - name: Verify real normalized stats and all three methods
+        run: node scripts/audit-mlb-retrosheet.cjs
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && steps.archive.outputs.cache-hit != 'true'
+        with:
+          path: .mlb-retrosheet/2026.json
+          key: mlb-retrosheet-chadwick-2026-v1

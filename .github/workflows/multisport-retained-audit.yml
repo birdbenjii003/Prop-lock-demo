@@ -61,6 +61,12 @@ jobs:
           key: nba-history-2025-26-v1-normalized
       - uses: actions/cache/restore@v4
         if: matrix.sport == 'MLB'
+        id: mlb-licensed
+        with:
+          path: .mlb-retrosheet/2026.json
+          key: mlb-retrosheet-chadwick-2026-v1
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'MLB' && steps.mlb-licensed.outputs.cache-hit != 'true'
         id: mlb-cache
         with:
           path: ${{ runner.temp }}/mlb-history/history.json
@@ -106,7 +112,11 @@ jobs:
         env:
           MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
         run: |
-          node scripts/multisport-mlb-recovery.cjs
+          if [ -s .mlb-retrosheet/2026.json ]; then
+            echo "Using licensed retained season; no legacy provider fetch."
+          else
+            node scripts/multisport-mlb-recovery.cjs
+          fi
           node scripts/multisport-recovery-acceptance.cjs MLB
       - name: Offline retained-source acceptance
         if: steps.scope.outputs.recover != 'true' || (matrix.sport != 'NBA' && matrix.sport != 'MLB')
@@ -121,7 +131,7 @@ jobs:
           path: nba-audit
           key: nba-history-2025-26-v1-normalized
       - uses: actions/cache/save@v4
-        if: matrix.sport == 'MLB' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.MLB_RETENTION_AUTHORIZED == 'true' && steps.scope.outputs.recover == 'true' && steps.mlb-cache.outputs.cache-hit != 'true'
+        if: matrix.sport == 'MLB' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.MLB_RETENTION_AUTHORIZED == 'true' && steps.scope.outputs.recover == 'true' && steps.mlb-licensed.outputs.cache-hit != 'true' && steps.mlb-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ runner.temp }}/mlb-history/history.json
           key: mlb-history-2026-aug-v1-multisport-22
