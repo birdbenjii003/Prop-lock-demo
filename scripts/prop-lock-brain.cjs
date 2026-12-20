@@ -65,5 +65,17 @@ function createBrain(data){
 function researchPublishedNflMarkets(input,options){
  return require('./prop-lock-nfl-auto.cjs').researchPublishedNflMarkets(createBrain,input,options);
 }
-module.exports={createBrain,reviewReport,researchPublishedNflMarkets};
+// No provider call: an explicit identity mapping is required for archived lines.
+function researchArchivedNflQuotes(input,options={}){
+ const path=require('node:path');
+ const {loadEvidence}=require('./prop-lock-nfl-auto.cjs');
+ const {bridgeArchivedQuotes}=require('./prop-lock-nfl-market-bridge.cjs');
+ const snapshotAt=input?.snapshotAt??new Date().toISOString();
+ const dir=options.liveDir??path.join(options.rootDir??path.join(__dirname,'..'),'data','live');
+ const evidence=loadEvidence(dir,snapshotAt);
+ const bridge=bridgeArchivedQuotes({...input,snapshotAt},evidence);
+ const research=bridge.markets.length?researchPublishedNflMarkets({snapshotAt,markets:bridge.markets},options):null;
+ return {bridge,research,marketLineVerified:false,identityMappingVerified:false,projection_enabled:false};
+}
+module.exports={createBrain,reviewReport,researchPublishedNflMarkets,researchArchivedNflQuotes};
 

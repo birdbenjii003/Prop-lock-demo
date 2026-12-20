@@ -2,6 +2,8 @@ name: NFL Brain calendar and completed-week evidence
 on:
   pull_request:
     paths:
+      - 'scripts/prop-lock-nfl-market-bridge.cjs'
+      - 'tests/prop-lock-nfl-market-bridge.test.cjs'
       - 'scripts/collect-nfl-weather.py'
       - 'scripts/nfl-weather-venues.json'
       - 'scripts/prop-lock-nfl-weather.cjs'
@@ -32,6 +34,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -44,7 +48,7 @@ jobs:
           python -m unittest discover -s tests -p test_nfl_week_evidence.py -v
           python -m unittest discover -s tests -p test_nfl_player_crosswalk.py -v
           python -m unittest discover -s tests -p test_nfl_weather.py -v
-          node --test tests/prop-lock-nfl-week-bridge.test.cjs tests/multisport-research-workspace.test.cjs tests/prop-lock-nfl-auto.test.cjs tests/prop-lock-nfl-availability.test.cjs tests/prop-lock-nfl-weather.test.cjs
+          node --test tests/prop-lock-nfl-week-bridge.test.cjs tests/multisport-research-workspace.test.cjs tests/prop-lock-nfl-auto.test.cjs tests/prop-lock-nfl-availability.test.cjs tests/prop-lock-nfl-weather.test.cjs tests/prop-lock-nfl-market-bridge.test.cjs
       - name: Read-only actual source acceptance
         run: |
           set -euo pipefail
@@ -53,5 +57,11 @@ jobs:
           python scripts/collect-nfl-week-evidence.py --schedule "$tmp/nfl_schedule.json" --calendar "$tmp/nfl_week_calendar.json" --archive "$tmp/nfl_completed_weeks.json"
           cp data/live/nfl_roster*.json data/live/nfl_injuries.json "$tmp/"
           python scripts/collect-nfl-player-crosswalk.py --out "$tmp/nfl_player_crosswalk.json"
-          python scripts/collect-nfl-weather.py --schedule "$tmp/nfl_schedule.json" --calendar "$tmp/nfl_week_calendar.json" --out "$tmp/nfl_weather.json"
-          node scripts/audit-nfl-brain-auto.cjs "$tmp"
+          # Real weather acceptance was already established in 5E. Do not
+          # re-query the quota-limited free endpoint on unrelated revisions.
+          weather_args=()
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]] || git diff --name-only HEAD^1 HEAD | grep -Eq '^scripts/(collect-nfl-weather.py|nfl-weather-venues.json|prop-lock-nfl-weather.cjs|collect-nfl-schedule.py|collect-nfl-week-evidence.py)$'; then
+            python scripts/collect-nfl-weather.py --schedule "$tmp/nfl_schedule.json" --calendar "$tmp/nfl_week_calendar.json" --out "$tmp/nfl_weather.json"
+            weather_args+=(--require-weather)
+          fi
+          node scripts/audit-nfl-brain-auto.cjs "$tmp" "${weather_args[@]}"
