@@ -60,3 +60,13 @@ test('incomplete current-week historical team coverage is not silently treated a
  const r=researchPublishedNflMarkets({snapshotAt:now,markets:[f.market]},{rootDir:f.root});
  assert.equal(r.reason,'NFL_RETAINED_HISTORY_UNAVAILABLE');assert.equal(r.historyReason,'NFL_HISTORY_CUTOFF_COVERAGE_INSUFFICIENT');assert.equal(r.researches.length,0);
 });
+
+test('automatic Scenarios respects source-corroborated reported absence without changing historical methods',t=>{
+ const f=fixture(t),m=f.market,team=m.team,at='2027-01-02T12:00:00Z',name='Player '+team;
+ const write=(designation)=>f.write('nfl_injuries.json',{schemaVersion:1,sport:'NFL',type:'injuries',source:'ESPN',verification:'unverified',scope:'league_injury_pilot',fetchedAt:at,teamsReported:[team],count:1,injuries:[{espnId:'11',espnIdEvidence:'ATHLETE_PROFILE_LINK',team,displayName:name,designation}]});
+ f.write('nfl_player_crosswalk.json',{schemaVersion:1,source:'nflverse/players',verification:'unverified',fetchedAt:at,count:1,entries:[{gsisId:m.playerKey.slice(3),espnId:'11',name,position:'RB'}]});
+ for(const [i,code] of codes.entries())f.write(code==='ATL'?'nfl_roster_pilot_ATL.json':'nfl_roster_'+code+'.json',{schemaVersion:1,sport:'NFL',type:'roster',source:'ESPN',verification:'unverified',scope:'controlled_batch',team:code,fetchedAt:at,count:1,athletes:[{espnId:code===team?'11':String(100+i),displayName:code===team?name:'Other '+code,position:'RB'}]});
+ const run=()=>researchPublishedNflMarkets({snapshotAt:now,markets:[m]},{rootDir:f.root});
+ write('Out');const held=run();assert.equal(held.rows[0].reason,'NFL_REPORTED_UNAVAILABLE_REVIEW');assert.equal(held.rows[0].scenarioAvailability.scenarioGate,'HOLD_REPORTED_UNAVAILABLE');assert.equal(held.researches.length,0);
+ write('Questionable');const reviewed=run();assert.equal(reviewed.status,'NFL_RESEARCH_PREPARED_UNVERIFIED');assert.equal(reviewed.rows[0].scenarioAvailability.scenarioGate,'REPORTED_UNCERTAIN_REVIEW_ONLY');assert.equal(reviewed.rows[0].scenarioAvailability.automaticAdjustment,null);assert.equal(reviewed.currentRosterVerified,false);assert.equal(reviewed.projection_enabled,false);
+});
