@@ -1,0 +1,38 @@
+name: NFL Brain calendar and completed-week evidence
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-nfl-schedule.py'
+      - 'scripts/collect-nfl-week-evidence.py'
+      - 'scripts/prop-lock-nfl-week-bridge.cjs'
+      - 'scripts/prop-lock-brain-live.cjs'
+      - 'tests/test_nfl_schedule_collector.py'
+      - 'tests/test_nfl_week_evidence.py'
+      - 'tests/prop-lock-nfl-week-bridge.test.cjs'
+      - '.github/workflows/nfl-week-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Offline collector and bridge regressions
+        run: |
+          python -m unittest discover -s tests -p test_nfl_schedule_collector.py -v
+          python -m unittest discover -s tests -p test_nfl_week_evidence.py -v
+          node --test tests/prop-lock-nfl-week-bridge.test.cjs tests/multisport-research-workspace.test.cjs
+      - name: Read-only actual source acceptance
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          python scripts/collect-nfl-schedule.py --out "$tmp/current.json"
+          python scripts/collect-nfl-week-evidence.py --schedule "$tmp/current.json" --calendar "$tmp/calendar.json" --archive "$tmp/archive.json"

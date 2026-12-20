@@ -56,7 +56,7 @@ function contextRecord(c,m,now){
  return {type:c.type,status:'FRESH_SUPPLIED_UNVERIFIED',source:c.source,observedAt:c.observedAt,value:{...v},verified:false,automaticAdjustment:null};
 }
 function researchSlate(brain,input){
- if(!keys(input,['snapshotAt','nflThrough','entries','nflSchedule','nflCompletedSchedule'])||!Array.isArray(input.entries)||!input.entries.length||input.entries.length>MAX_CANDIDATES)return fail('INVALID_SLATE');
+ if(!keys(input,['snapshotAt','nflThrough','entries','nflSchedule','nflCompletedSchedule','nflCalendar'])||!Array.isArray(input.entries)||!input.entries.length||input.entries.length>MAX_CANDIDATES)return fail('INVALID_SLATE');
  const now=timestamp(input.snapshotAt);if(now===null||now<Date.UTC(1990,0,2))return fail('INVALID_SNAPSHOT_TIMESTAMP');
  if(input.entries.some(e=>!obj(e)||!word(e.id))||new Set(input.entries.map(e=>e.id)).size!==input.entries.length)return fail('INVALID_OR_DUPLICATE_ENTRY_ID');
  // Date-only sources lack validated timezones/kickoff timestamps. Exclude the
@@ -74,7 +74,7 @@ function researchSlate(brain,input){
   const gaps=['availability','lineup','weather'].filter(type=>!evidence.some(c=>c.type===type&&c.status==='FRESH_SUPPLIED_UNVERIFIED'));
   rows.push({...base,status:'FRESH_SUPPLIED_UNVERIFIED',event:{...entry.event,teams:[...entry.event.teams]},market:{...m},context:evidence,contextGaps:gaps,reportedOutUnverified:evidence.some(c=>c.type==='availability'&&c.value?.status==='out'),automaticAdjustment:null});
   if(m.sport==='NFL'){
-   const alignment=alignNflWeek(entry.event,input.nflThrough,input.nflSchedule,input.nflCompletedSchedule,input.snapshotAt);
+   const alignment=alignNflWeek(entry.event,input.nflThrough,input.nflSchedule,input.nflCompletedSchedule,input.snapshotAt,input.nflCalendar);
    rows.at(-1).nflAlignment=alignment;
    if(alignment.status!=='ALIGNED_SUPPLIED_UNVERIFIED'){rows.at(-1).researchStatus='UNAVAILABLE';rows.at(-1).researchReason=alignment.reason;continue;}
   }

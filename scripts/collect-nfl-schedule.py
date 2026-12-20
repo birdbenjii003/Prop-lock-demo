@@ -85,6 +85,8 @@ def convert(payload, now):
             item.update(season=year, seasonType=season_type, week=number)
         if isinstance(status.get("completed"), bool):
             item["completed"] = status["completed"]
+        if isinstance(status.get("name"), str) and len(status["name"]) <= 100:
+            item["statusName"] = status["name"]
         items.append(item)
     items.sort(key=lambda x: (x["kickoff"], x["id"]))
     return {
