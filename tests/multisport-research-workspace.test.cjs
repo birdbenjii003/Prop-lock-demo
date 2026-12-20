@@ -1,0 +1,65 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {createWorkspace}=require('../scripts/multisport-research-workspace.cjs');
+const {SPORTS,METHODS}=require('../scripts/research-evidence-gateway.cjs');
+const asOf='2025-11-11',date=i=>'2025-11-'+String(i+1).padStart(2,'0');
+const nflPlayer={source:'imported',sport:'NFL',playerKey:'id:00-0000001',stat:'Rushing Yards',position:'RB',team:'CHI',opp:'DET',records:Array.from({length:10},(_,i)=>({season:2025,week:i+1,team:'CHI',opp:'DET',value:60}))};
+const nbaPlayer={sport:'NBA',source:'historical',playerKey:'nba:123',name:'Fixture Player',team:'ATL',stat:'Points',records:Array.from({length:10},(_,i)=>({gameId:String(i+1),date:date(i),team:'ATL',opp:'BOS',minutes:30,value:20}))};
+const bRows=Array.from({length:10},(_,i)=>({sport:'MLB',playerKey:'mlb:1',playerId:1,name:'Fixture',role:'BATTER',gameId:String(i+1),date:date(i),team:'147',opp:'111',stats:{plateAppearances:4,atBats:4,hits:1,totalBases:1,homeRuns:0,runs:0,rbi:0,walks:0,strikeouts:1,stolenBases:0}}));
+const hRows=Array.from({length:10},(_,i)=>({sport:'NHL',playerKey:'nhl:1',playerId:1,name:'Fixture',role:'SKATER',position:'C',gameId:String(100+i),date:date(i),team:'10',opp:'8',venueSide:i%2?'away':'home',seconds:1200,stats:{goals:0,assists:1,points:1,shots:4,hits:2,blockedShots:1,penaltyMinutes:0,powerPlayGoals:0}}));
+const cRows=[],fRows=[],games=[];
+for(let i=0;i<10;i++){const gameId=String(100+i),d=date(i);games.push({id:gameId,date:d,start:d+'T23:00:00Z',home:'1',away:'2'});for(let p=1;p<=12;p++){const team=p<=6?'1':'2',opponent=team==='1'?'2':'1',base={provider:'ESPN',playerId:String(p),name:'Fixture '+p,gameId,date:d,team,opponent,venueSide:team==='1'?'home':'away',completed:true};cRows.push({...base,sport:'NCAAB',playerKey:'ncaab:espn:'+p,minutes:25,points:12,rebounds:3,assists:2,threes:2,steals:1,blocks:1,turnovers:2});fRows.push({...base,sport:'NCAAF',playerKey:'ncaaf:espn:'+p,start:d+'T23:00:00Z',stats:{Carries:10,'Rushing Yards':p===1?-10:50}});}}
+const nflThrough={season:2025,week:10};
+const data={
+ NFL:{profiles:[{...nflPlayer,name:'Fixture NFL'},{...nflPlayer,name:'Fixture NFL',stat:'Carries',records:nflPlayer.records.map(r=>({...r,value:12}))}]},
+ NBA:{rows:nbaPlayer.records.map(r=>({playerId:'123',name:'Fixture NBA',gameId:r.gameId,date:r.date,team:r.team,opponent:r.opp,completed:true,minutes:r.minutes,points:r.value,rebounds:3,assists:2,threes:2,steals:1,blocks:0,turnovers:1}))},
+ MLB:{rows:bRows},NHL:{rows:hRows},NCAAB:{rows:cRows},NCAAF:{rows:fRows,games}
+};
+const w=createWorkspace(data);
+const common={asOf,nflThrough};
+const selections={
+ NFL:{playerKey:'id:00-0000001',stat:'Rushing Yards',line:50,opponent:'DET'},
+ NBA:{playerKey:'nba:123',stat:'Points',line:19.5,opponent:'BOS'},
+ MLB:{playerKey:'mlb:1',role:'BATTER',stat:'hits',line:1.5,opponent:'111'},
+ NHL:{playerKey:'nhl:1',role:'SKATER',stat:'shots',line:3.5,opponent:'8'},
+ NCAAB:{playerKey:'ncaab:espn:1',stat:'Points',line:12,opponent:'2'},
+ NCAAF:{playerKey:'ncaaf:espn:1',stat:'Rushing Yards',line:-5,opponent:'2'}
+};
+test('one search traverses six loaded sources, separates player identities, exposes stat and role choices',()=>{
+ const q=w.search({query:'Fixture',...common,limit:100});assert.equal(q.status,'HISTORICAL_PLAYER_SEARCH');assert.equal(q.coverage.length,6);assert.ok(q.coverage.every(c=>c.status==='SEARCHED_BOUNDED_HISTORY'));assert.equal(q.totalMatches,28);assert.equal(q.players.length,28);
+ assert.ok(q.players.every(p=>p.verifiedCurrentRoster===false));assert.equal(new Set(q.players.map(p=>p.sport+'|'+p.playerKey)).size,28);
+ for(const sport of SPORTS){const {playerKey,stat,role=null}=selections[sport],p=q.players.find(p=>p.playerKey===playerKey);assert.ok(p,sport);assert.ok(p.statOptions.some(o=>o.stat===stat&&o.role===role),sport);}
+ const ids=w.search({query:'1',...common,limit:100});assert.ok(ids.players.some(p=>p.playerKey==='mlb:1'));assert.ok(ids.players.some(p=>p.playerKey==='nhl:1'));
+ assert.equal(w.search({query:'nba:123',...common}).players.length,1);
+ assert.equal(w.search({query:'Fixture',...common,limit:3}).players.length,3);
+});
+for(const sport of SPORTS)test(sport+' search to actual combined engine and individual method parity',()=>{
+ const selection={sport,...common,...selections[sport]},source=w.search({query:selection.playerKey,sport,...common});assert.ok(source.players.some(p=>p.playerKey===selection.playerKey));
+ const before=JSON.stringify(data),all=w.run(selection);assert.notEqual(all.status,'UNAVAILABLE',all.reason);assert.ok(all.report.historicalReferences.length);assert.equal(all.projection_enabled,false);assert.equal(all.overProbability,null);assert.equal(all.marketLineVerified,false);assert.equal(all.report.playerKey,selection.playerKey);
+ for(const method of Object.keys(METHODS)){const one=w.run({...selection,method});assert.ok(one.detail,one.reason);assert.deepEqual(one.detail,all.details[method]);assert.deepEqual(one.methodEvidence,all.report.methods[method]);assert.equal(one.details,undefined);}
+ assert.equal(JSON.stringify(data),before);
+});
+test('chronological cutoff applied to all six sources, excludes same-day and later games',()=>{
+ for(const sport of SPORTS){const s={sport,...selections[sport],asOf:'2025-11-06',nflThrough:{season:2025,week:5}},all=w.run(s);assert.notEqual(all.status,'UNAVAILABLE',all.reason);const d=all.details.deepDive;const games=sport==='NFL'?d.games:sport==='NCAAF'?d.currentTeam.games:sport==='NCAAB'?d.currentTeam.games:d.all.games;assert.equal(games,5,sport);}
+ assert.equal(w.search({query:'Fixture',asOf:'2025-11-01',nflThrough:{season:2024,week:18}}).totalMatches,0);
+});
+test('missing source and cutoff do not silently fall back, unavailable opponent or unsupported options rejected',()=>{
+ const q=createWorkspace({NBA:data.NBA}).search({query:'Fixture',...common});assert.equal(q.totalMatches,1);assert.equal(q.coverage.filter(x=>x.status==='UNAVAILABLE').length,5);
+ assert.equal(w.run({sport:'NFL',...selections.NFL,asOf}).reason,'NFL_COMPLETED_WEEK_REQUIRED');
+ assert.equal(w.run({sport:'MLB',...common,...selections.MLB,role:null}).reason,'STAT_OR_ROLE_UNAVAILABLE');
+ assert.equal(w.run({sport:'NFL',...common,...selections.NFL,opponent:'XYZ'}).reason,'ENGINE_SELECTION_MISMATCH');
+ assert.equal(w.run({sport:'NBA',...common,...selections.NBA,customExposure:5}).reason,'UNSUPPORTED_RESEARCH_OPTION');
+ assert.equal(w.run({sport:'NBA',...common,...selections.NBA,playerKey:'mlb:1'}).reason,'PLAYER_HISTORY_UNAVAILABLE');
+ assert.equal(w.run({sport:'NCAAF',...common,...selections.NCAAF,method:'predict'}).reason,'INVALID_SELECTION');
+});
+test('duplicate and mismatched source identities fail closed; signed college value is preserved',()=>{
+ const bad=createWorkspace({MLB:{rows:[...bRows,bRows[0]]},NFL:{profiles:[data.NFL.profiles[0],data.NFL.profiles[0]]}});
+ assert.equal(bad.run({sport:'MLB',...common,...selections.MLB}).reason,'HISTORY_INVALID');assert.equal(bad.run({sport:'NFL',...common,...selections.NFL}).reason,'HISTORY_INVALID');
+ const q=w.run({sport:'NCAAF',...common,...selections.NCAAF});assert.ok(q.report.historicalReferences.some(r=>r.value===-10&&r.relation==='BELOW'));
+});
+test('NFL import may contain missing opponent and noncanonical names; no identity fallback',()=>{
+ const canonical={...data.NFL.profiles[0],records:data.NFL.profiles[0].records.map(r=>({...r,opp:''}))};
+ const x=createWorkspace({NFL:{profiles:[canonical,{...canonical,playerKey:'name:fixture|CHI'}]}});
+ const q=x.search({sport:'NFL',query:'Fixture',...common});assert.equal(q.totalMatches,1);assert.equal(q.coverage[0].issues.noncanonicalOrDemoProfiles,1);assert.equal(q.coverage[0].issues.missingOpponentRows,10);
+ const r=x.run({sport:'NFL',...common,...selections.NFL,opponent:null});assert.notEqual(r.status,'UNAVAILABLE',r.reason);assert.equal(r.report.contextAligned,false);
+});
