@@ -1,0 +1,15 @@
+# Prop Lock private research interface
+
+Run from the repository root with Node.js 22 or later:
+
+```sh
+node scripts/prop-lock-research-server.cjs
+```
+
+Open http://127.0.0.1:8787/ on that same computer. To include an already prepared private NBA archive, set `NBA_PRIVATE_RETAINED_FILE` to its local file path before launching. Other supported archives are loaded using the existing retained-source loader. The server never collects sources or fetches providers. Missing sports are identified in the coverage and search views. A missing archive is not filled with sample data.
+
+The interface is responsive, with sport-filtered or cross-sport player search, player-specific prop categories, manually supplied lines and optional opponent identifiers, combined research and direct individual method runs. Use the source's opponent team code or ID when available. It displays normalized references, historical and conditional ranges, supported source fields, sample counts and evidence limitations. No projected probability, calibration, score or live market is supplied.
+
+The server binds loopback only, does not serve raw archive files, does not set cookies, rejects foreign origins and Host headers, and disables caching. Do not forward or publicly expose this server; it has no remote authentication. Access from an iPhone or another device requires a later authenticated private deployment or secure private access arrangement. GitHub Pages cannot execute the Node server. Existing public pages are unchanged.
+
+The browser test uses synthetic fixtures only to verify the UI, not as evidence of real players. Six-sport historical acceptance is separate and was previously verified using real archives.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop Lock | Research</title><link rel="stylesheet" href="/research.css"><script defer src="/research.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">PL</span><strong>Prop Lock</strong></div><span class="private-label">Private research</span></header>
+<main>
+<div class="intro"><h1>Player research</h1><p>Search a player, select a stat and enter your prop line.</p></div>
+<details id="sources" class="sources"><summary>Historical source coverage <span id="source-count">Loading…</span></summary><div id="coverage"></div></details>
+<section class="panel" aria-labelledby="search-title">
+<h2 id="search-title">Find a player</h2>
+<form id="search-form"><label for="sport">Sport</label><select id="sport"><option value="">All sports</option><option>NFL</option><option>NBA</option><option>MLB</option><option>NHL</option><option>NCAAB</option><option>NCAAF</option></select>
+<label for="query">Player name or ID</label><div class="search-row"><input id="query" autocomplete="off" required maxlength="100" placeholder="Search players…"><button class="primary" type="submit">Search</button></div></form>
+<p id="search-status" class="muted" role="status"></p><div id="players" class="players"></div>
+</section>
+<section id="research-panel" class="panel" hidden aria-labelledby="player-title">
+<div class="player-heading"><div><p class="eyebrow" id="player-sport"></p><h2 id="player-title"></h2><p id="player-context" class="muted"></p></div><button id="change-player" class="quiet" type="button">Change</button></div>
+<form id="research-form">
+<label for="stat">Prop category</label><select id="stat" required></select>
+<div class="fields"><div><label for="line">Prop line (manual)</label><input id="line" type="number" step="any" placeholder="e.g. 25.5" required></div><div><label for="opponent">Opponent code (optional)</label><input id="opponent" maxlength="40" placeholder="Team code or ID" autocomplete="off"></div></div>
+<fieldset><legend>Research method</legend><div class="tabs"><label><input type="radio" name="method" value="all" checked><span>Full research</span></label><label><input type="radio" name="method" value="deepDive"><span>Deep Dive</span></label><label><input type="radio" name="method" value="scenarios"><span>Scenarios</span></label><label><input type="radio" name="method" value="traitMatch"><span>Trait Match</span></label></div></fieldset>
+<button id="run" class="primary full" type="submit">Run research</button></form>
+</section>
+<section id="results" class="panel result-panel" aria-live="polite" hidden></section>
+<footer>Historical evidence only. Live roster, market line and predictions are not verified.</footer>
+</main>
+</body></html>
