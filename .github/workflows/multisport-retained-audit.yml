@@ -8,7 +8,15 @@ on:
       - '.github/workflows/multisport-retained-audit.yml'
       - 'scripts/multisport-research-workspace.cjs'
       - 'scripts/research-evidence-gateway.cjs'
+      - 'scripts/multisport-mlb-recovery.cjs'
+      - 'scripts/multisport-recovery-acceptance.cjs'
+      - 'tests/multisport-mlb-recovery.test.cjs'
   workflow_dispatch:
+    inputs:
+      recover_missing:
+        description: Recover missing NBA and MLB historical sources (bounded free requests)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -21,15 +29,40 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/multisport-retained-audit.test.cjs tests/multisport-research-workspace.test.cjs
+      - run: node --test tests/multisport-retained-audit.test.cjs tests/multisport-research-workspace.test.cjs tests/multisport-mlb-recovery.test.cjs
+      - name: Detect explicit recovery scope
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          MANUAL: ${{ inputs.recover_missing }}
+        shell: bash
+        run: |
+          recover=false
+          if [ "$EVENT" = workflow_dispatch ] && [ "$MANUAL" = true ]; then
+            recover=true
+          elif [ "$EVENT" = pull_request ] && git diff --name-only "$BASE" "$HEAD" | grep -Eq '^scripts/multisport-(mlb-recovery|recovery-acceptance)\.cjs$'; then
+            recover=true
+          fi
+          echo "recover=$recover" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NBA'
+        id: nba-cache
+        with:
+          path: nba-audit
+          key: nba-history-2025-26-v1-normalized
       - uses: actions/cache/restore@v4
         if: matrix.sport == 'MLB'
+        id: mlb-cache
         with:
           path: ${{ runner.temp }}/mlb-history/history.json
-          key: mlb-offline-multisport-${{ github.run_id }}
+          key: mlb-history-2026-aug-v1-multisport-22
           restore-keys: mlb-history-2026-aug-v1-
       - uses: actions/cache/restore@v4
         if: matrix.sport == 'NHL'
@@ -57,12 +90,39 @@ jobs:
           path: .ncaaf-source-cache
           key: ncaaf-offline-multisport-${{ github.run_id }}
           restore-keys: ncaaf-normalized-2025-v1-
+      - name: Recover NBA historical source only if needed
+        if: matrix.sport == 'NBA' && steps.scope.outputs.recover == 'true'
+        shell: bash
+        run: |
+          if [ ! -s nba-audit/normalized.json ]; then
+            python3 scripts/probe_nba_history.py
+          fi
+          node scripts/audit-nba-history.cjs
+          node scripts/multisport-recovery-acceptance.cjs NBA
+      - name: Recover bounded MLB historical source
+        if: matrix.sport == 'MLB' && steps.scope.outputs.recover == 'true'
+        env:
+          MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
+        run: |
+          node scripts/multisport-mlb-recovery.cjs
+          node scripts/multisport-recovery-acceptance.cjs MLB
       - name: Offline retained-source acceptance
+        if: steps.scope.outputs.recover != 'true' || (matrix.sport != 'NBA' && matrix.sport != 'MLB')
         run: node scripts/multisport-retained-audit.cjs "$SPORT" | tee retained-audit.log
         env:
           SPORT: ${{ matrix.sport }}
           MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
         shell: bash
+      - uses: actions/cache/save@v4
+        if: matrix.sport == 'NBA' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.NBA_RETENTION_AUTHORIZED == 'true' && steps.scope.outputs.recover == 'true' && steps.nba-cache.outputs.cache-hit != 'true'
+        with:
+          path: nba-audit
+          key: nba-history-2025-26-v1-normalized
+      - uses: actions/cache/save@v4
+        if: matrix.sport == 'MLB' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.MLB_RETENTION_AUTHORIZED == 'true' && steps.scope.outputs.recover == 'true' && steps.mlb-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/mlb-history/history.json
+          key: mlb-history-2026-aug-v1-multisport-22
       - name: Record actual audit status
         if: always()
         run: |
