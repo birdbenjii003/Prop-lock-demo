@@ -80,3 +80,6 @@ function combinedContextHtml(r,escape){
  combinedResearchReportHtml(r,escape)+
  '<p class="research-limit">Research only. No combined probability or numerical adjustment. Manual comparisons and hypothetical scenarios are not confirmed game-day evidence.</p>';
 }
+
+
+if(typeof module!=='undefined')module.exports={combinedResearchReport};
