@@ -26,7 +26,7 @@ def member(z, name):
 def table(z,name,required):
     with z.open(member(z,name)) as f:
         reader=csv.DictReader(io.TextIOWrapper(f,encoding="utf-8-sig",errors="strict",newline=""))
-        if not set(required)<=set(reader.fieldnames or []): raise ValueError("Missing columns "+name)
+        if not set(required)<=set(reader.fieldnames or []): raise ValueError(f"Missing columns {name}: {sorted(set(required)-set(reader.fieldnames or []))}; available={reader.fieldnames}")
         yield from reader
 
 def register(raw, wanted):
@@ -57,16 +57,16 @@ def date(x):
 def normalize(raw, regraw):
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         players={}
-        for r in table(z,"allplayers.csv",["id","first","last","throw","season"]):
-            if r["season"]!=str(SEASON):continue
-            v=(r["first"].strip()+" "+r["last"].strip(),r["throw"] if r["throw"] in ("L","R") else None)
+        for r in table(z,"allplayers.csv",["id","first","last"]):
+            if r.get("season",str(SEASON))!=str(SEASON):continue
+            v=(r["first"].strip()+" "+r["last"].strip(),r.get("throw",r.get("throws")) if r.get("throw",r.get("throws")) in ("L","R") else None)
             if r["id"] in players and players[r["id"]]!=v: raise ValueError("Conflicting player metadata")
             players[r["id"]]=v
         mapping=register(regraw,players)
         games={};numeric_ids=set();game_types=collections.Counter()
-        for r in table(z,"gameinfo.csv",["gid","visteam","hometeam","date","number","gametype","box","forfeit","suspend","vruns","hruns","season"]):
+        for r in table(z,"gameinfo.csv",["gid","visteam","hometeam","date","number","gametype","box","forfeit","suspend","vruns","hruns"]):
             game_types[r["gametype"]]+=1
-            if r["season"]!=str(SEASON) or r["gametype"]!="regular" or r["box"]!="y" or r["forfeit"] or r["suspend"]:continue
+            if r.get("season",str(SEASON))!=str(SEASON) or r["gametype"]!="regular" or r["box"]!="y" or r["forfeit"] or r["suspend"]:continue
             home,away=TEAMS.get(r["hometeam"]),TEAMS.get(r["visteam"])
             day=date(r["date"]);n=integer(r["number"])
             if not home or not away or home==away or n>3 or str(SEASON)!=day[:4] or integer(r["vruns"])==integer(r["hruns"]):raise ValueError("Invalid regular-season game")
