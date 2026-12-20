@@ -92,3 +92,35 @@ test('Brain fails closed on missing data, invalid selection and manual method in
  assert.equal(brain.research(null).status,'UNAVAILABLE');
  assert.equal(brain.research({sport:'NFL',...selections.NFL}).reason,'NFL_COMPLETED_WEEK_REQUIRED');
 });
+
+test('Brain scans all six sports from one caller-supplied slate, preserves original order and deduplicates exact selections',()=>{
+ const candidates=SPORTS.map(sport=>({id:sport,sport,...selections[sport]}));
+ candidates.push({...candidates[1],id:'NBA-copy'},{...candidates[1],id:'NBA-alt',line:20.5},{...candidates[1],id:'NBA-name',playerKey:undefined,playerName:'Fixture NBA'});
+ // Omit undefined key rather than accidentally supply a second identifier.
+ delete candidates.at(-1).playerKey;
+ const before=JSON.stringify(candidates),scan=brain.scan({...common,candidates});
+ assert.equal(scan.status,'SCAN_PROCESSED');assert.equal(scan.counts.submitted,9);assert.equal(scan.counts.uniqueResearchExecutions,7);
+ assert.deepEqual(scan.rows.map(r=>r.id),candidates.map(c=>c.id));
+ assert.equal(scan.rows[1].researchIndex,scan.rows[6].researchIndex);assert.equal(scan.rows[1].researchIndex,scan.rows[8].researchIndex);
+ assert.notEqual(scan.rows[1].researchIndex,scan.rows[7].researchIndex);
+ for(const [i,sport] of SPORTS.entries())assert.deepEqual(scan.researches[scan.rows[i].researchIndex].result,brain.research({sport,...common,...selections[sport]}));
+ assert.equal(scan.rows[8].resolution,'UNIQUE_HISTORICAL_NAME');
+ assert.ok(scan.rows.every(r=>!r.marketLineVerified&&!r.currentRosterVerified));
+ assert.equal(scan.projection_enabled,false);assert.equal(scan.combinedScore,null);assert.equal(JSON.stringify(candidates),before);
+});
+test('Brain scan isolates unavailable rows, refuses fuzzy identity and preserves cutoff',()=>{
+ const nba={sport:'NBA',...selections.NBA};
+ const scan=brain.scan({...common,candidates:[{id:'valid',...nba},{id:'wrong',...nba,playerKey:'mlb:1'},{id:'name',sport:'NBA',stat:'Points',line:10,playerName:'Fixture'},{id:'override',...nba,asOf:'2026-01-01'},{id:'bad-line',...nba,line:NaN}]});
+ assert.equal(scan.status,'PARTIAL_SCAN');assert.equal(scan.counts.unavailable,4);assert.deepEqual(scan.rows.map(r=>r.reason),[null,'PLAYER_HISTORY_UNAVAILABLE','EXACT_HISTORICAL_NAME_NOT_FOUND','INVALID_CANDIDATE','INVALID_CANDIDATE']);
+ assert.equal(brain.scan({asOf:'2025-11-01',candidates:[{id:'empty',...nba}]}).status,'NO_RESEARCH_AVAILABLE');
+ assert.equal(brain.scan({...common,candidates:[{id:'x',...nba},{id:'x',...nba}]}).reason,'INVALID_OR_DUPLICATE_CANDIDATE_ID');
+ assert.equal(brain.scan({...common,candidates:Array.from({length:51},(_,i)=>({id:String(i),...nba}))}).reason,'INVALID_BATCH_SIZE');
+});
+test('Brain scan never guesses between shared exact historical names',()=>{
+ const twins=data.NBA.rows.flatMap(r=>[r,{...r,playerId:'456'}]);
+ const b=createBrain({NBA:{rows:twins}});
+ const s=b.scan({...common,candidates:[{id:'twins',sport:'NBA',playerName:'Fixture NBA',stat:'Points',line:18.5}]});
+ assert.equal(s.rows[0].reason,'AMBIGUOUS_HISTORICAL_NAME');
+ assert.deepEqual(s.rows[0].matchingPlayerKeys.sort(),['nba:123','nba:456']);
+ assert.equal(s.counts.uniqueResearchExecutions,0);
+});
