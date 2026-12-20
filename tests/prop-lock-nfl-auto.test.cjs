@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {researchPublishedNflMarkets}=require('../scripts/prop-lock-brain.cjs');
+const {researchPublishedNflMarkets,researchArchivedNflQuotes}=require('../scripts/prop-lock-brain.cjs');
 const codes='ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WSH'.split(' ');
 const now='2027-01-02T13:00:00Z',observedAt='2027-01-02T12:55:00Z';
 const player=t=>'00-'+String(codes.indexOf(t)+1).padStart(7,'0');
@@ -69,4 +69,16 @@ test('automatic Scenarios respects source-corroborated reported absence without 
  const run=()=>researchPublishedNflMarkets({snapshotAt:now,markets:[m]},{rootDir:f.root});
  write('Out');const held=run();assert.equal(held.rows[0].reason,'NFL_REPORTED_UNAVAILABLE_REVIEW');assert.equal(held.rows[0].scenarioAvailability.scenarioGate,'HOLD_REPORTED_UNAVAILABLE');assert.equal(held.researches.length,0);
  write('Questionable');const reviewed=run();assert.equal(reviewed.status,'NFL_RESEARCH_PREPARED_UNVERIFIED');assert.equal(reviewed.rows[0].scenarioAvailability.scenarioGate,'REPORTED_UNCERTAIN_REVIEW_ONLY');assert.equal(reviewed.rows[0].scenarioAvailability.automaticAdjustment,null);assert.equal(reviewed.currentRosterVerified,false);assert.equal(reviewed.projection_enabled,false);
+});
+
+test('paired archive route runs actual historical methods through automatic NFL evidence',t=>{
+ const f=fixture(t),m=f.market,event=f.schedule.events.find(e=>e.id===m.eventId);
+ const q={provider:'SportsGameOdds',pregame:true,event_id:'provider-event',player_id:'provider-player',stat:'rushing_yards',side:'over',line:m.line,bookmaker:'draftkings',price:'-110',game_start_utc:event.kickoff,captured_at_utc:observedAt,provider_updated_at_utc:observedAt};
+ const input={snapshotAt:now,quotes:[q,{...q,side:'under'}],eventMappings:[{providerEventId:q.event_id,eventId:event.id,home:event.teams.find(t=>t.homeAway==='home').abbreviation,away:event.teams.find(t=>t.homeAway==='away').abbreviation}],playerMappings:[{providerPlayerId:q.player_id,playerKey:m.playerKey,team:m.team}]};
+ const result=researchArchivedNflQuotes(input,{rootDir:f.root});
+ assert.equal(result.bridge.status,'ARCHIVE_PAIRED_UNVERIFIED');
+ assert.equal(result.research.status,'NFL_RESEARCH_PREPARED_UNVERIFIED');
+ assert.deepEqual(Object.keys(result.research.researches[0].result.report.methods),['deepDive','scenarios','traitMatch']);
+ assert.equal(result.marketLineVerified,false);assert.equal(result.projection_enabled,false);
+ assert.equal(researchArchivedNflQuotes({...input,playerMappings:[]},{rootDir:f.root}).research,null);
 });

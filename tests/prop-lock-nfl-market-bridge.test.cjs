@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {bridgeArchivedQuotes}=require('../scripts/prop-lock-nfl-market-bridge.cjs');
+const snapshotAt='2026-12-20T17:00:00Z',event={id:'123',state:'pre',kickoff:'2026-12-20T18:00:00Z',teams:[{abbreviation:'GB',homeAway:'home'},{abbreviation:'CHI',homeAway:'away'}]};
+const q={provider:'SportsGameOdds',pregame:true,event_id:'provider-event',player_id:'provider-player',stat:'rushing_yards',side:'over',line:50.5,bookmaker:'draftkings',price:'-110',game_start_utc:'2026-12-20T18:00:00+00:00',captured_at_utc:'2026-12-20T16:59:00.123456+00:00',provider_updated_at_utc:'2026-12-20T16:58:00+00:00'};
+const input={snapshotAt,quotes:[q,{...q,side:'under'}],eventMappings:[{providerEventId:'provider-event',eventId:'123',home:'GB',away:'CHI'}],playerMappings:[{providerPlayerId:'provider-player',playerKey:'id:00-1234567',team:'GB'}]};
+const run=x=>bridgeArchivedQuotes({...input,...x},{mapped:[event]});
+test('paired exact quotes translate into unverified research input',()=>{const r=run({});assert.equal(r.status,'ARCHIVE_PAIRED_UNVERIFIED');assert.equal(r.markets.length,1);assert.equal(r.markets[0].stat,'Rushing Yards');assert.equal(r.markets[0].observedAt,'2026-12-20T16:59:00.123Z');assert.equal(r.marketLineVerified,false);assert.equal(r.identityMappingVerified,false);});
+test('no inferred mapping, missing update, wrong teams, stale quotes, or conflicting mapping',()=>{for(const x of [{playerMappings:[]},{snapshotAt:'2026-12-20T17:20:00Z'},{quotes:[q,{...q,side:'under',provider_updated_at_utc:null}]},{playerMappings:[{...input.playerMappings[0],team:'KC'}]},{eventMappings:[{...input.eventMappings[0],home:'KC'}]}])assert.equal(run(x).markets.length,0);});
+test('no cross-book, cross-line, cross-capture or duplicate quote pairing',()=>{for(const q2 of [{...q,side:'under',line:51.5},{...q,side:'under',bookmaker:'fanduel'},{...q,side:'under',captured_at_utc:'2026-12-20T16:59:30Z'},q])assert.equal(run({quotes:[q,q2]}).markets.length,0);assert.equal(run({quotes:[q,q,{...q,side:'under'}]}).markets.length,0);});
