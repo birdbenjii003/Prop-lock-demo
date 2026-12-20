@@ -1,0 +1,56 @@
+name: Unified six-sport historical Brain
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit-unified-retained-brain.cjs'
+      - '.github/workflows/unified-retained-brain.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .mlb-retrosheet/2026.json
+          key: mlb-retrosheet-chadwick-2026-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-cache
+          key: nhl-offline-unified-${{ github.run_id }}
+          restore-keys: nhl-history-20252026-v1-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-offline-unified-current-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-offline-unified-prior-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-coverage-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-offline-unified-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-
+      - name: Open private temporary NBA source and verify all six sports
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s .mlb-retrosheet/2026.json
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-nba-sdv-history.py --out "$tmp/nba.json"
+          NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node scripts/audit-unified-retained-brain.cjs

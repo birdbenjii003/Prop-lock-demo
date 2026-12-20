@@ -1,0 +1,80 @@
+'use strict';
+// Single-process acceptance, using real archives, no network once loaded.
+const assert=require('node:assert/strict');
+const {SPORTS,METHODS}=require('./research-evidence-gateway.cjs');
+const {openRetainedBrain}=require('./prop-lock-retained-brain.cjs');
+const {load,choose}=require('./multisport-retained-audit.cjs');
+const gates=r=>{
+ assert.equal(r.projection_enabled,false);
+ assert.equal(r.marketLineVerified,false);
+ assert.equal(r.calibrationVerified,false);
+ assert.equal(r.combinedScore,null);
+ assert.equal(r.overProbability,null);
+ assert.equal(r.underProbability,null);
+};
+async function verify({loader=load,open=openRetainedBrain}={}){
+ globalThis.fetch=()=>{throw Error('OFFLINE_FETCH_PROHIBITED');};
+ const snapshots=new Map();
+ // Each archive is loaded once. A missing source is a failed six-sport gate.
+ for(const sport of SPORTS){
+  try{snapshots.set(sport,await loader(sport));}
+  catch(e){console.log('UNIFIED_SOURCE_ERROR',JSON.stringify({sport,reason:e.code??'SOURCE_READ_FAILED'}));throw e;}
+ }
+ const session=await open({}, {loader:async sport=>snapshots.get(sport)});
+ assert.equal(session.status,'HISTORICAL_SESSION_OPEN');
+ assert.equal(session.coverage.length,SPORTS.length);
+ console.log('UNIFIED_BRAIN_SOURCE_COVERAGE',JSON.stringify(session.coverage));
+ assert.deepEqual(session.coverage.map(c=>c.sport),SPORTS);
+ assert.ok(session.coverage.every(c=>c.status==='ARCHIVE_LOADED_UNVERIFIED'),'A six-sport source is unavailable');
+ const search=session.search({query:'a',limit:100});
+ assert.equal(search.status,'HISTORICAL_PLAYER_SEARCH');
+ assert.equal(search.coverage.length,SPORTS.length);
+ assert.ok(search.coverage.every(c=>c.status==='SEARCHED_BOUNDED_HISTORY'&&c.totalMatches>0),'Cross-sport search failed');
+ assert.ok(search.totalMatches>=search.players.length);
+ const selections=[],results=[];
+ for(const sport of SPORTS){
+  const scope=session.coverage.find(c=>c.sport===sport);
+  const loaded=snapshots.get(sport),snapshot=(Array.isArray(loaded)?loaded:[loaded]).find(x=>x.source===scope.source);
+  assert.ok(snapshot,'Selected source scope absent');
+  let verified;
+  const picked=choose(sport,snapshot.data).sort((a,b)=>b.depth-a.depth);
+  for(const {depth,playerKey,stat,line,role,opponent} of picked.slice(0,12)){
+   const q=session.search({sport,query:playerKey});
+   const p=q.players?.find(x=>x.playerKey===playerKey);
+   if(!p||p.sport!==sport)continue;
+   assert.equal(p.verifiedCurrentRoster,false);
+   const req={sport,playerKey,stat,line,opponent,...(role?{role}:{})};
+   const r=session.research(req);
+   if(r.status==='UNAVAILABLE'||!r.report?.historicalReferences.length)continue;
+   gates(r);assert.equal(r.sport,sport);assert.equal(r.report.playerKey,playerKey);assert.equal(r.report.line,line);
+   for(const method of Object.keys(METHODS)){
+    const m=session.method({...req,method});
+    assert.deepEqual(m.detail,r.details[method]);assert.deepEqual(m.methodEvidence,r.report.methods[method]);
+    gates(m);
+   }
+   verified={sport,source:scope.source,stat,role:role??null,depth,methods:3,historicalReferences:r.report.historicalReferences.length,conditionalReferences:r.report.conditionalReferences.length,traitReferences:r.report.methods.traitMatch.references.length};
+   selections.push({id:sport,...req});results.push(verified);break;
+  }
+  assert.ok(verified,'No real three-method report passed in '+sport);
+  console.log('UNIFIED_SPORT_RESEARCH_PASS',JSON.stringify(verified));
+ }
+ // The mixed scan must preserve sport identity, reproduce individual reports,
+ // deduplicate identical requests, and refuse unsupported stats.
+ const duplicate={...selections[0],id:'DUPLICATE'},invalid={...selections[0],id:'UNSUPPORTED_STAT',stat:'NOT_A_SUPPORTED_STAT'};
+ const scan=session.scan({candidates:[...selections,duplicate,invalid]});
+ assert.equal(scan.status,'PARTIAL_SCAN');assert.equal(scan.counts.submitted,8);assert.equal(scan.counts.unavailable,1);assert.equal(scan.counts.uniqueResearchExecutions,7);
+ assert.equal(scan.lineSource,'CALLER_SUPPLIED_UNVERIFIED');gates(scan);
+ for(const candidate of selections){
+  const row=scan.rows.find(r=>r.id===candidate.id);
+  assert.equal(row.sport,candidate.sport);assert.equal(row.playerKey,candidate.playerKey);assert.notEqual(row.status,'UNAVAILABLE');
+  const {id,...request}=candidate;const direct=session.research(request);
+  assert.deepEqual(scan.researches[row.researchIndex].result,direct);
+ }
+ assert.equal(scan.rows.find(r=>r.id==='DUPLICATE').researchIndex,scan.rows[0].researchIndex);
+ assert.equal(scan.rows.find(r=>r.id==='UNSUPPORTED_STAT').status,'UNAVAILABLE');
+ assert.equal(session.research({...selections[0],asOf:session.asOf}).reason,'SESSION_CUTOFF_IMMUTABLE');
+ const report={status:'SIX_SPORT_HISTORICAL_BRAIN_PASS',sports:results,searchCoverage:search.coverage.map(c=>({sport:c.sport,totalMatches:c.totalMatches})),researchReports:6,individualMethods:18,scanRows:8,uniqueScanExecutions:7,guardedUnsupportedRows:1,providerRequestsDuringResearch:0,predictionsEnabled:false,marketLinesVerified:false,calibrationPerformed:false};
+ console.log('UNIFIED_BRAIN_ACCEPTANCE',JSON.stringify(report));return report;
+}
+if(require.main===module)verify().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={verify};
