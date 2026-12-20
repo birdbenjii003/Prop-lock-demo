@@ -1,0 +1,45 @@
+name: NCAAF normalized history
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaaf-stat-foundation.cjs'
+      - 'scripts/ncaaf-history-expansion.cjs'
+      - 'tests/ncaaf-stat-foundation.test.cjs'
+      - '.github/workflows/ncaaf-normalized-history.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ncaaf-history-expansion.cjs'
+      - '.github/workflows/ncaaf-normalized-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaaf-source-foundation.test.cjs tests/ncaaf-stat-foundation.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-normalized-2025-v1-${{ github.run_id }}
+          restore-keys: |
+            ncaaf-normalized-2025-v1-
+            ncaaf-source-2025-v1-
+      - name: Seed source cache only if necessary
+        run: |
+          if [ ! -f .ncaaf-source-cache/scoreboard-2025-09-06.json ] || [ "$(find .ncaaf-source-cache -name 'game-*.json' 2>/dev/null | wc -l)" -lt 36 ]; then
+            node scripts/ncaaf-source-cache.cjs
+          fi
+      - run: node scripts/ncaaf-history-expansion.cjs
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-normalized-2025-v1-${{ github.run_id }}
+      - run: NCAAF_MODE=audit node scripts/ncaaf-history-expansion.cjs

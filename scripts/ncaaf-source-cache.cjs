@@ -10,7 +10,7 @@ function select(games,target){
  for(const g of games){if(selected.size>=target)break;selected.set(g.id,g);}
  return [...selected.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 }
-async function collect({dir='.ncaaf-source-cache',dates=DATES,target=36,budget=42,offline=false,fetcher=fetch,now=Date.now(),pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+async function collect({dir='.ncaaf-source-cache',dates=DATES,target=36,budget=42,offline=false,selector=select,fetcher=fetch,now=Date.now(),pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  assert.ok(Number.isInteger(target)&&target>0&&target<=100&&Number.isInteger(budget)&&budget>=0&&budget<=110);
  fs.mkdirSync(dir,{recursive:true});let requests=0;const errors=[],games=[],seen=new Set();
  async function get(file,url,validate){
@@ -24,7 +24,7 @@ async function collect({dir='.ncaaf-source-cache',dates=DATES,target=36,budget=4
   }catch(e){errors.push({file,reason:String(e.message).slice(0,150)});return null;}
  }
  for(const asOf of dates){const q=await get('scoreboard-'+asOf+'.json',BASE+'scoreboard?groups=80&limit=100&dates='+asOf.replaceAll('-',''),r=>schedule(r,{asOf,now}));if(q)for(const g of q.games){assert.ok(!seen.has(g.id),'DUPLICATE_SCHEDULE_GAME');seen.add(g.id);games.push(g);}}
- const chosen=select(games,target),completed=[],schemas=new Map(),teamGames=new Map();let acceptedPlayers=0;
+ const chosen=selector(games,target),completed=[],schemas=new Map(),teamGames=new Map();let acceptedPlayers=0;
  for(const g of chosen){const q=await get('game-'+g.id+'.json',BASE+'summary?event='+g.id,r=>inspect(r,g,{now}));if(!q)continue;completed.push(g.id);acceptedPlayers+=q.players;for(const t of [g.home,g.away])teamGames.set(t,(teamGames.get(t)??0)+1);
   for(const s of q.signatures){const key=JSON.stringify([s.category,s.keys,s.labels]),v=schemas.get(key)??{category:s.category,keys:s.keys,labels:s.labels,groups:0,valid:0,invalid:0,samples:s.samples};v.groups++;v.valid+=s.valid;v.invalid+=s.invalid;schemas.set(key,v);}
  }
