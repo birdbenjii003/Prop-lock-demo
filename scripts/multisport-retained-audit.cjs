@@ -129,6 +129,28 @@ async function main(){
  globalThis.fetch=noFetch;
  const loaded=await load(sport);
  if(loaded.reason){console.log('MULTISPORT_RETAINED_AUDIT',JSON.stringify({sport,status:'SOURCE_UNAVAILABLE',reason:loaded.reason,requests:0,predictionsEnabled:false}));return;}
+ const {openRetainedBrain}=require('./prop-lock-retained-brain.cjs');
+ const session=await openRetainedBrain({sports:[sport]},{loader:async()=>loaded});
+ const scope=session.coverage[0];
+ if(session.status==='HISTORICAL_SESSION_OPEN'){
+  const selected=(Array.isArray(loaded)?loaded:[loaded]).find(x=>x.source===scope.source);
+  const candidates=choose(sport,selected.data);
+  let verified=0;
+  for(const {depth,...selection} of candidates){
+   const {playerKey,stat,line,role,opponent}=selection;
+   // Select only the public common inputs; native goalie/pitcher role
+   // customization remains available in direct historical research.
+   const request={sport,playerKey,stat,line,opponent,...(role?{role}:{})};
+   const search=session.search({sport,query:playerKey});
+   if(!search.players?.some(p=>p.playerKey===playerKey))continue;
+   const report=session.research(request);
+   if(report.status==='UNAVAILABLE'||!report.report.historicalReferences.length)continue;
+   for(const method of Object.keys(METHODS))assert.deepEqual(session.method({...request,method}).detail,report.details[method]);
+   assert.equal(report.projection_enabled,false);verified++;if(verified>=3)break;
+  }
+  assert.ok(verified>0,'No retained Brain session research passed');
+  console.log('RETAINED_BRAIN_SESSION_PASS',JSON.stringify({sport,scope,verified,requests:0,predictionsEnabled:false}));
+ }else console.log('RETAINED_BRAIN_SESSION_UNAVAILABLE',JSON.stringify({sport,scope}));
  for(const snapshot of Array.isArray(loaded)?loaded:[loaded]){
   const report=audit(sport,snapshot);console.log('MULTISPORT_RETAINED_AUDIT',JSON.stringify(report));
   if(report.status!=='RETAINED_BOUNDED_INTEGRATION_PASS')process.exitCode=1;
