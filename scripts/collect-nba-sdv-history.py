@@ -40,7 +40,7 @@ def table(raw,required,kind):
 
 def team(s):
     t=ALIASES.get(s,s)
-    if t not in TEAMS:raise ValueError("Unknown team abbreviation")
+    if t not in TEAMS:raise ValueError("Unknown team abbreviation "+repr(s))
     return t
 
 def flag(v):
