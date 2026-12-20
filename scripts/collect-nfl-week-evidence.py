@@ -62,7 +62,12 @@ def calendar(csv_text, season, fetched_at):
         kickoff = None
         if row.get("gametime"):
             kickoff = iso(dt.datetime.fromisoformat(row["gameday"] + "T" + row["gametime"]).replace(tzinfo=ZoneInfo("America/New_York")))
-        games.append({"id": game_id, "week": week, "home": home, "away": away, "kickoff": kickoff})
+        game = {"id": game_id, "week": week, "home": home, "away": away, "kickoff": kickoff}
+        for field, column in (("stadiumId", "stadium_id"), ("stadiumName", "stadium"), ("roof", "roof")):
+            value = row.get(column)
+            if value and len(value) <= 150:
+                game[field] = value
+        games.append(game)
     if len(games) != 272 or set(per_team) != TEAMS or any(n != 17 for n in per_team.values()) or {g["week"] for g in games} != set(range(1, 19)):
         raise ValueError("Incomplete 17-game regular-season calendar")
     return {"schemaVersion": 1, "source": "nflverse/nfldata", "verification": "unverified", "season": season, "fetchedAt": fetched_at, "games": sorted(games, key=lambda g: (g["week"], g["id"]))}

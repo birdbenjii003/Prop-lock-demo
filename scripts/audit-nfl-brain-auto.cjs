@@ -4,6 +4,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {loadEvidence,loadProfiles}=require('./prop-lock-nfl-auto.cjs');
 const {loadAvailability,assessAvailability}=require('./prop-lock-nfl-availability.cjs');
 const {researchPublishedNflMarkets}=require('./prop-lock-brain.cjs');
+const {loadWeather,assessWeather}=require('./prop-lock-nfl-weather.cjs');
 const root=path.join(__dirname,'..'),dir=process.argv[2];
 assert.ok(dir,'Temporary live evidence directory is required');
 const snapshotAt=new Date().toISOString(),e=loadEvidence(dir,snapshotAt);
@@ -11,6 +12,15 @@ assert.ok(!e.reason,e.reason);
 const loaded=loadProfiles(root,e),availability=loadAvailability(dir,snapshotAt);
 assert.equal(availability.crossStatus,'CROSSWALK_CURRENT');
 assert.equal(availability.injuryStatus,'INJURY_REPORT_CURRENT');
+const weather=loadWeather(dir,snapshotAt,e),weatherCoverage={};
+assert.equal(weather.status,'WEATHER_SNAPSHOT_CURRENT');
+for(const event of e.mapped.filter(x=>x.state==='pre'&&Date.parse(x.kickoff)>Date.parse(snapshotAt))){
+ const w=assessWeather(weather,event,e.manifest.ids.get(event.id),snapshotAt);
+ weatherCoverage[w.status]=(weatherCoverage[w.status]??0)+1;
+ assert.equal(w.automaticAdjustment,null);
+}
+assert.ok(weatherCoverage.KICKOFF_FORECAST_UNVERIFIED>0,JSON.stringify(weatherCoverage));
+console.log('NFL_WEATHER_REAL_PASS',JSON.stringify(weatherCoverage));
 const markets=[],held=[],diagnostics={},seen=new Set();
 for(const event of e.mapped.filter(x=>x.state==='pre'&&x.completed!==true&&Date.parse(x.kickoff)>Date.parse(snapshotAt))){
  const teams=event.teams.map(t=>t.abbreviation);
@@ -30,6 +40,7 @@ assert.equal(result.status,'NFL_RESEARCH_PREPARED_UNVERIFIED',JSON.stringify({re
 assert.equal(result.marketLineVerified,false);assert.equal(result.projection_enabled,false);assert.equal(result.currentRosterVerified,false);
 let successful=0,blocked=0;
 for(const row of result.rows){
+ assert.ok(row.scenarioWeather);assert.equal(row.scenarioWeather.automaticAdjustment,null);
  assert.equal(row.scenarioAvailability?.injuryStatus,'ID_TEAM_NAME_MATCH_UNVERIFIED');
  assert.equal(row.scenarioAvailability?.automaticAdjustment,null);
  assert.equal(row.scenarioAvailability?.upcomingAvailabilityVerified,false);

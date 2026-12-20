@@ -87,6 +87,13 @@ def convert(payload, now):
             item["completed"] = status["completed"]
         if isinstance(status.get("name"), str) and len(status["name"]) <= 100:
             item["statusName"] = status["name"]
+        venue = competition.get("venue")
+        if isinstance(venue, dict) and isinstance(venue.get("fullName"), str) and 0 < len(venue["fullName"]) <= 150:
+            item["venue"] = {"name": venue["fullName"]}
+            if str(venue.get("id", "")).isdigit():
+                item["venue"]["id"] = str(venue["id"])
+            if type(venue.get("indoor")) is bool:
+                item["venue"]["indoor"] = venue["indoor"]
         items.append(item)
     items.sort(key=lambda x: (x["kickoff"], x["id"]))
     return {
