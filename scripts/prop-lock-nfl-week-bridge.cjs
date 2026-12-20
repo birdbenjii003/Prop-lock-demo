@@ -67,4 +67,4 @@ function alignNflWeek(event,cut,schedule,completedSchedule,snapshotAt,nflCalenda
  if(previous.events.some(e=>e.id===match.id||timestamp(e.kickoff)>=timestamp(match.kickoff)))return fail('NFL_COMPLETED_WEEK_EVENT_CONFLICT',fields);
  return {...base,...fields,status:'ALIGNED_SUPPLIED_UNVERIFIED',reason:null,nflThrough:{season:cut.season,week:cut.week},completedScheduleFetchedAt:completedSchedule.fetchedAt,coverageBasis:manifest?'FULL_SEASON_CALENDAR_RECONCILED':'ALL_32_TEAMS',completedGames:priorEvents.length,byeTeams:manifest?32-2*priorEvents.length:null};
 }
-module.exports={alignNflWeek};
+module.exports={alignNflWeek,validateCalendar,mappedCalendar,snapshot,timestamp};
