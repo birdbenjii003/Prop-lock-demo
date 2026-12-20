@@ -3,6 +3,8 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'scripts/prop-lock-retained-brain.cjs'
+      - 'tests/prop-lock-retained-brain.test.cjs'
       - 'scripts/multisport-retained-audit.cjs'
       - 'tests/multisport-retained-audit.test.cjs'
       - '.github/workflows/multisport-retained-audit.yml'
@@ -34,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/multisport-retained-audit.test.cjs tests/multisport-research-workspace.test.cjs tests/multisport-mlb-recovery.test.cjs
+      - run: node --test tests/multisport-retained-audit.test.cjs tests/multisport-research-workspace.test.cjs tests/multisport-mlb-recovery.test.cjs tests/prop-lock-retained-brain.test.cjs
       - name: Detect explicit recovery scope
         id: scope
         env:
