@@ -23,6 +23,24 @@ function nflArchive(file='data/nfl_history_2023_2025.csv'){
 async function load(sport){
  if(sport==='NFL')return nflArchive();
  if(sport==='NBA'){
+  const privateFile=process.env.NBA_PRIVATE_RETAINED_FILE;
+  if(privateFile){
+   if(!fs.existsSync(privateFile))return unavailable('NBA_PRIVATE_ARCHIVE_NOT_FOUND');
+   const st=fs.statSync(privateFile);assert.ok(st.isFile()&&st.size<50000000,'Private NBA archive size invalid');
+   const d=JSON.parse(fs.readFileSync(privateFile,'utf8'));
+   assert.equal(d.schemaVersion,1);assert.equal(d.source,'SPORTSDATAVERSE_ESPN_NBA_PRIVATE');
+   assert.ok(d.attribution.includes('CC BY 4.0')&&d.policy.includes('upstream provider terms'));
+   assert.deepEqual(d.coverage.map(c=>c.season),[2026,2027]);
+   assert.ok(d.coverage.every(c=>c.teams===30&&c.gamesWithRows>=.98*c.completedScheduleGames));
+   assert.equal(d.coverage[0].completedScheduleGames,1230);
+   assert.ok(d.coverage[1].completedScheduleGames>=300);
+   assert.equal(d.rows.length,d.coverage.reduce((n,c)=>n+c.rows,0));
+   assert.equal(new Set(d.rows.map(r=>r.team)).size,30);
+   for(const season of [2026,2027])for(const kind of ['box','schedule'])assert.match(d.assets[String(season)][kind].sha256,/^[0-9a-f]{64}$/);
+   const f=require('./nba-history-foundation').nbaHistoryFoundation(d.rows);
+   assert.deepEqual(f.issues,{invalid:0,duplicate:0,nonparticipation:0});assert.equal(f.acceptedGames,d.rows.length);
+   return {data:{rows:d.rows},source:d.source,sourceCounts:{coverage:d.coverage,attribution:d.attribution,policy:d.policy}};
+  }
   const file=process.env.NBA_RETAINED_FILE||'nba-audit/normalized.json';
   if(!fs.existsSync(file))return unavailable('NORMALIZED_NBA_SOURCE_NOT_RETAINED_IN_RUNNER');
   const rows=JSON.parse(fs.readFileSync(file,'utf8'));return {data:{rows},source:'RETAINED_NORMALIZED_NBA_ROWS'};

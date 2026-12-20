@@ -1,0 +1,32 @@
+name: NBA private history validation
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-nba-sdv-history.py'
+      - 'scripts/audit-nba-sdv-history.cjs'
+      - 'tests/test_nba_sdv_history.py'
+      - '.github/workflows/nba-sdv-private-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -p test_nba_sdv_history.py -v
+      - name: Temporary source validation and offline research (no cache or artifacts)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-nba-sdv-history.py --out "$tmp/normalized.json"
+          NBA_PRIVATE_RETAINED_FILE="$tmp/normalized.json" node scripts/audit-nba-sdv-history.cjs
