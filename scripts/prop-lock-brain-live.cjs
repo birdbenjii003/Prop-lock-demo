@@ -2,6 +2,7 @@
 // Unauthenticated, caller-supplied pregame snapshots. No network, forecast or automatic adjustments.
 const {SPORTS}=require('./research-evidence-gateway.cjs');
 const {MAX_CANDIDATES}=require('./prop-lock-brain-scan.cjs');
+const {alignNflWeek}=require('./prop-lock-nfl-week-bridge.cjs');
 const CONTRACT='prop-lock-live-intake-v1';
 const disabled={marketLineVerified:false,liveFeedConnected:false,currentRosterVerified:false,contextVerified:false,calibrationVerified:false,projection_enabled:false,combinedScore:null,overProbability:null,underProbability:null};
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -55,7 +56,7 @@ function contextRecord(c,m,now){
  return {type:c.type,status:'FRESH_SUPPLIED_UNVERIFIED',source:c.source,observedAt:c.observedAt,value:{...v},verified:false,automaticAdjustment:null};
 }
 function researchSlate(brain,input){
- if(!keys(input,['snapshotAt','nflThrough','entries'])||!Array.isArray(input.entries)||!input.entries.length||input.entries.length>MAX_CANDIDATES)return fail('INVALID_SLATE');
+ if(!keys(input,['snapshotAt','nflThrough','entries','nflSchedule','nflCompletedSchedule'])||!Array.isArray(input.entries)||!input.entries.length||input.entries.length>MAX_CANDIDATES)return fail('INVALID_SLATE');
  const now=timestamp(input.snapshotAt);if(now===null||now<Date.UTC(1990,0,2))return fail('INVALID_SNAPSHOT_TIMESTAMP');
  if(input.entries.some(e=>!obj(e)||!word(e.id))||new Set(input.entries.map(e=>e.id)).size!==input.entries.length)return fail('INVALID_OR_DUPLICATE_ENTRY_ID');
  // Date-only sources lack validated timezones/kickoff timestamps. Exclude the
@@ -72,16 +73,20 @@ function researchSlate(brain,input){
   const evidence=context.map(c=>duplicates.has(c.type)?{type:c.type,status:'WITHHELD',reason:'DUPLICATE_CONTEXT_TYPE'}:c);
   const gaps=['availability','lineup','weather'].filter(type=>!evidence.some(c=>c.type===type&&c.status==='FRESH_SUPPLIED_UNVERIFIED'));
   rows.push({...base,status:'FRESH_SUPPLIED_UNVERIFIED',event:{...entry.event,teams:[...entry.event.teams]},market:{...m},context:evidence,contextGaps:gaps,reportedOutUnverified:evidence.some(c=>c.type==='availability'&&c.value?.status==='out'),automaticAdjustment:null});
-  // Without a verified calendar-to-week mapping, a replay could use a future NFL week.
-  if(m.sport==='NFL'){rows.at(-1).researchStatus='UNAVAILABLE';rows.at(-1).researchReason='NFL_EVENT_WEEK_ALIGNMENT_REQUIRED';continue;}
+  if(m.sport==='NFL'){
+   const alignment=alignNflWeek(entry.event,input.nflThrough,input.nflSchedule,input.nflCompletedSchedule,input.snapshotAt);
+   rows.at(-1).nflAlignment=alignment;
+   if(alignment.status!=='ALIGNED_SUPPLIED_UNVERIFIED'){rows.at(-1).researchStatus='UNAVAILABLE';rows.at(-1).researchReason=alignment.reason;continue;}
+  }
   candidates.push({id:entry.id,sport:m.sport,playerKey:m.playerKey,stat:m.stat,line:m.line,role:m.role??null,opponent:m.opponent});
  }
  let scan=null;
  if(candidates.length){
-  // NFL completed-week input is caller-supplied; no calendar crosswalk is claimed.
+  // NFL candidates have passed the supplied schedule alignment gate.
   scan=brain.scan({asOf,nflThrough:input.nflThrough,candidates});
-  for(const row of rows){if(row.status!=='FRESH_SUPPLIED_UNVERIFIED'||row.market.sport==='NFL')continue;const r=scan.rows.find(x=>x.id===row.id);row.researchIndex=r?.researchIndex??null;row.researchStatus=r?.status??'UNAVAILABLE';row.researchReason=r?.reason??scan.reason??null;}
+  for(const row of rows){if(row.status!=='FRESH_SUPPLIED_UNVERIFIED'||row.market.sport==='NFL'&&row.nflAlignment?.status!=='ALIGNED_SUPPLIED_UNVERIFIED')continue;const r=scan.rows.find(x=>x.id===row.id);row.researchIndex=r?.researchIndex??null;row.researchStatus=r?.status??'UNAVAILABLE';row.researchReason=r?.reason??scan.reason??null;}
  }
  return {contract:CONTRACT,status:rows.some(r=>r.status==='FRESH_SUPPLIED_UNVERIFIED')?'SLATE_PREPARED_UNVERIFIED':'NO_ACCEPTED_MARKETS',snapshotAt:input.snapshotAt,asOf,nflThrough:input.nflThrough??null,nflCutoffVerified:false,rows,researches:scan?.researches??[],counts:{submitted:rows.length,accepted:rows.filter(r=>r.status==='FRESH_SUPPLIED_UNVERIFIED').length,withheld:rows.filter(r=>r.status==='WITHHELD').length,researchEligible:candidates.length},freshnessWindowsMinutes:{...windows},...disabled};
 }
 module.exports={researchSlate};
+
