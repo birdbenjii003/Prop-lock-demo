@@ -140,3 +140,30 @@ test('integrated live context probe gates historical source before odds and reus
  assert.equal(result.status,'SHARED_EVENT_TWO_BOOKS_RECEIVED_UNVERIFIED');assert.equal(result.context.status,'PARTIAL_LIVE_CONTEXT_CORROBORATED');assert.equal(result.context.rosterCorroborated,2);assert.equal(result.totalRequests,2);assert.equal(result.context.independentRequests,3);assert.equal(marketCalls,2);assert.equal(espnCalls,3);
  assert.equal(result.context.marketLineVerified,false);assert.equal(result.context.upcomingAvailabilityVerified,false);assert.doesNotMatch(JSON.stringify(result),/TEST_KEY|TEST_PLAYER|Test Player|TEST_EVENT/);
 });
+
+test('NBA league injury evidence requires exact ID, team, name and a recent source date; absence is not clearance',async()=>{
+ const {createAvailabilitySource,parseInjuries,reviewAvailability}=require('../scripts/prop-lock-market-availability.cjs');
+ const recent=new Date(now-3600000).toISOString(),old=new Date(now-2*86400000).toISOString();
+ const row=(id,n,status,date)=>({athlete:{id,displayName:n},status,date});
+ const raw={injuries:[{team:{id:'1'},injuries:[row('123','Player A','Out',recent),row('124','Player B','Questionable',old),row('126','Player D','Active',recent),row('127','Player E','Out',null)]},{team:{id:'2'},injuries:[row('128','Player F','Out',recent)]}]};
+ const m=(id,n)=>({sport:'NBA',providerHomeId:'H',providerAwayId:'A',providerTeamId:'H',playerName:n,historicalIdentity:{playerKey:'nba:'+id},rosterEvidence:{status:'ROSTER_ID_AND_NAME_CORROBORATED'}});
+ const snapshot={markets:[m('123','Player A'),m('124','Player B'),m('125','Player C'),m('126','Player D'),m('127','Player E'),m('128','Player F'),{...m('123','Player A'),rosterEvidence:null}],scheduleReview:{status:'INDEPENDENT_SCHEDULE_MATCH',source:'ESPN',sport:'NBA',espnHomeId:'1',espnAwayId:'2',startsAt:start,fetchedAt:new Date(now).toISOString()},rosterReview:{status:'ROSTER_COMPARISON_COMPLETE',corroborated:6}};
+ const report=parseInjuries(raw);assert.equal(report.status,'INJURY_SCHEMA_OBSERVED');
+ const result=reviewAvailability(snapshot,report,now);assert.equal(result.markets[0].availabilityEvidence.status,'REPORTED_CONCERN_REVIEW_ONLY');assert.equal(result.markets[0].availabilityEvidence.designation,'OUT');assert.equal(result.markets[0].availabilityEvidence.upcomingAvailabilityVerified,false);assert.equal(result.markets[1].availabilityEvidence.status,'STALE_REPORT_REVIEW');assert.equal(result.markets[2].availabilityEvidence.reason,'NO_MATCHED_INJURY_ENTRY_NOT_CLEARANCE');assert.equal(result.markets[3].availabilityEvidence.status,'REPORTED_STATUS_NOT_CLEARANCE');assert.equal(result.markets[4].availabilityEvidence.reason,'INJURY_DATE_UNVERIFIED');assert.equal(result.markets[5].availabilityEvidence.reason,'INJURY_ID_TEAM_OR_NAME_CONFLICT');assert.equal(result.markets[6].availabilityEvidence.reason,'ROSTER_IDENTITY_REQUIRED');
+ assert.equal(result.availabilityReview.reportedConcerns,1);assert.equal(result.availabilityReview.unknown,2);assert.equal(result.availabilityReview.automaticAdjustment,null);
+ let calls=0;const source=createAvailabilitySource({env:{PROP_LOCK_AVAILABILITY_ENABLED:'true'},clock:()=>now,fetcher:async(u,o)=>{calls++;assert.equal(new URL(u).pathname,'/apis/site/v2/sports/basketball/nba/injuries');assert.equal(o.headers['X-Api-Key'],undefined);return Response.json(raw);}});
+ assert.equal((await source.check({...snapshot,rosterReview:null})).availabilityReview.reason,'FRESH_SCHEDULE_AND_CORROBORATED_ROSTER_REQUIRED');assert.equal(calls,0);
+ assert.equal((await source.check(snapshot)).availabilityRequests,1);assert.equal((await source.check(snapshot)).availabilityRequests,0);assert.equal(calls,1);
+});
+
+test('injury group direct IDs and exact ESPN player links resolve without using injury-event IDs',()=>{
+ const {parseInjuries}=require('../scripts/prop-lock-market-availability.cjs');
+ const link=id=>({href:'https://www.espn.com/nba/player/_/id/'+id+'/test-player'});
+ const data={injuries:[{id:'1',displayName:'Test Team',injuries:[
+  {id:'99999999',athlete:{displayName:'Player A',links:[link('123')],team:{id:'1'}},status:'Out',date:stamp},
+  {athlete:{id:'124',displayName:'Player B',links:[link('999')]},status:'Out',date:stamp},
+  {athlete:{displayName:'Player C',links:[{href:'https://example.com/nba/player/_/id/125/test-player'}]},status:'Out',date:stamp}
+ ]}]};
+ const r=parseInjuries(data);assert.equal(r.status,'INJURY_SCHEMA_OBSERVED');assert.equal(r.byId.has('123'),true);assert.equal(r.byId.has('99999999'),false);assert.equal(r.byId.has('124'),false);assert.equal(r.missingIdentity,2);assert.equal(r.unresolvedNames.get('1').has('player b'),true);assert.equal(r.unresolvedNames.get('1').has('player c'),true);
+ assert.equal(parseInjuries({injuries:[{...data.injuries[0],team:{id:'2'}}]}).reason,'INJURY_TEAM_SCHEMA_CONFLICT');
+});
