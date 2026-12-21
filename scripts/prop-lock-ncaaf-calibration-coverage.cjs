@@ -6,7 +6,7 @@ const {schedule,inspect}=require('./ncaaf-source-foundation.cjs');
 const {normalize}=require('./ncaaf-stat-foundation.cjs');
 const {EXTENDED,loadNormalized}=require('./ncaaf-history-expansion.cjs');
 const {audit}=require('./prop-lock-multisport-calibration.cjs');
-const TARGET=192,MAX_NEW=96;
+const TARGET=384,MAX_NEW=96;
 const flags={projection_enabled:false,calibrationVerified:false,marketLineVerified:false};
 function plan(games,existing,{target=TARGET,maxNew=MAX_NEW}={}){
  if(!Array.isArray(games)||!(existing instanceof Set)||!Number.isInteger(target)||target<existing.size||target>TARGET||!Number.isInteger(maxNew)||maxNew<0||maxNew>MAX_NEW)throw Error('INVALID_COVERAGE_PLAN');
