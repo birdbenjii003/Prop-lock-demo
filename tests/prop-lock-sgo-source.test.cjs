@@ -155,3 +155,15 @@ test('NBA league injury evidence requires exact ID, team, name and a recent sour
  assert.equal((await source.check({...snapshot,rosterReview:null})).availabilityReview.reason,'FRESH_SCHEDULE_AND_CORROBORATED_ROSTER_REQUIRED');assert.equal(calls,0);
  assert.equal((await source.check(snapshot)).availabilityRequests,1);assert.equal((await source.check(snapshot)).availabilityRequests,0);assert.equal(calls,1);
 });
+
+test('injury group direct IDs and exact ESPN player links resolve without using injury-event IDs',()=>{
+ const {parseInjuries}=require('../scripts/prop-lock-market-availability.cjs');
+ const link=id=>({href:'https://www.espn.com/nba/player/_/id/'+id+'/test-player'});
+ const data={injuries:[{id:'1',displayName:'Test Team',injuries:[
+  {id:'99999999',athlete:{displayName:'Player A',links:[link('123')],team:{id:'1'}},status:'Out',date:stamp},
+  {athlete:{id:'124',displayName:'Player B',links:[link('999')]},status:'Out',date:stamp},
+  {athlete:{displayName:'Player C',links:[{href:'https://example.com/nba/player/_/id/125/test-player'}]},status:'Out',date:stamp}
+ ]}]};
+ const r=parseInjuries(data);assert.equal(r.status,'INJURY_SCHEMA_OBSERVED');assert.equal(r.byId.has('123'),true);assert.equal(r.byId.has('99999999'),false);assert.equal(r.byId.has('124'),false);assert.equal(r.missingIdentity,2);assert.equal(r.unresolvedNames.get('1').has('player b'),true);assert.equal(r.unresolvedNames.get('1').has('player c'),true);
+ assert.equal(parseInjuries({injuries:[{...data.injuries[0],team:{id:'2'}}]}).reason,'INJURY_TEAM_SCHEMA_CONFLICT');
+});
