@@ -125,3 +125,29 @@ test('private reviewed crosswalk checks aliases, scope, expiry and historical id
  assert.equal(check(compileCrosswalk({version:1,entries:[...entries,entries[0]]})).historicalIdentity.status,'WITHHELD');
  assert.doesNotMatch(JSON.stringify(ok),/Provider fixture reference|Independent fixture reference/);
 });
+
+test('snapshot research uses server-held lines and opponent, without new provider requests; rejects tampering and expired evidence',async()=>{
+ const session=await openRetainedBrain({sports:['NBA'],asOf:'2025-11-11'},{loader:async()=>({data:{rows},source:'FIXTURE'})});
+ let now=Date.parse('2025-11-11T12:00:00Z'),calls=0;
+ const iso=x=>new Date(x).toISOString(),start=iso(now+3600000),observed=iso(now-60000),fetched=iso(now);
+ const market={sport:'NBA',playerName:'Test Player',providerPlayerId:'P',providerTeamId:'A',providerOpponentId:'B',providerHomeId:'A',providerAwayId:'B',providerHomeName:'Atlanta Hawks',providerAwayName:'Boston Celtics',eventId:'E',startsAt:start,observedAt:observed,stat:'Points',role:null,line:19.5,bookmaker:'draftkings'};
+ const snap={status:'PROVIDER_SNAPSHOT_UNVERIFIED',capturedAt:fetched,markets:[market,{...market,line:20.5},{...market,line:21.5},{...market,line:22.5,providerTeamId:'B',providerOpponentId:'A'}]};
+ const server=createResearchServer(session,{clock:()=>now,marketSource:{enabled:()=>true,snapshot:async()=>{calls++;return snap;}},scheduleSource:{enabled:()=>true,match:async()=>({status:'INDEPENDENT_SCHEDULE_MATCH',source:'ESPN',sport:'NBA',espnHomeCode:'ATL',espnAwayCode:'BOS',startsAt:start,fetchedAt:fetched})},rosterSource:{check:async s=>({...s,rosterFetchedAt:fetched,rosterReview:{status:'ROSTER_COMPARISON_COMPLETE'},markets:s.markets.map(m=>({...m,rosterEvidence:{status:'ROSTER_ID_AND_NAME_CORROBORATED'}}))})},availabilitySource:{check:async s=>({...s,markets:s.markets.map((m,i)=>({...m,availabilityEvidence:i===2?{status:'REPORTED_CONCERN_REVIEW_ONLY',designation:'OUT'}:{status:'UNKNOWN'}}))})}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ try{
+  const url='http://127.0.0.1:'+server.address().port,post=async(p,x)=>(await fetch(url+'/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)})).json();
+  const capture=await post('provider-markets',{});assert.equal(capture.researchEligible,2);assert.ok(capture.researchSnapshotId);
+  const input={snapshotId:capture.researchSnapshotId};
+  assert.equal((await post('provider-research',{...input,line:1})).reason,'CURRENT_SNAPSHOT_ID_REQUIRED');
+  assert.equal((await post('provider-research',{snapshotId:'fake'})).reason,'CURRENT_SNAPSHOT_ID_REQUIRED');
+  const r=await post('provider-research',input);
+  assert.equal(r.status,'PROVIDER_HISTORICAL_RESEARCH');assert.deepEqual(r.counts,{submitted:4,withheld:2,researchCompleted:2});
+  assert.equal(r.rows[0].opponent,'BOS');assert.equal(r.researches[0].selection.opponent,'BOS');assert.equal(r.researches[0].selection.line,19.5);
+  for(const key of ['deepDive','scenarios','traitMatch'])assert.ok(r.researches[0].result.report.methods[key]);
+  assert.equal(r.rows[2].reason,'REPORTED_AVAILABILITY_CONCERN');assert.equal(r.rows[3].reason,'HISTORICAL_TEAM_OR_MAPPING_CONFLICT');
+  for(const key of ['marketLineVerified','upcomingMatchupVerified','projection_enabled','calibrationVerified','currentRosterVerified','upcomingAvailabilityVerified'])assert.equal(r[key],false);
+  assert.equal(calls,1);assert.equal((await post('provider-research',input)).counts.researchCompleted,2);assert.equal(calls,1);
+  const second=await post('provider-markets',{});assert.notEqual(second.researchSnapshotId,input.snapshotId);assert.equal((await post('provider-research',input)).reason,'CURRENT_SNAPSHOT_ID_REQUIRED');
+  now+=600000;assert.equal((await post('provider-research',{snapshotId:second.researchSnapshotId})).reason,'FRESH_CORROBORATED_SNAPSHOT_REQUIRED');assert.equal(calls,2);
+ }finally{await new Promise(r=>server.close(r));}
+});
