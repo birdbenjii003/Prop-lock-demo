@@ -58,3 +58,24 @@ test('the 10% monthly reserve blocks new requests at 2250 objects',()=>{
  assert.equal(usageGate(near),'QUOTA_RESERVE_REQUIRED');
  near.data.rateLimits['per-month']['current-entities']=2249;assert.equal(usageGate(near),null);
 });
+
+test('shared event probe uses one event retrieval, zero second-book requests and aggregate-only logs',async()=>{
+ const {probeBothBooks}=require('../scripts/prop-lock-sgo-probe.cjs');
+ const env={PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY'};
+ const data=fixture(),calls=[];
+ for(const o of Object.values(data.data[0].odds))o.byBookmaker.fanduel={...o.byBookmaker.draftkings,overUnder:'26.5'};
+ const source=createMarketSource({env,clock:()=>now,fetcher:async u=>{calls.push(u);return Response.json(u.endsWith('account/usage')?usage:data);}});
+ assert.equal(source.cachedSnapshot({sport:'NBA',bookmaker:'fanduel'}).reason,'NO_FRESH_CACHED_SNAPSHOT');assert.equal(calls.length,0);
+ const r=await probeBothBooks(source);assert.equal(r.status,'SHARED_EVENT_TWO_BOOKS_RECEIVED_UNVERIFIED');assert.equal(r.totalRequests,2);assert.equal(r.eventsReturned,1);assert.equal(r.books[1].requests,0);assert.equal(r.books[1].cacheHit,true);
+ assert.deepEqual(r.displayedSample,{matchedPlayerStatGroups:1,groupsWithSharedLine:0,groupsWithoutSharedLine:1});
+ assert.equal(r.marketLineVerified,false);assert.equal(calls.length,2);assert.doesNotMatch(JSON.stringify(r),/TEST_KEY|TEST_PLAYER|TEST_EVENT|Test Player|25\.5|26\.5/);
+});
+test('probe never retries for absent second book or expired cache',async()=>{
+ const {probeBothBooks}=require('../scripts/prop-lock-sgo-probe.cjs');
+ const env={PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY'};
+ let count=0,t=now;
+ const source=createMarketSource({env,clock:()=>t,fetcher:async u=>{count++;return Response.json(u.endsWith('account/usage')?usage:fixture());}});
+ const r=await probeBothBooks(source);assert.equal(r.reason,'TWO_BOOK_DATA_NOT_AVAILABLE');assert.equal(r.totalRequests,2);assert.equal(count,2);
+ t+=600001;assert.equal(source.cachedSnapshot({sport:'NBA',bookmaker:'fanduel'}).reason,'NO_FRESH_CACHED_SNAPSHOT');assert.equal(count,2);
+ const disabled=await probeBothBooks(createMarketSource({env:{},fetcher:async()=>{throw Error('MUST_NOT_FETCH');}}));assert.equal(disabled.reason,'PROVIDER_NOT_CONFIGURED');assert.equal(disabled.totalRequests,0);
+});
