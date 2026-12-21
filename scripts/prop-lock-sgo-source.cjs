@@ -69,15 +69,21 @@ function createMarketSource({fetcher=globalThis.fetch,env=process.env,clock=Date
  let busy=false,lastAttempt=-Infinity;
  const cache=new Map();
  const enabled=()=>env.PROP_LOCK_MARKET_ENABLED==='true'&&word(env.SPORTSGAMEODDS_API_KEY);
- async function snapshot(input){
-  if(!obj(input)||Object.keys(input).some(k=>!['sport','bookmaker'].includes(k))||!SPORTS.includes(input.sport)||!BOOKS.includes(input.bookmaker))return fail('INVALID_PROVIDER_SELECTION');
-  if(!enabled())return fail('PROVIDER_NOT_CONFIGURED');
+ const valid=input=>obj(input)&&Object.keys(input).every(k=>['sport','bookmaker'].includes(k))&&SPORTS.includes(input.sport)&&BOOKS.includes(input.bookmaker);
+ function cachedSnapshot(input){
+  if(!valid(input))return {...fail('INVALID_PROVIDER_SELECTION'),requests:0};
+  if(!enabled())return {...fail('PROVIDER_NOT_CONFIGURED'),requests:0};
   const now=clock(),cached=cache.get(input.sport);
   if(cached&&now>=cached.at&&now-cached.at<CACHE_TTL_MS){
    const result=extract(cached.data,input.sport,now,input.bookmaker);
    if(result.status!=='UNAVAILABLE')return {...result,capturedAt:new Date(cached.at).toISOString(),requests:0,cacheHit:true,cacheAgeMs:now-cached.at,quotaAtFetch:cached.quota};
   }
   cache.delete(input.sport);
+  return {...fail('NO_FRESH_CACHED_SNAPSHOT'),requests:0,cacheHit:false};
+ }
+ async function snapshot(input){
+  const cached=cachedSnapshot(input);
+  if(cached.reason!=='NO_FRESH_CACHED_SNAPSHOT')return cached;
   if(busy||clock()-lastAttempt<60000)return fail('LOCAL_REQUEST_COOLDOWN');
   busy=true;lastAttempt=clock();let requests=0;
   try{
@@ -90,6 +96,6 @@ function createMarketSource({fetcher=globalThis.fetch,env=process.env,clock=Date
    return {...result,requests,cacheHit:false,cacheAgeMs:0,quotaAtFetch:quota};
   }catch(e){return {...fail(/^PROVIDER_|^INVALID_PROVIDER_/.test(e.message)?e.message:'PROVIDER_REQUEST_FAILED'),requests};}finally{busy=false;}
  }
- return {enabled,snapshot};
+ return {enabled,snapshot,cachedSnapshot};
 }
 module.exports={createMarketSource,extract,usageGate};
