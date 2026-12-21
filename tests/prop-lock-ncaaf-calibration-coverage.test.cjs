@@ -12,7 +12,7 @@ test('selection preserves retained games, prioritizes balanced repeat histories 
  assert.equal(new Set(p.additions.map(g=>g.id)).size,p.additions.length);
  assert.deepEqual(plan([...games].reverse(),existing),p);
  assert.throws(()=>plan(games,new Set(['999999'])),/COMPLETE_RETAINED/);
- assert.throws(()=>plan(games,existing,{target:193}),/INVALID_COVERAGE_PLAN/);
+ assert.throws(()=>plan(games,existing,{target:385}),/INVALID_COVERAGE_PLAN/);
  const limited=plan(games,existing,{target:100,maxNew:4});assert.equal(limited.newSummaryRequests,0); // no full trajectory fits
 });
 test('bounded fill validates final identity, skips retained files and never retries a failed request',async()=>{
@@ -27,4 +27,14 @@ test('bounded fill validates final identity, skips retained files and never retr
   await assert.rejects(fill(dir,games.slice(0,97)),/REQUEST_BUDGET_EXCEEDED/);
   const conflict=await fill(dir,[b],{fetcher:async()=>new Response(JSON.stringify(raw(c)),{status:200})});assert.equal(conflict.completed,0);assert.equal(conflict.failed.length,1);assert.ok(!fs.existsSync(path.join(dir,'game-'+b.id+'.json')));
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('later recovery retains the first 192 games, caps each batch at 96 and stops at the 384-game ceiling',()=>{
+ const full=Array.from({length:12},(_,d)=>Array.from({length:40},(_,i)=>({id:String(d*100+i+1),date:date(d),home:String(i+1),away:String(100+i),status:'FINAL'}))).flat();
+ const existing=new Set(full.filter(g=>Number(g.id)%100<=16).map(g=>g.id));
+ assert.equal(existing.size,192);
+ const p=plan(full,existing);assert.equal(p.before.selectedGames,192);assert.equal(p.newSummaryRequests,96);assert.equal(p.after.selectedGames,288);
+ assert.ok(p.after.holdoutDistinctGames>p.before.holdoutDistinctGames);
+ const next=new Set([...existing,...p.additions.map(g=>g.id)]),q=plan(full,next);assert.equal(q.newSummaryRequests,96);assert.equal(q.after.selectedGames,384);
+ const done=plan(full,new Set([...next,...q.additions.map(g=>g.id)]));assert.equal(done.newSummaryRequests,0);assert.equal(done.after.selectedGames,384);
 });
