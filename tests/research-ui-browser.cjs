@@ -7,8 +7,9 @@ const {createResearchServer}=require('../scripts/prop-lock-research-server.cjs')
  const rows=Array.from({length:10},(_,i)=>({playerId:'123',name:'Test Player',gameId:String(i+1),date:'2025-11-'+String(i+1).padStart(2,'0'),team:'ATL',opponent:'BOS',completed:true,minutes:30,points:20,rebounds:3,assists:2,threes:2,steals:1,blocks:0,turnovers:1}));
  const nfl={data:{profiles:[{source:'imported',sport:'NFL',name:'Test Runner',playerKey:'id:00-0000001',stat:'Rushing Yards',position:'RB',team:'CHI',opp:'DET',records:Array.from({length:10},(_,i)=>({season:2025,week:i+1,team:'CHI',opp:'DET',value:60}))}]},cut:{nflThrough:{season:2025,week:10}},source:'NFL_FIXTURE'};
  const session=await openRetainedBrain({sports:['NBA','NFL','NHL'],asOf:'2025-11-11',nflThrough:{season:2025,week:10}},{loader:async s=>s==='NBA'?{data:{rows},source:'TEST_ONLY_FIXTURE'}:s==='NFL'?nfl:{reason:'TEST_SOURCE_MISSING'}});
- const providerFixture={enabled:()=>true,snapshot:async req=>({status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[{sport:req.sport,playerName:'Test Player',providerPlayerId:'TEST_PLAYER_NBA',providerTeamId:'TEST_HOME',providerOpponentId:'TEST_AWAY',stat:'Points',role:null,line:25.5,bookmaker:req.bookmaker,opponentName:'Test Opponent',observedAt:'2025-11-10T00:00:00Z'}],diagnostics:{remainingWithheld:0}})};
- const server=createResearchServer(session,{marketSource:providerFixture});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const now=Date.now(),stamp=new Date(now).toISOString(),start=new Date(now+3600000).toISOString();
+ const providerFixture={enabled:()=>true,snapshot:async req=>({status:'PROVIDER_SNAPSHOT_UNVERIFIED',capturedAt:stamp,markets:[{sport:req.sport,playerName:'Test Player',providerPlayerId:'TEST_PLAYER_NBA',providerTeamId:'TEST_HOME',providerOpponentId:'TEST_AWAY',stat:'Points',role:null,line:25.5,bookmaker:req.bookmaker,opponentName:'Boston Celtics',observedAt:stamp,startsAt:start,eventId:'E',providerHomeId:'TEST_HOME',providerAwayId:'TEST_AWAY',providerHomeName:'Atlanta Hawks',providerAwayName:'Boston Celtics'}],diagnostics:{remainingWithheld:0}})};
+ const server=createResearchServer(session,{clock:()=>now,marketSource:providerFixture,scheduleSource:{enabled:()=>true,match:async()=>({status:'INDEPENDENT_SCHEDULE_MATCH',source:'ESPN',sport:'NBA',espnHomeCode:'ATL',espnAwayCode:'BOS',startsAt:start,fetchedAt:stamp})},rosterSource:{check:async s=>({...s,rosterFetchedAt:stamp,rosterReview:{status:'ROSTER_COMPARISON_COMPLETE'},markets:s.markets.map(m=>({...m,rosterEvidence:{status:'ROSTER_ID_AND_NAME_CORROBORATED'}}))})}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  let browser;try{
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
   for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
@@ -61,6 +62,14 @@ const {createResearchServer}=require('../scripts/prop-lock-research-server.cjs')
    await page.getByRole('button',{name:'Research imported lines'}).click();
    await page.getByText('1 of 1 researched', {exact:false}).waitFor();
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Provider snapshot overflow');
+   await page.getByRole('button',{name:'Research corroborated lines'}).click();
+   await page.locator('#provider-reports').getByText('1 of 1 researched',{exact:false}).waitFor();
+   await page.getByRole('button',{name:'View snapshot research'}).click();
+   await page.locator('#provider-detail').getByText('Provider-reported unverified line',{exact:false}).waitFor();
+   assert.equal(await page.locator('#provider-detail .result-line').textContent(),'25.5');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Provider research overflow');
+   await page.locator('#provider-book').selectOption('fanduel');
+   assert.equal(await page.locator('#provider-detail').isVisible(),false);
    console.log('RESEARCH_UI_PROVIDER_SNAPSHOT_PASS',JSON.stringify(viewport));
    assert.deepEqual(errors,[]);
    console.log('RESEARCH_UI_BATCH_PASS',JSON.stringify(viewport));
