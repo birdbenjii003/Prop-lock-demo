@@ -34,7 +34,8 @@ function createRosterSource({env=process.env,fetcher=globalThis.fetch,clock=Date
   if(s?.status!=='INDEPENDENT_SCHEDULE_MATCH'||s.source!=='ESPN'||s.sport!=='NBA'||fetched===null||fetched>now||now-fetched>=600000||start===null||start<=now||start!==timestamp(m.startsAt)||!id(s.espnHomeId)||!id(s.espnAwayId)||s.espnHomeId===s.espnAwayId)return {...snapshot,rosterReview:fail('FRESH_MATCHED_SCHEDULE_REQUIRED')};
   const wanted=[[s.espnHomeId,m.providerHomeName],[s.espnAwayId,m.providerAwayName]];
   const entries=wanted.map(([team,n])=>{const c=cache.get(team);return c&&c.name===n&&now>=c.at&&now-c.at<600000?c.roster:null;});
-  if(entries.every(Boolean))return {...reviewRosters(snapshot,...entries),rosterRequests:0};
+  const reviewed=requests=>({...reviewRosters(snapshot,...entries),rosterRequests:requests,rosterFetchedAt:new Date(Math.min(...wanted.map(([team])=>cache.get(team).at))).toISOString()});
+  if(entries.every(Boolean))return reviewed(0);
   if(busy||now-lastAttempt<60000)return {...snapshot,rosterReview:fail('ROSTER_LOCAL_COOLDOWN')};busy=true;lastAttempt=now;let requests=0;
   try{
    for(let i=0;i<2;i++){
@@ -46,7 +47,7 @@ function createRosterSource({env=process.env,fetcher=globalThis.fetch,clock=Date
     entries[i]=roster;cache.set(team,{name:n,at:clock(),roster});if(cache.size>30)cache.delete(cache.keys().next().value);
    }
    if(clock()>=start||clock()-fetched>=600000)return {...snapshot,rosterReview:fail('SCHEDULE_EXPIRED_DURING_ROSTER_CHECK'),rosterRequests:requests};
-   return {...reviewRosters(snapshot,...entries),rosterRequests:requests};
+   return reviewed(requests);
   }catch{return {...snapshot,rosterReview:fail('ROSTER_REQUEST_FAILED'),rosterRequests:requests};}finally{busy=false;}
  }
  return {check};
