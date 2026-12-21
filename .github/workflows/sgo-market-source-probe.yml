@@ -8,14 +8,24 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Explicit one-event shared two-book probe (no archive)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare private NBA history before using provider allowance
+        run: python scripts/collect-nba-sdv-history.py --out "$RUNNER_TEMP/prop-lock-nba-private.json"
+      - name: Explicit one-event two-book and independent market context probe (no archive)
         env:
           SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
           PROP_LOCK_MARKET_ENABLED: 'true'
-        run: node scripts/prop-lock-sgo-probe.cjs
+          PROP_LOCK_SCHEDULE_ENABLED: 'true'
+          PROP_LOCK_ROSTER_ENABLED: 'true'
+        run: NBA_PRIVATE_RETAINED_FILE="$RUNNER_TEMP/prop-lock-nba-private.json" node scripts/prop-lock-integrated-market-probe.cjs
+      - name: Delete temporary source file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/prop-lock-nba-private.json"

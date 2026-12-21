@@ -123,3 +123,20 @@ test('NBA roster review uses both ESPN athlete ID rosters, with no inferred avai
  assert.equal(parseRoster({...home,athletes:[home.athletes[0],home.athletes[0]]},'1','Test Home').reason,'INVALID_ROSTER_ATHLETE');
  assert.equal(parseRoster(home,'2','Test Away').reason,'ROSTER_TEAM_OR_SCHEMA_CONFLICT');
 });
+
+test('integrated live context probe gates historical source before odds and reuses one event for both books',async()=>{
+ const {integratedProbe}=require('../scripts/prop-lock-integrated-market-probe.cjs');
+ const {createScheduleSource}=require('../scripts/prop-lock-market-schedule.cjs'),{createRosterSource}=require('../scripts/prop-lock-market-roster.cjs');
+ const env={PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY',PROP_LOCK_SCHEDULE_ENABLED:'true',PROP_LOCK_ROSTER_ENABLED:'true'};
+ let marketCalls=0,espnCalls=0;const data=fixture();
+ for(const o of Object.values(data.data[0].odds))o.byBookmaker.fanduel={...o.byBookmaker.draftkings};
+ const source=createMarketSource({env,clock:()=>now,fetcher:async u=>{marketCalls++;return Response.json(u.endsWith('account/usage')?usage:data);}});
+ const missing=await integratedProbe({session:null,marketSource:source});assert.equal(missing.reason,'NBA_HISTORY_UNAVAILABLE_BEFORE_PROVIDER_FETCH');assert.equal(marketCalls,0);
+ const session={status:'HISTORICAL_SESSION_OPEN',coverage:[{sport:'NBA',status:'ARCHIVE_LOADED_UNVERIFIED'}],search:()=>({status:'HISTORICAL_PLAYER_SEARCH',totalMatches:1,players:[{sport:'NBA',name:'Test Player',playerKey:'nba:123',latestObservedTeam:'ATL',statOptions:[{stat:'Points',role:null}]}]})};
+ const g={id:'4012345',date:start,competitions:[{competitors:[{homeAway:'home',team:{id:'1',displayName:'Test Home',abbreviation:'ATL'}},{homeAway:'away',team:{id:'2',displayName:'Test Away',abbreviation:'BOS'}}]}],status:{type:{state:'pre',completed:false,name:'STATUS_SCHEDULED'}}};
+ const scheduleSource=createScheduleSource({env,clock:()=>now,fetcher:async()=>{espnCalls++;return Response.json({events:[g]});}});
+ const rosterSource=createRosterSource({env,clock:()=>now,fetcher:async u=>{espnCalls++;const home=u.includes('/1/roster');return Response.json({team:{id:home?'1':'2',displayName:home?'Test Home':'Test Away'},athletes:[{id:home?'123':'456',displayName:home?'Test Player':'Other Player'}]});}});
+ const result=await integratedProbe({session,marketSource:source,scheduleSource,rosterSource});
+ assert.equal(result.status,'SHARED_EVENT_TWO_BOOKS_RECEIVED_UNVERIFIED');assert.equal(result.context.status,'PARTIAL_LIVE_CONTEXT_CORROBORATED');assert.equal(result.context.rosterCorroborated,2);assert.equal(result.totalRequests,2);assert.equal(result.context.independentRequests,3);assert.equal(marketCalls,2);assert.equal(espnCalls,3);
+ assert.equal(result.context.marketLineVerified,false);assert.equal(result.context.upcomingAvailabilityVerified,false);assert.doesNotMatch(JSON.stringify(result),/TEST_KEY|TEST_PLAYER|Test Player|TEST_EVENT/);
+});
