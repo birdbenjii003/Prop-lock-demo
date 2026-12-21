@@ -13,6 +13,7 @@ on:
       - 'scripts/prop-lock-identity-crosswalk.cjs'
       - 'scripts/prop-lock-market-schedule.cjs'
       - 'scripts/prop-lock-market-roster.cjs'
+      - 'scripts/prop-lock-market-availability.cjs'
       - 'tests/prop-lock-sgo-source.test.cjs'
       - 'tests/prop-lock-research-server.test.cjs'
       - 'tests/research-ui-browser.cjs'
