@@ -96,3 +96,32 @@ test('provider review supports six league scopes and rejects role or sport misma
   assert.equal(wrongSport.markets[0].historicalIdentity.reason,'EXACT_PLAYER_NOT_FOUND');
  }
 });
+
+test('private reviewed crosswalk checks aliases, scope, expiry and historical identity conflicts',()=>{
+ const {compileCrosswalk,loadCrosswalk}=require('../scripts/prop-lock-identity-crosswalk.cjs');
+ const {reviewProviderSnapshot}=require('../scripts/prop-lock-provider-identity.cjs');
+ const t=Date.parse('2026-12-21T13:00:00Z');
+ const entry=(kind,providerId,canonicalId,aliases=[])=>({sport:'NBA',kind,providerId,canonicalId,aliases,providerEvidence:'Provider fixture reference',canonicalEvidence:'Independent fixture reference',reviewedAt:'2026-12-20',validThrough:'2026-12-22'});
+ const entries=[entry('player','P','nba:123',['OLD_P']),entry('team','A','ATL'),entry('team','B','BOS')];
+ const manifest={version:1,entries};const crosswalk=compileCrosswalk(manifest);
+ assert.equal(crosswalk.status,'OPERATOR_MAPPING_LOADED');
+ assert.equal(crosswalk.resolve('NBA','player','OLD_P','2026-12-21').canonicalId,'nba:123');
+ assert.equal(crosswalk.resolve('NFL','player','OLD_P','2026-12-21').status,'MAPPING_MISSING');
+ assert.equal(crosswalk.resolve('NBA','team','OLD_P','2026-12-21').status,'MAPPING_MISSING');
+ assert.equal(crosswalk.resolve('NBA','player','P','2026-12-23').status,'MAPPING_OUTSIDE_REVIEW_WINDOW');
+ assert.equal(compileCrosswalk({version:1,entries:[...entries,entry('player','P2','nba:123')]}).status,'AMBIGUOUS_CROSSWALK');
+ assert.equal(compileCrosswalk({version:1,entries:[...entries,entry('player','P2','nba:456',['OLD_P'])]}).status,'AMBIGUOUS_CROSSWALK');
+ assert.equal(compileCrosswalk({version:1,entries:[{...entries[0],canonicalEvidence:'Provider fixture reference'}]}).status,'INVALID_CROSSWALK');
+ assert.equal(loadCrosswalk('/nonexistent-crosswalk-fixture.json').status,'INVALID_CROSSWALK');
+ const p={sport:'NBA',playerKey:'nba:123',name:'Test Player',latestObservedTeam:'ATL',statOptions:[{stat:'Points',role:null}]};
+ const session={search:()=>({status:'HISTORICAL_PLAYER_SEARCH',totalMatches:1,players:[p]})};
+ const market={sport:'NBA',playerName:p.name,providerPlayerId:'OLD_P',providerTeamId:'A',providerOpponentId:'B',stat:'Points',role:null,line:20};
+ const check=(registry,m=market,now=t)=>reviewProviderSnapshot(session,{status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[m]},{crosswalk:registry,now}).markets[0];
+ const ok=check(crosswalk);assert.equal(ok.historicalIdentity.reason,'OPERATOR_CROSSWALK_CONSISTENT_UNVERIFIED');assert.equal(ok.historicalIdentity.mappedOpponent,'BOS');assert.equal(ok.marketLineVerified,false);assert.equal(ok.identityMappingVerified,false);assert.equal(ok.upcomingMatchupVerified,false);assert.equal(ok.historicalIdentity.currentRosterVerified,false);
+ assert.equal(check(crosswalk,{...market,providerOpponentId:'UNKNOWN'}).historicalIdentity.reason,'AUTHORITATIVE_CROSSWALK_REQUIRED');
+ assert.equal(check(crosswalk,{...market,providerTeamId:'B',providerOpponentId:'A'}).historicalIdentity.reason,'HISTORICAL_TEAM_CROSSWALK_CONFLICT');
+ assert.equal(check(crosswalk,market,t+3*86400000).historicalIdentity.reason,'CROSSWALK_REVIEW_EXPIRED_OR_FUTURE');
+ const wrong=compileCrosswalk({version:1,entries:[{...entries[0],canonicalId:'nba:456'},...entries.slice(1)]});assert.equal(check(wrong).historicalIdentity.reason,'PLAYER_CROSSWALK_CONFLICT');
+ assert.equal(check(compileCrosswalk({version:1,entries:[...entries,entries[0]]})).historicalIdentity.status,'WITHHELD');
+ assert.doesNotMatch(JSON.stringify(ok),/Provider fixture reference|Independent fixture reference/);
+});
