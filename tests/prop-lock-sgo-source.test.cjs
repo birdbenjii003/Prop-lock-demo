@@ -100,3 +100,26 @@ test('independent NBA schedule check is exact, bounded, cached and separate from
  assert.equal((await attachScheduleReview({...snapshot,markets:[m,{...m,eventId:'OTHER'}]},source)).scheduleReview.reason,'PROVIDER_EVENT_CONFLICT');assert.equal(calls,1);
  time=Date.parse(start);assert.equal((await source.match(m)).reason,'INVALID_UPCOMING_PROVIDER_EVENT');assert.equal(calls,1);
 });
+
+test('schedule routes are scoped to six leagues and never reuse another league cache',async()=>{
+ const {createScheduleSource}=require('../scripts/prop-lock-market-schedule.cjs');
+ const m={eventId:'P',providerHomeId:'H',providerAwayId:'A',providerHomeName:'Test Home',providerAwayName:'Test Away',startsAt:start};
+ const g={id:'40123456',date:start,competitions:[{competitors:[{homeAway:'home',team:{id:'1',displayName:'Test Home',abbreviation:'TH'}},{homeAway:'away',team:{id:'2',displayName:'Test Away',abbreviation:'TA'}}]}],status:{type:{state:'pre',completed:false,name:'STATUS_SCHEDULED'}}};
+ let t=now;const paths=[];const source=createScheduleSource({env:{PROP_LOCK_SCHEDULE_ENABLED:'true'},clock:()=>t,fetcher:async u=>{paths.push(new URL(u).pathname);return Response.json({events:[g]});}});
+ for(const [sport,route] of [['NBA','basketball/nba'],['NFL','football/nfl'],['MLB','baseball/mlb'],['NHL','hockey/nhl'],['NCAAB','basketball/mens-college-basketball'],['NCAAF','football/college-football']]){
+  const r=await source.match({...m,sport});assert.equal(r.status,'INDEPENDENT_SCHEDULE_MATCH');assert.equal(r.espnHomeId,'1');assert.equal(r.sport,sport);assert.equal(r.requests,1);assert.match(paths.at(-1),new RegExp(route+'/scoreboard$'));assert.equal((await source.match({...m,sport})).requests,0);t+=60001;
+ }
+ assert.equal(paths.length,6);
+});
+test('NBA roster review uses both ESPN athlete ID rosters, with no inferred availability',async()=>{
+ const {createRosterSource,parseRoster}=require('../scripts/prop-lock-market-roster.cjs');
+ const home={team:{id:'1',displayName:'Test Home'},athletes:[{id:'123',fullName:'Test Player'}]},away={team:{id:'2',displayName:'Test Away'},athletes:[{id:'456',fullName:'Other Player'}]};
+ const m={sport:'NBA',providerHomeId:'H',providerAwayId:'A',providerHomeName:'Test Home',providerAwayName:'Test Away',providerTeamId:'H',providerOpponentId:'A',playerName:'Test Player',startsAt:start,historicalIdentity:{status:'HISTORICAL_CANDIDATE_ONLY',playerKey:'nba:123'}};
+ const s={status:'PROVIDER_SNAPSHOT_UNVERIFIED',scheduleReview:{status:'INDEPENDENT_SCHEDULE_MATCH',source:'ESPN',sport:'NBA',espnHomeId:'1',espnAwayId:'2',startsAt:start,fetchedAt:new Date(now).toISOString()},markets:[m,{...m,providerTeamId:'A',providerOpponentId:'H'},{...m,playerName:'Wrong Name'},{...m,historicalIdentity:{status:'WITHHELD'}}]};
+ let calls=0;const source=createRosterSource({env:{PROP_LOCK_ROSTER_ENABLED:'true'},clock:()=>now,fetcher:async(u,o)=>{calls++;assert.equal(new URL(u).hostname,'site.api.espn.com');assert.equal(o.headers['X-Api-Key'],undefined);return Response.json(u.includes('/1/roster')?home:away);}});
+ const result=await source.check(s);assert.equal(result.rosterRequests,2);assert.equal(result.rosterReview.corroborated,1);assert.equal(result.markets[0].rosterEvidence.status,'ROSTER_ID_AND_NAME_CORROBORATED');assert.equal(result.markets[0].rosterEvidence.upcomingAvailabilityVerified,false);assert.equal(result.markets[1].rosterEvidence.reason,'PLAYER_ON_OPPOSITE_ROSTER');assert.equal(result.markets[2].rosterEvidence.reason,'ROSTER_NAME_CONFLICT_OR_AMBIGUOUS');assert.equal(result.markets[3].rosterEvidence.reason,'HISTORICAL_IDENTITY_REQUIRED');
+ assert.equal((await source.check(s)).rosterRequests,0);assert.equal(calls,2);
+ assert.equal((await source.check({...s,scheduleReview:null})).rosterReview.reason,'FRESH_MATCHED_SCHEDULE_REQUIRED');assert.equal(calls,2);
+ assert.equal(parseRoster({...home,athletes:[home.athletes[0],home.athletes[0]]},'1','Test Home').reason,'INVALID_ROSTER_ATHLETE');
+ assert.equal(parseRoster(home,'2','Test Away').reason,'ROSTER_TEAM_OR_SCHEMA_CONFLICT');
+});

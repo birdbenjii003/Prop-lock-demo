@@ -1,0 +1,20 @@
+name: Independent NBA market context schema
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit-market-schedule-roster.cjs'
+      - '.github/workflows/nba-independent-market-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bounded independent NBA source schema only
+        run: node scripts/audit-market-schedule-roster.cjs
