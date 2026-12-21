@@ -1,0 +1,31 @@
+name: NBA offline prediction benchmark
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-nba-prediction-audit.cjs'
+      - 'tests/prop-lock-nba-prediction-audit.test.cjs'
+      - '.github/workflows/nba-offline-prediction-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test tests/prop-lock-nba-prediction-audit.test.cjs
+      - name: Evaluate private temporary archive (no upload or odds calls)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-nba-sdv-history.py --out "$tmp/nba.json"
+          NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node scripts/prop-lock-nba-prediction-audit.cjs
