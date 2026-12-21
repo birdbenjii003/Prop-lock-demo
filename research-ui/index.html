@@ -32,6 +32,22 @@
 </section>
 <section id="batch-results" class="panel result-panel" aria-labelledby="batch-results-title" hidden><h2 id="batch-results-title">Batch results</h2><p id="batch-summary" role="status" class="muted"></p><div id="batch-reports"></div></section>
 <section id="batch-detail" class="panel result-panel" aria-live="polite" hidden></section>
+<section class="panel" aria-labelledby="market-title">
+<h2 id="market-title">Import market lines</h2>
+<p class="muted">Paste a CSV or choose a CSV file from your own permitted source. Exact player names or Prop Lock IDs only. All lines are unverified.</p>
+<details class="details"><summary>Required CSV format</summary><pre class="csv-format">sport,player,stat,line,role,opponent
+NBA,Example Player,Points,25.5,,BOS
+MLB,Example Pitcher,strikeouts,5.5,PITCHER,NYM</pre><p>Examples only. Role is required for MLB and NHL. Leave role empty for other sports; opponent is optional. Use the source's team code.</p><button id="market-template" type="button">Insert empty CSV header</button></details>
+<form id="market-form">
+<label for="market-source">Source label</label><input id="market-source" maxlength="100" required placeholder="e.g. My exported prop sheet">
+<label for="market-time">Observation time (optional, UTC)</label><input id="market-time" placeholder="YYYY-MM-DDTHH:MM:SSZ" maxlength="24">
+<label for="market-file">Choose CSV file (optional)</label><input id="market-file" type="file" accept=".csv,text/csv">
+<label for="market-csv">CSV content (up to 20 rows)</label><textarea id="market-csv" maxlength="10000" rows="5" required placeholder="sport,player,stat,line,role,opponent"></textarea>
+<p id="market-file-status" role="status" class="muted"></p><button id="market-run" class="primary full" type="submit">Research imported lines</button>
+</form>
+</section>
+<section id="market-results" class="panel result-panel" hidden><h2>Imported market research</h2><p id="market-summary" role="status" class="muted"></p><div id="market-reports"></div></section>
+<section id="market-detail" class="panel result-panel" aria-live="polite" hidden></section>
 <footer>Historical evidence only. Live roster, market line and predictions are not verified.</footer>
 </main>
 </body></html>

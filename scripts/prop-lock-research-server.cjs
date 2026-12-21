@@ -1,6 +1,7 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {openRetainedBrain}=require('./prop-lock-retained-brain.cjs');
+const {importMarkets}=require('./prop-lock-market-import.cjs');
 const ROOT=path.join(__dirname,'..','research-ui');
 const files={'/':['index.html','text/html; charset=utf-8'],'/research.css':['research.css','text/css; charset=utf-8'],'/research.js':['research.js','text/javascript; charset=utf-8']};
 const limit=16384;
@@ -26,11 +27,11 @@ function createResearchServer(session){
    const [name,type]=files[url];res.writeHead(200,{...headers,'Content-Type':type});return res.end(fs.readFileSync(path.join(ROOT,name)));
   }
   if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
-  const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan'};
+  const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan','/api/market-import':'marketImport'};
   if(req.method!=='POST'||!Object.hasOwn(methods,url))return error(res,404,'NOT_FOUND');
   try{
    const x=await body(req),method=methods[url];
-   const result=session[method](x);return send(res,200,result);
+   const result=method==='marketImport'?importMarkets(session,x):session[method](x);return send(res,200,result);
   }catch(e){if(!res.destroyed)error(res,400,['JSON_REQUIRED','REQUEST_TOO_LARGE','INVALID_JSON','INVALID_INPUT'].includes(e.message)?e.message:'REQUEST_FAILED');}
  });
 }

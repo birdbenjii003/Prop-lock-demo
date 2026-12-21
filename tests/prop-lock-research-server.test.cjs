@@ -42,3 +42,27 @@ test('batch endpoint preserves mixed-sport research, deduplication and unavailab
   assert.equal((await post(batch,{Origin:'https://example.com'})).status,403);
  }finally{await new Promise(r=>server.close(r));}
 });
+
+test('market CSV import uses exact historical identity, canonical stat and unverified provenance',async()=>{
+ const {importMarkets,parseCsv}=require('../scripts/prop-lock-market-import.cjs');
+ const nfl={data:{profiles:[{source:'imported',sport:'NFL',name:'Test Runner',playerKey:'id:00-0000001',stat:'Rushing Yards',position:'RB',team:'CHI',opp:'DET',records:Array.from({length:10},(_,i)=>({season:2025,week:i+1,team:'CHI',opp:'DET',value:60}))}]},cut:{nflThrough:{season:2025,week:10}},source:'NFL_FIXTURE'};
+ const session=await openRetainedBrain({sports:['NBA','NFL','NHL'],asOf:'2025-11-11',nflThrough:{season:2025,week:10}},{loader:async s=>s==='NBA'?{data:{rows},source:'TEST_FIXTURE'}:s==='NFL'?nfl:{reason:'TEST_SOURCE_MISSING'}});
+ const head='sport,player,stat,line,role,opponent';
+ const csv=[head,'NBA,"Test Player",points,19.5,,BOS','NFL,Test Runner,Rushing Yards,50.5,,DET','NBA,nba:123,Points,19.5,,BOS','NBA,Test,Points,19.5,,BOS','NBA,Test Player,invalid,5.5,,','NHL,Missing Player,goals,.5,SKATER,8','MLB,Missing Player,hits,.5,,'].join('\r\n');
+ const input={csv,source:'TEST_ONLY',observedAt:'2025-11-10T00:00:00Z'};
+ const r=importMarkets(session,input,{now:Date.parse('2025-11-11T00:00:00Z')});
+ assert.equal(r.status,'IMPORTED_HISTORICAL_RESEARCH');assert.equal(r.capture.timing,'STALE_SUPPLIED_SNAPSHOT');assert.equal(r.capture.verified,false);
+ assert.equal(r.counts.submitted,7);assert.equal(r.counts.researchCompleted,3);assert.equal(r.counts.withheld,4);assert.equal(r.counts.uniqueResearchExecutions,2);
+ assert.equal(r.rows[0].playerKey,'nba:123');assert.equal(r.rows[0].stat,'Points');assert.equal(r.rows[0].researchIndex,r.rows[2].researchIndex);assert.equal(r.rows[3].reason,'EXACT_PLAYER_NOT_FOUND');assert.equal(r.rows[4].reason,'UNSUPPORTED_OR_AMBIGUOUS_STAT');assert.equal(r.rows[5].reason,'HISTORICAL_SOURCE_UNAVAILABLE');assert.equal(r.rows[6].reason,'ROLE_REQUIRED_OR_NOT_APPLICABLE');
+ assert.equal(r.projection_enabled,false);assert.equal(r.marketLineVerified,false);assert.equal(r.liveFeedConnected,false);
+ assert.deepEqual(parseCsv('a,"b,c","d""e"'),[['a','b,c','d"e']]);assert.throws(()=>parseCsv('a,"broken'));assert.throws(()=>parseCsv('a,"closed"bad'));
+ assert.equal(importMarkets(session,{...input,observedAt:'2099-01-01T00:00:00Z'}).reason,'INVALID_OR_FUTURE_OBSERVATION_TIME');
+ assert.equal(importMarkets(session,{...input,csv:[head,...Array(21).fill('NBA,Test Player,Points,20,,')].join('\n')}).reason,'IMPORT_ROW_LIMIT');
+ assert.equal(importMarkets(session,{...input,asOf:'2025-11-12'}).reason,'INVALID_MARKET_IMPORT');
+ const ambiguous={search:()=>({status:'HISTORICAL_PLAYER_SEARCH',totalMatches:2,players:[{sport:'NBA',name:'Test Player',playerKey:'nba:123'},{sport:'NBA',name:'Test Player',playerKey:'nba:456'}]}),scan:()=>{throw Error('MUST_NOT_SCAN');}};
+ assert.equal(importMarkets(ambiguous,{csv:head+'\nNBA,Test Player,Points,20,,',source:'TEST'}).rows[0].reason,'AMBIGUOUS_PLAYER_IDENTITY');
+ const server=createResearchServer(session);await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ try{const url='http://127.0.0.1:'+server.address().port,post=async(headers={})=>fetch(url+'/api/market-import',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(input)});
+ const res=await post();assert.equal(res.status,200);const actual=await res.json();assert.deepEqual(actual,JSON.parse(JSON.stringify(importMarkets(session,input))));assert.equal((await post({Origin:'https://example.com'})).status,403);
+ }finally{await new Promise(r=>server.close(r));}
+});
