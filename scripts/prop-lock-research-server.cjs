@@ -7,6 +7,7 @@ const {reviewProviderSnapshot}=require('./prop-lock-provider-identity.cjs');
 const {loadCrosswalk}=require('./prop-lock-identity-crosswalk.cjs');
 const {createScheduleSource,attachScheduleReview}=require('./prop-lock-market-schedule.cjs');
 const {createRosterSource}=require('./prop-lock-market-roster.cjs');
+const {createAvailabilitySource}=require('./prop-lock-market-availability.cjs');
 const ROOT=path.join(__dirname,'..','research-ui');
 const files={'/':['index.html','text/html; charset=utf-8'],'/research.css':['research.css','text/css; charset=utf-8'],'/research.js':['research.js','text/javascript; charset=utf-8']};
 const limit=16384;
@@ -20,7 +21,7 @@ async function body(req){
  let x;try{x=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('INVALID_JSON');}
  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('INVALID_INPUT');return x;
 }
-function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),scheduleSource=createScheduleSource(),rosterSource=createRosterSource()}={}){
+function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),scheduleSource=createScheduleSource(),rosterSource=createRosterSource(),availabilitySource=createAvailabilitySource()}={}){
  if(!session||!Array.isArray(session.coverage))throw Error('RETAINED_SESSION_REQUIRED');
  return http.createServer(async(req,res)=>{
   // Local-only: reject external Host headers and cross-origin requests.
@@ -36,7 +37,7 @@ function createResearchServer(session,{marketSource=createMarketSource(),identit
   if(req.method!=='POST'||!Object.hasOwn(methods,url))return error(res,404,'NOT_FOUND');
   try{
    const x=await body(req),method=methods[url];
-   const result=method==='providerMarkets'?await rosterSource.check(await attachScheduleReview(reviewProviderSnapshot(session,await marketSource.snapshot(x),{crosswalk:identityCrosswalk}),scheduleSource)):method==='marketImport'?importMarkets(session,x):session[method](x);return send(res,200,result);
+   const result=method==='providerMarkets'?await availabilitySource.check(await rosterSource.check(await attachScheduleReview(reviewProviderSnapshot(session,await marketSource.snapshot(x),{crosswalk:identityCrosswalk}),scheduleSource))):method==='marketImport'?importMarkets(session,x):session[method](x);return send(res,200,result);
   }catch(e){if(!res.destroyed)error(res,400,['JSON_REQUIRED','REQUEST_TOO_LARGE','INVALID_JSON','INVALID_INPUT'].includes(e.message)?e.message:'REQUEST_FAILED');}
  });
 }
