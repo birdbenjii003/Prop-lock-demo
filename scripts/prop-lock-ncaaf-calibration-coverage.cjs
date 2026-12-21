@@ -6,7 +6,7 @@ const {schedule,inspect}=require('./ncaaf-source-foundation.cjs');
 const {normalize}=require('./ncaaf-stat-foundation.cjs');
 const {EXTENDED,loadNormalized}=require('./ncaaf-history-expansion.cjs');
 const {audit}=require('./prop-lock-multisport-calibration.cjs');
-const TARGET=384,MAX_NEW=96;
+const TARGET=480,MAX_NEW=96;
 const flags={projection_enabled:false,calibrationVerified:false,marketLineVerified:false};
 function plan(games,existing,{target=TARGET,maxNew=MAX_NEW}={}){
  if(!Array.isArray(games)||!(existing instanceof Set)||!Number.isInteger(target)||target<existing.size||target>TARGET||!Number.isInteger(maxNew)||maxNew<0||maxNew>MAX_NEW)throw Error('INVALID_COVERAGE_PLAN');
@@ -68,12 +68,22 @@ async function fill(dir,additions,{fetcher=fetch,now=Date.now(),pause=ms=>new Pr
  }
  return {requests,completed,failed,status:failed.length?'PARTIAL_RECOVERY':'BOUNDED_RECOVERY_FINISHED',...flags};
 }
+// Report actual sparse-stat coverage without inferring unreported zeroes.
+function sparseEvidence(rows){
+ const stats=['Fumbles','Fumbles Lost','Fumbles Recovered','Defensive Interceptions','Interception Yards','Interception TDs','Kick Returns','Punt Returns'];
+ return stats.map(stat=>{
+  const observed=rows.filter(r=>Object.hasOwn(r.stats,stat)),players=new Map();
+  for(const r of observed){const key=r.playerKey+'|'+r.team;players.set(key,(players.get(key)??0)+1);}
+  return {stat,observedRows:observed.length,explicitZeros:observed.filter(r=>r.stats[stat]===0).length,nonzeroRows:observed.filter(r=>r.stats[stat]!==0).length,unreportedRows:rows.length-observed.length,distinctGames:new Set(observed.map(r=>r.gameId)).size,playerTeamHistoriesWithSix:[...players.values()].filter(n=>n>=6).length,missingValuesInferred:false};
+ });
+}
 async function main(){
  const dir='.ncaaf-source-cache';
  if(!fs.existsSync(dir))throw Error('RETAINED_CACHE_REQUIRED');
  const existing=new Set(fs.readdirSync(dir).filter(f=>/^game-\d+\.json$/.test(f)).map(f=>f.slice(5,-5)));
  const before=loadNormalized({dir});
  if(before.games.length!==existing.size||existing.size<96||existing.size>TARGET)throw Error('RETAINED_CACHE_CONFLICT_OR_UNEXPECTED_SCOPE');
+ console.log('NCAAF_SPARSE_STAT_EVIDENCE',JSON.stringify({games:before.games.length,stats:sparseEvidence(before.rows)}));
  const p=plan(readSchedules(dir),existing);
  const {additions,...publicPlan}=p;console.log('NCAAF_CALIBRATION_COVERAGE_PLAN',JSON.stringify(publicPlan));
  if(process.argv.includes('--collect')){
@@ -81,9 +91,10 @@ async function main(){
   const r=await fill(dir,additions);console.log('NCAAF_CALIBRATION_RECOVERY',JSON.stringify(r));
   const after=loadNormalized({dir});
   if(after.games.length!==before.games.length+r.completed)throw Error('RETAINED_RECOVERY_CONFLICT');
+  console.log('NCAAF_SPARSE_STAT_EVIDENCE',JSON.stringify({games:after.games.length,stats:sparseEvidence(after.rows)}));
   const result=audit('NCAAF',{rows:after.rows});
   console.log('NCAAF_CALIBRATION_RECOVERY_AUDIT',JSON.stringify({games:after.games.length,...result}));
  }
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={plan,fill,readSchedules};
+module.exports={plan,fill,readSchedules,sparseEvidence};

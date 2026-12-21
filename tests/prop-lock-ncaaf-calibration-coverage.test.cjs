@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {plan,fill}=require('../scripts/prop-lock-ncaaf-calibration-coverage.cjs');
+const {plan,fill,sparseEvidence}=require('../scripts/prop-lock-ncaaf-calibration-coverage.cjs');
 const date=d=>new Date(Date.UTC(2025,8,1+d*7)).toISOString().slice(0,10);
 const games=Array.from({length:12},(_,d)=>Array.from({length:20},(_,i)=>({id:String(d*100+i+1),date:date(d),start:date(d)+'T18:00:00Z',home:String(i+1),away:String(100+i),status:'FINAL'}))).flat();
 test('selection preserves retained games, prioritizes balanced repeat histories and caps requests',()=>{
@@ -12,7 +12,7 @@ test('selection preserves retained games, prioritizes balanced repeat histories 
  assert.equal(new Set(p.additions.map(g=>g.id)).size,p.additions.length);
  assert.deepEqual(plan([...games].reverse(),existing),p);
  assert.throws(()=>plan(games,new Set(['999999'])),/COMPLETE_RETAINED/);
- assert.throws(()=>plan(games,existing,{target:385}),/INVALID_COVERAGE_PLAN/);
+ assert.throws(()=>plan(games,existing,{target:481}),/INVALID_COVERAGE_PLAN/);
  const limited=plan(games,existing,{target:100,maxNew:4});assert.equal(limited.newSummaryRequests,0); // no full trajectory fits
 });
 test('bounded fill validates final identity, skips retained files and never retries a failed request',async()=>{
@@ -29,12 +29,20 @@ test('bounded fill validates final identity, skips retained files and never retr
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('later recovery retains the first 192 games, caps each batch at 96 and stops at the 384-game ceiling',()=>{
+test('later recovery retains the first 192 games, caps each batch at 96 and stops at the 480-game ceiling',()=>{
  const full=Array.from({length:12},(_,d)=>Array.from({length:40},(_,i)=>({id:String(d*100+i+1),date:date(d),home:String(i+1),away:String(100+i),status:'FINAL'}))).flat();
  const existing=new Set(full.filter(g=>Number(g.id)%100<=16).map(g=>g.id));
  assert.equal(existing.size,192);
  const p=plan(full,existing);assert.equal(p.before.selectedGames,192);assert.equal(p.newSummaryRequests,96);assert.equal(p.after.selectedGames,288);
  assert.ok(p.after.holdoutDistinctGames>p.before.holdoutDistinctGames);
  const next=new Set([...existing,...p.additions.map(g=>g.id)]),q=plan(full,next);assert.equal(q.newSummaryRequests,96);assert.equal(q.after.selectedGames,384);
- const done=plan(full,new Set([...next,...q.additions.map(g=>g.id)]));assert.equal(done.newSummaryRequests,0);assert.equal(done.after.selectedGames,384);
+ const third=new Set([...next,...q.additions.map(g=>g.id)]),r=plan(full,third);assert.equal(r.newSummaryRequests,96);assert.equal(r.after.selectedGames,480);
+ const done=plan(full,new Set([...third,...r.additions.map(g=>g.id)]));assert.equal(done.newSummaryRequests,0);assert.equal(done.after.selectedGames,480);
+});
+
+test('sparse evidence distinguishes source absence from recorded zero and counts distinct player-team histories',()=>{
+ const rows=[...Array.from({length:6},(_,i)=>({playerKey:'a',team:'1',gameId:String(i),stats:{Fumbles:i===0?1:0}})),{playerKey:'b',team:'1',gameId:'1',stats:{}}];
+ const f=sparseEvidence(rows).find(x=>x.stat==='Fumbles');
+ assert.deepEqual(f,{stat:'Fumbles',observedRows:6,explicitZeros:5,nonzeroRows:1,unreportedRows:1,distinctGames:6,playerTeamHistoriesWithSix:1,missingValuesInferred:false});
+ assert.equal(sparseEvidence(rows).find(x=>x.stat==='Defensive Interceptions').observedRows,0);
 });
