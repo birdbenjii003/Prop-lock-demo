@@ -1,9 +1,9 @@
 'use strict';
-// Private, opt-in, two-request maximum, no retry or pagination.
+// Private, opt-in, two-request maximum per cache miss, no retry or pagination.
 const {SPORTS}=require('./research-evidence-gateway.cjs');
 const {timestamp}=require('./prop-lock-nfl-week-bridge.cjs');
 const BASE='https://api.sportsgameodds.com/v2/';
-const BOOKS=['draftkings','fanduel'],MAX_ROWS=20;
+const BOOKS=['draftkings','fanduel'],MAX_ROWS=20,CACHE_TTL_MS=600000,MONTHLY_CAP=2500,MONTHLY_RESERVE=250;
 const football={passing_yards:['Passing Yards'],rushing_yards:['Rushing Yards'],receiving_yards:['Receiving Yards']};
 const basketball={points:['Points'],rebounds:['Rebounds'],assists:['Assists'],blocks:['Blocks'],steals:['Steals'],turnovers:['Turnovers'],threePointersMade:['Three Pointers Made'],'points+rebounds+assists':['Points + Rebounds + Assists'],'points+rebounds':['Points + Rebounds'],'points+assists':['Points + Assists'],'rebounds+assists':['Rebounds + Assists']};
 const MAP={NFL:football,NCAAF:football,NBA:basketball,NCAAB:basketball,MLB:{batting_hits:['hits','BATTER'],batting_homeRuns:['homeRuns','BATTER'],batting_RBI:['rbi','BATTER'],batting_stolenBases:['stolenBases','BATTER'],pitching_strikeouts:['strikeouts','PITCHER'],pitching_outs:['outs','PITCHER'],pitching_hits:['hitsAllowed','PITCHER'],pitching_earnedRuns:['earnedRuns','PITCHER']},NHL:{points:['goals','SKATER'],assists:['assists','SKATER'],shots_onGoal:['shots','SKATER'],blocks:['blockedShots','SKATER'],goalie_saves:['saves','GOALIE']}};
@@ -12,14 +12,18 @@ const fail=reason=>({status:'UNAVAILABLE',reason,markets:[],...flags});
 const word=x=>typeof x==='string'&&x.length>0&&x.length<=160&&x.trim()===x&&!/[\x00-\x1f\x7f]/.test(x);
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const integer=x=>Number.isSafeInteger(x)&&x>=0?x:typeof x==='string'&&/^\d+$/.test(x)&&Number.isSafeInteger(Number(x))?Number(x):null;
-function usageGate(p){
- const d=p?.data;if(p?.success!==true||d?.isActive!==true||d.tier!=='amateur')return 'FREE_TIER_NOT_CONFIRMED';
+function quotaSnapshot(p){
+ const d=p?.data;if(p?.success!==true||d?.isActive!==true||d.tier!=='amateur')return {reason:'FREE_TIER_NOT_CONFIRMED'};
  const m=d.rateLimits?.['per-month'],minute=d.rateLimits?.['per-minute'];
  const max=integer(m?.['max-entities']??m?.maxEntitiesPerInterval),used=integer(m?.['current-entities']??m?.currentIntervalEntities);
  const rm=integer(minute?.['max-requests']??minute?.maxRequestsPerInterval),ru=integer(minute?.['current-requests']??minute?.currentIntervalRequests);
- if([max,used,rm,ru].some(x=>x===null))return 'QUOTA_NOT_CONFIRMED';
- if(max-used<5||Math.min(rm,10)-ru<1)return 'QUOTA_RESERVE_REQUIRED';
- return null;
+ if([max,used,rm,ru].some(x=>x===null)||max<1||rm<1)return {reason:'QUOTA_NOT_CONFIRMED'};
+ const limit=Math.min(max,MONTHLY_CAP), remaining=Math.max(0,limit-used), reserve=Math.min(MONTHLY_RESERVE,Math.ceil(limit/10));
+ const quota={monthlyLimit:limit,monthlyUsedAtCheck:used,monthlyRemainingAtCheck:remaining,monthlyReserve:reserve,requestsRemainingAtCheck:Math.max(0,Math.min(rm,10)-ru)};
+ return {reason:remaining<=reserve||quota.requestsRemainingAtCheck<1?'QUOTA_RESERVE_REQUIRED':null,quota};
+}
+function usageGate(p){
+ return quotaSnapshot(p).reason;
 }
 function extract(p,sport,now,bookmaker=null){
  if(p?.success!==true||!Array.isArray(p.data)||p.data.length>1)return fail('INVALID_BOUNDED_RESPONSE');
@@ -63,18 +67,27 @@ async function jsonRequest(fetcher,token,path,maxBytes){
 }
 function createMarketSource({fetcher=globalThis.fetch,env=process.env,clock=Date.now}={}){
  let busy=false,lastAttempt=-Infinity;
+ const cache=new Map();
  const enabled=()=>env.PROP_LOCK_MARKET_ENABLED==='true'&&word(env.SPORTSGAMEODDS_API_KEY);
  async function snapshot(input){
   if(!obj(input)||Object.keys(input).some(k=>!['sport','bookmaker'].includes(k))||!SPORTS.includes(input.sport)||!BOOKS.includes(input.bookmaker))return fail('INVALID_PROVIDER_SELECTION');
   if(!enabled())return fail('PROVIDER_NOT_CONFIGURED');
+  const now=clock(),cached=cache.get(input.sport);
+  if(cached&&now>=cached.at&&now-cached.at<CACHE_TTL_MS){
+   const result=extract(cached.data,input.sport,now,input.bookmaker);
+   if(result.status!=='UNAVAILABLE')return {...result,capturedAt:new Date(cached.at).toISOString(),requests:0,cacheHit:true,cacheAgeMs:now-cached.at,quotaAtFetch:cached.quota};
+  }
+  cache.delete(input.sport);
   if(busy||clock()-lastAttempt<60000)return fail('LOCAL_REQUEST_COOLDOWN');
   busy=true;lastAttempt=clock();let requests=0;
   try{
    requests++;const usage=await jsonRequest(fetcher,env.SPORTSGAMEODDS_API_KEY,'account/usage',65536);
-   const reason=usageGate(usage);if(reason)return {...fail(reason),requests};
-   const params=new URLSearchParams({leagueID:input.sport,type:'match',started:'false',finalized:'false',cancelled:'false',oddsAvailable:'true',bookmakerID:input.bookmaker,limit:'1',includeAltLines:'false'});
+   const {reason,quota}=quotaSnapshot(usage);if(reason)return {...fail(reason),requests,quotaAtFetch:quota};
+   const params=new URLSearchParams({leagueID:input.sport,type:'match',started:'false',finalized:'false',cancelled:'false',oddsAvailable:'true',bookmakerID:BOOKS.join(','),limit:'1',includeAltLines:'false'});
    requests++;const data=await jsonRequest(fetcher,env.SPORTSGAMEODDS_API_KEY,'events?'+params,4*1024*1024);
-   return {...extract(data,input.sport,clock(),input.bookmaker),requests};
+   const at=clock(),result=extract(data,input.sport,at,input.bookmaker);
+   if(result.status!=='UNAVAILABLE')cache.set(input.sport,{data,at,quota});
+   return {...result,requests,cacheHit:false,cacheAgeMs:0,quotaAtFetch:quota};
   }catch(e){return {...fail(/^PROVIDER_|^INVALID_PROVIDER_/.test(e.message)?e.message:'PROVIDER_REQUEST_FAILED'),requests};}finally{busy=false;}
  }
  return {enabled,snapshot};
