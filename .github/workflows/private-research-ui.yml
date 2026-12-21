@@ -4,6 +4,8 @@ on:
     paths:
       - 'research-ui/**'
       - 'scripts/prop-lock-research-server.cjs'
+      - 'scripts/prop-lock-brain.cjs'
+      - 'scripts/prop-lock-brain-quality.cjs'
       - 'scripts/prop-lock-market-import.cjs'
       - 'scripts/prop-lock-sgo-source.cjs'
       - 'scripts/prop-lock-sgo-probe.cjs'
