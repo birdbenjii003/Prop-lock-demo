@@ -21,9 +21,17 @@
 <label for="stat">Prop category</label><select id="stat" required></select>
 <div class="fields"><div><label for="line">Prop line (manual)</label><input id="line" type="number" step="any" placeholder="e.g. 25.5" required></div><div><label for="opponent">Opponent code (optional)</label><input id="opponent" maxlength="40" placeholder="Team code or ID" autocomplete="off"></div></div>
 <fieldset><legend>Research method</legend><div class="tabs"><label><input type="radio" name="method" value="all" checked><span>Full research</span></label><label><input type="radio" name="method" value="deepDive"><span>Deep Dive</span></label><label><input type="radio" name="method" value="scenarios"><span>Scenarios</span></label><label><input type="radio" name="method" value="traitMatch"><span>Trait Match</span></label></div></fieldset>
-<button id="run" class="primary full" type="submit">Run research</button></form>
+<div class="action-row"><button id="run" class="primary" type="submit">Run research</button><button id="add-prop" type="button">Add to batch</button></div></form>
 </section>
 <section id="results" class="panel result-panel" aria-live="polite" hidden></section>
+<section id="batch-panel" class="panel" aria-labelledby="batch-title">
+<div class="player-heading"><div><h2 id="batch-title">Research batch</h2><p class="muted">Add up to 20 manually selected props across sports. The Brain runs all three methods for each.</p></div><span id="batch-count" class="count">0/20</span></div>
+<p id="batch-status" role="status" class="muted">No props added yet.</p>
+<div id="batch-items" class="players"></div>
+<div class="action-row"><button id="batch-run" class="primary" type="button" disabled>Research batch</button><button id="batch-clear" type="button" disabled>Clear batch</button></div>
+</section>
+<section id="batch-results" class="panel result-panel" aria-labelledby="batch-results-title" hidden><h2 id="batch-results-title">Batch results</h2><p id="batch-summary" role="status" class="muted"></p><div id="batch-reports"></div></section>
+<section id="batch-detail" class="panel result-panel" aria-live="polite" hidden></section>
 <footer>Historical evidence only. Live roster, market line and predictions are not verified.</footer>
 </main>
 </body></html>

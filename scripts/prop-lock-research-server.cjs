@@ -26,7 +26,7 @@ function createResearchServer(session){
    const [name,type]=files[url];res.writeHead(200,{...headers,'Content-Type':type});return res.end(fs.readFileSync(path.join(ROOT,name)));
   }
   if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
-  const methods={'/api/search':'search','/api/research':'research','/api/method':'method'};
+  const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan'};
   if(req.method!=='POST'||!Object.hasOwn(methods,url))return error(res,404,'NOT_FOUND');
   try{
    const x=await body(req),method=methods[url];
