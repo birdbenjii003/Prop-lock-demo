@@ -14,16 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Explicit one-time private free-tier probe (no archive)
+      - name: Explicit one-event shared two-book probe (no archive)
         env:
           SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
           PROP_LOCK_MARKET_ENABLED: 'true'
-          SPORT: NBA
-          BOOK: draftkings
-        run: |
-          node - <<'JS'
-          const {createMarketSource}=require('./scripts/prop-lock-sgo-source.cjs');
-          (async()=>{const r=await createMarketSource().snapshot({sport:process.env.SPORT,bookmaker:process.env.BOOK});
-          console.log(JSON.stringify({status:r.status,reason:r.reason??null,requests:r.requests??0,diagnostics:r.diagnostics??null,marketLineVerified:false}));
-          if(r.status==='UNAVAILABLE')process.exitCode=1;})();
-          JS
+        run: node scripts/prop-lock-sgo-probe.cjs
