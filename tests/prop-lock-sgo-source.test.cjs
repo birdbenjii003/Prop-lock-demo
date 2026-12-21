@@ -79,3 +79,24 @@ test('probe never retries for absent second book or expired cache',async()=>{
  t+=600001;assert.equal(source.cachedSnapshot({sport:'NBA',bookmaker:'fanduel'}).reason,'NO_FRESH_CACHED_SNAPSHOT');assert.equal(count,2);
  const disabled=await probeBothBooks(createMarketSource({env:{},fetcher:async()=>{throw Error('MUST_NOT_FETCH');}}));assert.equal(disabled.reason,'PROVIDER_NOT_CONFIGURED');assert.equal(disabled.totalRequests,0);
 });
+
+test('independent NBA schedule check is exact, bounded, cached and separate from player validation',async()=>{
+ const {compareSchedule,createScheduleSource,attachScheduleReview}=require('../scripts/prop-lock-market-schedule.cjs');
+ let time=now;
+ const m={sport:'NBA',eventId:'PROVIDER_EVENT',providerHomeId:'HOME',providerAwayId:'AWAY',providerHomeName:'Atlanta Hawks',providerAwayName:'Boston Celtics',providerTeamId:'HOME',providerOpponentId:'AWAY',startsAt:start};
+ const game={id:'40112345',date:'2026-12-20T20:00Z',competitions:[{competitors:[{homeAway:'home',team:{displayName:'Atlanta Hawks',abbreviation:'ATL'}},{homeAway:'away',team:{displayName:'Boston Celtics',abbreviation:'BOS'}}]}],status:{type:{state:'pre',completed:false,name:'STATUS_SCHEDULED'}}};
+ const data={events:[game]};
+ const r=compareSchedule(data,m,now);assert.equal(r.status,'INDEPENDENT_SCHEDULE_MATCH');assert.equal(r.espnAwayCode,'BOS');assert.equal(r.upcomingMatchupVerified,false);
+ assert.equal(compareSchedule(data,{...m,providerHomeName:m.providerAwayName,providerAwayName:m.providerHomeName},now).reason,'EXACT_SCHEDULE_MATCH_NOT_FOUND');
+ assert.equal(compareSchedule(data,{...m,startsAt:'2026-12-20T20:01:00Z'},now).reason,'EXACT_SCHEDULE_MATCH_NOT_FOUND');
+ assert.equal(compareSchedule({events:[{...game,status:{type:{state:'pre',completed:false,name:'STATUS_POSTPONED'}}}]},m,now).reason,'INDEPENDENT_GAME_NOT_UPCOMING');
+ assert.equal(compareSchedule({events:[game,{...game,id:'40112346'}]},m,now).reason,'AMBIGUOUS_SCHEDULE_MATCH');
+ assert.equal(compareSchedule(data,m,Date.parse(start)).reason,'INVALID_UPCOMING_PROVIDER_EVENT');
+ let calls=0;const disabled=createScheduleSource({env:{},fetcher:async()=>{calls++;throw Error();}});assert.equal((await disabled.match(m)).reason,'SCHEDULE_NOT_CONFIGURED');assert.equal(calls,0);
+ const source=createScheduleSource({env:{PROP_LOCK_SCHEDULE_ENABLED:'true'},clock:()=>time,fetcher:async(u,o)=>{calls++;assert.equal(new URL(u).hostname,'site.api.espn.com');assert.equal(new URL(u).searchParams.get('dates'),'20261220');assert.equal(o.redirect,'error');assert.equal(o.headers['X-Api-Key'],undefined);return Response.json(data);}});
+ const snapshot={status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[m,{...m,providerTeamId:'AWAY',providerOpponentId:'HOME'}]};
+ const attached=await attachScheduleReview(snapshot,source);assert.equal(attached.scheduleReview.status,'INDEPENDENT_SCHEDULE_MATCH');assert.equal(attached.scheduleReview.requests,1);assert.equal(attached.upcomingMatchupVerified,false);assert.equal(calls,1);
+ time+=1000;assert.equal((await attachScheduleReview(snapshot,source)).scheduleReview.requests,0);assert.equal(calls,1);
+ assert.equal((await attachScheduleReview({...snapshot,markets:[m,{...m,eventId:'OTHER'}]},source)).scheduleReview.reason,'PROVIDER_EVENT_CONFLICT');assert.equal(calls,1);
+ time=Date.parse(start);assert.equal((await source.match(m)).reason,'INVALID_UPCOMING_PROVIDER_EVENT');assert.equal(calls,1);
+});
