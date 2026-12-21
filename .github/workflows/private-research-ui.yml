@@ -7,6 +7,7 @@ on:
       - 'scripts/prop-lock-market-import.cjs'
       - 'scripts/prop-lock-sgo-source.cjs'
       - 'scripts/prop-lock-sgo-probe.cjs'
+      - 'scripts/prop-lock-integrated-market-probe.cjs'
       - '.github/workflows/sgo-market-source-probe.yml'
       - 'scripts/prop-lock-provider-identity.cjs'
       - 'scripts/prop-lock-identity-crosswalk.cjs'
