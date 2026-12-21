@@ -13,3 +13,7 @@ The interface is responsive, with sport-filtered or cross-sport player search, p
 The server binds loopback only, does not serve raw archive files, does not set cookies, rejects foreign origins and Host headers, and disables caching. Do not forward or publicly expose this server; it has no remote authentication. Access from an iPhone or another device requires a later authenticated private deployment or secure private access arrangement. GitHub Pages cannot execute the Node server. Existing public pages are unchanged.
 
 The browser test uses synthetic fixtures only to verify the UI, not as evidence of real players. Six-sport historical acceptance is separate and was previously verified using real archives.
+
+## Multi-prop research
+
+Select a player, stat, line and optional opponent, then click **Add to batch**. Search for another player or choose a different prop and repeat (up to 20 unique selections). **Research batch** executes all three methods through the existing historical Brain scan API. The results show researched/unavailable counts, source status, and a full report for each successful selection. Duplicate selections are refused in the interface, and the underlying engine also deduplicates repeated candidate requests. Removing or clearing a selection invalidates the previous batch results. Nothing is persisted in the browser after reload. Batch results are not rankings, picks, live market discovery, or calibrated forecasts.

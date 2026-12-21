@@ -25,3 +25,20 @@ test('private research server connects search and all four modes to retained Bra
   assert.equal((await fetch(url+'/scripts/prop-lock-retained-brain.cjs')).status,404);
  }finally{await new Promise(r=>server.close(r));}
 });
+
+test('batch endpoint preserves mixed-sport research, deduplication and unavailable rows',async()=>{
+ const nfl={data:{profiles:[{source:'imported',sport:'NFL',name:'Test Runner',playerKey:'id:00-0000001',stat:'Rushing Yards',position:'RB',team:'CHI',opp:'DET',records:Array.from({length:10},(_,i)=>({season:2025,week:i+1,team:'CHI',opp:'DET',value:60}))}]},cut:{nflThrough:{season:2025,week:10}},source:'NFL_FIXTURE'};
+ const session=await openRetainedBrain({sports:['NBA','NFL','NHL'],asOf:'2025-11-11',nflThrough:{season:2025,week:10}},{loader:async s=>s==='NBA'?{data:{rows},source:'TEST_FIXTURE'}:s==='NFL'?nfl:{reason:'TEST_SOURCE_MISSING'}});
+ const server=createResearchServer(session);await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ try{
+  const url='http://127.0.0.1:'+server.address().port,post=async(x,headers={})=>fetch(url+'/api/scan',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(x)});
+  const nba={sport:'NBA',playerKey:'nba:123',stat:'Points',line:19.5,opponent:'BOS'},football={sport:'NFL',playerKey:'id:00-0000001',stat:'Rushing Yards',line:50.5,opponent:'DET'};
+  const batch={candidates:[{id:'a',...nba},{id:'b',...football},{id:'c',...nba},{id:'d',sport:'NHL',playerKey:'nhl:1',stat:'goals',role:'SKATER',line:.5}]};
+  const response=await post(batch);assert.equal(response.status,200);const r=await response.json();
+  assert.deepEqual(r,JSON.parse(JSON.stringify(session.scan(batch))));assert.equal(r.status,'PARTIAL_SCAN');assert.equal(r.counts.unavailable,1);assert.equal(r.counts.uniqueResearchExecutions,3);assert.equal(r.rows[0].researchIndex,r.rows[2].researchIndex);assert.equal(r.rows[1].sport,'NFL');assert.equal(r.rows[3].status,'UNAVAILABLE');
+  assert.equal(r.projection_enabled,false);assert.equal(r.calibrationVerified,false);assert.equal(r.marketLineVerified,false);
+  assert.equal((await (await post({...batch,asOf:'2025-11-12'})).json()).reason,'SESSION_CUTOFF_IMMUTABLE');
+  assert.equal((await (await post({candidates:[]})).json()).reason,'INVALID_BATCH_SIZE');
+  assert.equal((await post(batch,{Origin:'https://example.com'})).status,403);
+ }finally{await new Promise(r=>server.close(r));}
+});
