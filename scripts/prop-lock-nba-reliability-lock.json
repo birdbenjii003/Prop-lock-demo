@@ -1,0 +1,39 @@
+{
+  "protocol": "NBA_FUTURE_DATE_REPLAY_V1",
+  "developmentCommit": "5a00181660d7c826874fb54f8675cc2e49ab5a6e",
+  "start": "2026-12-22",
+  "endExclusive": "2027-02-01",
+  "unlockDate": "2027-02-03",
+  "primaryByStat": {
+    "Points": "threeStep",
+    "Rebounds": "threeStep",
+    "Assists": "threeStep",
+    "Three Pointers Made": "deep",
+    "Steals": "threeStep",
+    "Blocks": "deep",
+    "Turnovers": "threeStep",
+    "Points + Rebounds + Assists": "threeStep",
+    "Points + Rebounds": "threeStep",
+    "Points + Assists": "threeStep",
+    "Rebounds + Assists": "threeStep"
+  },
+  "minimum": {
+    "cases": 100,
+    "players": 20,
+    "games": 30,
+    "dates": 14,
+    "weekCases": 10,
+    "weeks": 4,
+    "weeksImproved": 4,
+    "relativeReduction": 0.01
+  },
+  "sha256": {
+    "scripts/prop-lock-nba-reliability-gate.cjs": "ec53d1adc3cfa4fbc043f1dd6f2c9c6866b17d1f596f71d8847dd83c40525e7f",
+    "scripts/prop-lock-nba-three-step-audit.cjs": "0d7e151a0df21f3289fb181d858f044c3b63c49e81994b50541dac47db9f7b32",
+    "scripts/prop-lock-nba-prediction-audit.cjs": "9a17f171807918b87af005d2bdf5e95e17262dec8f68d45db6cf911d9647d0e8",
+    "scripts/nba-history-foundation.js": "7fb19bfee19129d97c2822d54aa29f87ee5a8267734cbdb681cc71308fbdbbe9",
+    "scripts/nba-trait-match.js": "f77ce50285ff9c83c172f8f85d529357b4d5869baa1d0b913af56ec3d74b7a2a",
+    "scripts/trait-feature-core.js": "b0a27a861c04a05f2941ff32c5fafcfae6af12605d83cfa25e5668ddb6d8f086",
+    "scripts/collect-nba-sdv-history.py": "390c54b6292c3f6dcf76de307ddf29c3bc6bf81ff23cfe5ea92824a98ba7658b"
+  }
+}
