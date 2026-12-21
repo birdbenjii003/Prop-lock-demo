@@ -34,3 +34,27 @@ test('exactly one usage request and one event request, no cursor or credentials 
  assert.equal(r.requests,2);assert.equal(r.markets.length,1);assert.equal(calls.length,2);assert.match(calls[0],/account\/usage$/);assert.match(calls[1],/limit=1/);assert.doesNotMatch(calls[1],/cursor|TEST_KEY/);assert.doesNotMatch(JSON.stringify(r),/TEST_KEY/);
  const rateLimited=createMarketSource({env:{PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY'},clock:()=>now,fetcher:async()=>new Response('',{status:429})});assert.equal((await rateLimited.snapshot({sport:'NBA',bookmaker:'draftkings'})).reason,'PROVIDER_RATE_LIMITED');
 });
+test('one bounded event fetch serves both books; cache expires and rechecks quote freshness',async()=>{
+ const env={PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY'};
+ let t=now;const calls=[],data=fixture();
+ for(const o of Object.values(data.data[0].odds))o.byBookmaker.fanduel={...o.byBookmaker.draftkings,overUnder:'26.5'};
+ const source=createMarketSource({env,clock:()=>t,fetcher:async u=>{calls.push(u);return Response.json(u.endsWith('account/usage')?usage:data);}});
+ const first=await source.snapshot({sport:'NBA',bookmaker:'draftkings'});
+ assert.equal(first.requests,2);assert.equal(first.cacheHit,false);assert.equal(first.markets[0].line,25.5);
+ assert.equal(new URL(calls[1]).searchParams.get('bookmakerID'),'draftkings,fanduel');
+ assert.equal(first.quotaAtFetch.monthlyRemainingAtCheck,2490);assert.equal(first.quotaAtFetch.monthlyReserve,250);
+ t+=300000;
+ const cached=await source.snapshot({sport:'NBA',bookmaker:'fanduel'});
+ assert.equal(cached.requests,0);assert.equal(cached.cacheHit,true);assert.equal(cached.markets[0].line,26.5);assert.equal(cached.markets[0].bookmaker,'fanduel');assert.equal(cached.capturedAt,first.capturedAt);
+ cached.markets[0].line=99;
+ assert.equal((await source.snapshot({sport:'NBA',bookmaker:'fanduel'})).markets[0].line,26.5);
+ assert.equal(calls.length,2);
+ t=now+600000;const expired=await source.snapshot({sport:'NBA',bookmaker:'draftkings'});assert.equal(expired.requests,2);assert.equal(expired.cacheHit,false);assert.equal(calls.length,4);
+ // Past the freshness limit, even a cached response must withhold stale quotes.
+ t+=1000;assert.equal((await source.snapshot({sport:'NBA',bookmaker:'fanduel'})).markets.length,0);
+});
+test('the 10% monthly reserve blocks new requests at 2250 objects',()=>{
+ const near=structuredClone(usage);near.data.rateLimits['per-month']['current-entities']=2250;
+ assert.equal(usageGate(near),'QUOTA_RESERVE_REQUIRED');
+ near.data.rateLimits['per-month']['current-entities']=2249;assert.equal(usageGate(near),null);
+});
