@@ -8,11 +8,14 @@ on:
   workflow_dispatch:
     inputs:
       collect_missing:
-        description: Collect planned missing historical ESPN summaries (max 96; no odds calls)
+        description: Collect planned missing historical ESPN summaries (max 96 per run, up to 384 cached games; no odds calls)
         type: boolean
         default: false
 permissions:
   contents: read
+concurrency:
+  group: ncaaf-calibration-coverage-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   coverage:
     runs-on: ubuntu-24.04
