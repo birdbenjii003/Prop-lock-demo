@@ -1,0 +1,44 @@
+name: NCAAF calibration coverage recovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-calibration-coverage.cjs'
+      - 'tests/prop-lock-ncaaf-calibration-coverage.test.cjs'
+      - '.github/workflows/ncaaf-calibration-coverage.yml'
+  workflow_dispatch:
+    inputs:
+      collect_missing:
+        description: Collect planned missing historical ESPN summaries (max 96; no odds calls)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-calibration-coverage.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-normalized-2025-v1-calibration-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ncaaf-normalized-2025-v1-calibration-
+            ncaaf-normalized-2025-v1-
+      - name: Offline coverage plan
+        run: node scripts/prop-lock-ncaaf-calibration-coverage.cjs
+      - name: Explicit bounded historical recovery and calibration replay
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.collect_missing
+        env:
+          NCAAF_EXPLICIT_COVERAGE_RECOVERY: 'true'
+        run: node scripts/prop-lock-ncaaf-calibration-coverage.cjs --collect
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.collect_missing
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-normalized-2025-v1-calibration-${{ github.run_id }}-${{ github.run_attempt }}
