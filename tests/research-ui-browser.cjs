@@ -22,6 +22,7 @@ const {createResearchServer}=require('../scripts/prop-lock-research-server.cjs')
     await page.getByRole('button',{name:'Run research'}).click();
     await page.getByText('Descriptive research, not a calibrated prediction.',{exact:false}).waitFor();
     assert.equal(await page.locator('#results .result-line').textContent(),'19.5');
+    if(method==='all'){await page.locator('#results').getByRole('heading',{name:'Brain evidence review'}).waitFor();await page.locator('#results').getByText('Evidence checks and conflicts').click();await page.locator('#results').getByText(/NORMALIZED REFERENCE PRESENT/i).first().waitFor();}
     assert.ok((await page.locator('#results').textContent()).includes('Manual line'));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Unexpected horizontal overflow');
    }

@@ -73,3 +73,60 @@ function assessEvidence(source){
   qualityScore:null,calibratedConfidence:null,independentMethods:false,projection_enabled:false};
 }
 module.exports={assessEvidence};
+
+
+// Research triage, not a prediction or a weighted vote. A method may contain
+// several correlated references to the same underlying player history.
+function assessDecision(report,review,quality){
+ const q=quality??{},methods=review.methods;
+ const group=(m,k)=>methods[m][k];
+ const sides=g=>({above:g.above.length>0,below:g.below.length>0,equal:g.equal.length>0});
+ const opposite=(a,b)=>(a.above&&b.below)||(a.below&&b.above);
+ // Retain the actual observations at the widest opposing endpoints: bounded,
+ // reproducible explanation rather than counting correlated observations as votes.
+ const endpoint=(refs,side)=>refs.reduce((best,r)=>!best||(side==='above'?r.value>best.value:r.value<best.value)?r:best,null);
+ function conflict(kind,left,right){
+  const a=sides(left),b=sides(right);
+  if(!opposite(a,b))return null;
+  const examples=[];
+  if(a.above&&b.below)examples.push({above:endpoint(left.above,'above'),below:endpoint(right.below,'below')});
+  if(b.above&&a.below&&left!==right)examples.push({above:endpoint(right.above,'above'),below:endpoint(left.below,'below')});
+  return {kind,examples};
+ }
+ const conflicts=[],add=(kind,a,b)=>{const c=conflict(kind,a,b);if(c)conflicts.push(c);};
+ const keys=['deepDive','scenarios','traitMatch'];
+ for(const key of keys){
+  add('WITHIN_METHOD_HISTORICAL:'+key,group(key,'historical'),group(key,'historical'));
+  add('WITHIN_METHOD_CONDITIONAL:'+key,group(key,'conditional'),group(key,'conditional'));
+ }
+ for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
+  add('ACROSS_METHOD_HISTORICAL:'+keys[i]+':'+keys[j],group(keys[i],'historical'),group(keys[j],'historical'));
+  add('ACROSS_METHOD_CONDITIONAL:'+keys[i]+':'+keys[j],group(keys[i],'conditional'),group(keys[j],'conditional'));
+ }
+ // Do not compare two conditional alternatives as if either had occurred.
+ add('CONDITIONAL_VS_HISTORICAL',review.historical,review.conditional);
+ const gate=(id,status,reason)=>({id,status,reason});
+ const sampleGate=(id,n)=>n===null||n===undefined?gate(id,'UNKNOWN','SAMPLE_COUNT_NOT_EXPOSED'):n<5?gate(id,'REVIEW','FEWER_THAN_FIVE_RECORDED_GAMES'):gate(id,'OBSERVED','AT_LEAST_FIVE_RECORDED_GAMES');
+ const gates=[
+  ...keys.map(key=>gate('METHOD:'+key,methods[key].hasReference?'OBSERVED':'MISSING',methods[key].hasReference?'NORMALIZED_REFERENCE_PRESENT':'NO_NORMALIZED_REFERENCE')),
+  sampleGate('HISTORY',q.history?.all?.games),
+  sampleGate('RECENT_HISTORY',q.history?.recent?.games),
+  gate('USAGE',q.usage?.unit&&(q.usage.recentAverage!=null||q.usage.productionRate!=null)?'OBSERVED':'UNKNOWN',q.usage?.unit&&(q.usage.recentAverage!=null||q.usage.productionRate!=null)?'HISTORICAL_USAGE_OR_RATE_EXPOSED':'NO_USABLE_HISTORICAL_USAGE_OR_RATE'),
+  gate('OPPONENT',!report.opponent?'MISSING':q.matchup?.contextAligned===false?'REVIEW':'OBSERVED',!report.opponent?'OPPONENT_NOT_SPECIFIED':q.matchup?.contextAligned===false?'MATCHUP_CONTEXT_NOT_ALIGNED':'RESEARCH_OPPONENT_SPECIFIED_NOT_GAME_VERIFICATION'),
+  sampleGate('HEAD_TO_HEAD',q.matchup?.historicalHeadToHead?.games),
+  gate('PEERS',q.peers?.distinctPlayers==null||q.peers?.distinctGames==null?'UNKNOWN':q.peers.distinctPlayers<3||q.peers.distinctGames<5?'REVIEW':'OBSERVED',q.peers?.distinctPlayers==null||q.peers?.distinctGames==null?'PEER_COUNTS_NOT_EXPOSED':q.peers.distinctPlayers<3||q.peers.distinctGames<5?'SMALL_PEER_SAMPLE':'PEER_SAMPLE_RECORDED'),
+  gate('FRESHNESS',q.freshness?.status==='OBSERVED_DATE'?'OBSERVED':q.freshness?.status==='LONG_GAP_REVIEW'?'REVIEW':'UNKNOWN',q.freshness?.status??'OBSERVATION_DATE_NOT_EXPOSED'),
+  gate('ROLE_BOUNDARY',q.roleBoundary===true?'REVIEW':q.roleBoundary===false?'OBSERVED':'UNKNOWN',q.roleBoundary===true?'HISTORICAL_TEAM_OR_ROLE_BOUNDARY':q.roleBoundary===false?'NO_BOUNDARY_REPORTED':'ROLE_BOUNDARY_NOT_EXPOSED')
+ ];
+ const expected=new Set(['LIVE_CONTEXT_NOT_VERIFIED','MARKET_LINE_NOT_VERIFIED','INDEPENDENT_CALIBRATION_UNAVAILABLE']);
+ const gaps=[...new Set([...review.gaps,...(q.issues??[]).filter(x=>!expected.has(x)),...gates.filter(g=>g.status!=='OBSERVED').map(g=>g.id+':'+g.reason)])];
+ const blockers=[];
+ if(review.statuses.playerOut)blockers.push('REPORTED_PLAYER_OUT');
+ if(review.statuses.insufficientHistory||q.history?.all?.games===0)blockers.push('INSUFFICIENT_HISTORICAL_EVIDENCE');
+ const checks=['MARKET_LINE_NOT_VERIFIED','GAME_AVAILABILITY_NOT_VERIFIED','INDEPENDENT_CALIBRATION_UNAVAILABLE'];
+ const status=blockers.length?'RESEARCH_BLOCKED':conflicts.length||review.statuses.historicalConflict||review.statuses.scenarioSensitivity||review.statuses.historicalConditionalConflict||review.sourceFlags.length?'CONFLICT_OR_SOURCE_REVIEW':gaps.length?'EVIDENCE_GAPS_REVIEW':'HISTORICAL_REVIEW_READY';
+ const u=q.usage??{};
+ const usageComparison=u.unit&&Number.isFinite(u.recentAverage)&&Number.isFinite(u.previousAverage)?{unit:u.unit,recent:u.recentAverage,previous:u.previousAverage,direction:u.recentAverage>u.previousAverage?'INCREASED':u.recentAverage<u.previousAverage?'DECREASED':'UNCHANGED',scope:'SOURCE_REPORTED_HISTORICAL_WINDOWS',verifiedUpcomingRole:false}:null;
+ return {contract:'prop-lock-research-decision-v1',status,blockers,gaps,sourceFlags:[...review.sourceFlags],gates,conflicts,usageComparison,decision:'WITHHELD',decisionBlockers:checks,independentMethods:false,combinedScore:null,calibratedConfidence:null,projection_enabled:false,marketLineVerified:false,calibrationVerified:false};
+}
+module.exports.assessDecision=assessDecision;
