@@ -1,0 +1,49 @@
+name: NCAAB current-season calibration recovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaab-calibration-coverage.cjs'
+      - 'tests/prop-lock-ncaab-calibration-coverage.test.cjs'
+      - '.github/workflows/ncaab-calibration-coverage.yml'
+  workflow_dispatch:
+    inputs:
+      collect_missing:
+        description: Collect up to 12 team schedules and 96 missing historical summaries (no odds calls)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ncaab-calibration-coverage-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaab-calibration-coverage.test.cjs tests/prop-lock-multisport-calibration.test.cjs
+      - uses: actions/cache/restore@v4
+        id: restore
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-slate-cache-v1-calibration-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+          fail-on-cache-miss: true
+      - name: Audit retained current-season calibration only
+        run: node scripts/prop-lock-ncaab-calibration-coverage.cjs
+      - name: Explicit bounded collection and replay
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.collect_missing
+        env:
+          NCAAB_EXPLICIT_RECOVERY: 'true'
+        run: node scripts/prop-lock-ncaab-calibration-coverage.cjs --collect
+      - uses: actions/cache/save@v4
+        if: always() && steps.restore.outcome == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.collect_missing
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-slate-cache-v1-calibration-${{ github.run_id }}-${{ github.run_attempt }}
