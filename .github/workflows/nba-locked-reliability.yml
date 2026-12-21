@@ -1,0 +1,46 @@
+name: NBA locked future reliability gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-nba-reliability-gate.cjs'
+      - 'scripts/prop-lock-nba-reliability-lock.json'
+      - 'tests/prop-lock-nba-reliability-gate.test.cjs'
+      - '.github/workflows/nba-locked-reliability.yml'
+  workflow_dispatch:
+    inputs:
+      evaluate_future_window:
+        description: Run the locked evaluation (only after February 3, 2027 UTC)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-nba-reliability-gate.test.cjs
+      - run: node scripts/prop-lock-nba-reliability-gate.cjs --check
+      - name: Check eligibility without retrieving sports data
+        id: window
+        if: github.event_name == 'workflow_dispatch' && inputs.evaluate_future_window
+        shell: bash
+        run: |
+          node scripts/prop-lock-nba-reliability-gate.cjs --check | grep -q '"status":"ELIGIBLE_FOR_LOCKED_REPLAY"' && echo 'eligible=true' >> "$GITHUB_OUTPUT" || echo 'eligible=false' >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.eligible == 'true'
+        with:
+          python-version: '3.12'
+      - name: Run locked replay with private temporary archive
+        if: steps.window.outputs.eligible == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-nba-sdv-history.py --out "$tmp/nba.json"
+          NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node scripts/prop-lock-nba-reliability-gate.cjs
