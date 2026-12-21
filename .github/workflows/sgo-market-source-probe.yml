@@ -1,17 +1,8 @@
 name: Free-tier market source probe (manual)
-on:
-  workflow_dispatch:
-    inputs:
-      sport:
-        description: One league (up to one event)
-        type: choice
-        required: true
-        options: [NFL, NBA, MLB, NHL, NCAAB, NCAAF]
-      bookmaker:
-        description: One bookmaker
-        type: choice
-        required: true
-        options: [draftkings, fanduel]
+on: workflow_dispatch
+concurrency:
+  group: sgo-manual-market-probe
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -27,8 +18,8 @@ jobs:
         env:
           SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
           PROP_LOCK_MARKET_ENABLED: 'true'
-          SPORT: ${{ inputs.sport }}
-          BOOK: ${{ inputs.bookmaker }}
+          SPORT: NBA
+          BOOK: draftkings
         run: |
           node - <<'JS'
           const {createMarketSource}=require('./scripts/prop-lock-sgo-source.cjs');
