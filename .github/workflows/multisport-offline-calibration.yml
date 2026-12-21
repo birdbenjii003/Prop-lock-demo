@@ -1,0 +1,67 @@
+name: Five-sport offline calibration benchmark
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-multisport-calibration.cjs'
+      - 'tests/prop-lock-multisport-calibration.test.cjs'
+      - '.github/workflows/multisport-offline-calibration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        sport: [NFL, MLB, NHL, NCAAB, NCAAF]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-multisport-calibration.test.cjs
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'MLB'
+        id: mlb-licensed
+        with:
+          path: .mlb-retrosheet/2026.json
+          key: mlb-retrosheet-chadwick-2026-v1
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'MLB' && steps.mlb-licensed.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/mlb-history/history.json
+          key: mlb-history-2026-aug-v1-multisport-22
+          restore-keys: mlb-history-2026-aug-v1-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NHL'
+        with:
+          path: .nhl-cache
+          key: nhl-offline-calibration-${{ github.run_id }}
+          restore-keys: nhl-history-20252026-v1-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NCAAB'
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-offline-calibration-current-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NCAAB'
+        with:
+          path: .ncaab-cache
+          key: ncaab-offline-calibration-prior-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-coverage-
+      - uses: actions/cache/restore@v4
+        if: matrix.sport == 'NCAAF'
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-offline-calibration-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-
+      - name: Benchmark retained observations only
+        env:
+          SPORT: ${{ matrix.sport }}
+          MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
+        run: node scripts/prop-lock-multisport-calibration.cjs "$SPORT"
