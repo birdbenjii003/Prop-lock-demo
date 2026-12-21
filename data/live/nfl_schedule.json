@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-20T23:37:27Z",
+  "fetchedAt": "2026-12-21T08:59:58Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -297,12 +297,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 15,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "State Farm Stadium",
         "id": "3970",
@@ -322,12 +322,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 15,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "SoFi Stadium",
         "id": "7065",
@@ -347,12 +347,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 15,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Allegiant Stadium",
         "id": "6501",
@@ -372,12 +372,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 15,
-      "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "U.S. Bank Stadium",
         "id": "5239",

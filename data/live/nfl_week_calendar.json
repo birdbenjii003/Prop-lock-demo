@@ -3,7 +3,7 @@
   "source": "nflverse/nfldata",
   "verification": "unverified",
   "season": 2026,
-  "fetchedAt": "2026-12-20T23:37:27Z",
+  "fetchedAt": "2026-12-21T08:59:59Z",
   "games": [
     {
       "id": "401872656",
@@ -2202,7 +2202,8 @@
       "away": "NYJ",
       "kickoff": "2026-12-20T21:05:00Z",
       "stadiumId": "PHO00",
-      "stadiumName": "State Farm Stadium"
+      "stadiumName": "State Farm Stadium",
+      "roof": "open"
     },
     {
       "id": "401873136",
