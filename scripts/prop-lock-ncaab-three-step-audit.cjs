@@ -45,10 +45,10 @@ function buildReplay(rows,{calibrationStart,holdoutStart,endExclusive}){
    const r=group[i];while(start<i&&dif(r.date,group[start].date)>120)start++;
    if(i===0||r.date!==group[i-1].date)dayStart=i;
    if(r.date<calibrationStart)continue;
-   const matches=group.slice(start,dayStart).filter(p=>p.playerKey!==r.playerKey&&Math.abs(p.avgMinutes-r.avgMinutes)<=5&&dims[r.stat].every(d=>Math.abs(p.rate[d]-r.rate[d])<=Math.max(floors[d],r.rate[d]*.3)));
+   const priorOpponents=group.slice(start,dayStart).filter(p=>p.playerKey!==r.playerKey),workload=priorOpponents.filter(p=>Math.abs(p.avgMinutes-r.avgMinutes)<=5),matches=workload.filter(p=>dims[r.stat].every(d=>Math.abs(p.rate[d]-r.rate[d])<=Math.max(floors[d],r.rate[d]*.3)));
    const players=new Set(matches.map(p=>p.playerKey)).size,games=new Set(matches.map(p=>p.gameId)).size,eligible=matches.length>=15&&players>=5&&games>=5;
    const delta=eligible?mean(matches.map(p=>p.actual-p.baseline)):null;
-   cases.push({...r,phase:r.date<holdoutStart?'CALIBRATION':'DEVELOPMENT_HOLDOUT',threeStep:Math.max(0,r.deepScenario+(eligible?.5*matches.length/(matches.length+30)*delta:0)),trait:{eligible,cases:matches.length,players,games,latestDate:matches.at(-1)?.date??null}});
+   cases.push({...r,phase:r.date<holdoutStart?'CALIBRATION':'DEVELOPMENT_HOLDOUT',threeStep:Math.max(0,r.deepScenario+(eligible?.5*matches.length/(matches.length+30)*delta:0)),trait:{eligible,priorOpponentCases:priorOpponents.length,workloadCases:workload.length,cases:matches.length,players,games,latestDate:matches.at(-1)?.date??null}});
   }
  }
  return cases;
@@ -58,7 +58,7 @@ function summarize(cases){
  return statNames.map(stat=>{
   const cal=cases.filter(r=>r.stat===stat&&r.phase==='CALIBRATION'),later=cases.filter(r=>r.stat===stat&&r.phase==='DEVELOPMENT_HOLDOUT'),matched=later.filter(r=>r.trait.eligible);
   const m=scores(cal),eligible=enough(cal)&&enough(later),selected=eligible?variants.reduce((best,k)=>m[k]<m[best]?k:best,variants[0]):null;
-  return {stat,status:eligible?'DEVELOPMENT_REPLAY_MEASURED':'INSUFFICIENT_REPLAY_COVERAGE',calibrationCases:cal.length,holdoutCases:later.length,holdoutGames:new Set(later.map(r=>r.gameId)).size,holdoutPlayers:new Set(later.map(r=>r.playerKey)).size,calibrationMAE:eligible?m:null,holdoutMAE:eligible?scores(later):null,selectedOnCalibration:selected,traitCoveredCases:matched.length,traitComparison:enough(matched)?scores(matched):null};
+  return {stat,status:eligible?'DEVELOPMENT_REPLAY_MEASURED':'INSUFFICIENT_REPLAY_COVERAGE',calibrationCases:cal.length,holdoutCases:later.length,holdoutGames:new Set(later.map(r=>r.gameId)).size,holdoutPlayers:new Set(later.map(r=>r.playerKey)).size,calibrationMAE:eligible?m:null,holdoutMAE:eligible?scores(later):null,selectedOnCalibration:selected,traitCoveredCases:matched.length,traitFunnel:{priorOpponentAtLeast15:later.filter(r=>r.trait.priorOpponentCases>=15).length,workloadAtLeast15:later.filter(r=>r.trait.workloadCases>=15).length,matchedAtLeast15:later.filter(r=>r.trait.cases>=15).length,fullEligibility:matched.length},traitComparison:enough(matched)?scores(matched):null};
  });
 }
 function audit(rows){

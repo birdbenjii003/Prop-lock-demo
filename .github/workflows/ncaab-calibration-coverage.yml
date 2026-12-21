@@ -35,15 +35,18 @@ jobs:
             ncaab-slate-cache-v1-
             ncaab-current-season-v1-
           fail-on-cache-miss: true
-      - name: Audit retained current-season calibration only
-        run: node scripts/prop-lock-ncaab-calibration-coverage.cjs
+      - name: Audit retained current-season calibration and trait plan
+        run: node scripts/prop-lock-ncaab-calibration-coverage.cjs --trait
       - name: Explicit bounded collection and replay
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.collect_missing
         env:
           NCAAB_EXPLICIT_RECOVERY: 'true'
-        run: node scripts/prop-lock-ncaab-calibration-coverage.cjs --collect
+        run: node scripts/prop-lock-ncaab-calibration-coverage.cjs --collect --trait
       - uses: actions/cache/save@v4
         if: always() && steps.restore.outcome == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.collect_missing
         with:
           path: .ncaab-current-cache
           key: ncaab-slate-cache-v1-calibration-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Replay three-step development contribution on retained evidence
+        if: steps.restore.outcome == 'success'
+        run: node scripts/prop-lock-ncaab-three-step-audit.cjs
