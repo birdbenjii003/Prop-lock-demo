@@ -51,7 +51,7 @@ function extract(p,sport,now,bookmaker=null){
   for(const [key,g] of groups){
    if(g.length!==2||new Set(g.map(x=>x.side)).size!==2||seen.has(key)){diagnostics.withheld+=g.length;continue;}seen.add(key);
    const x=g[0],[stat,role=null]=MAP[sport][x.statID];diagnostics.paired++;
-   candidates.push({sport,eventId:e.eventID,providerPlayerId:x.player.playerID,playerName:x.player.name,providerTeamId:x.player.teamID,providerOpponentId:x.opposite.teamID,opponentName:word(x.opposite.names?.long)?x.opposite.names.long:x.opposite.teamID,stat,role,line:x.line,bookmaker:x.book,startsAt:e.status.startsAt,observedAt:new Date(Math.min(...g.map(y=>y.updated))).toISOString(),...flags});
+   candidates.push({sport,eventId:e.eventID,providerPlayerId:x.player.playerID,playerName:x.player.name,providerTeamId:x.player.teamID,providerOpponentId:x.opposite.teamID,opponentName:word(x.opposite.names?.long)?x.opposite.names.long:x.opposite.teamID,providerHomeId:home.teamID,providerAwayId:away.teamID,providerHomeName:word(home.names?.long)?home.names.long:null,providerAwayName:word(away.names?.long)?away.names.long:null,stat,role,line:x.line,bookmaker:x.book,startsAt:e.status.startsAt,observedAt:new Date(Math.min(...g.map(y=>y.updated))).toISOString(),...flags});
   }
  }
  candidates.sort((a,b)=>a.playerName.localeCompare(b.playerName)||a.stat.localeCompare(b.stat)||a.bookmaker.localeCompare(b.bookmaker)||a.line-b.line);
