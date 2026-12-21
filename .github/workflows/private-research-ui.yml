@@ -4,6 +4,7 @@ on:
     paths:
       - 'research-ui/**'
       - 'scripts/prop-lock-research-server.cjs'
+      - 'scripts/prop-lock-market-import.cjs'
       - 'tests/prop-lock-research-server.test.cjs'
       - 'tests/research-ui-browser.cjs'
       - '.github/workflows/private-research-ui.yml'

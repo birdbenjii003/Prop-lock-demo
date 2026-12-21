@@ -39,6 +39,16 @@ const {createResearchServer}=require('../scripts/prop-lock-research-server.cjs')
    await page.getByRole('button',{name:'Remove Test Runner Rushing Yards 50.5'}).click();
    assert.equal(await page.locator('#batch-results').isVisible(),false,'Old results not cleared');
    await page.locator('#batch-clear').click();await page.getByText('0/20',{exact:true}).waitFor();assert.equal(await page.locator('#batch-run').isDisabled(),true);
+   await page.locator('#market-source').fill('TEST_ONLY');
+   await page.locator('#market-csv').fill('sport,player,stat,line,role,opponent\nNBA,Test Player,Points,22.5,,BOS\nNFL,Test Runner,Rushing Yards,50.5,,DET\nNBA,Unknown Player,Points,9.5,,');
+   await page.getByRole('button',{name:'Research imported lines'}).click();
+   await page.getByText('2 of 3 researched · 1 withheld', {exact:false}).waitFor();
+   await page.getByRole('button',{name:'View imported research for Test Player Points 22.5'}).click();
+   await page.locator('#market-detail').getByText('Imported unverified line', {exact:false}).waitFor();
+   assert.equal(await page.locator('#market-detail .result-line').textContent(),'22.5');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Market import overflow');
+   await page.locator('#market-source').fill('Changed source');assert.equal(await page.locator('#market-results').isVisible(),false);
+   console.log('RESEARCH_UI_MARKET_IMPORT_PASS',JSON.stringify(viewport));
    assert.deepEqual(errors,[]);
    console.log('RESEARCH_UI_BATCH_PASS',JSON.stringify(viewport));
    if(process.env.UI_SCREENSHOT&&viewport.width===390){await page.locator('label:has(input[name="method"][value="all"])').click();await page.getByRole('button',{name:'Run research'}).click();await page.getByText('Descriptive research, not a calibrated prediction.',{exact:false}).waitFor();await page.screenshot({path:process.env.UI_SCREENSHOT,fullPage:true});}

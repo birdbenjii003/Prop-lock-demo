@@ -17,3 +17,15 @@ The browser test uses synthetic fixtures only to verify the UI, not as evidence 
 ## Multi-prop research
 
 Select a player, stat, line and optional opponent, then click **Add to batch**. Search for another player or choose a different prop and repeat (up to 20 unique selections). **Research batch** executes all three methods through the existing historical Brain scan API. The results show researched/unavailable counts, source status, and a full report for each successful selection. Duplicate selections are refused in the interface, and the underlying engine also deduplicates repeated candidate requests. Removing or clearing a selection invalidates the previous batch results. Nothing is persisted in the browser after reload. Batch results are not rankings, picks, live market discovery, or calibrated forecasts.
+
+## Market import
+
+The private interface can read pasted CSV content or a local CSV file (up to 20 data rows and 10 KB) from a source the user is allowed to use. Exact format:
+
+```csv
+sport,player,stat,line,role,opponent
+NBA,Example Player,Points,25.5,,BOS
+MLB,Example Pitcher,strikeouts,5.5,PITCHER,NYM
+```
+
+Examples are synthetic. The player field must be the exact historical display name or exact Prop Lock player key, and the stat must match an available category (case-insensitive). MLB and NHL require explicit roles; opponent is optional. Enter a source label and, if available, a UTC observation timestamp. The service rejects future or invalid timestamps; stale or missing timestamps are labeled rather than presented as current. It automatically researches resolved rows and shows explicit reasons for withheld or unavailable rows. This is historical descriptive research at the existing session cutoff, not a replay of market conditions at observation time. No official sportsbook or pick'em feed is connected, no odds or prices are imported, and no market availability, roster or prediction is verified. Raw CSV is not stored. No provider request or paid upgrade is needed.
