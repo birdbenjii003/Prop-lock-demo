@@ -7,7 +7,7 @@ const {createResearchServer}=require('../scripts/prop-lock-research-server.cjs')
  const rows=Array.from({length:10},(_,i)=>({playerId:'123',name:'Test Player',gameId:String(i+1),date:'2025-11-'+String(i+1).padStart(2,'0'),team:'ATL',opponent:'BOS',completed:true,minutes:30,points:20,rebounds:3,assists:2,threes:2,steals:1,blocks:0,turnovers:1}));
  const nfl={data:{profiles:[{source:'imported',sport:'NFL',name:'Test Runner',playerKey:'id:00-0000001',stat:'Rushing Yards',position:'RB',team:'CHI',opp:'DET',records:Array.from({length:10},(_,i)=>({season:2025,week:i+1,team:'CHI',opp:'DET',value:60}))}]},cut:{nflThrough:{season:2025,week:10}},source:'NFL_FIXTURE'};
  const session=await openRetainedBrain({sports:['NBA','NFL','NHL'],asOf:'2025-11-11',nflThrough:{season:2025,week:10}},{loader:async s=>s==='NBA'?{data:{rows},source:'TEST_ONLY_FIXTURE'}:s==='NFL'?nfl:{reason:'TEST_SOURCE_MISSING'}});
- const providerFixture={enabled:()=>true,snapshot:async req=>({status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[{sport:req.sport,playerName:'Test Player',stat:'Points',role:null,line:25.5,bookmaker:req.bookmaker,opponentName:'Test Opponent',observedAt:'2025-11-10T00:00:00Z'}],diagnostics:{remainingWithheld:0}})};
+ const providerFixture={enabled:()=>true,snapshot:async req=>({status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[{sport:req.sport,playerName:'Test Player',providerPlayerId:'TEST_PLAYER_NBA',providerTeamId:'TEST_HOME',providerOpponentId:'TEST_AWAY',stat:'Points',role:null,line:25.5,bookmaker:req.bookmaker,opponentName:'Test Opponent',observedAt:'2025-11-10T00:00:00Z'}],diagnostics:{remainingWithheld:0}})};
  const server=createResearchServer(session,{marketSource:providerFixture});await new Promise(r=>server.listen(0,'127.0.0.1',r));
  let browser;try{
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
@@ -54,6 +54,7 @@ const {createResearchServer}=require('../scripts/prop-lock-research-server.cjs')
    await page.locator('#provider-sport').selectOption('NBA');
    await page.getByRole('button',{name:'Fetch snapshot'}).click();
    await page.getByText('1 paired lines', {exact:false}).waitFor();
+   await page.getByText('Historical name/stat candidate: nba:123', {exact:false}).waitFor();
    await page.getByRole('button',{name:'Prepare supplied lines for research'}).click();
    assert.match(await page.locator('#market-csv').inputValue(),/"NBA","Test Player","Points","25.5","",""/);
    assert.equal(await page.locator('#market-source').inputValue(),'SportsGameOdds / draftkings');

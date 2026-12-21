@@ -66,3 +66,33 @@ test('market CSV import uses exact historical identity, canonical stat and unver
  const res=await post();assert.equal(res.status,200);const actual=await res.json();assert.deepEqual(actual,JSON.parse(JSON.stringify(importMarkets(session,input))));assert.equal((await post({Origin:'https://example.com'})).status,403);
  }finally{await new Promise(r=>server.close(r));}
 });
+
+test('provider identity review keeps names provisional and withholds unsupported rows',async()=>{
+ const {reviewProviderSnapshot}=require('../scripts/prop-lock-provider-identity.cjs');
+ const session=await openRetainedBrain({sports:['NBA'],asOf:'2025-11-11'},{loader:async()=>({data:{rows},source:'FIXTURE'})});
+ const market={sport:'NBA',playerName:'Test Player',providerPlayerId:'TEST_PLAYER_NBA',providerTeamId:'TEST_HOME',providerOpponentId:'TEST_AWAY',stat:'Points',role:null,line:20,bookmaker:'draftkings'};
+ const snap={status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[market,{...market,bookmaker:'fanduel'},{...market,stat:'Unknown'},{...market,playerName:'Test'},{...market,providerOpponentId:'TEST_HOME'}]};
+ const r=reviewProviderSnapshot(session,snap);assert.deepEqual(r.identityReview,{reviewed:5,historicalCandidates:2,verified:0,withheld:3,uniqueHistoricalSearches:2});
+ assert.equal(r.markets[0].historicalIdentity.playerKey,'nba:123');assert.equal(r.markets[0].historicalIdentity.latestObservedTeam,'ATL');assert.equal(r.markets[0].historicalIdentity.reason,'AUTHORITATIVE_CROSSWALK_REQUIRED');
+ assert.equal(r.markets[2].historicalIdentity.reason,'UNSUPPORTED_OR_AMBIGUOUS_STAT');assert.equal(r.markets[3].historicalIdentity.reason,'EXACT_PLAYER_NOT_FOUND');assert.equal(r.markets[4].historicalIdentity.reason,'INVALID_PROVIDER_IDENTITY');
+ for(const m of r.markets){assert.equal(m.marketLineVerified,false);assert.equal(m.identityMappingVerified,false);assert.equal(m.upcomingMatchupVerified,false);}
+ const p={sport:'NBA',playerKey:'nba:1',name:'Test Player',statOptions:[{stat:'Points',role:null}]};
+ for(const [players,totalMatches,reason] of [[[p,{...p,playerKey:'nba:2'}],2,'AMBIGUOUS_PLAYER_IDENTITY'],[[p],2,'INCOMPLETE_PLAYER_SEARCH']]){
+  const x=reviewProviderSnapshot({search:()=>({status:'HISTORICAL_PLAYER_SEARCH',players,totalMatches})},{...snap,markets:[market]});assert.equal(x.markets[0].historicalIdentity.reason,reason);
+ }
+ const server=createResearchServer(session,{marketSource:{enabled:()=>true,snapshot:async()=>snap}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ try{const response=await fetch('http://127.0.0.1:'+server.address().port+'/api/provider-markets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sport:'NBA',bookmaker:'draftkings'})});assert.deepEqual(await response.json(),r);}finally{await new Promise(r=>server.close(r));}
+});
+
+test('provider review supports six league scopes and rejects role or sport mismatches',()=>{
+ const {reviewProviderSnapshot}=require('../scripts/prop-lock-provider-identity.cjs');
+ for(const [sport,stat,role] of [['NFL','Passing Yards',null],['NBA','Points',null],['MLB','strikeouts','PITCHER'],['NHL','saves','GOALIE'],['NCAAB','Points',null],['NCAAF','Rushing Yards',null]]){
+  const market={sport,playerName:'Player Example',providerPlayerId:'PROVIDER_PLAYER',providerTeamId:'A',providerOpponentId:'B',stat,role,line:10.5};
+  const player={sport,name:'Player Example',playerKey:sport.toLowerCase()+':123',latestObservedTeam:'HISTORICAL_TEAM',statOptions:[{stat,role}]};
+  const session={search:()=>({status:'HISTORICAL_PLAYER_SEARCH',totalMatches:1,players:[player]})};
+  const review=reviewProviderSnapshot(session,{status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[market,{...market,role:role===null?'PITCHER':null}]});
+  assert.equal(review.markets[0].historicalIdentity.status,'HISTORICAL_CANDIDATE_ONLY');assert.equal(review.markets[1].historicalIdentity.reason,'UNSUPPORTED_OR_AMBIGUOUS_STAT');
+  const wrongSport=reviewProviderSnapshot({search:()=>({status:'HISTORICAL_PLAYER_SEARCH',totalMatches:1,players:[{...player,sport:'OTHER'}]})},{status:'PROVIDER_SNAPSHOT_UNVERIFIED',markets:[market]});
+  assert.equal(wrongSport.markets[0].historicalIdentity.reason,'EXACT_PLAYER_NOT_FOUND');
+ }
+});
