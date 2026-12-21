@@ -6,6 +6,7 @@ on:
       - 'scripts/prop-lock-research-server.cjs'
       - 'scripts/prop-lock-market-import.cjs'
       - 'scripts/prop-lock-sgo-source.cjs'
+      - 'scripts/prop-lock-provider-identity.cjs'
       - 'tests/prop-lock-sgo-source.test.cjs'
       - 'tests/prop-lock-research-server.test.cjs'
       - 'tests/research-ui-browser.cjs'
