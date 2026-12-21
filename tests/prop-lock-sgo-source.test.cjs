@@ -1,0 +1,36 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {createMarketSource,extract,usageGate}=require('../scripts/prop-lock-sgo-source.cjs');
+const now=Date.parse('2026-12-20T18:00:00Z'),stamp='2026-12-20T17:55:00Z',start='2026-12-20T20:00:00Z';
+const usage={success:true,data:{tier:'amateur',isActive:true,rateLimits:{'per-month':{'max-entities':2500,'current-entities':10},'per-minute':{'max-requests':10,'current-requests':1}}}};
+function fixture(sport='NBA',stat='points'){
+ const pid='TEST_PLAYER_1_'+sport,odd=side=>({statID:stat,statEntityID:pid,periodID:'game',betTypeID:'ou',sideID:side,byBookmaker:{draftkings:{available:true,overUnder:'25.5',lastUpdatedAt:stamp}}});
+ return {success:true,data:[{leagueID:sport,eventID:'TEST_EVENT',status:{startsAt:start,started:false},teams:{home:{teamID:'TEST_HOME',names:{long:'Test Home'}},away:{teamID:'TEST_AWAY',names:{long:'Test Away'}}},players:{[pid]:{playerID:pid,name:'Test Player',teamID:'TEST_HOME'}},odds:{over:odd('over'),under:odd('under')}}],nextCursor:'not followed'};
+}
+test('documented stat mappings and paired market identity across six leagues',()=>{
+ for(const [sport,stat,expected,role] of [['NFL','passing_yards','Passing Yards',null],['NCAAF','rushing_yards','Rushing Yards',null],['NBA','points','Points',null],['NCAAB','assists','Assists',null],['MLB','pitching_strikeouts','strikeouts','PITCHER'],['NHL','shots_onGoal','shots','SKATER']]){
+  const r=extract(fixture(sport,stat),sport,now,'draftkings');assert.equal(r.status,'PROVIDER_SNAPSHOT_UNVERIFIED');assert.equal(r.markets.length,1);assert.equal(r.markets[0].stat,expected);assert.equal(r.markets[0].role,role);assert.equal(r.markets[0].providerOpponentId,'TEST_AWAY');assert.equal(r.markets[0].marketLineVerified,false);assert.equal(r.diagnostics.paginationFollowed,false);
+ }
+});
+test('withhold unmatched lines, old quotes, unknown players and started events',()=>{
+ const a=fixture();a.data[0].odds.under.byBookmaker.draftkings.overUnder='26.5';assert.equal(extract(a,'NBA',now).markets.length,0);
+ const b=fixture();b.data[0].odds.under.byBookmaker.draftkings.lastUpdatedAt='2026-12-20T17:00:00Z';assert.equal(extract(b,'NBA',now).markets.length,0);
+ const c=fixture();c.data[0].players={};assert.equal(extract(c,'NBA',now).markets.length,0);
+ const d=fixture();d.data[0].status.started=true;assert.equal(extract(d,'NBA',now).reason,'INVALID_PREGAME_EVENT');
+});
+test('disabled or insufficient free quota cannot request event data; no retry',async()=>{
+ let count=0;const disabled=createMarketSource({env:{},fetcher:async()=>{count++;throw Error();}});assert.equal((await disabled.snapshot({sport:'NBA',bookmaker:'draftkings'})).reason,'PROVIDER_NOT_CONFIGURED');assert.equal(count,0);
+ const near=structuredClone(usage);near.data.rateLimits['per-month']['current-entities']=2497;
+ const env={PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY'};
+ const source=createMarketSource({env,clock:()=>now,fetcher:async()=>{count++;return Response.json(near);}});
+ assert.equal((await source.snapshot({sport:'NBA',bookmaker:'draftkings'})).reason,'QUOTA_RESERVE_REQUIRED');assert.equal(count,1);
+ assert.equal((await source.snapshot({sport:'NBA',bookmaker:'draftkings'})).reason,'LOCAL_REQUEST_COOLDOWN');assert.equal(count,1);
+ assert.equal(usageGate({success:true,data:{...usage.data,tier:'rookie'}}),'FREE_TIER_NOT_CONFIRMED');
+ assert.equal(usageGate({success:true,data:{...usage.data,rateLimits:{}}}),'QUOTA_NOT_CONFIRMED');
+});
+test('exactly one usage request and one event request, no cursor or credentials in result',async()=>{
+ const calls=[];const source=createMarketSource({env:{PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY'},clock:()=>now,fetcher:async(u,o)=>{calls.push(u);assert.equal(o.headers['X-Api-Key'],'TEST_KEY');assert.equal(o.redirect,'error');return Response.json(calls.length===1?usage:fixture());}});
+ const r=await source.snapshot({sport:'NBA',bookmaker:'draftkings'});
+ assert.equal(r.requests,2);assert.equal(r.markets.length,1);assert.equal(calls.length,2);assert.match(calls[0],/account\/usage$/);assert.match(calls[1],/limit=1/);assert.doesNotMatch(calls[1],/cursor|TEST_KEY/);assert.doesNotMatch(JSON.stringify(r),/TEST_KEY/);
+ const rateLimited=createMarketSource({env:{PROP_LOCK_MARKET_ENABLED:'true',SPORTSGAMEODDS_API_KEY:'TEST_KEY'},clock:()=>now,fetcher:async()=>new Response('',{status:429})});assert.equal((await rateLimited.snapshot({sport:'NBA',bookmaker:'draftkings'})).reason,'PROVIDER_RATE_LIMITED');
+});

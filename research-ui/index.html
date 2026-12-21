@@ -32,6 +32,13 @@
 </section>
 <section id="batch-results" class="panel result-panel" aria-labelledby="batch-results-title" hidden><h2 id="batch-results-title">Batch results</h2><p id="batch-summary" role="status" class="muted"></p><div id="batch-reports"></div></section>
 <section id="batch-detail" class="panel result-panel" aria-live="polite" hidden></section>
+<section class="panel" aria-labelledby="provider-title">
+<h2 id="provider-title">Market snapshot</h2>
+<p class="muted">On-demand SportsGameOdds source. One scheduled event per fetch; only paired, recently updated lines. No continuous polling.</p>
+<p id="provider-status" role="status" class="muted">Checking configuration…</p>
+<form id="provider-form"><div class="fields"><div><label for="provider-sport">League</label><select id="provider-sport"><option>NFL</option><option>NBA</option><option>MLB</option><option>NHL</option><option>NCAAB</option><option>NCAAF</option></select></div><div><label for="provider-book">Bookmaker</label><select id="provider-book"><option value="draftkings">DraftKings</option><option value="fanduel">FanDuel</option></select></div></div><button id="provider-run" class="primary full" type="submit" disabled>Fetch snapshot</button></form>
+<div id="provider-rows"></div><button id="provider-prepare" class="full" type="button" hidden>Prepare supplied lines for research</button>
+</section>
 <section class="panel" aria-labelledby="market-title">
 <h2 id="market-title">Import market lines</h2>
 <p class="muted">Paste a CSV or choose a CSV file from your own permitted source. Exact player names or Prop Lock IDs only. All lines are unverified.</p>

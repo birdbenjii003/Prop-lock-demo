@@ -2,6 +2,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {openRetainedBrain}=require('./prop-lock-retained-brain.cjs');
 const {importMarkets}=require('./prop-lock-market-import.cjs');
+const {createMarketSource}=require('./prop-lock-sgo-source.cjs');
 const ROOT=path.join(__dirname,'..','research-ui');
 const files={'/':['index.html','text/html; charset=utf-8'],'/research.css':['research.css','text/css; charset=utf-8'],'/research.js':['research.js','text/javascript; charset=utf-8']};
 const limit=16384;
@@ -15,7 +16,7 @@ async function body(req){
  let x;try{x=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('INVALID_JSON');}
  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('INVALID_INPUT');return x;
 }
-function createResearchServer(session){
+function createResearchServer(session,{marketSource=createMarketSource()}={}){
  if(!session||!Array.isArray(session.coverage))throw Error('RETAINED_SESSION_REQUIRED');
  return http.createServer(async(req,res)=>{
   // Local-only: reject external Host headers and cross-origin requests.
@@ -26,12 +27,12 @@ function createResearchServer(session){
   if(req.method==='GET'&&Object.hasOwn(files,url)){
    const [name,type]=files[url];res.writeHead(200,{...headers,'Content-Type':type});return res.end(fs.readFileSync(path.join(ROOT,name)));
   }
-  if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
-  const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan','/api/market-import':'marketImport'};
+  if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,providerConfigured:marketSource.enabled(),projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
+  const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan','/api/market-import':'marketImport','/api/provider-markets':'providerMarkets'};
   if(req.method!=='POST'||!Object.hasOwn(methods,url))return error(res,404,'NOT_FOUND');
   try{
    const x=await body(req),method=methods[url];
-   const result=method==='marketImport'?importMarkets(session,x):session[method](x);return send(res,200,result);
+   const result=method==='providerMarkets'?await marketSource.snapshot(x):method==='marketImport'?importMarkets(session,x):session[method](x);return send(res,200,result);
   }catch(e){if(!res.destroyed)error(res,400,['JSON_REQUIRED','REQUEST_TOO_LARGE','INVALID_JSON','INVALID_INPUT'].includes(e.message)?e.message:'REQUEST_FAILED');}
  });
 }
