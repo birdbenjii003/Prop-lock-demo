@@ -3,7 +3,7 @@
 const {createWorkspace}=require('./multisport-research-workspace.cjs');
 const {METHODS}=require('./research-evidence-gateway.cjs');
 const {scanCandidates}=require('./prop-lock-brain-scan.cjs');
-const {assessEvidence}=require('./prop-lock-brain-quality.cjs');
+const {assessEvidence,assessDecision}=require('./prop-lock-brain-quality.cjs');
 const {researchSlate}=require('./prop-lock-brain-live.cjs');
 const CONTRACT='prop-lock-brain-v1';
 const disabled={projection_enabled:false,overProbability:null,underProbability:null,predictiveRange:null,adjustedRange:null,combinedScore:null,marketLineVerified:false,calibrationVerified:false};
@@ -44,7 +44,7 @@ function reviewReport(report){
   interpretation:'DESCRIPTIVE_REFERENCES_NOT_FORECASTS'};
 }
 function unavailable(source,reason){
- return {contract:CONTRACT,sport:source?.sport??null,status:'UNAVAILABLE',reason,review:null,quality:null,report:null,details:null,...disabled};
+ return {contract:CONTRACT,sport:source?.sport??null,status:'UNAVAILABLE',reason,review:null,quality:null,decision:null,report:null,details:null,...disabled};
 }
 function createBrain(data){
  const workspace=createWorkspace(data);
@@ -54,8 +54,8 @@ function createBrain(data){
   if(source.status==='UNAVAILABLE')return unavailable(source,source.reason??'SOURCE_UNAVAILABLE');
   const report=source.report;
   if(report?.contract!=='prop-lock-research-report-v1')return unavailable(source,'NORMALIZED_REPORT_REQUIRED');
-  const review=reviewReport(report);
-  return {...source,contract:CONTRACT,status:review.status,sourceStatus:source.status,review,quality:assessEvidence(source),...disabled};
+  const review=reviewReport(report),quality=assessEvidence(source);
+  return {...source,contract:CONTRACT,status:review.status,sourceStatus:source.status,review,quality,decision:assessDecision(report,review,quality),...disabled};
  }
  const brain={search:workspace.search,research};
  const api={...brain,scan:input=>scanCandidates(brain,input)};
