@@ -1,0 +1,27 @@
+name: NCAAB three-step retrospective development audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaab-three-step-audit.cjs'
+      - 'tests/prop-lock-ncaab-three-step-audit.test.cjs'
+      - '.github/workflows/ncaab-three-step-development.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaab-three-step-audit.test.cjs tests/prop-lock-multisport-calibration.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-three-step-audit-${{ github.run_id }}
+          restore-keys: ncaab-slate-cache-v1-calibration-
+          fail-on-cache-miss: true
+      - run: node scripts/prop-lock-ncaab-three-step-audit.cjs
