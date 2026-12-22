@@ -1,0 +1,69 @@
+name: NCAAF 2024 expansion and season-transfer benchmark
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-season-transfer.cjs'
+      - 'tests/prop-lock-ncaaf-season-transfer.test.cjs'
+      - '.github/workflows/ncaaf-season-transfer.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-season-transfer.yml'
+  workflow_dispatch:
+    inputs:
+      collect_missing:
+        description: Explicitly expand the retained 2024 seed (up to 96 missing summaries)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ncaaf-2024-transfer-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-season-transfer.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-transfer-current-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-calibration-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/main'
+        id: expanded
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-expanded-158-v1
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true'
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-seed-64-v1
+          fail-on-cache-miss: true
+      - name: Audit expanded seed without source requests
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit == 'true'
+        run: node scripts/prop-lock-ncaaf-season-transfer.cjs
+      - name: One-time bounded 2024 expansion and separate-season replay
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        env:
+          NCAAF_PRIOR_EXPANSION_APPROVED: 'true'
+        run: node scripts/prop-lock-ncaaf-season-transfer.cjs --collect
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-expanded-158-v1
+      - name: Require explicit collection when expansion absent
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true' && github.event_name == 'workflow_dispatch' && !inputs.collect_missing
+        run: |
+          echo 'Expanded 2024 cache not retained; explicit collection required'
+          exit 1
