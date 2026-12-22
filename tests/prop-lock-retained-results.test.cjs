@@ -69,3 +69,26 @@ test('same stat across books cannot bypass per-row binding requirements',()=>{
  const c=capture(brain,i,opt),b=bindings(c);b.pop();
  const g=prepare(c.record,anchor(c),b,archives,post);assert.equal(g.comparison.rows.at(-1).comparison,null);assert.equal(g.comparison.rows.at(-1).reason,'EVENT_BINDING_REQUIRED');
 });
+test('NCAAF new categories require positive role-related evidence, never zero-only rows',()=>{
+ const {evidence}=require('../scripts/prop-lock-ncaaf-result-evidence.cjs');
+ const r={completed:true,categories:['defensive','interceptions','fumbles','kicking'],stats:{'Total Tackles':2,'Solo Tackles':0,Sacks:.5,'Tackles for Loss':.5,'Passes Defended':0,'QB Hurries':0,'Defensive TDs':0,'Defensive Interceptions':1,'Interception Yards':0,'Interception TDs':0,Fumbles:0,'Fumbles Lost':0,'Fumbles Recovered':0,Carries:2,'Kicking Points':0,'Field Goal Attempts':1}};
+ const stats=['Fumbles','Fumbles Lost','Fumbles Recovered','Total Tackles','Solo Tackles','Sacks','Tackles for Loss','Passes Defended','QB Hurries','Defensive TDs','Defensive Interceptions','Interception Yards','Interception TDs','Kicking Points'];
+ for(const stat of stats)assert.ok(evidence(r,stat),stat);
+ const zero={...r,stats:Object.fromEntries(Object.keys(r.stats).map(k=>[k,0]))};
+ for(const stat of stats)assert.equal(evidence(zero,stat),null,stat);
+ assert.equal(evidence({...r,categories:[]},'Sacks'),null);
+ assert.equal(evidence({...r,completed:false},'Sacks'),null);
+ assert.equal(evidence({...r,stats:{Sacks:0,Carries:5}},'Sacks'),null);
+});
+test('college football half-sacks and half-tackles for loss retain exact values, not rounded counts',()=>{
+ const i=input();i.entries[5].market.stat='Sacks';i.entries[5].market.line=.5;
+ const c=capture(brain,i,opt),a=structuredClone(archives);
+ a.NCAAF.data.rows[0].categories=['defensive'];a.NCAAF.data.rows[0].stats={'Total Tackles':2,Sacks:.5};
+ const g=prepare(c.record,anchor(c),bindings(c),a,post);
+ assert.equal(g.comparison.rows[5].actual,.5);assert.equal(g.comparison.rows[5].comparison,'EQUAL');
+ const {validResultValue}=require('../scripts/prop-lock-ncaaf-result-evidence.cjs');
+ assert.equal(validResultValue('NCAAF','Tackles for Loss',1.5),true);
+ assert.equal(validResultValue('NCAAF','Sacks',.25),false);
+ assert.equal(validResultValue('NCAAF','Sacks',-.5),false);
+ assert.equal(validResultValue('NBA','Points',.5),false);
+});
