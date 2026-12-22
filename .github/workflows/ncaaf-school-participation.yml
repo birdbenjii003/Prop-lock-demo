@@ -34,7 +34,7 @@ jobs:
             .ncaaf-history-2024
           key: ncaaf-kick-opening-both-v1
           fail-on-cache-miss: true
-      - name: Two official school boxscores, corrected score identity gate, no API quota
+      - name: Two official school boxscores, corrected score and starter table checks, no API quota
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
         run: |
           set -euo pipefail
