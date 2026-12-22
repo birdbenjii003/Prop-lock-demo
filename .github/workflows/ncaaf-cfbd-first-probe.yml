@@ -1,0 +1,38 @@
+name: NCAAF CFBD first explicitly approved probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ncaaf-cfbd-first-probe.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-cfbd-first-probe.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ncaaf-cfbd-first-probe
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-cfbd-probe.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-return-stage2-both-v1
+          fail-on-cache-miss: true
+      - name: One approved source discovery request, no retry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          CFBD_EXPLICIT_PROBE: 'true'
+        run: node scripts/prop-lock-ncaaf-cfbd-probe.cjs
