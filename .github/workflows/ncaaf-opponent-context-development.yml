@@ -1,0 +1,29 @@
+name: NCAAF opponent-context development audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-opponent-contribution.cjs'
+      - 'tests/prop-lock-ncaaf-opponent-contribution.test.cjs'
+      - '.github/workflows/ncaaf-opponent-context-development.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-opponent-contribution.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-opponent-development-${{ github.run_id }}
+          restore-keys: |
+            ncaaf-normalized-2025-v1-calibration-
+            ncaaf-normalized-2025-v1-
+          fail-on-cache-miss: true
+      - run: node scripts/prop-lock-ncaaf-opponent-contribution.cjs
