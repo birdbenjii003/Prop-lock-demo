@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/prop-lock-retained-results.cjs'
+      - 'scripts/prop-lock-ncaaf-result-evidence.cjs'
+      - 'scripts/prop-lock-pregame-replay.cjs'
       - 'scripts/audit-retained-results.cjs'
       - 'scripts/collect-nba-results-authenticated.py'
       - 'tests/prop-lock-retained-results.test.cjs'
