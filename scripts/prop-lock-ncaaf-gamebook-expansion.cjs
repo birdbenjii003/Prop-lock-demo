@@ -23,9 +23,9 @@ function matchSample(s,archive){
  for(const [name,team] of Object.entries(s.teams)){const c=raw.header.competitions[0].competitors.find(x=>x.team.id===team);if(!c||Number(c.score)!==s.scores[name])throw Error('MANIFEST_ARCHIVE_SCORE_CONFLICT');}
  return {g,raw,rows:archive.rows.filter(r=>r.gameId===g.id)};
 }
-function plan(archives){
- if(samples.length!==8||new Set(samples.map(s=>s.url)).size!==8)throw Error('MANIFEST_SCOPE');
- const eligible=[],withheld=[];for(const s of samples){
+function plan(archives,manifest=samples){
+ if(manifest.length!==8||new Set(manifest.map(s=>s.url)).size!==8)throw Error('MANIFEST_SCOPE');
+ const eligible=[],withheld=[];for(const s of manifest){
   const u=new URL(s.url);if(u.protocol!=='https:'||!['rolltide.com','soonersports.com'].includes(u.hostname))throw Error('NON_SCHOOL_URL');
   const a=archives[Number(s.date.slice(0,4))];const match=matchSample(s,a);
   if(match)eligible.push({...s,gameId:match.g.id});else withheld.push({date:s.date,teams:Object.values(s.teams),reason:'GAME_NOT_RETAINED'});
@@ -50,8 +50,8 @@ function histories(rows){
  const by=new Map();for(const r of rows){const k=JSON.stringify([r.team,r.playerKey]);const set=by.get(k)??new Set();set.add(r.date);by.set(k,set);}
  return {playerTeamHistories:by.size,atLeastSixDates:[...by.values()].filter(x=>x.size>=6).length,fivePriorCandidateCases:[...by.values()].reduce((n,x)=>n+Math.max(x.size-5,0),0)};
 }
-function run(archives,input){
- const p=plan(archives);if(!Array.isArray(input)||input.length!==p.eligible.length||new Set(input.map(x=>x.gameId)).size!==input.length)throw Error('REQUEST_RESULTS_SCOPE');
+function run(archives,input,manifest=samples){
+ const p=plan(archives,manifest);if(!Array.isArray(input)||input.length!==p.eligible.length||new Set(input.map(x=>x.gameId)).size!==input.length)throw Error('REQUEST_RESULTS_SCOPE');
  const reports=[],candidateRows=[],failures=[...p.withheld];
  for(const s of p.eligible){
   const x=input.find(r=>r.gameId===s.gameId);if(!x)throw Error('RESULT_MISSING');
@@ -61,10 +61,10 @@ function run(archives,input){
   catch(e){failures.push({gameId:g.id,date:g.date,reason:e.message});}
  }
  const byYear=[2024,2025].map(year=>{const a=reports.filter(r=>r.date.startsWith(String(year))),c=candidateRows.filter(r=>r.date.startsWith(String(year)));return {year,verifiedGames:a.length,matchedPlayers:a.reduce((n,r)=>n+r.identityMatched,0),candidateRows:c.length,...histories(c)};});
- const report={contract:'ncaaf-gamebook-expansion-v1',planned:samples.length,schoolPdfRequests:p.eligible.length,cfbdRequests:0,oddsRequests:0,reports,failures,byYear,verifiedOutcomesAdded:0,calibrationVerified:false,projection_enabled:false,completeParticipationVerified:false,fullFumbleRecoverySemanticsVerified:false};
+ const report={contract:'ncaaf-gamebook-expansion-v1',planned:manifest.length,schoolPdfRequests:p.eligible.length,cfbdRequests:0,oddsRequests:0,reports,failures,byYear,verifiedOutcomesAdded:0,calibrationVerified:false,projection_enabled:false,completeParticipationVerified:false,fullFumbleRecoverySemanticsVerified:false};
  return {report,candidateRows};
 }
 if(require.main===module){try{const a=loadArchives();if(process.argv[2]==='plan'){const p=plan(a);fs.writeFileSync(process.argv[3],JSON.stringify(p.eligible));console.log('NCAAF_GAMEBOOK_EXPANSION_PLAN',JSON.stringify({eligible:p.eligible.length,withheld:p.withheld}));}
  else {const q=run(a,JSON.parse(fs.readFileSync(process.argv[3],'utf8'))),dest='.ncaaf-school-evidence/gamebook-expansion-v1.json';fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(q));console.log('NCAAF_GAMEBOOK_EXPANSION',JSON.stringify(q.report));if(q.report.byYear.some(y=>!y.verifiedGames))throw Error('ONE_OR_MORE_SEASONS_UNVERIFIED');}}
  catch(e){console.error(e.message);process.exitCode=1;}}
-module.exports={histories,candidates};
+module.exports={histories,candidates,loadArchives,plan,run};
