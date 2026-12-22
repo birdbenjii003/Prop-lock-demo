@@ -82,6 +82,8 @@ def extract(html, sample):
     for context, rows in parser.tables:
         if re.search(r"\bStarters\b",context): active=True
         if not active or not rows: continue
+        rows=[r for r in rows if any(r)]
+        if not rows: continue
         head = [x.lower() for x in rows[0]]
         if head not in (["#","player","pos."],["#","player"]): continue
         team_matches = [(m.start(), n) for n in names for m in re.finditer(r"\b"+re.escape(n)+r"\b",context,re.I)]
@@ -92,7 +94,9 @@ def extract(html, sample):
             matches = list(re.finditer(r"\b(Offense|Defense)\b",context,re.I))
             if not matches: raise ValueError("STARTING_ROLE_NOT_FOUND")
             role = matches[-1].group().lower()
-            if len(rows)!=12: raise ValueError("STARTER_COUNT_MISMATCH")
+            # Ignore redundant display header rows, but never ignore a candidate player.
+            rows=[rows[0]]+[r for r in rows[1:] if [x.lower() for x in r]!=head and not (len(r)==1 and r[0].strip().lower() in ("offense","defense"))]
+            if len(rows)!=12: raise ValueError("STARTER_COUNT_MISMATCH:"+str(len(rows)-1)+":rowWidths="+str([len(r) for r in rows]))
         elif len(rows)<2: raise ValueError("SUBSTITUTES_MISSING")
         if (team,role) in sections: raise ValueError("DUPLICATE_PARTICIPATION_SECTION")
         sections.add((team,role))
