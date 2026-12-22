@@ -68,3 +68,13 @@ test('commitment is independent of later caller mutation and canonical key order
  const i=input(),c=capture(brain,i,opt);i.entries[1].market.line=3;assert.equal(c.record.rows[1].market.line,19.5);
  assert.equal(c.receipt.sha256,digest(Object.fromEntries(Object.entries(c.record).reverse())));
 });
+test('aligned NFL week captures actual three-step references and rejects same-event-week history',()=>{
+ const i=input(),entry=i.entries[0];entry.event.eventId='987';entry.market.eventId='987';
+ const codes='ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WSH'.split(' ');
+ const game=(id,kickoff,week,a,b,state)=>({id:String(id),kickoff,season:2025,seasonType:2,week,state,completed:state==='post',teams:[{abbreviation:a,homeAway:'home'},{abbreviation:b,homeAway:'away'}]});
+ const snap=(events,fetchedAt)=>({schemaVersion:1,sport:'NFL',type:'schedule',source:'ESPN',verification:'unverified',scope:'provider_default_scoreboard',fetchedAt,count:events.length,events});
+ i.nflSchedule=snap([game(987,startsAt,11,'CHI','DET','pre')],observedAt);
+ i.nflCompletedSchedule=snap(Array.from({length:16},(_,j)=>game(j+1,'2025-11-09T18:00:00Z',10,codes[2*j],codes[2*j+1],'post')),'2025-11-11T12:00:00Z');
+ const c=capture(brain,i,opt);assert.ok(c.record.rows[0].references.length);assert.match(c.record.rows[0].researchDigest,/^[a-f0-9]{64}$/);
+ i.nflThrough={season:2025,week:11};const bad=capture(brain,i,opt);assert.equal(bad.record.rows[0].researchDigest,null);
+});
