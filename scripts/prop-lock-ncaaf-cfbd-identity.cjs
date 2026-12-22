@@ -102,4 +102,4 @@ async function run({key,fetcher=fetch,dir='.ncaaf-source-cache'}={}){
  return {contract:'ncaaf-cfbd-identity-v1',gameId:game.id,requests:3,oddsRequests:0,gameIdentityVerified:true,associations,box,sourceIndependent:false,completeParticipationVerified:false,verifiedOutcomesAdded:0,projection_enabled:false,calibrationVerified:false};
 }
 if(require.main===module){if(process.env.CFBD_EXPLICIT_IDENTITY!=='true'){console.error('EXPLICIT_IDENTITY_APPROVAL_REQUIRED');process.exitCode=1;}else run({key:process.env.CFBD_API_KEY}).then(a=>console.log('NCAAF_CFBD_IDENTITY',JSON.stringify(a))).catch(e=>{console.error(e.message);process.exitCode=1;});}
-module.exports={playMatch,auditPlayRows,boxAudit,run};
+module.exports={playMatch,auditPlayRows,boxAudit,gameIdentity,playIndex,getCfbd,run};
