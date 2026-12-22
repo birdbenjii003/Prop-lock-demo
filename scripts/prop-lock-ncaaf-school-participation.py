@@ -15,6 +15,9 @@ class Tables(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.tables, self.outside, self.rows, self.row, self.cell = [], [], None, None, None
         self.skip = 0
+        self.link, self.links = None, []
+        self.linked_name_cells = 0
+        self.decorated_name_cells = 0
     def handle_starttag(self, tag, attrs):
         if tag in ("script","style"): self.skip += 1
         if self.skip: return
@@ -22,18 +25,40 @@ class Tables(HTMLParser):
             if self.rows is not None: raise ValueError("NESTED_TABLE")
             self.rows = []
         elif tag == "tr" and self.rows is not None: self.row = []
-        elif tag in ("td","th") and self.row is not None: self.cell = []
+        elif tag in ("td","th") and self.row is not None:
+            self.cell, self.links, self.link = [], [], None
+        elif tag == "a" and self.cell is not None:
+            self.link = []
         elif tag == "img":
             alt = dict(attrs).get("alt","")
-            if alt: self.handle_data(alt)
+            if alt:
+                # Logo alt text identifies a team outside name links. Player
+                # thumbnail alt text is not part of the linked player name.
+                if self.cell is not None:
+                    self.cell.append(alt)
+                elif self.rows is None:
+                    self.outside.append(alt)
     def handle_endtag(self, tag):
         if tag in ("script","style"):
             self.skip = max(0,self.skip-1)
             return
         if self.skip: return
+        if tag == "a" and self.link is not None:
+            self.links.append(" ".join(" ".join(self.link).split()))
+            self.link = None
         if tag in ("td","th") and self.cell is not None:
-            self.row.append(" ".join(" ".join(self.cell).split()))
+            value = " ".join(" ".join(self.cell).split())
+            # Prefer a single directly linked name when a player cell adds
+            # decorative image alt or separate accessibility/action text.
+            # No substring/fuzzy alias is ever manufactured.
+            candidates=[x for x in self.links if x.count(",")==1 and all(z.strip() for z in x.split(","))]
+            if self.row is not None and len(self.row)==1 and len(candidates)==1 and re.fullmatch(r"\d{1,2}",self.row[0]):
+                self.linked_name_cells+=1
+                if value!=candidates[0]: self.decorated_name_cells+=1
+                value=candidates[0]
+            self.row.append(value)
             self.cell = None
+            self.link, self.links = None, []
         elif tag == "tr" and self.row is not None:
             self.rows.append(self.row)
             self.row = None
@@ -44,7 +69,9 @@ class Tables(HTMLParser):
         if self.skip: return
         value = value.strip()
         if not value: return
-        if self.cell is not None: self.cell.append(value)
+        if self.cell is not None:
+            self.cell.append(value)
+            if self.link is not None: self.link.append(value)
         elif self.rows is None: self.outside.append(value)
 
 def extract(html, sample):
@@ -109,7 +136,7 @@ def extract(html, sample):
     if sections != {(n,r) for n in names for r in ("offense","defense","substitute")}: raise ValueError("PARTICIPATION_SECTIONS_MISSING")
     keys=[(r["team"],r["name"].casefold()) for r in result]
     if len(set(keys))!=len(keys): raise ValueError("DUPLICATE_PARTICIPANT")
-    return {"date":sample["date"],"scores":{sample["teams"][n]:v for n,v in sample["scores"].items()},"participants":result}
+    return {"date":sample["date"],"scores":{sample["teams"][n]:v for n,v in sample["scores"].items()},"participants":result,"sourceFormatting":{"linkedNameCells":parser.linked_name_cells,"decoratedNameCells":parser.decorated_name_cells}}
 
 def main():
     results=[]

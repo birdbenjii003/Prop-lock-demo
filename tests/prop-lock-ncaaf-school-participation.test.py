@@ -27,6 +27,11 @@ class Test(unittest.TestCase):
     def test_partial_starter_records_not_manufactured(self):
         raw=fixture().replace("<tr><td>10</td><td>Offense, Player10</td><td>DB</td></tr>","",1)
         self.assertEqual(len(m["extract"](raw,m["SAMPLES"][1])["participants"]),45)
+    def test_linked_name_drops_decoration_not_name(self):
+        raw=fixture().replace("Offense, Player0",'<img alt="Player thumbnail"><a>Offense, Player0</a><span>View biography</span>')
+        result=m["extract"](raw,m["SAMPLES"][1])
+        self.assertEqual(result["sourceFormatting"]["decoratedNameCells"],2)
+        self.assertEqual(sum(p["name"]=="Player0 Offense" for p in result["participants"]),2)
     def test_wrong_score(self):
         with self.assertRaisesRegex(ValueError,"SCORE"):m["extract"](fixture().replace("23","24"),m["SAMPLES"][1])
     def test_incomplete(self):

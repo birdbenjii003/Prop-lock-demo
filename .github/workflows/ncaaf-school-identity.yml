@@ -23,7 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/prop-lock-ncaaf-school-identity.test.cjs tests/prop-lock-ncaaf-school-participation.test.cjs
+      - run: |
+          node --test tests/prop-lock-ncaaf-school-identity.test.cjs tests/prop-lock-ncaaf-school-participation.test.cjs
+          python3 tests/prop-lock-ncaaf-school-participation.test.py
       - uses: actions/cache/restore@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
         with:
@@ -32,16 +34,22 @@ jobs:
             .ncaaf-history-2024
           key: ncaaf-kick-opening-both-v1
           fail-on-cache-miss: true
-      - name: Reconcile two school reports against retained same-season identities
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/identity-v1.json
+          key: ncaaf-school-season-identity-v1
+          fail-on-cache-miss: true
+      - name: Compare corrected linked school names against prior identity audit
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
         run: |
           set -euo pipefail
           temp="$(mktemp)"
           trap 'rm -f "$temp"' EXIT
           python3 scripts/prop-lock-ncaaf-school-participation.py > "$temp"
-          node scripts/prop-lock-ncaaf-school-identity.cjs "$temp"
+          node scripts/prop-lock-ncaaf-school-identity.cjs "$temp" .ncaaf-school-evidence/identity-v1.json
       - uses: actions/cache/save@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
         with:
-          path: .ncaaf-school-evidence/identity-v1.json
-          key: ncaaf-school-season-identity-v1
+          path: .ncaaf-school-evidence/identity-v2.json
+          key: ncaaf-school-season-identity-v2
