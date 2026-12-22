@@ -1,0 +1,28 @@
+name: NCAAF optional CFBD source probe (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-cfbd-probe.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-return-stage2-both-v1
+          fail-on-cache-miss: true
+      - name: One explicit, private historical source discovery request
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          CFBD_EXPLICIT_PROBE: 'true'
+        run: node scripts/prop-lock-ncaaf-cfbd-probe.cjs
