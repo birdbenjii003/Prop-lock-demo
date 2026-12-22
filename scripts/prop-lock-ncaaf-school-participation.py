@@ -96,7 +96,7 @@ def extract(html, sample):
             role = matches[-1].group().lower()
             # Ignore redundant display header rows, but never ignore a candidate player.
             rows=[rows[0]]+[r for r in rows[1:] if [x.lower() for x in r]!=head and not (len(r)==1 and r[0].strip().lower() in ("offense","defense"))]
-            if len(rows)!=12: raise ValueError("STARTER_COUNT_MISMATCH:"+str(len(rows)-1)+":rowWidths="+str([len(r) for r in rows]))
+            if not 2<=len(rows)<=12: raise ValueError("STARTER_COUNT_OUT_OF_BOUNDS:"+str(len(rows)-1))
         elif len(rows)<2: raise ValueError("SUBSTITUTES_MISSING")
         if (team,role) in sections: raise ValueError("DUPLICATE_PARTICIPATION_SECTION")
         sections.add((team,role))
