@@ -1,0 +1,10 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),{identity,indexGame}=require('../scripts/prop-lock-ncaaf-school-identity.cjs');
+const game={id:'10',date:'2025-11-15',home:'1',away:'2'},p={name:'John Smith Jr.',jersey:'7',team:'1'};
+const rec=(id='11',gameId='10',date=game.date,team='1',j=7)=>({id,gameId,date,team,names:new Set(['johnsmithjr']),jerseys:new Set([j]),notPlayed:false});
+test('exact raw provider alias, same team and jersey',()=>{const raw={boxscore:{players:[{team:{id:'1'},statistics:[{athletes:[{athlete:{id:'11',displayName:'J. Smith',fullName:'John Smith Jr.',jersey:'7'}}]}]}]}};
+ const row={playerId:'11',team:'1',name:'J. Smith'};assert.equal(identity(p,game,indexGame(game,raw),[row]).status,'SAME_GAME_NORMALIZED_PROVIDER_ALIAS');
+});
+test('opponent evidence cannot swap team; jersey alone never joins',()=>{assert.equal(identity(p,game,[rec('11','10',game.date,'2')],[]).status,'OPPONENT_MATCH_WITHHELD');const r=rec();r.names=new Set(['other']);const e=identity(p,game,[r],[]);assert.equal(e.status,'NO_EXACT_SEASON_NAME');assert.equal(e.jerseyOnlySameGame,true);});
+test('two distinct earlier appearances yield candidate only, conflict blocks',()=>{const before=[rec('11','1','2025-10-01'),rec('11','2','2025-10-08')];assert.equal(identity(p,game,before,[]).status,'PRIOR_TWO_GAME_IDENTITY_CANDIDATE');assert.equal(identity(p,game,[before[0],before[0]],[]).status,'SINGLE_GAME_IDENTITY_CANDIDATE');assert.equal(identity(p,game,[...before,rec('12','3','2025-10-09')],[]).status,'AMBIGUOUS_NAME_ID');assert.equal(identity(p,game,[...before,rec('11','3','2025-10-09','1',8)],[]).status,'SEASON_JERSEY_CONFLICT');});
+test('future-only evidence not prior identity; same-game no-play blocks',()=>{assert.equal(identity(p,game,[rec('11','2','2025-11-20'),rec('11','3','2025-11-22')],[]).status,'RETROSPECTIVE_TWO_GAME_IDENTITY_CANDIDATE');const r=rec();r.notPlayed=true;assert.equal(identity(p,game,[r],[]).status,'DID_NOT_PLAY_CONFLICT');});
