@@ -1,0 +1,27 @@
+name: NCAAB opponent-context development audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaab-opponent-contribution.cjs'
+      - 'tests/prop-lock-ncaab-opponent-contribution.test.cjs'
+      - '.github/workflows/ncaab-opponent-context-development.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaab-opponent-contribution.test.cjs tests/prop-lock-ncaab-three-step-audit.test.cjs tests/prop-lock-multisport-calibration.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-opponent-context-audit-${{ github.run_id }}
+          restore-keys: ncaab-slate-cache-v1-calibration-
+          fail-on-cache-miss: true
+      - run: node scripts/prop-lock-ncaab-opponent-contribution.cjs
