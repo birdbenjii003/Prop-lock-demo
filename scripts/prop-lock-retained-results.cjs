@@ -3,7 +3,7 @@
 // pregame commitments, independent identity bindings, or sportsbook settlements.
 const {normalize,nflRows}=require('./prop-lock-multisport-calibration.cjs');
 const {nbaHistoryFoundation,NBA_STATS}=require('./nba-history-foundation');
-const {volumeFor}=require('./ncaaf-deep-dive.cjs');
+const {evidence,validResultValue}=require('./prop-lock-ncaaf-result-evidence.cjs');
 const {digest,grade}=require('./prop-lock-pregame-replay.cjs');
 const scopes={NFL:['REPOSITORY_NFLVERSE_ARCHIVE'],NBA:['SPORTSDATAVERSE_ESPN_NBA_PRIVATE','RETAINED_NORMALIZED_NBA_ROWS'],MLB:['RETROSHEET_2026_CHADWICK_REGISTER','RETAINED_MLB_BOX_SCORES'],NHL:['RETAINED_NHL_SCHEDULE_AND_BOX_SCORES'],NCAAB:['RETAINED_NCAAB_PRIOR','RETAINED_NCAAB_CURRENT'],NCAAF:['RETAINED_NCAAF_FINAL_SUMMARIES']};
 const flags={projection_enabled:false,calibrationVerified:false,marketLineVerified:false,settlementVerified:false,identityMappingVerified:false,independentTimestampVerified:false};
@@ -28,7 +28,7 @@ function makeIndex(sport,archive){
   if(sport==='NFL'){
    if(!Number.isSafeInteger(q.season)||!Number.isSafeInteger(q.week)||q.season!==r.season||q.week!==r.week)return hold('RETAINED_NFL_WEEK_CONFLICT');
   }else if(!day(q.date)||q.date!==r.date)return hold('RETAINED_DATE_CONFLICT');
-  let value;
+  let value,participationEvidence=null;
   try{
    if(sport==='NBA'){
     const f=nbaHistoryFoundation([r]);if(f.acceptedGames!==1||!Object.hasOwn(NBA_STATS,q.stat))return hold('INVALID_OR_UNPLAYED_RETAINED_STAT');
@@ -38,16 +38,14 @@ function makeIndex(sport,archive){
     const a=n.rows.filter(x=>x.stat===q.stat&&(['MLB','NHL'].includes(sport)?x.role.split(':')[0]===q.role:true));
     if(a.length!==1)return hold('INVALID_OR_UNPLAYED_RETAINED_STAT');
     value=a[0].value;
-    // College football has no snap participation. A positive recorded opportunity
-    // is necessary; an absent or zero count alone is not participation.
     if(sport==='NCAAF'){
-     const units=volumeFor(q.stat);
-     if(!r.completed||!units.length||units.some(k=>!Number.isSafeInteger(r.stats[k])||r.stats[k]<0)||!units.some(k=>r.stats[k]>0))return hold('RETAINED_PARTICIPATION_UNPROVEN');
+     participationEvidence=evidence(r,q.stat);
+     if(!participationEvidence)return hold('RETAINED_PARTICIPATION_UNPROVEN');
     }
    }
   }catch{return hold('RETAINED_SOURCE_SCHEMA_INVALID');}
-  if(!Number.isSafeInteger(value)||Math.abs(value)>5000)return hold('UNSUPPORTED_RETAINED_STAT_VALUE');
-  return {status:'RETAINED_STAT_RESOLVED',sport,source:archive.source,nativeGameId:q.nativeGameId,playerKey:q.playerKey,stat:q.stat,role:q.role??null,team:q.team,opponent:q.opponent,date:r.date??null,season:r.season??null,week:r.week??null,nativeStart:r.start??null,value,participation:'PLAYED',...flags};
+  if(!validResultValue(sport,q.stat,value))return hold('UNSUPPORTED_RETAINED_STAT_VALUE');
+  return {status:'RETAINED_STAT_RESOLVED',sport,source:archive.source,nativeGameId:q.nativeGameId,playerKey:q.playerKey,stat:q.stat,role:q.role??null,team:q.team,opponent:q.opponent,date:r.date??null,season:r.season??null,week:r.week??null,nativeStart:r.start??null,value,participation:'PLAYED',participationEvidence,...flags};
  }
  return {sport,source:archive.source,resolve};
 }
