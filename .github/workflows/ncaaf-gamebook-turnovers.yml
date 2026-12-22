@@ -1,0 +1,50 @@
+name: NCAAF official gamebook numeric turnover audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-gamebook-turnovers.*'
+      - 'tests/prop-lock-ncaaf-gamebook-turnovers.test.*'
+      - '.github/workflows/ncaaf-gamebook-turnovers.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-gamebook-turnovers.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ncaaf-gamebook-turnovers
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 tests/prop-lock-ncaaf-gamebook-turnovers.test.py
+          node --test tests/prop-lock-ncaaf-school-identity.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - name: Verify two official PDF gamebooks, no API quota
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        run: |
+          set -euo pipefail
+          command -v pdftotext >/dev/null
+          temp="$(mktemp)"
+          trap 'rm -f "$temp"' EXIT
+          python3 scripts/prop-lock-ncaaf-gamebook-turnovers.py > "$temp"
+          node scripts/prop-lock-ncaaf-gamebook-turnovers.cjs "$temp"
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/gamebook-turnovers-v1.json
+          key: ncaaf-gamebook-turnovers-evidence-v1
