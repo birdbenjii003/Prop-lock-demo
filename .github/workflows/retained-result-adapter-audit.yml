@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/prop-lock-retained-results.cjs'
       - 'scripts/audit-retained-results.cjs'
+      - 'scripts/collect-nba-results-authenticated.py'
       - 'tests/prop-lock-retained-results.test.cjs'
       - '.github/workflows/retained-result-adapter-audit.yml'
   workflow_dispatch:
@@ -65,17 +66,20 @@ jobs:
           path: .ncaaf-source-cache
           key: ncaaf-offline-calibration-${{ github.run_id }}
           restore-keys: ncaaf-normalized-2025-v1-
-      - name: Audit retained result stat resolution only
+      - name: Prepare NBA private temporary source using read-only metadata authentication
+        if: matrix.sport == 'NBA'
         env:
-          SPORT: ${{ matrix.sport }}
-          MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$SPORT" = NBA ]; then
-            tmp="$(mktemp -d)"
-            trap 'rm -rf "$tmp"' EXIT
-            python scripts/collect-nba-sdv-history.py --out "$tmp/nba.json"
-            export NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json"
-          fi
-          node scripts/audit-retained-results.cjs "$SPORT"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-nba-results-authenticated.py --out "$tmp/nba.json"
+          NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node scripts/audit-retained-results.cjs NBA
+      - name: Audit retained result stat resolution only
+        if: matrix.sport != 'NBA'
+        env:
+          SPORT: ${{ matrix.sport }}
+          MLB_RETAINED_FILE: ${{ runner.temp }}/mlb-history/history.json
+        run: node scripts/audit-retained-results.cjs "$SPORT"
