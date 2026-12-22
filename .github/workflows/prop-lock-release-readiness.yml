@@ -1,0 +1,33 @@
+name: Prop Lock offline release readiness
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-*.cjs'
+      - 'scripts/prop-lock-nba-reliability-lock.json'
+      - 'tests/prop-lock-*.test.cjs'
+      - 'tests/multisport-research-workspace.test.cjs'
+      - 'research-ui/**'
+      - 'docs/prop-lock-completion-status.md'
+      - '.github/workflows/prop-lock-release-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run historical research, source safety, calibration and decision regression tests
+        run: |
+          node --test tests/prop-lock-*.test.cjs tests/multisport-research-workspace.test.cjs
+      - name: Verify frozen future evaluation protocol without fetching an archive
+        run: node scripts/prop-lock-nba-reliability-gate.cjs --check
+      - name: Distinguish engineering checks from verified forecasts
+        run: |
+          echo '## Offline regression checks' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Passing these tests does not approve live predictions, paid data, source coverage or deployment.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Independent future evaluation, authenticated private hosting, and real pregame identity and market evidence remain separate requirements.' >> "$GITHUB_STEP_SUMMARY"
