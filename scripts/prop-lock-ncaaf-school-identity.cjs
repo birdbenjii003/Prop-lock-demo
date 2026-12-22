@@ -67,7 +67,7 @@ function diagnose(game,raw,normalized,source,seasonRecords){
   for(const k of Object.keys(diagnostics))diagnostics[k]+=Number(r[k]);
  }
  if(Object.values(counts).reduce((a,b)=>a+b,0)!==baseline.schoolParticipants)throw Error('PARTICIPATION_COUNT_CONFLICT');
- return {baseline,counts,byUnit,diagnostics,seasonRawRecords:seasonRecords.length};
+ return {baseline,counts,byUnit,diagnostics,sourceFormatting:source.sourceFormatting??null,seasonRawRecords:seasonRecords.length};
 }
 function run(source){
  if(!Array.isArray(source)||source.length!==2||new Set(source.map(x=>x.date)).size!==2)throw Error('TWO_SCHOOL_SAMPLES_REQUIRED');
@@ -89,5 +89,5 @@ function run(source){
  }
  return {contract:'ncaaf-school-identity-v1',results,schoolRequests:2,cfbdRequests:0,oddsRequests:0,verifiedOutcomesAdded:0,completeParticipationVerified:false,calibrationVerified:false,projection_enabled:false};
 }
-if(require.main===module){try{const report=run(JSON.parse(fs.readFileSync(process.argv[2],'utf8')));const dest='.ncaaf-school-evidence/identity-v1.json';fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(report));console.log('NCAAF_SCHOOL_IDENTITY',JSON.stringify(report));}catch(e){console.error(e.message);process.exitCode=1;}}
+if(require.main===module){try{const report=run(JSON.parse(fs.readFileSync(process.argv[2],'utf8')));const old=process.argv[3]?JSON.parse(fs.readFileSync(process.argv[3],'utf8')):null;if(old){if(old.contract!==report.contract||old.results.length!==report.results.length)throw Error('IDENTITY_BASELINE_INVALID');report.comparison=report.results.map((x,i)=>{const b=old.results[i].baseline;if(b.gameId!==x.baseline.gameId||b.schoolParticipants!==x.baseline.schoolParticipants)throw Error('IDENTITY_SAMPLE_CHANGED');return {gameId:b.gameId,before:b.jerseyMatches,after:x.baseline.jerseyMatches,delta:x.baseline.jerseyMatches-b.jerseyMatches};});}const dest='.ncaaf-school-evidence/identity-v2.json';fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(report));console.log('NCAAF_SCHOOL_IDENTITY',JSON.stringify(report));}catch(e){console.error(e.message);process.exitCode=1;}}
 module.exports={names,indexGame,identity,diagnose};
