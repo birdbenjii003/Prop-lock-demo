@@ -1,0 +1,7 @@
+# NCAAF 2024 historical seed
+
+The first additional season is a bounded 2024 regular-season Saturday sample. It has 13 fixed schedule dates and a maximum of 64 final-game summaries, chosen using the existing balanced-team trajectory planner. The existing 2025 cache is not touched. This is a seed, not full-season coverage.
+
+The approval for this phase allows one bounded free public ESPN ingestion on the merge of the new workflow to main. The workflow does not run on a schedule; subsequent reruns with the exact retained cache use no requests. Pull requests run fixture checks without retrieving source data. An absent cache on a manual run requires explicit collection authorization. The source collector stops on a failed request, with no retry or odds request.
+
+The prior-season raw cache stays in a separate Actions cache (subject to GitHub cache retention/eviction and source terms); only aggregate diagnostics appear in logs. Each final scoreboard and summary must match exact event, team, opponent, date and completed status. If fewer than 40 games are validated, the seed is withheld. The existing chronological benchmark and source-team context experiment are run on the new season separately. No player histories, calibration partitions or opponent strengths are blended across years; no production weights or prediction flags change. A future phase must define season-aware evaluation and temporal transfer rules before merging any training evidence across seasons.
