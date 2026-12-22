@@ -24,6 +24,9 @@ class Test(unittest.TestCase):
     def test_repeated_display_headers(self):
         raw=fixture().replace("<td>Pos.</td></tr>","<td>Pos.</td></tr><tr><td>#</td><td>Player</td><td>Pos.</td></tr><tr><td></td></tr>")
         self.assertEqual(len(m["extract"](raw,m["SAMPLES"][1])["participants"]),46)
+    def test_partial_starter_records_not_manufactured(self):
+        raw=fixture().replace("<tr><td>10</td><td>Offense, Player10</td><td>DB</td></tr>","",1)
+        self.assertEqual(len(m["extract"](raw,m["SAMPLES"][1])["participants"]),45)
     def test_wrong_score(self):
         with self.assertRaisesRegex(ValueError,"SCORE"):m["extract"](fixture().replace("23","24"),m["SAMPLES"][1])
     def test_incomplete(self):
