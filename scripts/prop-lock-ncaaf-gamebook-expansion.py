@@ -3,7 +3,7 @@ import json, re, subprocess, sys, tempfile, time, runpy
 from pathlib import Path
 from urllib.request import Request,urlopen
 BASE=runpy.run_path(str(Path(__file__).with_name("prop-lock-ncaaf-gamebook-turnovers.py")))
-def extract(pages,sample):
+def extract(pages,sample,verified_own_fumbles=None):
     # Some official defense reports span two pages. Strip only known page
     # furniture; keep rows and reconcile complete totals using the old parser.
     chosen=[]
@@ -22,7 +22,7 @@ def extract(pages,sample):
             if not s:continue
             if re.search(r"Defensive Statistics report",s,re.I) or sample["displayDate"] in s or re.match(r"^(Date:|Site:|Stadium:|Attendance:|FULL GAME$|POWERED BY genius sports)",s,re.I):continue
             combined+=s+"\n"
-    return BASE["extract"]([pages[0],"","",combined],sample)
+    return BASE["extract"]([pages[0],"","",combined],sample,verified_own_fumbles)
 def collect(eligible):
     if len(eligible)>8:raise ValueError("REQUEST_BUDGET_EXCEEDED")
     out=[]
