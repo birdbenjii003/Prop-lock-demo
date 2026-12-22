@@ -12,16 +12,17 @@ def pair(s,half=False):
     m=re.fullmatch(r"(\d+(?:\.\d+)?)-(-?\d+)" if half else r"(\d+)-(-?\d+)",s)
     if not m: raise ValueError("NON_NUMERIC_PAIR")
     return (float(m[1]) if half else int(m[1]),int(m[2]))
-def stat_tail(t):
+def stat_tail(t, verified_own_fumble_yards=None):
     if len(t)!=11: raise ValueError("DEFENSIVE_COLUMN_COUNT")
     solo,ast,total=map(n,t[:3])
     if solo+ast!=total: raise ValueError("TACKLE_TOTAL_CONFLICT")
     pair(t[3],True);pair(t[4],True);n(t[5])
     fr,fr_yards=pair(t[6]);ints,int_yards=pair(t[7])
     for field in t[8:]: n(field)
-    if (not fr and fr_yards!=0) or (not ints and int_yards!=0): raise ValueError("ZERO_COUNT_YARDS_CONFLICT")
+    if (not fr and fr_yards!=0 and fr_yards!=verified_own_fumble_yards) or (not ints and int_yards!=0): raise ValueError("ZERO_COUNT_YARDS_CONFLICT")
     return {"defensiveRecoveries":fr,"interceptions":ints,"interceptionYards":int_yards}
-def extract(pages,sample):
+def extract(pages,sample,verified_own_fumbles=None):
+    verified_own_fumbles=dict(verified_own_fumbles or {})
     if len(pages)<4: raise ValueError("GAMEBOOK_PAGES_MISSING")
     first=pages[0]
     if sample["displayDate"] not in first or not re.search(r"score\s+by\s+quarters",first,re.I): raise ValueError("GAMEBOOK_SCORE_HEADER_MISSING")
@@ -48,7 +49,11 @@ def extract(pages,sample):
         if len(words)<13 or not re.fullmatch(r"\d{1,2}",words[0]):raise ValueError("UNEXPECTED_DEFENSIVE_ROW")
         name=" ".join(words[1:-11])
         if not name:raise ValueError("PLAYER_NAME_MISSING")
-        rows.append({"team":team,"name":name,"jersey":words[0],"stats":stat_tail(words[-11:])})
+        key=(team,name,words[0])
+        allowed=verified_own_fumbles.pop(key,None)
+        if allowed is not None and pair(words[-5])!=(0,allowed):raise ValueError("OWN_FUMBLE_ROW_CONFLICT")
+        rows.append({"team":team,"name":name,"jersey":words[0],"stats":stat_tail(words[-11:],allowed)})
+    if verified_own_fumbles:raise ValueError("OWN_FUMBLE_ROW_MISSING")
     if set(totals)!=set(sample["teams"].values()):raise ValueError("DEFENSIVE_TEAM_TOTALS_MISSING")
     seen=set()
     for r in rows:

@@ -67,4 +67,4 @@ function run(archives,input,manifest=samples){
 if(require.main===module){try{const a=loadArchives();if(process.argv[2]==='plan'){const p=plan(a);fs.writeFileSync(process.argv[3],JSON.stringify(p.eligible));console.log('NCAAF_GAMEBOOK_EXPANSION_PLAN',JSON.stringify({eligible:p.eligible.length,withheld:p.withheld}));}
  else {const q=run(a,JSON.parse(fs.readFileSync(process.argv[3],'utf8'))),dest='.ncaaf-school-evidence/gamebook-expansion-v1.json';fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(q));console.log('NCAAF_GAMEBOOK_EXPANSION',JSON.stringify(q.report));if(q.report.byYear.some(y=>!y.verifiedGames))throw Error('ONE_OR_MORE_SEASONS_UNVERIFIED');}}
  catch(e){console.error(e.message);process.exitCode=1;}}
-module.exports={histories,candidates,loadArchives,plan,run};
+module.exports={histories,candidates,loadArchives,matchSample,plan,run};
