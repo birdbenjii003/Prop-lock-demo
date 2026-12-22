@@ -1,0 +1,62 @@
+name: NCAAF bounded return history recovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-return-recovery.cjs'
+      - 'tests/prop-lock-ncaaf-return-recovery.test.cjs'
+      - '.github/workflows/ncaaf-return-recovery.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-return-recovery.yml'
+  workflow_dispatch:
+    inputs:
+      collect_missing:
+        description: Explicitly collect missing 2024 final summaries (up to 96)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ncaaf-return-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-return-recovery.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-return-current-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-calibration-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        id: expanded
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-return-recovery-v1
+      - uses: actions/cache/restore@v4
+        if: steps.expanded.outputs.cache-hit != 'true'
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-expanded-251-v1
+          fail-on-cache-miss: true
+      - name: Read-only plan or retained replay
+        if: steps.expanded.outputs.cache-hit == 'true' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.collect_missing)
+        run: node scripts/prop-lock-ncaaf-return-recovery.cjs
+      - name: One-time bounded public historical collection
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        env:
+          NCAAF_RETURN_RECOVERY_APPROVED: 'true'
+        run: node scripts/prop-lock-ncaaf-return-recovery.cjs --collect
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-return-recovery-v1
