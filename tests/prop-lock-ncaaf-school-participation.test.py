@@ -1,0 +1,24 @@
+import unittest
+import runpy
+from pathlib import Path
+m=runpy.run_path(str(Path(__file__).resolve().parents[1]/"scripts/prop-lock-ncaaf-school-participation.py"))
+def fixture():
+    rows=lambda a:"<tr>"+"".join("<td>"+x+"</td>" for x in a)+"</tr>"
+    table=lambda a:"<table>"+"".join(rows(r) for r in a)+"</table>"
+    parts=["11/15/2025",table([["Team","1","Total"],["Alabama","21","21"],["Oklahoma","23","23"]]),"<h2>Starters</h2>"]
+    for role in ("Offense","Defense"):
+        for team in ("Alabama","Oklahoma"):
+            parts.append('<img alt="'+team+'">'+role)
+            parts.append(table([["#","Player","Pos."]]+[[str(i),role+", Player"+str(i),"DB"] for i in range(11)]))
+    parts.append("<h2>Player Participation</h2>")
+    for team in ("Alabama","Oklahoma"):
+        parts.append('<img alt="'+team+'">'+table([["#","Player"],["99","Sub, Player"]]))
+    return "".join(parts)
+class Test(unittest.TestCase):
+    def test_extract(self):
+        r=m["extract"](fixture(),m["SAMPLES"][1]);self.assertEqual(len(r["participants"]),46)
+    def test_wrong_score(self):
+        with self.assertRaisesRegex(ValueError,"SCORE"):m["extract"](fixture().replace("23","24"),m["SAMPLES"][1])
+    def test_incomplete(self):
+        with self.assertRaisesRegex(ValueError,"SECTIONS"):m["extract"](fixture().split("<h2>Player Participation</h2>")[0],m["SAMPLES"][1])
+if __name__=="__main__":unittest.main()
