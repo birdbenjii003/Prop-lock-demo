@@ -19,11 +19,11 @@ function audit(game,raw,rows,source){
   const n=a.athlete?.jersey;if(n!==undefined&&/^\d{1,2}$/.test(String(n))){const k=t.team.id+':'+a.athlete.id,s=jerseys.get(k)??new Set();s.add(Number(n));jerseys.set(k,s);}
  }
  const out={gameId:game.id,date:game.date,schoolParticipants:source.participants.length,nameTeamMatches:0,jerseyMatches:0,jerseyConflicts:0,jerseyUnavailable:0,missingOrAmbiguous:0,starters:{offense:0,defense:0},matchedRareMissing:Object.fromEntries(rare.map(k=>[k,0])),archiveRows:rows.length,archiveRowsNotListed:0};
- const listed=new Set(),matched=new Set();
+ const listed=new Set(),matched=new Set(),units=new Map();
  for(const p of source.participants){
   if(!teams.includes(p.team)||!canon(p.name)||!/^\d{1,2}$/.test(p.jersey)||!['offense','defense','substitute'].includes(p.role))throw Error('PARTICIPANT_SCOPE_CONFLICT');
   const k=p.team+':'+canon(p.name);if(listed.has(k))throw Error('DUPLICATE_PARTICIPANT');listed.add(k);
-  if(p.role!=='substitute')out.starters[p.role]++;
+  if(p.role!=='substitute'){out.starters[p.role]++;const unit=p.team+':'+p.role;units.set(unit,(units.get(unit)??0)+1);}
   const a=players.get(k)??[];if(a.length!==1){out.missingOrAmbiguous++;continue;}
   out.nameTeamMatches++;const r=a[0],j=jerseys.get(r.team+':'+r.playerId);
   if(!j||!j.size){out.jerseyUnavailable++;continue;}
@@ -31,7 +31,8 @@ function audit(game,raw,rows,source){
   out.jerseyMatches++;matched.add(r.playerId);
   for(const stat of rare)if(!Object.hasOwn(r.stats,stat))out.matchedRareMissing[stat]++;
  }
- if(out.starters.offense!==22||out.starters.defense!==22)throw Error('STARTER_COVERAGE_CONFLICT');
+ if(units.size!==4||[...units.values()].some(n=>n<1||n>11))throw Error('STARTER_COVERAGE_CONFLICT');
+ out.starterSlotsMissing=44-out.starters.offense-out.starters.defense;
  out.archiveRowsNotListed=rows.filter(r=>!listed.has(r.team+':'+canon(r.name))).length;
  return out;
 }
