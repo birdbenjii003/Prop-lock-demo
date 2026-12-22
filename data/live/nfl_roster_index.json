@@ -4,7 +4,7 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-21T21:42:59Z",
+  "generatedAt": "2026-12-22T01:40:25Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
@@ -67,49 +67,49 @@
     },
     {
       "team": "DAL",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 77,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
     {
       "team": "DEN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
     {
       "team": "DET",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 90,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
     {
       "team": "GB",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
     {
       "team": "HOU",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 88,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
     {
       "team": "IND",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
     {
       "team": "JAX",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 85,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
     {
       "team": "KC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 83,
       "fetchedAt": "2026-12-20T13:34:37Z"
     },
@@ -163,51 +163,51 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
-      "count": 80,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "state": "CURRENT",
+      "count": 81,
+      "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 78,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 84,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 87,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 72,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-19T22:22:48Z"
+      "fetchedAt": "2026-12-22T01:40:02Z"
     }
   ],
   "identityConflicts": [
@@ -221,7 +221,7 @@
         {
           "team": "KC",
           "name": "Devin Singletary",
-          "freshness": "CURRENT",
+          "freshness": "STALE",
           "fetchedAt": "2026-12-20T13:34:37Z"
         },
         {
