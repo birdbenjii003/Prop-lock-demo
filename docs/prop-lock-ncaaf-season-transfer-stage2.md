@@ -1,0 +1,3 @@
+# NCAAF season-transfer stage 2
+
+Stage 2 starts from the verified 155-game 2024 archive and targets at most 251 games. It reuses all cached scoreboards and 2025's 480-game archive, retrieves at most 96 missing summaries once on merge, and saves the validated expansion separately. The original archive is preserved. The existing retrospective transfer benchmark is unchanged in its evidence gates (100 cases, 30 games, 20 players per partition); per-scope coverage diagnostics now distinguish prior-season versus evaluation-season shortages. No missing statistics are treated as zero, no live forecasts or market-line calibration are authorized, and no sportsbook objects are used.
