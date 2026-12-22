@@ -1,0 +1,67 @@
+name: NCAAF return recovery and play evidence stage 2
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-return-stage2.cjs'
+      - 'tests/prop-lock-ncaaf-return-stage2.test.cjs'
+      - '.github/workflows/ncaaf-return-stage2.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-return-stage2.yml'
+  workflow_dispatch:
+    inputs:
+      collect_missing:
+        description: Allow bounded public history collection if the stage 2 cache is absent
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ncaaf-return-stage2-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-return-stage2.test.cjs
+      - uses: actions/cache/restore@v4
+        id: expanded
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-return-stage2-both-v1
+      - uses: actions/cache/restore@v4
+        if: steps.expanded.outputs.cache-hit != 'true'
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-return-recovery-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: steps.expanded.outputs.cache-hit != 'true'
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-return-stage2-current-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-calibration-
+          fail-on-cache-miss: true
+      - name: Read-only plan and play evidence audit
+        if: steps.expanded.outputs.cache-hit == 'true' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.collect_missing)
+        run: node scripts/prop-lock-ncaaf-return-stage2.cjs
+      - name: One-time bounded collection and offline source audit
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        env:
+          NCAAF_RETURN_STAGE2_APPROVED: 'true'
+        run: node scripts/prop-lock-ncaaf-return-stage2.cjs --collect
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && steps.expanded.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-return-stage2-both-v1
