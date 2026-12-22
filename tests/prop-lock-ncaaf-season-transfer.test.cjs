@@ -26,3 +26,15 @@ test('cross-season dates, duplicate games and conflicting player teams fail clos
 test('seed is bounded and protects the original season archive',async()=>{
  assert.equal(TARGET,158);assert.equal(MAX_NEW,96);await assert.rejects(expand({dir:'.ncaaf-source-cache'}),/CURRENT_SEASON_ARCHIVE_PROTECTED/);
 });
+test('second expansion has a bounded fixed target and requires the verified first stage',()=>{
+ const {stagePlan}=require('../scripts/prop-lock-ncaaf-season-transfer.cjs');
+ assert.deepEqual(stagePlan(2),{target:251,minimumBefore:155,minimumAfter:230});
+ assert.equal(stagePlan(2).target-stagePlan(2).minimumBefore,MAX_NEW);
+ assert.throws(()=>stagePlan(3),/INVALID_EXPANSION_STAGE/);
+});
+test('coverage diagnostics distinguish prior-season shortfalls from later-season shortfalls',()=>{
+ const r=transfer(season(2024),season(2025));const x=r.results.find(x=>x.stat==='Rushing Yards');
+ assert.equal(x.coverage.calibrationReady,true);assert.equal(x.coverage.evaluationReady,true);
+ assert.equal(x.coverage.calibration.cases,x.calibrationCases);
+ assert.equal(x.coverage.evaluation.cases,x.holdoutCases);
+});
