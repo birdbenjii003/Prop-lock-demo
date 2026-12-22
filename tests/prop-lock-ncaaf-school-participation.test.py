@@ -21,6 +21,9 @@ class Test(unittest.TestCase):
         raw=fixture().replace("11/15/2025","11/15/2025 Oklahoma 8-2 23 Final 21 Alabama 8-2").replace("<td>Team</td>","<td>Logo</td>")
         self.assertEqual(len(m["extract"](raw,m["SAMPLES"][1])["participants"]),46)
         with self.assertRaisesRegex(ValueError,"SCORE"):m["extract"](raw.replace("23 Final 21","23 Final 20"),m["SAMPLES"][1])
+    def test_repeated_display_headers(self):
+        raw=fixture().replace("<td>Pos.</td></tr>","<td>Pos.</td></tr><tr><td>#</td><td>Player</td><td>Pos.</td></tr><tr><td></td></tr>")
+        self.assertEqual(len(m["extract"](raw,m["SAMPLES"][1])["participants"]),46)
     def test_wrong_score(self):
         with self.assertRaisesRegex(ValueError,"SCORE"):m["extract"](fixture().replace("23","24"),m["SAMPLES"][1])
     def test_incomplete(self):
