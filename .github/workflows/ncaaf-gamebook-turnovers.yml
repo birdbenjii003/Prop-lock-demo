@@ -34,6 +34,13 @@ jobs:
             .ncaaf-history-2024
           key: ncaaf-kick-opening-both-v1
           fail-on-cache-miss: true
+      - name: Install free PDF text extractor
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
       - name: Verify two official PDF gamebooks, no API quota
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
         run: |
