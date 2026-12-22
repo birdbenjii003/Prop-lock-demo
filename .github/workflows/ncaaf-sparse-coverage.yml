@@ -1,0 +1,32 @@
+name: NCAAF sparse category offline coverage
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-sparse-audit.cjs'
+      - 'tests/prop-lock-ncaaf-sparse-audit.test.cjs'
+      - '.github/workflows/ncaaf-sparse-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-sparse-audit.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-expanded-251-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-source-cache
+          key: ncaaf-sparse-current-${{ github.run_id }}
+          restore-keys: ncaaf-normalized-2025-v1-calibration-
+          fail-on-cache-miss: true
+      - run: node scripts/prop-lock-ncaaf-sparse-audit.cjs
