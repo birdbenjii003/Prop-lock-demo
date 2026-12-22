@@ -17,6 +17,10 @@ def fixture():
 class Test(unittest.TestCase):
     def test_extract(self):
         r=m["extract"](fixture(),m["SAMPLES"][1]);self.assertEqual(len(r["participants"]),46)
+    def test_rendered_final_score_block(self):
+        raw=fixture().replace("11/15/2025","11/15/2025 Oklahoma 8-2 23 Final 21 Alabama 8-2").replace("<td>Team</td>","<td>Logo</td>")
+        self.assertEqual(len(m["extract"](raw,m["SAMPLES"][1])["participants"]),46)
+        with self.assertRaisesRegex(ValueError,"SCORE"):m["extract"](raw.replace("23 Final 21","23 Final 20"),m["SAMPLES"][1])
     def test_wrong_score(self):
         with self.assertRaisesRegex(ValueError,"SCORE"):m["extract"](fixture().replace("23","24"),m["SAMPLES"][1])
     def test_incomplete(self):

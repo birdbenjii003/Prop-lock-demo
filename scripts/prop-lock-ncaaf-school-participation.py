@@ -55,12 +55,28 @@ def extract(html, sample):
     if date not in " ".join(c for c,_ in parser.tables): raise ValueError("DATE_NOT_FOUND")
     scores = []
     for _, rows in parser.tables:
-        if not rows or not rows[0] or rows[0][0].lower() != "team" or rows[0][-1].lower() != "total": continue
+        if not rows or not rows[0] or not re.search(r"\bteam\b",rows[0][0],re.I) or not re.search(r"\btotal\b",rows[0][-1],re.I): continue
         actual = {}
         for row in rows[1:]:
-            if row and row[0] in names and row[-1].isdigit(): actual[row[0]]=int(row[-1])
+            if not row: continue
+            team = [n for n in names if re.search(r"\b"+re.escape(n)+r"\b",row[0],re.I)]
+            if len(team)==1 and row[-1].isdigit(): actual[team[0]]=int(row[-1])
+        if len(actual)==2 and actual!=sample["scores"]: raise ValueError("SCHOOL_SCORE_CONFLICT")
         if actual == sample["scores"]: scores.append(actual)
-    if len(scores) != 1: raise ValueError("SCHOOL_SCORE_NOT_VERIFIED")
+    if len(scores) != 1:
+        # Some templates label the first cell solely with a logo and the
+        # rendered final scoreboard is outside the table. Require the exact
+        # date and an unambiguous two-team final-score block in that context.
+        blocks=[]
+        for context,_ in parser.tables:
+            for match in re.finditer(re.escape(date),context):
+                segment=context[match.end():match.end()+600]
+                for first,second in ((names[0],names[1]),(names[1],names[0])):
+                    pattern=(r"\b"+re.escape(first)+r"\b.{0,180}?\b"+str(sample["scores"][first])+
+                             r"\s+Final\s+"+str(sample["scores"][second])+r"\b.{0,180}?\b"+re.escape(second)+r"\b")
+                    if re.search(pattern,segment,re.I): blocks.append((first,second))
+        if len(set(blocks))!=1:
+            raise ValueError("SCHOOL_SCORE_NOT_VERIFIED")
     result, sections = [], set()
     active = False
     for context, rows in parser.tables:
