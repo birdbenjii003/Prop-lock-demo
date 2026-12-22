@@ -7,7 +7,7 @@ This phase adds exact final-stat resolution for all six core sports. It does not
 - MLB: retained Retrosheet/Chadwick or MLB box scores, exact player, game, team, opponent and batter/pitcher role. Retrosheet internal game ID is NOT an MLBAM game ID.
 - NHL: retained final box scores, exact player, game, team, opponent and skater/goalie role. Unknown goalie role and invalid or zero ice time withheld.
 - NCAAB: separate current/prior retained normalized completed appearances; no mixing archives.
-- NCAAF: retained final summaries, exact player, game, start when available, team and opponent. Require positive explicit stat-related opportunity; no inferred snaps, missing zero rows or unsupported half-count settlement. Sparse categories remain withheld.
+- NCAAF: retained final summaries, exact player, game, start when available, team and opponent. Require positive explicit stat-related opportunity or source-category-linked defensive, interception, fumble or kicking action. Zero-only player rows remain withheld. Sacks and tackles for loss accept exact half-count increments; this is still descriptive comparison, not sportsbook settlement. No inferred snaps or missing zero rows. Sparse categories remain withheld.
 
 Use `makeIndex(sport, archive).resolve(nativeSelection)` for a descriptive native stat observation. The archive is the existing retained loader's `{source,data:{rows}}` result (NFL uses the existing weekly CSV parser). Selection includes nativeGameId, playerKey, stat, role (null outside MLB/NHL), team, opponent, date or NFL season/week. Duplicate same-identity appearances are withheld.
 

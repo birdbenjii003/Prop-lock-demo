@@ -3,6 +3,7 @@
 // sportsbook authentication, verified settlement or calibrated prediction.
 const {createHash}=require('node:crypto');
 const {SPORTS,METHODS}=require('./research-evidence-gateway.cjs');
+const {validResultValue}=require('./prop-lock-ncaaf-result-evidence.cjs');
 const flags={projection_enabled:false,calibrationVerified:false,marketLineVerified:false,settlementVerified:false,independentTimestampVerified:false,identityMappingVerified:false};
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const word=x=>typeof x==='string'&&x.length>0&&x.length<=200&&x===x.trim();
@@ -61,7 +62,7 @@ function grade(record,receipt,outcomes,{clock=()=>new Date().toISOString()}={}){
   if(options.length!==1)return hold(options.length?'AMBIGUOUS_OUTCOME':'MATCHED_OUTCOME_MISSING');
   const o=options[0];
   if(o.eventStatus!=='FINAL'||date(o.startsAt)!==date(r.event.startsAt)||!validTime(o.completedAt)||!validTime(o.observedAt)||date(o.completedAt)<=date(r.event.startsAt)||date(o.observedAt)<date(o.completedAt)||date(o.observedAt)>now)return hold('FINAL_TIMING_UNVERIFIED');
-  if(o.participation!=='PLAYED'||!Number.isSafeInteger(o.value)||Math.abs(o.value)>5000||!word(o.source)||o.source===r.market.source)return hold('PARTICIPATION_STAT_OR_SOURCE_UNVERIFIED');
+  if(o.participation!=='PLAYED'||!validResultValue(o.sport,o.stat,o.value)||!word(o.source)||o.source===r.market.source)return hold('PARTICIPATION_STAT_OR_SOURCE_UNVERIFIED');
   // Negative counts are never valid; signed yards are an explicitly limited scope.
   if(o.value<0&&(!['NFL','NCAAF'].includes(o.sport)||!['Passing Yards','Rushing Yards','Receiving Yards','Longest Rush','Longest Reception','Interception Yards','Kick Return Yards','Longest Kick Return','Punt Return Yards','Longest Punt Return','Punt Yards','Longest Punt','Rushing + Receiving Yards'].includes(o.stat)))return hold('INVALID_STAT_VALUE');
   return {id:r.id,status:'DESCRIPTIVE_COMPARISON_UNVERIFIED',reason:null,comparison:side(o.value,r.market.line),actual:o.value,line:r.market.line,resultSource:o.source,referenceErrors:r.references.map(ref=>({...ref,absoluteError:Math.abs(o.value-ref.value)}))};
