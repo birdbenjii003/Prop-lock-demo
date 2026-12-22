@@ -1,0 +1,56 @@
+name: NCAAF bounded 2024 prior-season seed
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-season-expansion.cjs'
+      - 'tests/prop-lock-ncaaf-season-expansion.test.cjs'
+      - '.github/workflows/ncaaf-prior-season-seed.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-prior-season-seed.yml'
+  workflow_dispatch:
+    inputs:
+      collect_missing:
+        description: Explicitly fill missing 2024 seed (13 scoreboards, up to 64 summaries)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ncaaf-2024-prior-seed-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-season-expansion.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/main'
+        id: cache
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-seed-64-v1
+      - name: Audit previously retained seed without requests
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit == 'true'
+        run: node scripts/prop-lock-ncaaf-season-expansion.cjs
+      - name: One-time bounded prior-season collection on main
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        env:
+          NCAAF_PRIOR_SEED_APPROVED: 'true'
+        run: node scripts/prop-lock-ncaaf-season-expansion.cjs --collect
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.collect_missing))
+        with:
+          path: .ncaaf-history-2024
+          key: ncaaf-2024-seed-64-v1
+      - name: Refuse silent validation when seed absent
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true' && github.event_name == 'workflow_dispatch' && !inputs.collect_missing
+        run: |
+          echo '2024 seed not retained; explicit collection required'
+          exit 1
