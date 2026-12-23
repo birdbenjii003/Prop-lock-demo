@@ -2,8 +2,37 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-22T20:26:27Z",
-  "scheduleFetchedAt": "2026-12-22T20:26:26Z",
-  "calendarFetchedAt": "2026-12-22T20:26:27Z",
-  "rows": []
+  "fetchedAt": "2026-12-23T08:50:54Z",
+  "scheduleFetchedAt": "2026-12-23T08:50:53Z",
+  "calendarFetchedAt": "2026-12-23T08:50:53Z",
+  "rows": [
+    {
+      "eventId": "401873140",
+      "kickoff": "2026-12-25T01:15:00Z",
+      "teams": [
+        {
+          "abbreviation": "PHI",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "HOU",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Lincoln Financial Field",
+        "id": "3806",
+        "indoor": false
+      },
+      "stadiumId": "PHI00",
+      "stadiumName": "Lincoln Financial Field",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-25T01:00:00Z",
+        "temperatureF": 56.9,
+        "windMph": 8.6,
+        "precipitationProbability": 100
+      }
+    }
+  ]
 }
