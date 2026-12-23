@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-23T07:23:40Z",
+  "generatedAt": "2026-12-23T14:59:26Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 24,
-    "teamsStale": 8,
+    "teamsCurrent": 16,
+    "teamsStale": 16,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -163,49 +163,49 @@
     },
     {
       "team": "NYJ",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "PHI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "PIT",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 82,
       "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "SEA",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 84,
       "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "SF",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 87,
       "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "TB",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 72,
       "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "TEN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-22T01:40:02Z"
     },
     {
       "team": "WSH",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-22T01:40:02Z"
     }
