@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-23T08:50:54Z",
-  "scheduleFetchedAt": "2026-12-23T08:50:53Z",
-  "calendarFetchedAt": "2026-12-23T08:50:53Z",
+  "fetchedAt": "2026-12-23T19:59:00Z",
+  "scheduleFetchedAt": "2026-12-23T19:58:58Z",
+  "calendarFetchedAt": "2026-12-23T19:58:59Z",
   "rows": [
     {
       "eventId": "401873140",
@@ -29,9 +29,37 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T01:00:00Z",
-        "temperatureF": 56.9,
-        "windMph": 8.6,
-        "precipitationProbability": 100
+        "temperatureF": 56.6,
+        "windMph": 10.5,
+        "precipitationProbability": 88
+      }
+    },
+    {
+      "eventId": "401873141",
+      "kickoff": "2026-12-25T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "CHI",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "GB",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Soldier Field",
+        "id": "3933",
+        "indoor": false
+      },
+      "stadiumId": "CHI98",
+      "stadiumName": "Soldier Field",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-25T18:00:00Z",
+        "temperatureF": 30.3,
+        "windMph": 15.2,
+        "precipitationProbability": 0
       }
     }
   ]
