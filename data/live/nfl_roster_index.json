@@ -4,7 +4,7 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-23T19:38:18Z",
+  "generatedAt": "2026-12-23T23:46:45Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
@@ -14,54 +14,54 @@
     "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 0
+    "unresolvedCrossTeamIds": 2
   },
   "teams": [
     {
       "team": "ARI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 87,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
     {
       "team": "ATL",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
     {
       "team": "BAL",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
     {
       "team": "BUF",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 74,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
     {
       "team": "CAR",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
     {
       "team": "CHI",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 87,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
     {
       "team": "CIN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 73,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
     {
       "team": "CLE",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 80,
       "fetchedAt": "2026-12-22T07:38:28Z"
     },
@@ -163,53 +163,98 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "fetchedAt": "2026-12-23T23:46:21Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 78,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "fetchedAt": "2026-12-23T23:46:21Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
-      "count": 82,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-23T23:46:21Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 84,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "fetchedAt": "2026-12-23T23:46:21Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 87,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "fetchedAt": "2026-12-23T23:46:21Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
-      "count": 72,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "state": "CURRENT",
+      "count": 73,
+      "fetchedAt": "2026-12-23T23:46:21Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "fetchedAt": "2026-12-23T23:46:21Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
-      "count": 80,
-      "fetchedAt": "2026-12-22T01:40:02Z"
+      "state": "CURRENT",
+      "count": 81,
+      "fetchedAt": "2026-12-23T23:46:21Z"
     }
   ],
-  "identityConflicts": [],
+  "identityConflicts": [
+    {
+      "espnId": "4243371",
+      "listedTeams": [
+        "BAL",
+        "WSH"
+      ],
+      "entries": [
+        {
+          "team": "BAL",
+          "name": "Riley Patterson",
+          "freshness": "STALE",
+          "fetchedAt": "2026-12-22T07:38:28Z"
+        },
+        {
+          "team": "WSH",
+          "name": "Riley Patterson",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-23T23:46:21Z"
+        }
+      ],
+      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
+    },
+    {
+      "espnId": "4837252",
+      "listedTeams": [
+        "KC",
+        "TB"
+      ],
+      "entries": [
+        {
+          "team": "KC",
+          "name": "Jack Pyburn",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-22T15:08:06Z"
+        },
+        {
+          "team": "TB",
+          "name": "Jack Pyburn",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-23T23:46:21Z"
+        }
+      ],
+      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
+    }
+  ],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
