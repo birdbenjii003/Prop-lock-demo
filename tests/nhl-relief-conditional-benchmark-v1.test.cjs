@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{casesFor}=require('../scripts/nhl-relief-conditional-benchmark-v1.cjs');
+function rows(){return [2023,2024,2025].flatMap((y,p)=>Array.from({length:100},(_,i)=>({role:'GOALIE',goalieRole:'RELIEVER',gameId:y+'02'+String(i+1).padStart(4,'0'),playerKey:'nhl:'+(i%25+1),playerId:i%25+1,date:y+'-11-01',team:'1',opp:'2',seconds:300,stats:{saves:5+p,shotsAgainst:6+p,goalsAgainst:1}})));}
+test('reference fixed; holdout workload and outcomes cannot alter estimates',()=>{const a=rows(),b=casesFor(a);assert.equal(b.cases.length,600);assert.equal(b.cases.find(x=>x.stat==='saves').baseline,5);a.at(-1).seconds=999;a.at(-1).stats={saves:100,shotsAgainst:101,goalsAgainst:1};assert.deepEqual(casesFor(a).cases.map(x=>x.baseline),b.cases.map(x=>x.baseline));assert.equal(b.cases.every(x=>x.priorThrough<x.period),true);});
+test('sample gate and duplicate conflict',()=>{assert.equal(casesFor(rows().slice(0,299)).cases.length,0);const a=rows();assert.throws(()=>casesFor([...a,a[0]]),/INVALID_RELIEF_ROW/);});
