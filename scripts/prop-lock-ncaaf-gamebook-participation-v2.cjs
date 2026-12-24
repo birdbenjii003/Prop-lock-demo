@@ -5,7 +5,7 @@ const {candidateCoverage}=require('./prop-lock-ncaaf-gamebook-expansion-stage15.
 function retryPlan(scope,prior){
  if(prior.report?.contract!=='ncaaf-school-participation-gamebook-v1'||prior.report.verifiedOutcomesAdded!==0||prior.report.calibrationVerified!==false||prior.report.projection_enabled!==false||prior.report.parsedGameReports!==117||prior.report.failures?.length!==12||prior.report.byGame?.length!==117||prior.matches?.length!==4543||scope.length!==129)throw Error('STAGE20_CACHE_REQUIRED');
  const ids=[...prior.report.byGame,...prior.report.failures].map(x=>x.gameId);
- if(new Set(ids).size!==129||scope.some(s=>!ids.includes(s.gameId)))throw Error('PRIOR_SCOPE_CONFLICT');
+ if(new Set(ids).size!==129||new Set(scope.map(s=>s.gameId)).size!==129||scope.some(s=>!ids.includes(s.gameId)))throw Error('PRIOR_SCOPE_CONFLICT');
  const failed=new Set(prior.report.failures.map(x=>x.gameId));
  return scope.filter(s=>failed.has(s.gameId));
 }
