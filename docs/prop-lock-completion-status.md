@@ -81,6 +81,20 @@ The original canonical retrospective benchmark remains **40/46** NCAAF scopes (1
 
 Remaining NCAAF turnover blocker: complete all-fumble-recovery semantics and identity (own and opponent recovery, team/unassigned recovery, out-of-bounds and same-play multiple fumbles). The narrow conditional subset is not sufficiently sampled (6/30 games in each partition). Do not label the sport complete or extrapolate from defensive recoveries. Further collection requires a source or event reconstruction that independently establishes those semantics and validates exact player attribution. All five measured conditional scopes still require actual pregame market lines and independent prospective validation before production predictions.
 
+## NCAAF full-recovery conditional role benchmark — verified 2026-12-24 ET
+
+- PR #408, main run 51568939463: reused 153 official team-total reports. Independently bounded full recoveries by own fumbles not lost plus opponent losses, and required explicit box/school/event lower bounds to exhaust that cap. 5,947 player-game conditional proofs with exact own-event augmentation; 26 exact own-recovery candidates, eight ambiguous withheld, 13 explicit box/event conflicts withheld. No canonical outcome changes.
+- PRs #409–410, main runs 51569470240 and 51569865251: separately defined role-pooled shadow, role assigned from three strictly prior same-team appearances. Corrected reference to whole preceding 20 games. Original individual gate unchanged; prior pooled support 50 observations/10 games/20 players, final 100 cases/30 games/20 players per partition.
+- PR #411, main run 51570641037: ten official full-game team fumble total reports manually transcribed with URLs, all ten reconciled against archived game identity, team, final score and losses. 13/20 team sides exhaust the cap; 7 withheld. 421 additional conditional player-game rows, no paid or runner source calls. Both box/school and event-augmented role modes agree:
+
+| Conditional full-recovery scope | 2024 cases / games / players | 2025 cases / games / players | Measured? |
+| --- | --- | --- | --- |
+| Strictly prior ball-handler role pool | 294 / 32 / 158 | 301 / 32 / 140 | Yes, descriptive |
+| Strictly prior defender role pool | 669 / 32 / 331 | 717 / 32 / 311 | Yes, descriptive |
+| Original individual history, event-augmented | 143 / 7 / 97 | 197 / 10 / 114 | No |
+
+Ball handler role-pool MAE 0.00234 vs generic 0.01942 on paired holdout, **zero positive holdout outcomes**; no discrimination validation. Defender role-pool MAE 0.04980 vs generic 0.04238 (worse), interval coverage 59.8% vs target 80%; do not promote. These are synthetic-line retrospective outcome-conditioned cohorts, not independent pregame/market or production validation. Separate role coverage gates pass, so all six original missing stats now have some measured conditional research evidence, **not** 46/46 canonical scopes. Canonical NCAAF remains 40/46, multisport 107/116; individual recovery still 7/30 calibration and 10/30 evaluation games. No production prediction, calibration verification, or verified outcomes promoted. Next: collect independent complete player full-recovery reports and more individual history across both seasons; benchmark prospectively, preserve exclusions.
+
 ## Release constraints
 
 - Preserve NBA's frozen code and untouched evaluation window. Do not tune against that window.
