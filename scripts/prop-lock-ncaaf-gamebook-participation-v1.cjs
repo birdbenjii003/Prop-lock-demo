@@ -116,4 +116,4 @@ if(require.main===module){try{
   fs.writeFileSync(dest,JSON.stringify(q));
  }else throw Error('UNKNOWN_COMMAND');
 }catch(e){console.error(e.message);process.exitCode=1;}}
-module.exports={participation,recoveries,eventSchema};
+module.exports={loadAll,plan,archiveGame,participation,recoveries,eventSchema};
