@@ -1,0 +1,79 @@
+name: NHL relief goalie complete archive benchmark v2
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-relief-bulk-evidence-v2.*'
+      - 'tests/nhl-relief-bulk-evidence-v2.test.*'
+      - '.github/workflows/nhl-relief-bulk-evidence-v2.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nhl-relief-bulk-evidence-v2.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 tests/nhl-relief-bulk-evidence-v2.test.py
+          node --test tests/nhl-relief-bulk-evidence-v2.test.cjs tests/prop-lock-multisport-calibration.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .nhl-cache
+          key: nhl-relief-bulk-input-v2
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - name: Check all 17 published goalie seasons against exact retained box evidence
+        if: github.event_name == 'push' && github.run_attempt == 1
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2010.csv' -o "$work/goalie_box_2010.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2011.csv' -o "$work/goalie_box_2011.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2012.csv' -o "$work/goalie_box_2012.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2013.csv' -o "$work/goalie_box_2013.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2014.csv' -o "$work/goalie_box_2014.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2015.csv' -o "$work/goalie_box_2015.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2016.csv' -o "$work/goalie_box_2016.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2017.csv' -o "$work/goalie_box_2017.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2018.csv' -o "$work/goalie_box_2018.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2019.csv' -o "$work/goalie_box_2019.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2020.csv' -o "$work/goalie_box_2020.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2021.csv' -o "$work/goalie_box_2021.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2022.csv' -o "$work/goalie_box_2022.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2023.csv' -o "$work/goalie_box_2023.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2024.csv' -o "$work/goalie_box_2024.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2025.csv' -o "$work/goalie_box_2025.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2026.csv' -o "$work/goalie_box_2026.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2010.csv' -o "$work/nhl_schedule_2010.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2011.csv' -o "$work/nhl_schedule_2011.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2012.csv' -o "$work/nhl_schedule_2012.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2013.csv' -o "$work/nhl_schedule_2013.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2014.csv' -o "$work/nhl_schedule_2014.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2015.csv' -o "$work/nhl_schedule_2015.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2016.csv' -o "$work/nhl_schedule_2016.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2017.csv' -o "$work/nhl_schedule_2017.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2018.csv' -o "$work/nhl_schedule_2018.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2019.csv' -o "$work/nhl_schedule_2019.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2020.csv' -o "$work/nhl_schedule_2020.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2021.csv' -o "$work/nhl_schedule_2021.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2022.csv' -o "$work/nhl_schedule_2022.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2023.csv' -o "$work/nhl_schedule_2023.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2024.csv' -o "$work/nhl_schedule_2024.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2025.csv' -o "$work/nhl_schedule_2025.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2026.csv' -o "$work/nhl_schedule_2026.csv"
+          python3 scripts/nhl-relief-bulk-evidence-v2.py "$work" "$work/rows.json"
+          node scripts/nhl-relief-bulk-evidence-v2.cjs "$work/rows.json"
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .nhl-relief-evidence/bulk-v2.json
+          key: nhl-relief-bulk-evidence-v2
