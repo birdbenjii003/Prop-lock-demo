@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-24T00:26:06Z",
-  "scheduleFetchedAt": "2026-12-24T00:26:05Z",
-  "calendarFetchedAt": "2026-12-24T00:26:05Z",
+  "fetchedAt": "2026-12-24T08:55:08Z",
+  "scheduleFetchedAt": "2026-12-24T08:55:07Z",
+  "calendarFetchedAt": "2026-12-24T08:55:07Z",
   "rows": [
     {
       "eventId": "401873140",
@@ -29,9 +29,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T01:00:00Z",
-        "temperatureF": 56.6,
-        "windMph": 10.5,
-        "precipitationProbability": 100
+        "temperatureF": 55.6,
+        "windMph": 13.2,
+        "precipitationProbability": 92
       }
     },
     {
@@ -57,8 +57,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T18:00:00Z",
-        "temperatureF": 29.7,
-        "windMph": 15.3,
+        "temperatureF": 26.9,
+        "windMph": 16.3,
         "precipitationProbability": 0
       }
     },
@@ -85,9 +85,37 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T21:00:00Z",
-        "temperatureF": 48.1,
-        "windMph": 3.2,
+        "temperatureF": 55.6,
+        "windMph": 2.1,
         "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873143",
+      "kickoff": "2026-12-26T01:15:00Z",
+      "teams": [
+        {
+          "abbreviation": "SEA",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "LAR",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Lumen Field",
+        "id": "3673",
+        "indoor": false
+      },
+      "stadiumId": "SEA00",
+      "stadiumName": "Lumen Field",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-26T01:00:00Z",
+        "temperatureF": 41.7,
+        "windMph": 8.9,
+        "precipitationProbability": 3
       }
     }
   ]
