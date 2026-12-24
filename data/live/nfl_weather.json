@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-23T19:59:00Z",
-  "scheduleFetchedAt": "2026-12-23T19:58:58Z",
-  "calendarFetchedAt": "2026-12-23T19:58:59Z",
+  "fetchedAt": "2026-12-24T00:26:06Z",
+  "scheduleFetchedAt": "2026-12-24T00:26:05Z",
+  "calendarFetchedAt": "2026-12-24T00:26:05Z",
   "rows": [
     {
       "eventId": "401873140",
@@ -31,7 +31,7 @@
         "forecastAt": "2026-12-25T01:00:00Z",
         "temperatureF": 56.6,
         "windMph": 10.5,
-        "precipitationProbability": 88
+        "precipitationProbability": 100
       }
     },
     {
@@ -57,8 +57,36 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T18:00:00Z",
-        "temperatureF": 30.3,
-        "windMph": 15.2,
+        "temperatureF": 29.7,
+        "windMph": 15.3,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873142",
+      "kickoff": "2026-12-25T21:30:00Z",
+      "teams": [
+        {
+          "abbreviation": "DEN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "BUF",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Empower Field at Mile High",
+        "id": "3937",
+        "indoor": false
+      },
+      "stadiumId": "DEN00",
+      "stadiumName": "Empower Field at Mile High",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-25T21:00:00Z",
+        "temperatureF": 48.1,
+        "windMph": 3.2,
         "precipitationProbability": 0
       }
     }
