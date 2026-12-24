@@ -1,0 +1,93 @@
+name: NCAAF new official participant gamebooks v1
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-new-participant-books-v1.cjs'
+      - 'tests/prop-lock-ncaaf-new-participant-books-v1.test.py'
+      - 'scripts/prop-lock-ncaaf-new-participant-books-v1.py'
+      - 'scripts/prop-lock-ncaaf-new-participant-books-v1.json'
+      - '.github/workflows/ncaaf-new-participant-books-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-new-participant-books-v1.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 tests/prop-lock-ncaaf-new-participant-books-v1.test.py
+          node --check scripts/prop-lock-ncaaf-new-participant-books-v1.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-roster-identity-probe-v2.json
+          key: ncaaf-school-roster-identity-probe-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/gamebook-expansion-v19.json
+          key: ncaaf-gamebook-expansion-evidence-v19
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-school-evidence/participation-gamebook-v2.json
+            .ncaaf-school-evidence/school-shadow-benchmark-v1.json
+          key: ncaaf-school-participation-gamebook-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/participant-shadow-v3.json
+          key: ncaaf-participant-shadow-v3
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/participant-target-plan-v1.json
+          key: ncaaf-participant-target-plan-v1
+          fail-on-cache-miss: true
+      - name: Verify and parse approved official school PDFs once per game
+        if: github.event_name == 'push' && github.run_attempt == 1
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          node scripts/prop-lock-ncaaf-new-participant-books-v1.cjs plan "$work/scope.json"
+          python3 scripts/prop-lock-ncaaf-new-participant-books-v1.py "$work/scope.json" > "$work/results.json"
+          node scripts/prop-lock-ncaaf-new-participant-books-v1.cjs audit "$work/results.json"
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/new-participant-books-v1.json
+          key: ncaaf-new-participant-books-v1
