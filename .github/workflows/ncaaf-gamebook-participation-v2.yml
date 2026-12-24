@@ -7,6 +7,8 @@ on:
       - 'scripts/prop-lock-ncaaf-gamebook-expansion-stage2.*'
       - 'scripts/prop-lock-ncaaf-gamebook-expansion-stage3.*'
       - 'scripts/prop-lock-ncaaf-gamebook-participation-v2.*'
+      - 'scripts/prop-lock-ncaaf-school-shadow-benchmark.cjs'
+      - 'tests/prop-lock-ncaaf-school-shadow-benchmark.test.cjs'
       - 'scripts/prop-lock-ncaaf-gamebook-turnovers.py'
       - 'tests/prop-lock-ncaaf-gamebook-expansion-stage6.test.py'
       - 'tests/prop-lock-ncaaf-gamebook-participation-v2.test.cjs'
@@ -31,7 +33,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          node --test tests/prop-lock-ncaaf-gamebook-participation-v2.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage17.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage13.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage11.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage9.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage6.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage5.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage4.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage3.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage2.test.cjs tests/prop-lock-ncaaf-gamebook-expansion.test.cjs tests/prop-lock-ncaaf-school-identity.test.cjs
+          node --test tests/prop-lock-ncaaf-school-shadow-benchmark.test.cjs tests/prop-lock-ncaaf-gamebook-participation-v2.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage17.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage13.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage11.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage9.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage6.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage5.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage4.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage3.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage2.test.cjs tests/prop-lock-ncaaf-gamebook-expansion.test.cjs tests/prop-lock-ncaaf-school-identity.test.cjs
           python3 tests/prop-lock-ncaaf-gamebook-participation-v2.test.py
           python3 tests/prop-lock-ncaaf-gamebook-expansion-stage14.test.py
           python3 tests/prop-lock-ncaaf-gamebook-expansion-stage12.test.py
@@ -84,8 +86,13 @@ jobs:
           node scripts/prop-lock-ncaaf-gamebook-participation-v2.cjs plan "$work/eligible.json"
           python3 scripts/prop-lock-ncaaf-gamebook-participation-v2.py "$work/eligible.json" > "$work/results.json"
           node scripts/prop-lock-ncaaf-gamebook-participation-v2.cjs audit "$work/results.json"
+      - name: Run unchanged chronological transfer benchmark on isolated shadow cohorts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        run: node scripts/prop-lock-ncaaf-school-shadow-benchmark.cjs
       - uses: actions/cache/save@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
         with:
-          path: .ncaaf-school-evidence/participation-gamebook-v2.json
+          path: |
+            .ncaaf-school-evidence/participation-gamebook-v2.json
+            .ncaaf-school-evidence/school-shadow-benchmark-v1.json
           key: ncaaf-school-participation-gamebook-v2
