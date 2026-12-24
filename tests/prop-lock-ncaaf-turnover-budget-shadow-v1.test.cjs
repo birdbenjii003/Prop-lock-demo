@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),{played,reconciled,explicitTeamTotal,auditGame,overlay}=require('../scripts/prop-lock-ncaaf-turnover-budget-shadow-v1.cjs');
+const r=(id,stats)=>({gameId:'1',date:'2025-10-01',team:'10',playerKey:'ncaaf:espn:'+id,completed:true,stats});
+const a=r(1,{'Carries':12,'Fumbles Lost':1,'Fumbles':2}),b=r(2,{'Receptions':1}),c=r(3,{'Fumbles Lost':0}),d=r(4,{'Total Tackles':2,'Defensive Interceptions':0}),g={id:'1',date:'2025-10-01',home:'10',away:'20'};
+assert(played(a));assert(!played(c));assert.deepEqual(reconciled([a,b,c],'Fumbles Lost',1),{sum:1,budget:1});assert.equal(reconciled([a,b],'Fumbles Lost',2),null);assert.equal(reconciled([a,b],'Fumbles Lost',null),null);
+const raw={boxscore:{teams:[{team:{id:'10'},statistics:[{name:'fumbles',displayValue:'2'}]},{team:{id:'20'},statistics:[]}]}};
+assert.equal(explicitTeamTotal(raw,'10','fumbles'),2);assert.equal(explicitTeamTotal(raw,'20','fumbles'),null);
+const q=auditGame(g,raw,[a,b,c,d],{'10':{'Team fumbles lost':1},'20':{}});
+assert(q.results.some(x=>x.playerKey===b.playerKey&&x.stat==='Fumbles Lost'&&x.value===0&&x.proof==='TEAM_TOTAL_EXHAUSTED_ZERO_BOUND'));assert(!q.results.some(x=>x.playerKey===c.playerKey));assert(q.results.some(x=>x.playerKey===d.playerKey&&x.stat==='Interception TDs'&&x.value===0));
+const z=overlay([a,b,c,d],q.results);assert.equal(z.find(x=>x.playerKey===b.playerKey).stats['Fumbles Lost'],0);assert(!Object.hasOwn(b.stats,'Fumbles Lost'));assert.throws(()=>overlay([a,b,c,d],[{...q.results[0],value:99}]),/ARCHIVE_CONFLICT/);
+console.log('NCAAF turnover budget shadow tests passed');
