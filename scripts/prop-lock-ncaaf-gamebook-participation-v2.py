@@ -35,9 +35,9 @@ def parse_starters(lines,sample):
     offense_teams=[]
     for i,r in hs:
         if r!="offense":continue
-        labels=[team_label(l,sample) for l in lines[max(0,i-3):i] if team_label(l,sample)]
-        if len(labels)!=1:raise ValueError("STARTER_TEAM")
-        offense_teams.append(labels[0])
+        label=team_label(lines[i-1],sample) if i>0 else None
+        if not label:raise ValueError("STARTER_TEAM")
+        offense_teams.append(label)
     if set(offense_teams)!=set(sample["teams"].values()):raise ValueError("STARTER_TEAM")
     out=[];n={"offense":0,"defense":0}
     for k,(i,role) in enumerate(hs):
