@@ -1,0 +1,6 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),{casesFor}=require('../scripts/nhl-relief-personal-rate-v2.cjs');
+function row(y,i,p,role,date,team='1'){return {role:'GOALIE',goalieRole:role,gameId:y+'02'+String(i).padStart(4,'0'),playerId:p,playerKey:'nhl:'+p,date,team,opp:'3',seconds:role==='STARTER'?3600:600,stats:{saves:role==='STARTER'?30:5,shotsAgainst:role==='STARTER'?33:6,goalsAgainst:role==='STARTER'?3:1}};}
+function rows(){const a=Array.from({length:100},(_,i)=>row(2022,i+1,i+100,'RELIEVER','2022-11-01'));for(let i=0;i<5;i++)a.push(row(2024,i+1,1,'STARTER','2024-11-0'+(i+1)));a.push(row(2024,6,1,'RELIEVER','2024-11-06'));return a;}
+test('use only earlier five same-team goalie games and fixed relief workload',()=>{const a=rows(),b=casesFor(a);assert.equal(b.cases.length,3);assert.equal(b.cases.find(x=>x.stat==='saves').usage,5);a.at(-1).seconds=1300;a.at(-1).stats={saves:22,shotsAgainst:23,goalsAgainst:1};assert.deepEqual(casesFor(a).cases.map(x=>x.usage),b.cases.map(x=>x.usage));assert.ok(b.cases.every(x=>x.priorThrough<x.period));});
+test('team switch and long gap reset',()=>{const a=rows();a.at(-1).team='2';assert.equal(casesFor(a).cases.length,0);const b=rows();b.at(-1).date='2025-01-15';assert.equal(casesFor(b).cases.length,0);});
