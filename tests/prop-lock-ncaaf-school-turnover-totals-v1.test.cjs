@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),{resolve,prove,overlay}=require('../scripts/prop-lock-ncaaf-school-turnover-totals-v1.cjs');
+const g={id:'1',date:'2025-11-01',home:'10',away:'20'},raw={header:{competitions:[{competitors:[{team:{id:'10',abbreviation:'AA'},score:'7'},{team:{id:'20',abbreviation:'BB'},score:'14'}]}]}};
+const src={gameId:'1',date:g.date,scores:{'10':7,'20':14},columns:[{label:'BB',fumbles:1,lost:1,interceptions:0,interceptionTDs:0,interceptionYards:0},{label:'AA',fumbles:0,lost:0,interceptions:1,interceptionTDs:1,interceptionYards:10}]};
+const ts={'10':{'Team fumbles lost':0,'Team interceptions thrown':0},'20':{'Team fumbles lost':1,'Team interceptions thrown':1}};
+const totals=resolve(g,raw,ts,src);assert.equal(totals['10'].interceptionTDs,1);assert.equal(totals['20'].fumbles,1);
+assert.throws(()=>resolve(g,raw,{'10':{...ts['10'],'Team fumbles lost':2},'20':ts['20']},src),/TEAM_COLUMNS_UNRESOLVED/);
+const r=(team,id,stats,categories)=>({gameId:g.id,date:g.date,team,playerKey:'ncaaf:espn:'+id,completed:true,stats,categories});
+const a=r('10','1',{'Total Tackles':3,'Interception TDs':1},['defensive']),b=r('10','2',{'Total Tackles':2},['defensive']),c=r('20','3',{'Carries':5,'Fumbles':1,'Fumbles Lost':1},['rushing']);
+const key=r=>JSON.stringify([r.gameId,r.team,r.playerKey]),p=new Set([key(a),key(b)]),school=[{...a,defensiveRecoveries:1},{...b,defensiveRecoveries:0}];
+const q=prove(g,[a,b,c],totals,p,school);assert(q.out.some(x=>x.playerKey===b.playerKey&&x.stat==='Interception TDs'&&x.value===0));assert(q.out.some(x=>x.playerKey===a.playerKey&&x.stat==='Fumbles Recovered'&&x.value===1));assert(q.out.some(x=>x.playerKey===c.playerKey&&x.stat==='Fumbles'&&x.value===1));
+assert(overlay([a,b,c],q.out).find(x=>x.playerKey===b.playerKey).stats['Interception TDs']===0);assert(!Object.hasOwn(b.stats,'Interception TDs'));
+console.log('School turnover totals reconciliation tests passed');
