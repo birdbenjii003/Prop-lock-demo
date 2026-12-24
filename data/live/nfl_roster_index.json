@@ -4,7 +4,7 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-23T23:46:45Z",
+  "generatedAt": "2026-12-24T07:31:45Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
@@ -14,102 +14,102 @@
     "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 2
+    "unresolvedCrossTeamIds": 1
   },
   "teams": [
     {
       "team": "ARI",
-      "state": "STALE",
-      "count": 87,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "state": "CURRENT",
+      "count": 90,
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "ATL",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 79,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "BAL",
-      "state": "STALE",
-      "count": 80,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "state": "CURRENT",
+      "count": 83,
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "BUF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 74,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "CAR",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "CHI",
-      "state": "STALE",
-      "count": 87,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "state": "CURRENT",
+      "count": 88,
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "CIN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 73,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "CLE",
-      "state": "STALE",
-      "count": 80,
-      "fetchedAt": "2026-12-22T07:38:28Z"
+      "state": "CURRENT",
+      "count": 81,
+      "fetchedAt": "2026-12-24T07:31:22Z"
     },
     {
       "team": "DAL",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 77,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
     {
       "team": "DEN",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 78,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
     {
       "team": "DET",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 90,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
     {
       "team": "GB",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
     {
       "team": "HOU",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 88,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
     {
       "team": "IND",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 79,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
     {
       "team": "JAX",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 85,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
     {
       "team": "KC",
-      "state": "CURRENT",
+      "state": "STALE",
       "count": 81,
       "fetchedAt": "2026-12-22T15:08:06Z"
     },
@@ -212,28 +212,6 @@
   ],
   "identityConflicts": [
     {
-      "espnId": "4243371",
-      "listedTeams": [
-        "BAL",
-        "WSH"
-      ],
-      "entries": [
-        {
-          "team": "BAL",
-          "name": "Riley Patterson",
-          "freshness": "STALE",
-          "fetchedAt": "2026-12-22T07:38:28Z"
-        },
-        {
-          "team": "WSH",
-          "name": "Riley Patterson",
-          "freshness": "CURRENT",
-          "fetchedAt": "2026-12-23T23:46:21Z"
-        }
-      ],
-      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
-    },
-    {
       "espnId": "4837252",
       "listedTeams": [
         "KC",
@@ -243,7 +221,7 @@
         {
           "team": "KC",
           "name": "Jack Pyburn",
-          "freshness": "CURRENT",
+          "freshness": "STALE",
           "fetchedAt": "2026-12-22T15:08:06Z"
         },
         {

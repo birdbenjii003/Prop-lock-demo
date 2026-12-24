@@ -6,8 +6,8 @@
   "verification": "unverified",
   "scope": "controlled_batch",
   "team": "CLE",
-  "fetchedAt": "2026-12-22T07:38:28Z",
-  "count": 80,
+  "fetchedAt": "2026-12-24T07:31:22Z",
+  "count": 81,
   "athletes": [
     {
       "espnId": "2515270",
@@ -155,6 +155,11 @@
       "position": "LB"
     },
     {
+      "espnId": "4367699",
+      "displayName": "Isaiah Johnson",
+      "position": "CB"
+    },
+    {
       "espnId": "4372071",
       "displayName": "Hassan Haskins",
       "position": "RB"
@@ -173,11 +178,6 @@
       "espnId": "4379397",
       "displayName": "Tyson Campbell",
       "position": "CB"
-    },
-    {
-      "espnId": "4426689",
-      "displayName": "Ulysses Bentley IV",
-      "position": "RB"
     },
     {
       "espnId": "4427080",
@@ -408,6 +408,11 @@
       "espnId": "5160391",
       "displayName": "Michael Coats Jr.",
       "position": "CB"
+    },
+    {
+      "espnId": "5213029",
+      "displayName": "Jay'viar Suggs",
+      "position": "DT"
     }
   ],
   "notice": "Unverified third-party roster listing; not a player eligibility or team identity confirmation."
