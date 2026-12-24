@@ -60,6 +60,27 @@ Six categories remain withheld: Fumbles, Fumbles Lost, Fumbles Recovered, Defens
 - NCAAF: roster flags rejected (run 51523491153): 154,606/154,606 marked played, 703/1,094 official school starter flags conflict. Do not use these flags as participation or role proof. Exact name/team/jersey crosswalk against two school lists instead matched 272/287 listed participants, 158 not in the normalized box archive, 22 new defensive-starter identity candidates and 58/58 existing role witnesses. Fifteen identities remained unresolved. These are identity candidates, not newly verified outcomes; source-derived role is the school list, not the roster flag. 
 - Both audits used public CC BY 4.0 SportsDataverse archive downloads, upstream NHL/ESPN, and two official school PDFs; no paid API calls or changes to calibration thresholds. Neither audit promotes production predictions. NCAAF remains 40/46 measured scopes.
 
+## NCAAF additional turnover development evidence — verified 2026-12-24 ET
+
+The original canonical retrospective benchmark remains **40/46** NCAAF scopes (107/116 across all six sports). The following five original gaps now have measured, separately scoped conditional development benchmarks. They are not equivalent to unconditional source coverage, production calibration, or prospective market validation.
+
+| Stat | Evidence cohort | 2024 cases / games / players | 2025 cases / games / players |
+| --- | --- | --- | --- |
+| Defensive interceptions | Exact listed school participant, explicit defensive table | 458 / 32 / 129 | 443 / 30 / 149 |
+| Interception yards | Exact listed school participant, explicit defensive table | 458 / 32 / 129 | 443 / 30 / 149 |
+| Interception TDs | Independent school team budget and recorded defender/participant | 615 / 34 / 165 | 616 / 36 / 181 |
+| Fumbles lost | Recorded ball handlers, exact archived team-budget exhaustion | 3,488 / 294 / 1,082 | 3,573 / 286 / 1,154 |
+| Fumbles | Recorded ball handlers, independently reconciled school team totals | 236 / 31 / 87 | 232 / 31 / 81 |
+| Fumbles recovered | Full-recovery conditional subset only; own nonlost fumbles excluded | 52 / 6 / 31 | 53 / 6 / 28 |
+
+- PRs #400–402: 19 newly verified school gamebooks and 748 matched participant rows; one gamebook was withheld for a conflicting defensive count/yard pair. Runs 51563613040, 51564325912 and 51565037126 passed. Cache `ncaaf-new-participant-books-v2` preserves the new batch. No promoted outcomes.
+- PR #403, run 51565902090: all 1,322 retained summaries inspected offline; exact nonnegative player-count exhaustion of explicit team fumbles-lost budgets established conditional zero bounds (not source-explicit zero rows). No individual values fabricated, no canonical archive edited. Cache `ncaaf-turnover-budget-shadow-v1`.
+- PR #404, run 51566558089: 145/148 official school team-stat reports reconciled; 3 withheld (2 unresolved column identities, 1 redirect). Fumbles lost and interception TD coverage passed. Cache `ncaaf-school-turnover-totals-v1`. 
+- PR #405, run 51567312913: recorded ball-handler fumbles lost passed, and 4,647 explicitly scoped school defensive-recovery rows produced 395 calibration cases over 28 games and 419 holdout cases over 28 games. This narrower opponent-recovery statistic is **not** all-fumble-recovery, and does not pass the unchanged 30-game gate. Cache `ncaaf-turnover-final-gap-plan-v1`.
+- PR #406, run 51567901906: 8/9 additional targeted 2024 gamebooks verified; 476 added fumble proofs, 14 independently reconciled individual team fumble lists, 1 redirect withheld. Ball-handler and broader fumbles benchmarks passed. Cache `ncaaf-final-fumble-books-v1`. No changes to other sports or production methods; zero paid API calls in these stages.
+
+Remaining NCAAF turnover blocker: complete all-fumble-recovery semantics and identity (own and opponent recovery, team/unassigned recovery, out-of-bounds and same-play multiple fumbles). The narrow conditional subset is not sufficiently sampled (6/30 games in each partition). Do not label the sport complete or extrapolate from defensive recoveries. Further collection requires a source or event reconstruction that independently establishes those semantics and validates exact player attribution. All five measured conditional scopes still require actual pregame market lines and independent prospective validation before production predictions.
+
 ## Release constraints
 
 - Preserve NBA's frozen code and untouched evaluation window. Do not tune against that window.
