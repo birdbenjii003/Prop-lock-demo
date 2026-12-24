@@ -1,0 +1,38 @@
+name: NHL relief goalie source probe
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-relief-goalie-source-probe.cjs'
+      - 'tests/nhl-relief-goalie-source-probe.test.cjs'
+      - '.github/workflows/nhl-relief-goalie-source-probe.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nhl-relief-goalie-source-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nhl-relief-goalie-source-probe.test.cjs tests/prop-lock-multisport-calibration.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .nhl-cache
+          key: nhl-relief-probe-input-v1
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - name: Bounded official source comparison
+        if: github.event_name == 'push' && github.run_attempt == 1
+        run: node scripts/nhl-relief-goalie-source-probe.cjs
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1 && hashFiles('.nhl-relief-evidence/probe-v1.json') != ''
+        with:
+          path: .nhl-relief-evidence/probe-v1.json
+          key: nhl-relief-source-probe-v1
