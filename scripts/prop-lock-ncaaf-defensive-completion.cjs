@@ -2,7 +2,6 @@
 const fs=require('node:fs'),path=require('node:path');
 const {loadArchives,matchSample,candidates,histories}=require('./prop-lock-ncaaf-gamebook-expansion.cjs');
 const {validateBatch,combine}=require('./prop-lock-ncaaf-gamebook-expansion-stage2.cjs');
-const {audit}=require('./prop-lock-ncaaf-gamebook-turnovers.cjs');
 const {loadNormalized}=require('./ncaaf-history-expansion.cjs');
 const {validateSeason}=require('./prop-lock-ncaaf-season-transfer.cjs');
 const {assertFiles}=require('./prop-lock-ncaaf-return-recovery.cjs');
