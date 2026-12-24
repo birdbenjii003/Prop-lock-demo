@@ -1,0 +1,4 @@
+'use strict';const assert=require('node:assert/strict'),{validateSource,reconcile}=require('../scripts/prop-lock-ncaaf-recovery-season-notes-v1.cjs'),manifest=require('../scripts/prop-lock-ncaaf-recovery-season-notes-v1.json');
+assert.deepEqual(manifest.map(s=>validateSource(s).valid),[[true,true],[false,true],[true,true],[false,false]]);
+const s={team:'a',year:2024},r=['09-01','Team B',20,10,0,0,1,1],g={date:'2024-09-01',home:'a',away:'b'},raw={header:{competitions:[{competitors:[{team:{id:'a'},score:'20'},{team:{id:'b',displayName:'Team B'},score:'10'}]}]}},ts={teams:{a:{'Team fumbles lost':0},b:{'Team fumbles lost':1}}};
+assert.equal(reconcile(s,r,g,raw,ts).other,'b');assert.throws(()=>reconcile(s,[...r.slice(0,7),0],g,raw,ts),/LOSS_CONFLICT/);assert.throws(()=>reconcile(s,['09-01','Different',...r.slice(2)],g,raw,ts),/SCORE_OR_OPPONENT_CONFLICT/);console.log('Season notes reconciliation tests passed');
