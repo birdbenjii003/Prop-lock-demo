@@ -1,0 +1,51 @@
+name: NHL relief goalie bulk archive benchmark
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-relief-bulk-evidence-v1.*'
+      - 'tests/nhl-relief-bulk-evidence-v1.test.*'
+      - '.github/workflows/nhl-relief-bulk-evidence-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nhl-relief-bulk-evidence-v1.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 tests/nhl-relief-bulk-evidence-v1.test.py
+          node --test tests/nhl-relief-bulk-evidence-v1.test.cjs tests/prop-lock-multisport-calibration.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .nhl-cache
+          key: nhl-relief-bulk-input-v1
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - name: Check three published goalie seasons against exact retained box evidence
+        if: github.event_name == 'push' && github.run_attempt == 1
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2024.csv' -o "$work/goalie_box_2024.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2025.csv' -o "$work/goalie_box_2025.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_2026.csv' -o "$work/goalie_box_2026.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2024.csv' -o "$work/nhl_schedule_2024.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2025.csv' -o "$work/nhl_schedule_2025.csv"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_2026.csv' -o "$work/nhl_schedule_2026.csv"
+          python3 scripts/nhl-relief-bulk-evidence-v1.py "$work" "$work/rows.json"
+          node scripts/nhl-relief-bulk-evidence-v1.cjs "$work/rows.json"
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .nhl-relief-evidence/bulk-v1.json
+          key: nhl-relief-bulk-evidence-v1
