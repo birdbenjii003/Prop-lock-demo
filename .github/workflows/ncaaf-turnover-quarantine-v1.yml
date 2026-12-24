@@ -1,0 +1,71 @@
+name: NCAAF turnover ambiguity quarantine v1
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-turnover-quarantine-v1.cjs'
+      - 'tests/prop-lock-ncaaf-turnover-quarantine-v1.test.cjs'
+      - '.github/workflows/ncaaf-turnover-quarantine-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-turnover-quarantine-v1.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-turnover-quarantine-v1.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-roster-identity-probe-v2.json
+          key: ncaaf-school-roster-identity-probe-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/gamebook-expansion-v19.json
+          key: ncaaf-gamebook-expansion-evidence-v19
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/turnover-identity-v2.json
+          key: ncaaf-turnover-identity-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/turnover-conflict-audit-v1.json
+          key: ncaaf-turnover-conflict-audit-v1
+          fail-on-cache-miss: true
+      - name: Quarantine ambiguous historical event candidates
+        if: github.event_name == 'push' && github.run_attempt == 1
+        run: node scripts/prop-lock-ncaaf-turnover-quarantine-v1.cjs
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/turnover-quarantine-v1.json
+          key: ncaaf-turnover-quarantine-v1
