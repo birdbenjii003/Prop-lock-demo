@@ -1,0 +1,85 @@
+name: NCAAF official gamebook history expansion stage 18
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-gamebook-expansion.*'
+      - 'tests/prop-lock-ncaaf-gamebook-expansion.test.*'
+      - 'scripts/prop-lock-ncaaf-gamebook-expansion-stage2.*'
+      - 'scripts/prop-lock-ncaaf-gamebook-expansion-stage3.*'
+      - 'scripts/prop-lock-ncaaf-gamebook-expansion-stage18.*'
+      - 'scripts/prop-lock-ncaaf-gamebook-turnovers.py'
+      - 'tests/prop-lock-ncaaf-gamebook-expansion-stage6.test.py'
+      - 'tests/prop-lock-ncaaf-gamebook-expansion-stage18.test.cjs'
+      - 'tests/prop-lock-ncaaf-gamebook-expansion-stage4.test.cjs'
+      - '.github/workflows/ncaaf-gamebook-expansion-stage18.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-gamebook-expansion-stage18.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ncaaf-gamebook-expansion-stage18
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test tests/prop-lock-ncaaf-gamebook-expansion-stage18.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage17.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage13.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage11.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage9.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage6.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage5.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage4.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage3.test.cjs tests/prop-lock-ncaaf-gamebook-expansion-stage2.test.cjs tests/prop-lock-ncaaf-gamebook-expansion.test.cjs tests/prop-lock-ncaaf-school-identity.test.cjs
+          python3 -m py_compile scripts/prop-lock-ncaaf-gamebook-expansion-stage18.py
+          python3 tests/prop-lock-ncaaf-gamebook-expansion-stage14.test.py
+          python3 tests/prop-lock-ncaaf-gamebook-expansion-stage12.test.py
+          python3 tests/prop-lock-ncaaf-gamebook-expansion-stage10.test.py
+          python3 tests/prop-lock-ncaaf-gamebook-expansion-stage6.test.py
+          python3 tests/prop-lock-ncaaf-gamebook-expansion-stage5.test.py
+          python3 tests/prop-lock-ncaaf-gamebook-expansion.test.py
+          python3 tests/prop-lock-ncaaf-gamebook-turnovers.test.py
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/gamebook-expansion-v17.json
+          key: ncaaf-gamebook-expansion-evidence-v17
+          fail-on-cache-miss: true
+      - name: Install PDF text extractor
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Collect up to twenty-seven official gamebooks in bounded batches
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          node scripts/prop-lock-ncaaf-gamebook-expansion-stage18.cjs plan "$work/eligible.json"
+          python3 scripts/prop-lock-ncaaf-gamebook-expansion-stage18.py "$work/eligible.json" > "$work/results.json"
+          node scripts/prop-lock-ncaaf-gamebook-expansion-stage18.cjs audit "$work/results.json"
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/gamebook-expansion-v18.json
+          key: ncaaf-gamebook-expansion-evidence-v18
