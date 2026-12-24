@@ -1,0 +1,64 @@
+name: NCAAF turnover identity candidates v1
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-turnover-identity-v1.cjs'
+      - 'scripts/prop-lock-ncaaf-turnover-identity-v1.py'
+      - 'tests/prop-lock-ncaaf-turnover-identity-v1.test.py'
+      - '.github/workflows/ncaaf-turnover-identity-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-turnover-identity-v1.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 tests/prop-lock-ncaaf-turnover-identity-v1.test.py
+          python3 -m py_compile scripts/prop-lock-ncaaf-turnover-identity-v1.py
+          node --check scripts/prop-lock-ncaaf-turnover-identity-v1.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-roster-identity-probe-v2.json
+          key: ncaaf-school-roster-identity-probe-v2
+          fail-on-cache-miss: true
+      - name: Attribute explicit turnover events to retained identities
+        if: github.event_name == 'push' && github.run_attempt == 1
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          node scripts/prop-lock-ncaaf-turnover-identity-v1.cjs "$work/scope.json"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 25000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_game_rosters/game_rosters_2024.csv.gz' -o "$work/game_rosters_2024.csv.gz"
+          curl -fLsS --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 25000000 'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_game_rosters/game_rosters_2025.csv.gz' -o "$work/game_rosters_2025.csv.gz"
+          python3 scripts/prop-lock-ncaaf-turnover-identity-v1.py "$work/scope.json" "$work" .ncaaf-school-evidence/turnover-identity-v1.json
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/turnover-identity-v1.json
+          key: ncaaf-turnover-identity-v1
