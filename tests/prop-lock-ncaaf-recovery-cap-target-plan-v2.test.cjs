@@ -1,0 +1,11 @@
+'use strict';const assert=require('node:assert/strict'),{requiredOwnTotal,sideTarget}=require('../scripts/prop-lock-ncaaf-recovery-cap-target-plan-v2.cjs');
+assert.equal(requiredOwnTotal(2,1,3),4);
+assert.equal(requiredOwnTotal(0,2,1),null);
+assert.equal(requiredOwnTotal(0,0,0),0);
+assert.equal(requiredOwnTotal(undefined,0,0),null);
+const g={id:'x',home:'a',away:'b'},ts={teams:{a:{'Team fumbles lost':1},b:{'Team fumbles lost':2}}};
+assert.equal(sideTarget(g,'a',[],ts),null);
+const rows=[{gameId:'x',team:'a',playerKey:'p',date:'2024-09-01',completed:true,stats:{'Fumbles Recovered':2,'Total Tackles':1}}];
+assert.equal(sideTarget(g,'a',rows,ts).requiredOwnTotal,1);
+assert.equal(sideTarget(g,'a',rows,ts).rows.length,1);
+console.log('Cap targeting tests passed');
