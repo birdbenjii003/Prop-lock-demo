@@ -1,0 +1,305 @@
+{
+  "contract": "ncaaf-recovery-definition-pilot-v1",
+  "ruleSource": "https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf",
+  "notes": "Manual factual play witnesses only, use the six frozen sources. Not a complete event dataset or an official provider definition.",
+  "games": [
+    {
+      "gameId": "401628591",
+      "events": [
+        {
+          "line": "452",
+          "fumblingTeam": "2132",
+          "recoveringTeam": "119",
+          "recoverer": "John Dunmore",
+          "kind": "IDENTITY_CONFLICT",
+          "notes": "Towson PDF credits John Dunmore; Cincinnati PDF and Towson HTML credit Daniel Raymond. Both players wear 0."
+        },
+        {
+          "line": "514",
+          "fumblingTeam": "119",
+          "recoveringTeam": "119",
+          "recoverer": "Devin Matthews",
+          "kind": "NAMED"
+        },
+        {
+          "line": "593",
+          "fumblingTeam": "2132",
+          "recoveringTeam": "2132",
+          "recoverer": "Corey Kiner",
+          "kind": "NAMED"
+        },
+        {
+          "line": "726",
+          "fumblingTeam": "2132",
+          "recoveringTeam": "119",
+          "recoverer": "Xavier Terry",
+          "kind": "NAMED"
+        },
+        {
+          "line": "735a",
+          "fumblingTeam": "119",
+          "recoveringTeam": "2132",
+          "recoverer": "Darian Varner",
+          "kind": "NAMED"
+        },
+        {
+          "line": "735b",
+          "fumblingTeam": "2132",
+          "recoveringTeam": "119",
+          "recoverer": "Carter Runyon",
+          "kind": "NAMED"
+        },
+        {
+          "line": "748",
+          "fumblingTeam": "2132",
+          "recoveringTeam": "2132",
+          "recoverer": "Michael Mussari",
+          "kind": "NAMED"
+        }
+      ],
+      "additionalSources": [
+        "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/towsontigers.com/documents/2024/8/31/Towson-Cincinnati_Box_Score_8-31.PDF",
+        "https://storage.googleapis.com/gobearcats-com-prod/2025/06/23/fWZehWuUeRFAiTjmswG3xTiRAoBkXnWlXvMGXdzk.pdf"
+      ],
+      "source": "https://towsontigers.com/sports/football/stats/2024/cincinnati/boxscore/28507"
+    },
+    {
+      "gameId": "401645320",
+      "events": [
+        {
+          "line": "507",
+          "fumblingTeam": "151",
+          "recoveringTeam": "151",
+          "recoverer": "Julien Davis",
+          "kind": "PENALTY_PENDING",
+          "notes": "Return includes an accepted penalty; exact statistical disposition not independently established."
+        },
+        {
+          "line": "652",
+          "fumblingTeam": "2450",
+          "recoveringTeam": "151",
+          "recoverer": "Devon King",
+          "kind": "NAMED"
+        },
+        {
+          "line": "692",
+          "fumblingTeam": "151",
+          "recoveringTeam": "2450",
+          "recoverer": "Christian Ruffin",
+          "kind": "NAMED"
+        },
+        {
+          "line": "715",
+          "fumblingTeam": "151",
+          "recoveringTeam": "2450",
+          "recoverer": "Kaleb Broadbent",
+          "kind": "NAMED"
+        },
+        {
+          "line": "770",
+          "fumblingTeam": "151",
+          "recoveringTeam": "2450",
+          "recoverer": "Dawson Rivers",
+          "kind": "NAMED"
+        }
+      ],
+      "additionalSources": [
+        "https://ecupirates.com/sports/football/stats/2024/norfolk-state/boxscore/13369"
+      ],
+      "source": "https://nsuspartans.com/sports/football/stats/2024/east-carolina/boxscore/7043"
+    },
+    {
+      "gameId": "401641017",
+      "events": [
+        {
+          "line": "390",
+          "fumblingTeam": "23",
+          "recoveringTeam": "338",
+          "recoverer": "Isaac Paul",
+          "kind": "NAMED"
+        },
+        {
+          "line": "429",
+          "fumblingTeam": "23",
+          "recoveringTeam": "338",
+          "recoverer": "Bryce Robinson",
+          "kind": "NAMED"
+        },
+        {
+          "line": "502",
+          "fumblingTeam": "23",
+          "recoveringTeam": "338",
+          "recoverer": "JeRico Washington Jr.",
+          "kind": "NAMED"
+        },
+        {
+          "line": "557",
+          "fumblingTeam": "338",
+          "recoveringTeam": "338",
+          "recoverer": "Davis Bryson",
+          "kind": "NAMED"
+        },
+        {
+          "line": "667",
+          "fumblingTeam": "338",
+          "recoveringTeam": "23",
+          "recoverer": "Nate Lewis",
+          "kind": "NAMED"
+        }
+      ],
+      "additionalSources": [
+        "https://storage.googleapis.com/san-jose-state-prod/2024/09/15/2lo4yooYVENY6ErHczZyzMFqKuRHkUIeApme4bsx.pdf"
+      ],
+      "notes": "One San José State team fumble not identified in retrieved plays; no invented recoverer.",
+      "source": "https://conferenceusa.com/boxscore.aspx?id=7ltyipP022aUJKmSgYVs3wXi7up73ghniwD5ElWyd07J7BNseBaMQePf0fY%2F3yUPQevXzYv0ZF8fm5bYU80X3pOfpirW1YWRFbkhcN7Icea4UZ0RPzRpJA23eVHMTYgq5pydlWzBsSbHOL2GaL4g7kdupuYEViwxB0LsUUql2vM%3D&path=football"
+    },
+    {
+      "gameId": "401756878",
+      "events": [
+        {
+          "line": "700",
+          "fumblingTeam": "277",
+          "recoveringTeam": "277",
+          "recoverer": "Justin Smith-Brown",
+          "kind": "NAMED"
+        },
+        {
+          "line": "823",
+          "fumblingTeam": "2523",
+          "recoveringTeam": "277",
+          "recoverer": "Braden Siders",
+          "kind": "NAMED"
+        },
+        {
+          "line": "841",
+          "fumblingTeam": "277",
+          "recoveringTeam": "2523",
+          "recoverer": null,
+          "kind": "TEAM_TOUCHBACK"
+        },
+        {
+          "line": "880",
+          "fumblingTeam": "277",
+          "recoveringTeam": "2523",
+          "recoverer": "Mitchell Robinson Jr.",
+          "kind": "REVIEW_CONFIRMED",
+          "notes": "Official final play and PDF defensive recovery count agree."
+        },
+        {
+          "line": "932",
+          "fumblingTeam": "277",
+          "recoveringTeam": "2523",
+          "recoverer": "Patrick McDonnell",
+          "kind": "NAMED"
+        },
+        {
+          "line": "1116",
+          "fumblingTeam": "2523",
+          "recoveringTeam": "277",
+          "recoverer": "Reid Carrico",
+          "kind": "NAMED"
+        },
+        {
+          "line": "1455",
+          "fumblingTeam": "277",
+          "recoveringTeam": "2523",
+          "recoverer": "Noel Roach",
+          "kind": "NAMED"
+        }
+      ],
+      "additionalSources": [
+        "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/wvuni.sidearmsports.com/documents/2025/8/30/8_30_25__WVUvsRMU_Final_Book.pdf",
+        "https://rmucolonials.com/sports/football/stats/2025/west-virginia/boxscore/14742"
+      ],
+      "notes": "Team-only touchback is not credited to an individual. Official defensive PDF lists this team recovery separately.",
+      "source": "https://wvusports.com/sports/football/stats/2025/robert-morris/boxscore/21262"
+    },
+    {
+      "gameId": "401760364",
+      "events": [
+        {
+          "line": "489",
+          "fumblingTeam": "36",
+          "recoveringTeam": "2458",
+          "recoverer": "Brennen Acosta",
+          "kind": "NAMED"
+        },
+        {
+          "line": "648",
+          "fumblingTeam": "36",
+          "recoveringTeam": "2458",
+          "recoverer": "Zach Pekarek",
+          "kind": "NAMED"
+        },
+        {
+          "line": "745",
+          "fumblingTeam": "36",
+          "recoveringTeam": "2458",
+          "recoverer": "Mikhail Benner",
+          "kind": "REVIEW_CONFIRMED",
+          "notes": "Final play text and Northern Colorado defensive FR table agree."
+        },
+        {
+          "line": "798",
+          "fumblingTeam": "2458",
+          "recoveringTeam": "36",
+          "recoverer": "Owen Long",
+          "kind": "NAMED"
+        },
+        {
+          "line": "1051",
+          "fumblingTeam": "36",
+          "recoveringTeam": "2458",
+          "recoverer": "Sione Tuha",
+          "kind": "NAMED"
+        }
+      ],
+      "additionalSources": [
+        "https://uncbears.com/sports/football/stats/2025/colorado-state/boxscore/14192"
+      ],
+      "source": "https://csurams.com/sports/football/stats/2025/northern-colorado/boxscore/21264"
+    },
+    {
+      "gameId": "401757271",
+      "events": [
+        {
+          "line": "391",
+          "fumblingTeam": "295",
+          "recoveringTeam": "2335",
+          "recoverer": "Brylan Green",
+          "kind": "NAMED"
+        },
+        {
+          "line": "430",
+          "fumblingTeam": "2335",
+          "recoveringTeam": "295",
+          "recoverer": "Ricardo Williams Jr.",
+          "kind": "NAMED"
+        },
+        {
+          "line": "437",
+          "fumblingTeam": "295",
+          "recoveringTeam": "2335",
+          "recoverer": "Bryce Dixon",
+          "kind": "NAMED"
+        },
+        {
+          "line": "505",
+          "fumblingTeam": "295",
+          "recoveringTeam": "2335",
+          "recoverer": "Dexter Ricks Jr.",
+          "kind": "NAMED"
+        },
+        {
+          "line": "654",
+          "fumblingTeam": "2335",
+          "recoveringTeam": "295",
+          "recoverer": "Lucas Struck",
+          "kind": "NAMED"
+        }
+      ],
+      "additionalSources": [],
+      "source": "https://sunbeltsports.org/boxscore.aspx?id=JcLFfL9RUu0H5ystoOMbjQ7A58QMysWHEEqi7hufVoRIXGmXY2CTS3InOU0UBrYHHUJaH4vxKfomk9ezbLLtnW1UwlX8P3A4flvE7QxgGE4K4Q9hLiEVKbcC%2Blsf3t6ytvAdOor2qiebZdg3zvvEw%2FM3xhxU36G5iQC1OAekS%2FTpKU7bUew68XwpLnTGi2fV&path=football"
+    }
+  ]
+}
