@@ -1,0 +1,308 @@
+{
+  "contract": "ncaaf-recovery-source-quality-pilot-v1",
+  "method": "Manual official college/conference box-score comparison, 6 frozen games. Individual semantics unresolved; no record promotion.",
+  "expected": [
+    {
+      "year": 2024,
+      "gameId": "401628591",
+      "date": "2024-08-31",
+      "teams": [
+        {
+          "id": "2132",
+          "name": "Cincinnati Bearcats",
+          "score": 38,
+          "lost": 3
+        },
+        {
+          "id": "119",
+          "name": "Towson Tigers",
+          "score": 20,
+          "lost": 1
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "gameId": "401645320",
+      "date": "2024-08-31",
+      "teams": [
+        {
+          "id": "151",
+          "name": "East Carolina Pirates",
+          "score": 42,
+          "lost": 3
+        },
+        {
+          "id": "2450",
+          "name": "Norfolk State Spartans",
+          "score": 3,
+          "lost": 1
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "gameId": "401641017",
+      "date": "2024-09-14",
+      "teams": [
+        {
+          "id": "23",
+          "name": "San José State Spartans",
+          "score": 31,
+          "lost": 3
+        },
+        {
+          "id": "338",
+          "name": "Kennesaw State Owls",
+          "score": 10,
+          "lost": 1
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "gameId": "401756878",
+      "date": "2025-08-30",
+      "teams": [
+        {
+          "id": "277",
+          "name": "West Virginia Mountaineers",
+          "score": 45,
+          "lost": 4
+        },
+        {
+          "id": "2523",
+          "name": "Robert Morris Colonials",
+          "score": 3,
+          "lost": 2
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "gameId": "401760364",
+      "date": "2025-09-06",
+      "teams": [
+        {
+          "id": "36",
+          "name": "Colorado State Rams",
+          "score": 21,
+          "lost": 4
+        },
+        {
+          "id": "2458",
+          "name": "Northern Colorado Bears",
+          "score": 17,
+          "lost": 1
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "gameId": "401757271",
+      "date": "2025-09-27",
+      "teams": [
+        {
+          "id": "295",
+          "name": "Old Dominion Monarchs",
+          "score": 21,
+          "lost": 3
+        },
+        {
+          "id": "2335",
+          "name": "Liberty Flames",
+          "score": 7,
+          "lost": 2
+        }
+      ]
+    }
+  ],
+  "pilot": [
+    {
+      "gameId": "401628591",
+      "year": 2024,
+      "date": "2024-08-31",
+      "source": "https://towsontigers.com/sports/football/stats/2024/cincinnati/boxscore/28507",
+      "teams": [
+        {
+          "id": "2132",
+          "score": 38,
+          "fumbles": 5,
+          "lost": 3
+        },
+        {
+          "id": "119",
+          "score": 20,
+          "fumbles": 2,
+          "lost": 1
+        }
+      ],
+      "defensiveRecoveryTablePresent": true,
+      "recoveryColumn": "FR-Yds",
+      "fields": {
+        "gameIdentity": "PASS",
+        "bothTeamTotals": "PASS",
+        "playerIdentity": "UNKNOWN",
+        "individualRecoveryDefinition": "UNKNOWN",
+        "recoveryCompleteness": "UNKNOWN",
+        "participationCompleteness": "UNKNOWN",
+        "historicalContinuity": "UNKNOWN"
+      }
+    },
+    {
+      "gameId": "401645320",
+      "year": 2024,
+      "date": "2024-08-31",
+      "source": "https://nsuspartans.com/sports/football/stats/2024/east-carolina/boxscore/7043",
+      "teams": [
+        {
+          "id": "151",
+          "score": 42,
+          "fumbles": 4,
+          "lost": 3
+        },
+        {
+          "id": "2450",
+          "score": 3,
+          "fumbles": 1,
+          "lost": 1
+        }
+      ],
+      "defensiveRecoveryTablePresent": true,
+      "recoveryColumn": "FR-Yds",
+      "fields": {
+        "gameIdentity": "PASS",
+        "bothTeamTotals": "PASS",
+        "playerIdentity": "UNKNOWN",
+        "individualRecoveryDefinition": "UNKNOWN",
+        "recoveryCompleteness": "UNKNOWN",
+        "participationCompleteness": "UNKNOWN",
+        "historicalContinuity": "UNKNOWN"
+      }
+    },
+    {
+      "gameId": "401641017",
+      "year": 2024,
+      "date": "2024-09-14",
+      "source": "https://conferenceusa.com/boxscore.aspx?id=7ltyipP022aUJKmSgYVs3wXi7up73ghniwD5ElWyd07J7BNseBaMQePf0fY%2F3yUPQevXzYv0ZF8fm5bYU80X3pOfpirW1YWRFbkhcN7Icea4UZ0RPzRpJA23eVHMTYgq5pydlWzBsSbHOL2GaL4g7kdupuYEViwxB0LsUUql2vM%3D&path=football",
+      "teams": [
+        {
+          "id": "23",
+          "score": 31,
+          "fumbles": 4,
+          "lost": 3
+        },
+        {
+          "id": "338",
+          "score": 10,
+          "fumbles": 2,
+          "lost": 1
+        }
+      ],
+      "defensiveRecoveryTablePresent": true,
+      "recoveryColumn": "FR-Yds",
+      "fields": {
+        "gameIdentity": "PASS",
+        "bothTeamTotals": "PASS",
+        "playerIdentity": "UNKNOWN",
+        "individualRecoveryDefinition": "UNKNOWN",
+        "recoveryCompleteness": "UNKNOWN",
+        "participationCompleteness": "UNKNOWN",
+        "historicalContinuity": "UNKNOWN"
+      }
+    },
+    {
+      "gameId": "401756878",
+      "year": 2025,
+      "date": "2025-08-30",
+      "source": "https://wvusports.com/sports/football/stats/2025/robert-morris/boxscore/21262",
+      "teams": [
+        {
+          "id": "277",
+          "score": 45,
+          "fumbles": 5,
+          "lost": 4
+        },
+        {
+          "id": "2523",
+          "score": 3,
+          "fumbles": 2,
+          "lost": 2
+        }
+      ],
+      "defensiveRecoveryTablePresent": true,
+      "recoveryColumn": "FR-Yds",
+      "fields": {
+        "gameIdentity": "PASS",
+        "bothTeamTotals": "PASS",
+        "playerIdentity": "UNKNOWN",
+        "individualRecoveryDefinition": "UNKNOWN",
+        "recoveryCompleteness": "UNKNOWN",
+        "participationCompleteness": "UNKNOWN",
+        "historicalContinuity": "UNKNOWN"
+      }
+    },
+    {
+      "gameId": "401760364",
+      "year": 2025,
+      "date": "2025-09-06",
+      "source": "https://csurams.com/sports/football/stats/2025/northern-colorado/boxscore/21264",
+      "teams": [
+        {
+          "id": "36",
+          "score": 21,
+          "fumbles": 4,
+          "lost": 4
+        },
+        {
+          "id": "2458",
+          "score": 17,
+          "fumbles": 1,
+          "lost": 1
+        }
+      ],
+      "defensiveRecoveryTablePresent": true,
+      "recoveryColumn": "FR-Yds",
+      "fields": {
+        "gameIdentity": "PASS",
+        "bothTeamTotals": "PASS",
+        "playerIdentity": "UNKNOWN",
+        "individualRecoveryDefinition": "UNKNOWN",
+        "recoveryCompleteness": "UNKNOWN",
+        "participationCompleteness": "UNKNOWN",
+        "historicalContinuity": "UNKNOWN"
+      }
+    },
+    {
+      "gameId": "401757271",
+      "year": 2025,
+      "date": "2025-09-27",
+      "source": "https://sunbeltsports.org/boxscore.aspx?id=JcLFfL9RUu0H5ystoOMbjQ7A58QMysWHEEqi7hufVoRIXGmXY2CTS3InOU0UBrYHHUJaH4vxKfomk9ezbLLtnW1UwlX8P3A4flvE7QxgGE4K4Q9hLiEVKbcC%2Blsf3t6ytvAdOor2qiebZdg3zvvEw%2FM3xhxU36G5iQC1OAekS%2FTpKU7bUew68XwpLnTGi2fV&path=football",
+      "teams": [
+        {
+          "id": "295",
+          "score": 21,
+          "fumbles": 3,
+          "lost": 3
+        },
+        {
+          "id": "2335",
+          "score": 7,
+          "fumbles": 2,
+          "lost": 2
+        }
+      ],
+      "defensiveRecoveryTablePresent": true,
+      "recoveryColumn": "FR-Yds",
+      "fields": {
+        "gameIdentity": "PASS",
+        "bothTeamTotals": "PASS",
+        "playerIdentity": "UNKNOWN",
+        "individualRecoveryDefinition": "UNKNOWN",
+        "recoveryCompleteness": "UNKNOWN",
+        "participationCompleteness": "UNKNOWN",
+        "historicalContinuity": "UNKNOWN"
+      }
+    }
+  ]
+}
