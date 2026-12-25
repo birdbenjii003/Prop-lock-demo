@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-24T08:55:08Z",
-  "scheduleFetchedAt": "2026-12-24T08:55:07Z",
-  "calendarFetchedAt": "2026-12-24T08:55:07Z",
+  "fetchedAt": "2026-12-25T00:18:16Z",
+  "scheduleFetchedAt": "2026-12-25T00:18:15Z",
+  "calendarFetchedAt": "2026-12-25T00:18:16Z",
   "rows": [
     {
       "eventId": "401873140",
@@ -29,9 +29,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T01:00:00Z",
-        "temperatureF": 55.6,
-        "windMph": 13.2,
-        "precipitationProbability": 92
+        "temperatureF": 63.5,
+        "windMph": 11.3,
+        "precipitationProbability": 95
       }
     },
     {
@@ -58,7 +58,7 @@
       "forecast": {
         "forecastAt": "2026-12-25T18:00:00Z",
         "temperatureF": 26.9,
-        "windMph": 16.3,
+        "windMph": 14.6,
         "precipitationProbability": 0
       }
     },
@@ -85,8 +85,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T21:00:00Z",
-        "temperatureF": 55.6,
-        "windMph": 2.1,
+        "temperatureF": 56.4,
+        "windMph": 2.3,
         "precipitationProbability": 0
       }
     },
@@ -113,10 +113,32 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-26T01:00:00Z",
-        "temperatureF": 41.7,
-        "windMph": 8.9,
-        "precipitationProbability": 3
+        "temperatureF": 42.5,
+        "windMph": 8.8,
+        "precipitationProbability": 9
       }
+    },
+    {
+      "eventId": "401873145",
+      "kickoff": "2026-12-26T21:30:00Z",
+      "teams": [
+        {
+          "abbreviation": "IND",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "CIN",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Lucas Oil Stadium",
+        "id": "3812",
+        "indoor": true
+      },
+      "stadiumId": "IND00",
+      "stadiumName": "Lucas Oil Stadium",
+      "status": "RETRACTABLE"
     }
   ]
 }
