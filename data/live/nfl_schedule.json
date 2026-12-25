@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-25T09:04:42Z",
+  "fetchedAt": "2026-12-25T19:53:29Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -47,12 +47,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "in",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
       "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "statusName": "STATUS_IN_PROGRESS",
       "venue": {
         "name": "Soldier Field",
         "id": "3933",

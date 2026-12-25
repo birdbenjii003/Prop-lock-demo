@@ -2,38 +2,10 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-25T09:04:43Z",
-  "scheduleFetchedAt": "2026-12-25T09:04:42Z",
-  "calendarFetchedAt": "2026-12-25T09:04:42Z",
+  "fetchedAt": "2026-12-25T19:53:30Z",
+  "scheduleFetchedAt": "2026-12-25T19:53:29Z",
+  "calendarFetchedAt": "2026-12-25T19:53:29Z",
   "rows": [
-    {
-      "eventId": "401873141",
-      "kickoff": "2026-12-25T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "CHI",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "GB",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Soldier Field",
-        "id": "3933",
-        "indoor": false
-      },
-      "stadiumId": "CHI98",
-      "stadiumName": "Soldier Field",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-25T18:00:00Z",
-        "temperatureF": 28.9,
-        "windMph": 14.6,
-        "precipitationProbability": 0
-      }
-    },
     {
       "eventId": "401873142",
       "kickoff": "2026-12-25T21:30:00Z",
@@ -57,8 +29,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T21:00:00Z",
-        "temperatureF": 54.3,
-        "windMph": 5.9,
+        "temperatureF": 55.5,
+        "windMph": 3.8,
         "precipitationProbability": 0
       }
     },
@@ -85,8 +57,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-26T01:00:00Z",
-        "temperatureF": 42.8,
-        "windMph": 4.8,
+        "temperatureF": 43.6,
+        "windMph": 6.0,
         "precipitationProbability": 1
       }
     },
@@ -133,6 +105,162 @@
       "stadiumId": "MIN01",
       "stadiumName": "U.S. Bank Stadium",
       "status": "FIXED_INDOOR"
+    },
+    {
+      "eventId": "401873144",
+      "kickoff": "2026-12-27T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "PIT",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "CAR",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Acrisure Stadium",
+        "id": "3752",
+        "indoor": false
+      },
+      "stadiumId": "PIT00",
+      "stadiumName": "Acrisure Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-27T18:00:00Z",
+        "temperatureF": 46.0,
+        "windMph": 3.8,
+        "precipitationProbability": 1
+      }
+    },
+    {
+      "eventId": "401873146",
+      "kickoff": "2026-12-27T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "ATL",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "TB",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Mercedes-Benz Stadium",
+        "id": "5348",
+        "indoor": true
+      },
+      "stadiumId": "ATL97",
+      "stadiumName": "Mercedes-Benz Stadium",
+      "status": "RETRACTABLE"
+    },
+    {
+      "eventId": "401873148",
+      "kickoff": "2026-12-27T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "NO",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "ARI",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Caesars Superdome",
+        "id": "3493",
+        "indoor": true
+      },
+      "stadiumId": "NOR00",
+      "stadiumName": "Caesars Superdome",
+      "status": "FIXED_INDOOR"
+    },
+    {
+      "eventId": "401873149",
+      "kickoff": "2026-12-27T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "BAL",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "CLE",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "M&T Bank Stadium",
+        "id": "3814",
+        "indoor": false
+      },
+      "stadiumId": "BAL00",
+      "stadiumName": "M&T Bank Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-27T18:00:00Z",
+        "temperatureF": 43.8,
+        "windMph": 7.3,
+        "precipitationProbability": 4
+      }
+    },
+    {
+      "eventId": "401873150",
+      "kickoff": "2026-12-27T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "MIA",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "LAC",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Hard Rock Stadium",
+        "id": "3948",
+        "indoor": false
+      },
+      "stadiumId": "MIA00",
+      "stadiumName": "Hard Rock Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-27T18:00:00Z",
+        "temperatureF": 74.6,
+        "windMph": 6.7,
+        "precipitationProbability": 13
+      }
+    },
+    {
+      "eventId": "401873151",
+      "kickoff": "2026-12-27T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "NYJ",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "NE",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "MetLife Stadium",
+        "id": "3839",
+        "indoor": false
+      },
+      "stadiumId": "NYC01",
+      "stadiumName": "MetLife Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-27T18:00:00Z",
+        "temperatureF": 45.5,
+        "windMph": 3.6,
+        "precipitationProbability": 0
+      }
     }
   ]
 }
