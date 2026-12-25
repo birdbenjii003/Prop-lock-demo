@@ -2,38 +2,10 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-25T00:18:16Z",
-  "scheduleFetchedAt": "2026-12-25T00:18:15Z",
-  "calendarFetchedAt": "2026-12-25T00:18:16Z",
+  "fetchedAt": "2026-12-25T09:04:43Z",
+  "scheduleFetchedAt": "2026-12-25T09:04:42Z",
+  "calendarFetchedAt": "2026-12-25T09:04:42Z",
   "rows": [
-    {
-      "eventId": "401873140",
-      "kickoff": "2026-12-25T01:15:00Z",
-      "teams": [
-        {
-          "abbreviation": "PHI",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "HOU",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Lincoln Financial Field",
-        "id": "3806",
-        "indoor": false
-      },
-      "stadiumId": "PHI00",
-      "stadiumName": "Lincoln Financial Field",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-25T01:00:00Z",
-        "temperatureF": 63.5,
-        "windMph": 11.3,
-        "precipitationProbability": 95
-      }
-    },
     {
       "eventId": "401873141",
       "kickoff": "2026-12-25T18:00:00Z",
@@ -57,7 +29,7 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T18:00:00Z",
-        "temperatureF": 26.9,
+        "temperatureF": 28.9,
         "windMph": 14.6,
         "precipitationProbability": 0
       }
@@ -85,8 +57,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-25T21:00:00Z",
-        "temperatureF": 56.4,
-        "windMph": 2.3,
+        "temperatureF": 54.3,
+        "windMph": 5.9,
         "precipitationProbability": 0
       }
     },
@@ -113,9 +85,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-26T01:00:00Z",
-        "temperatureF": 42.5,
-        "windMph": 8.8,
-        "precipitationProbability": 9
+        "temperatureF": 42.8,
+        "windMph": 4.8,
+        "precipitationProbability": 1
       }
     },
     {
@@ -139,6 +111,28 @@
       "stadiumId": "IND00",
       "stadiumName": "Lucas Oil Stadium",
       "status": "RETRACTABLE"
+    },
+    {
+      "eventId": "401873147",
+      "kickoff": "2026-12-27T01:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "MIN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "WSH",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "U.S. Bank Stadium",
+        "id": "5239",
+        "indoor": true
+      },
+      "stadiumId": "MIN01",
+      "stadiumName": "U.S. Bank Stadium",
+      "status": "FIXED_INDOOR"
     }
   ]
 }

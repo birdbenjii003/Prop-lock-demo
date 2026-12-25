@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-25T00:18:15Z",
+  "fetchedAt": "2026-12-25T09:04:42Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -22,12 +22,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Lincoln Financial Field",
         "id": "3806",
