@@ -51,5 +51,5 @@ jobs:
       - uses: actions/cache/save@v4
         if: github.event_name == 'push' && github.run_attempt == 1
         with:
-          path: .ncaaf-school-evidence/full-fumble-identity-shadow-v1.json
-          key: ncaaf-full-fumble-identity-shadow-v1
+          path: .ncaaf-school-evidence/full-fumble-identity-shadow-v2.json
+          key: ncaaf-full-fumble-identity-shadow-v2

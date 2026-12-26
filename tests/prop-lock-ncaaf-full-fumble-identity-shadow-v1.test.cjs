@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),{check}=require('../scripts/prop-lock-ncaaf-full-fumble-identity-shadow-v1.cjs');
+const assert=require('node:assert/strict'),{check,corroboratedCheck,aliases}=require('../scripts/prop-lock-ncaaf-full-fumble-identity-shadow-v1.cjs');
 const p={name:'Test Player',team:'1',jersey:7},g={id:'3',date:'2025-09-20'};
 const r=(gameId,date,over={})=>({gameId,date,team:'1',id:'55',names:new Set(['testplayer']),jerseys:new Set([7]),notPlayed:false,...over});
 const records=[r('1','2025-09-06'),r('2','2025-09-13')],rows=records.map(x=>({gameId:x.gameId,team:x.team,playerId:x.id,playerKey:'ncaaf:espn:'+x.id}));
@@ -12,4 +12,15 @@ assert.equal(check(p,g,[...records,r('3',g.date,{team:'2'})],rows).status,'CROSS
 assert.equal(check(p,g,[...records,r('4','2025-09-27',{jerseys:new Set([8])})],rows).status,'SEASON_JERSEY_CONFLICT');
 assert.equal(check(p,g,records.map(x=>({...x,names:new Set(['testplayerjr'])})),rows).status,'SUFFIX_ALIAS_REQUIRES_CORROBORATION');
 assert.equal(check(p,g,records,[]).status,'INSUFFICIENT_JERSEY_EVIDENCE');
+const alias={gameId:g.id,date:g.date,team:p.team,name:p.name,jersey:p.jersey,id:'55',schoolRoster:'https://example.test/school',corroboration:'https://example.test/other'};
+const variant=records.map(x=>({...x,names:new Set(['testplayerjr'])}));
+assert.equal(corroboratedCheck(p,g,variant,rows,[alias]).status,'STABLE_ID_SCHOOL_PARTICIPATION_SHADOW');
+assert.equal(corroboratedCheck(p,g,variant,rows,[alias]).aliasEvidence.id,'55');
+assert.equal(corroboratedCheck(p,{...g,date:'2025-09-21'},variant,rows,[alias]).status,'SUFFIX_ALIAS_REQUIRES_CORROBORATION');
+assert.equal(corroboratedCheck(p,g,[...variant,r('4','2025-09-27',{id:'56',names:new Set(['testplayeriii'])})],rows,[alias]).status,'CORROBORATED_ALIAS_ID_CONFLICT');
+assert.equal(corroboratedCheck(p,g,[...variant,r(g.id,g.date,{names:new Set(['testplayerjr']),notPlayed:true})],rows,[alias]).status,'SAME_GAME_CONTRADICTION');
+assert.equal(corroboratedCheck(p,g,[...variant,r(g.id,g.date,{names:new Set(['testplayerjr']),jerseys:new Set([8])})],rows,[alias]).status,'SAME_GAME_CONTRADICTION');
+assert.equal(corroboratedCheck(p,g,[...variant,r(g.id,g.date,{names:new Set(['testplayerjr'])})],[...rows,{gameId:g.id,team:p.team,playerId:'55',playerKey:'ncaaf:espn:55'}],[alias]).status,'CORROBORATED_SAME_GAME_ALIAS_SHADOW');
+assert.equal(aliases.length,3);
+assert.equal(new Set(aliases.map(a=>a.id)).size,3);
 console.log('identity shadow regression checks passed');
