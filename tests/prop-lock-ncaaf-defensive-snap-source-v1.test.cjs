@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),{snapObservation,exactGame,participantAudit}=require('../scripts/prop-lock-ncaaf-defensive-snap-source-v1.cjs'),m=require('../scripts/prop-lock-ncaaf-defensive-snap-source-v1.json');
+const p=m[0],g={id:p.gameId,date:p.date,home:p.opponent,away:p.team},id={status:'STABLE_ID_SCHOOL_PARTICIPATION_SHADOW',id:'5080699',priorOnly:false};
+let x=snapObservation(p,g,57,id);assert.equal(x.reportedSnapShare,12/61);assert.equal(x.canonicalSnapShare,null);assert.equal(x.denominatorState,'MEDIA_AND_OFFICIAL_PLAY_TOTALS_DIFFER');assert.equal(x.eligibleForCalibration,false);
+assert.equal(snapObservation({...p,reportedTeamSnaps:null},g,57,id).reportedSnapShare,null);
+assert.equal(snapObservation(p,g,57,null).playerKey,null);
+assert.throws(()=>snapObservation({...p,reportedTeamSnaps:11},g,57,id),/SNAP_SCOPE/);
+assert.throws(()=>snapObservation(p,g,61,id),/SNAP_SCOPE/);
+assert.throws(()=>snapObservation({...p,gameId:'other'},g,57,id),/GAME_SCOPE/);
+assert.equal(exactGame(p,g,[],[],[{...p,...id}]).id,id.id);
+assert.equal(exactGame(p,g,[{gameId:g.id,team:p.team,names:new Set(['loganfano']),jerseys:new Set([0]),id:'5080699',notPlayed:true}],[],[{...p,...id}]).status,'SAME_GAME_CONTRADICTION');
+const a=participantAudit({plays:[{id:'1',participants:[{athlete:{id:'1'}},{athlete:{id:'1'}},{athlete:{id:'2'}}]},{id:'2'}],drives:{previous:[{plays:[{id:'1'}]}]}});assert.equal(a.plays,2);assert.equal(a.maxNamedActors,2);assert.equal(a.derivedIndividualSnaps,0);assert.equal(a.fullOnFieldRosterVerified,false);
+console.log('defensive snap source quality checks passed');
