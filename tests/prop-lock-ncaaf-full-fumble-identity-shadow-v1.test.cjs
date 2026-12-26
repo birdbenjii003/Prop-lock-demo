@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict'),{check}=require('../scripts/prop-lock-ncaaf-full-fumble-identity-shadow-v1.cjs');
+const p={name:'Test Player',team:'1',jersey:7},g={id:'3',date:'2025-09-20'};
+const r=(gameId,date,over={})=>({gameId,date,team:'1',id:'55',names:new Set(['testplayer']),jerseys:new Set([7]),notPlayed:false,...over});
+const records=[r('1','2025-09-06'),r('2','2025-09-13')],rows=records.map(x=>({gameId:x.gameId,team:x.team,playerId:x.id,playerKey:'ncaaf:espn:'+x.id}));
+assert.equal(check(p,g,records,rows).status,'STABLE_ID_SCHOOL_PARTICIPATION_SHADOW');
+assert.equal(check(p,g,records,rows).priorOnly,true);
+assert.equal(check(p,g,records,rows.slice(1)).status,'SINGLE_MATCH_REVIEW');
+assert.equal(check(p,g,[...records,r('4','2025-09-27',{id:'56'})],rows).status,'AMBIGUOUS_SEASON_ID');
+assert.equal(check(p,g,[...records,r('3',g.date,{notPlayed:true})],rows).status,'SAME_GAME_CONTRADICTION');
+assert.equal(check(p,g,[...records,r('3',g.date,{team:'2'})],rows).status,'CROSS_TEAM_CONFLICT');
+assert.equal(check(p,g,[...records,r('4','2025-09-27',{jerseys:new Set([8])})],rows).status,'SEASON_JERSEY_CONFLICT');
+assert.equal(check(p,g,records.map(x=>({...x,names:new Set(['testplayerjr'])})),rows).status,'SUFFIX_ALIAS_REQUIRES_CORROBORATION');
+assert.equal(check(p,g,records,[]).status,'INSUFFICIENT_JERSEY_EVIDENCE');
+console.log('identity shadow regression checks passed');
