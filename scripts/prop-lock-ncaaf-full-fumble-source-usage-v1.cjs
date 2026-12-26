@@ -53,16 +53,41 @@ function usageCases(proofs,usage){const u=new Map(usage.map(x=>[JSON.stringify([
  for(const a of groups.values()){a.sort((x,y)=>x.date.localeCompare(y.date));for(let i=5;i<a.length;i++){const h=a.slice(i-5,i),p=a[i];if(new Set(h.map(x=>x.date)).size!==5||h.at(-1).date>=p.date||Date.parse(p.date)-Date.parse(h[0].date)>45*86400000)continue;out.push({stat:p.stat,game:p.gameId,playerKey:p.playerKey,actual:p.value,baseline:h.reduce((n,x)=>n+x.value,0)/5,usage:h.reduce((n,x)=>n+x.value,0)/h.reduce((n,x)=>n+x.volume,0)*h.slice(-3).reduce((n,x)=>n+x.volume,0)/3,priorThrough:h.at(-1).date});}}
  return out;
 }
-function run(){
+const {schedule,inspect}=require('./ncaaf-source-foundation.cjs'),{getJson}=require('./prop-lock-ncaaf-season-expansion.cjs'),{normalize}=require('./ncaaf-stat-foundation.cjs');
+const base='https://site.api.espn.com/apis/site/v2/sports/football/college-football/';
+function selectExact(s,games){const ids=s.teams.map(t=>t.id);return games.filter(g=>g.date===s.date&&ids.includes(g.home)&&ids.includes(g.away));}
+async function getGame(a,s,fetcher=fetch){
+ const hits=selectExact(s,a[s.year].games);
+ if(hits.length>1)throw Error('SOURCE_GAME_IDENTITY_AMBIGUOUS:'+s.date);
+ if(hits.length===1)return {...archiveGame(a,hits[0].id),publicRequests:0,archiveScope:'RETAINED'};
+ const dir='.ncaaf-fumble-source-extensions',path=require('node:path');fs.mkdirSync(dir,{recursive:true});let requests=0;
+ const scoreFile=path.join(a[s.year].dir,'scoreboard-'+s.date+'.json');
+ const cachedScore=path.join(dir,'scoreboard-'+s.date+'.json');
+ let rawScore;
+ if(fs.existsSync(scoreFile))rawScore=JSON.parse(fs.readFileSync(scoreFile,'utf8'));
+ else if(fs.existsSync(cachedScore))rawScore=JSON.parse(fs.readFileSync(cachedScore,'utf8'));
+ else{rawScore=await getJson(base+'scoreboard?groups=80&limit=100&dates='+s.date.replaceAll('-',''),fetcher);requests++;}
+ const sc=schedule(rawScore,{asOf:s.date});if(sc.status!=='BOUNDED_SCHEDULE')throw Error('EXTENSION_SCOREBOARD_INVALID');
+ const game=selectExact(s,sc.games);if(game.length!==1)throw Error('EXTENSION_EVENT_NOT_UNIQUE:'+s.date);
+ const g=game[0],file=path.join(dir,'game-'+g.id+'.json');
+ let raw;
+ if(fs.existsSync(file))raw=JSON.parse(fs.readFileSync(file,'utf8'));
+ else{raw=await getJson(base+'summary?event='+g.id,fetcher);requests++;}
+ if(inspect(raw,g).status!=='SOURCE_BOX_IDENTITY_VERIFIED')throw Error('EXTENSION_BOX_IDENTITY');
+ const box=normalize(raw,g);if(box.status!=='NORMALIZED_OBSERVED_STATS'||new Set(box.rows.map(r=>r.team)).size!==2)throw Error('EXTENSION_NORMALIZATION');
+ fs.writeFileSync(cachedScore,JSON.stringify(rawScore));fs.writeFileSync(file,JSON.stringify(raw));
+ return {g,raw,rows:box.rows,publicRequests:requests,archiveScope:'NEW_BOUNDED_EXTENSION_NOT_FROZEN_PANEL'};
+}
+async function run(){
  const a=loadAll(),panel=JSON.parse(fs.readFileSync('.ncaaf-school-evidence/interception-identity-panel-v1.json','utf8')),prior=JSON.parse(fs.readFileSync('.ncaaf-school-evidence/utah-outcome-evidence-v1.json','utf8'));
  if(manifest.length!==2||prior.report.games!==11||panel.panels.length!==2)throw Error('PILOT_SCOPE');
- const proofs=[],usage=[],results=[];for(const s of manifest){const ids=s.teams.map(t=>t.id),hits=a[s.year].games.filter(g=>[0,86400000].includes(Date.parse(g.date)-Date.parse(s.date))&&ids.includes(g.home)&&ids.includes(g.away));if(hits.length!==1)throw Error('SOURCE_GAME_IDENTITY:'+s.date);
-  const {g,raw,rows}=archiveGame(a,hits[0].id),scores=raw.header.competitions[0].competitors;if(s.teams.some(t=>Number(scores.find(x=>x.team.id===t.id)?.score)!==t.score))throw Error('SOURCE_SCORE_CONFLICT');
+ const proofs=[],usage=[],results=[];for(const s of manifest){
+  const {g,raw,rows,publicRequests,archiveScope}=await getGame(a,s),scores=raw.header.competitions[0].competitors;if(s.teams.some(t=>Number(scores.find(x=>x.team.id===t.id)?.score)!==t.score))throw Error('SOURCE_SCORE_CONFLICT');
   const panelSides=s.teams.filter(t=>panel.panels.find(x=>x.year===s.year).teams.some(x=>x.team===t.id&&x.gameIds.includes(g.id))).map(t=>t.id);
-  const r=audit(s,g,raw,rows);proofs.push(...r.proofs);usage.push(...r.usage);results.push({gameId:g.id,date:g.date,panelSides,source:s.url,events:s.events.length,ownRecoveries:s.events.filter(x=>x[1]===x[4]).length,opponentRecoveries:s.events.filter(x=>x[1]!==x[4]).length,withheld:r.withheld,conflicts:r.conflicts,sourceConflicts:r.sourceConflicts,proofRows:r.proofs.length,verifiedUsageRows:r.usage.length});
+  const r=audit(s,g,raw,rows);proofs.push(...r.proofs);usage.push(...r.usage);results.push({gameId:g.id,date:g.date,publicRequests,archiveScope,panelSides,source:s.url,events:s.events.length,ownRecoveries:s.events.filter(x=>x[1]===x[4]).length,opponentRecoveries:s.events.filter(x=>x[1]!==x[4]).length,withheld:r.withheld,conflicts:r.conflicts,sourceConflicts:r.sourceConflicts,proofRows:r.proofs.length,verifiedUsageRows:r.usage.length});
  }
  const cases=usageCases(proofs,usage),summary=fields.map(stat=>({stat,byYear:[2024,2025].map(year=>{const p=proofs.filter(x=>x.stat===stat&&x.date.startsWith(''+year));return {year,sourceRows:p.length,positiveRows:p.filter(x=>x.value!==0).length,panelRows:p.filter(x=>results.find(r=>r.gameId===x.gameId)?.panelSides.includes(x.team)).length,usagePairedObservations:p.filter(x=>usage.some(u=>u.gameId===x.gameId&&u.playerKey===x.playerKey&&u.team===x.team)).length};})}));
- const report={contract:'ncaaf-full-fumble-source-usage-v1',games:results.length,sourceTeamSides:4,results,summary,verifiedBallHandlingRows:usage.length,usageCases:cases.length,defensiveSnapRows:0,defensiveSnapBlocker:'NO_VERIFIED_PLAYER_GAME_DEFENSIVE_SNAP_COUNTS_IN_FREE_SOURCES',canonicalScopesChanged:0,verifiedOutcomesAdded:0,paidRequests:0,projection_enabled:false,calibrationVerified:false,limitations:['Source fumble list and all eight independently named events; muffed punts included when officially charged. Own/opponent recovery counts are kept separate.','Ball-handling counts are actual recorded attempts/carries/receptions/returns, not all snaps, and sacks are not double-counted. Defensive snap usage remains missing.','This is a two-game field pilot across 2024 and 2025, not representative validation on its own. No prospective calibration or scope promotion.']};
+ const report={contract:'ncaaf-full-fumble-source-usage-v1',games:results.length,sourceTeamSides:4,results,summary,verifiedBallHandlingRows:usage.length,usageCases:cases.length,defensiveSnapRows:0,defensiveSnapBlocker:'NO_VERIFIED_PLAYER_GAME_DEFENSIVE_SNAP_COUNTS_IN_FREE_SOURCES',publicRequests:results.reduce((n,x)=>n+x.publicRequests,0),canonicalScopesChanged:0,verifiedOutcomesAdded:0,paidRequests:0,projection_enabled:false,calibrationVerified:false,limitations:['Source fumble list and all eight independently named events; muffed punts included when officially charged. Own/opponent recovery counts are kept separate.','Ball-handling counts are actual recorded attempts/carries/receptions/returns, not all snaps, and sacks are not double-counted. Defensive snap usage remains missing.','This is a two-game field pilot across 2024 and 2025, not representative validation on its own. No prospective calibration or scope promotion.']};
  fs.writeFileSync('.ncaaf-school-evidence/full-fumble-source-usage-v1.json',JSON.stringify({report,proofs,usage,cases}));console.log('NCAAF_FULL_FUMBLE_SOURCE_USAGE_V1',JSON.stringify(report));
 }
-if(require.main===module)try{run();}catch(e){console.error(e.message);process.exitCode=1;}module.exports={validateSource,usageCases};
+if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1;});module.exports={validateSource,usageCases,selectExact};
