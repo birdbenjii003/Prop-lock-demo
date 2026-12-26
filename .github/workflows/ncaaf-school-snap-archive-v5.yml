@@ -1,0 +1,66 @@
+name: NCAAF school snap source reconciliation v5
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-school-snap-chart-v*.cjs'
+      - 'tests/prop-lock-ncaaf-school-snap-chart-v*.test.cjs'
+      - '.github/workflows/ncaaf-school-snap-archive-v5.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-school-snap-archive-v5.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-school-snap-chart-v*.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v4.json
+          key: ncaaf-school-snap-chart-v4
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: .ncaaf-snap-chart-input-v3
+          key: ncaaf-snap-chart-input-v3-51926944161
+          fail-on-cache-miss: true
+      - name: Install PDF text extractor
+        if: github.event_name == 'push'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Reconcile source definitions offline
+        if: github.event_name == 'push'
+        run: node scripts/prop-lock-ncaaf-school-snap-chart-v5.cjs
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v5.json
+          key: ncaaf-school-snap-chart-v5
