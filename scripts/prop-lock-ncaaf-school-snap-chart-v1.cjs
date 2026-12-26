@@ -48,16 +48,16 @@ function parse(text,source){
   }
  }
  if(!rows.length||!roster.length)throw Error('EMPTY_SOURCE');
- const records=[],keys=new Set();
+ const records=[],withheld=[],keys=new Set();
  for(const r of rows){
   const parts=r.surname.split(/\s+/),last=norm(parts.at(-1)),first=parts.length>1?norm(parts[0]):null;
   const hits=roster.filter(x=>{const n=x.name.trim().split(/\s+/);if(/^(?:Jr\.?|Sr\.?|II|III|IV)$/i.test(n.at(-1)))n.pop();return x.jersey===r.jersey&&norm(n.at(-1))===last&&(!first||norm(n[0]).startsWith(first))&&/^(?:DE|DT|DL|LB|CB|DB|S)(?:\/.*)?$/.test(x.position);});
-  if(hits.length!==1){inc('SCHOOL_FULL_NAME_OR_JERSEY_UNRESOLVED');continue;}
-  const p=hits[0];if(p.values[r.gameIndex]!==r.snaps){inc('SCHOOL_TWO_TABLE_SNAP_CONFLICT');continue;}
+  if(hits.length!==1){inc('SCHOOL_FULL_NAME_OR_JERSEY_UNRESOLVED');withheld.push({...r,reason:'SCHOOL_FULL_NAME_OR_JERSEY_UNRESOLVED',candidateNames:hits.map(x=>x.name)});continue;}
+  const p=hits[0];if(p.values[r.gameIndex]!==r.snaps){inc('SCHOOL_TWO_TABLE_SNAP_CONFLICT');withheld.push({...r,name:p.name,participationSnaps:p.values[r.gameIndex],reason:'SCHOOL_TWO_TABLE_SNAP_CONFLICT'});continue;}
   const k=JSON.stringify([r.gameIndex,p.jersey,norm(p.name)]);if(keys.has(k))throw Error('DUPLICATE_SCHOOL_SNAP');keys.add(k);
   records.push({gameIndex:r.gameIndex,jersey:p.jersey,name:p.name,position:p.position,snaps:r.snaps,schoolTackles:r.schoolTackles});
  }
- return {year:source.year,sourcePositiveRows:rows.length,schoolCrosscheckedRows:records.length,diagnostics,records};
+ return {year:source.year,sourcePositiveRows:rows.length,schoolCrosscheckedRows:records.length,diagnostics,records,withheld};
 }
 function readSource(path,source){
  const data=fs.readFileSync(path);if(crypto.createHash('sha256').update(data).digest('hex')!==source.sha)throw Error('SOURCE_HASH_CHANGED:'+source.year);
