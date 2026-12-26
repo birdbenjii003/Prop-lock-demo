@@ -39,10 +39,10 @@ function diagnostic(observation,game,local,season,status){
  return {gameId:game.id,date:game.date,name:observation.name,jersey:observation.jersey,snaps:observation.snaps,status,candidates:[...grouped.values()].map(q=>({id:q.id,names:[...q.names],jerseys:[...q.jerseys],games:q.games.size,normalizedGames:q.normalizedGames.size,localNotPlayed:q.localNotPlayed})),localJerseyMatches:local.filter(x=>x.team===TEAM&&x.jerseys.has(observation.jersey)).map(x=>({id:x.id,names:[...x.names],notPlayed:x.notPlayed}))};
 }
 const key=r=>JSON.stringify([r.gameId,r.team,r.playerKey]);
-function audit({archives,gameReader,extra,parsed,indexGame,previous,recovery=()=>null}){
+function audit({archives,gameReader,extra,parsed,indexGame,previous,recovery=()=>null,expected={2024:367,2025:324}}){
  const output=[],summary=[],pending=[],old=new Map(previous.rows.map(r=>[key(r),r]));
  for(const src of sources){
-  const input=parsed.find(x=>x.year===src.year);if(!input||input.schoolCrosscheckedRows!==(src.year===2024?367:324))throw Error('SCHOOL_BASELINE_MISMATCH');
+  const input=parsed.find(x=>x.year===src.year);if(!input||input.schoolCrosscheckedRows!==expected[src.year])throw Error('SCHOOL_BASELINE_MISMATCH');
   const all=new Map(),season=[];
   for(const game of archives[src.year].games.filter(g=>[g.home,g.away].includes(TEAM)))all.set(game.id,gameReader(archives,game.id));
   for(const x of extra.filter(x=>x.g.date.startsWith(String(src.year)))){if(all.has(x.g.id))throw Error('EXTENSION_ALREADY_RETAINED');all.set(x.g.id,x);}
@@ -70,7 +70,7 @@ function audit({archives,gameReader,extra,parsed,indexGame,previous,recovery=()=
  for(const r of previous.rows){const id=bySchool.get(JSON.stringify([r.gameId,norm(r.name),r.jersey]));if(id&&id!==r.playerKey)throw Error('PRIOR_ID_CHANGED');}
  // No previous exact observation may silently disappear or change its value.
  for(const r of previous.rows.filter(r=>r.status==='SCHOOL_CHART_SNAP_IDENTITY_LINKED'))if(current.get(key(r))?.individualDefensiveSnaps!==r.individualDefensiveSnaps)throw Error('PRIOR_EXACT_REGRESSION');
- if(output.length+pending.length!==691)throw Error('SOURCE_ROW_ACCOUNTING');
+ if(output.length+pending.length!==Object.values(expected).reduce((a,b)=>a+b,0))throw Error('SOURCE_ROW_ACCOUNTING');
  return {report:{contract:'ncaaf-school-snap-chart-v3',schoolTeams:1,sourceGames:27,extensionGames:extra.length,linkedRows:output.filter(r=>r.status==='SCHOOL_CHART_SNAP_IDENTITY_LINKED').length,shadowRows:output.filter(r=>r.status==='SCHOOL_CHART_STABLE_SEASON_ID_SHADOW').length,pendingRows:pending.length,priorLinkRetained:output.filter(r=>old.has(key(r))).length,missingPrior,summary,independentlyVerifiedRows:0,canonicalSnapRows:0,verifiedOutcomesAdded:0,projection_enabled:false,calibrationVerified:false,paidRequests:0},rows:output,pending};
 }
 function run(){
