@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),{roleProfile,build,evaluate,classify,key}=require('../scripts/prop-lock-ncaaf-defensive-role-usage-v1.cjs');
+const h=Array.from({length:6},(_,i)=>({gameId:String(i),date:new Date(Date.UTC(2025,8,1+i*7)).toISOString().slice(0,10),team:'1',playerKey:'p',completed:true,categories:['defensive'],stats:{'Total Tackles':[1,1,6,6,6,8][i]}}));
+const roles=new Map(h.map((r,i)=>[key(r),i<2?'LISTED_SUBSTITUTE_DEFENSIVE_BOX':'DEFENSE_STARTER']));
+const profile=roleProfile(h,roles,h[5].date);assert.equal(profile.verifiedRoleGames,5);assert.equal(profile.starterFraction,.6);assert.equal(profile.roleForecast,'DEFENSE_STARTER');assert.equal(profile.individualSnaps,null);assert.equal(profile.priorThrough,h[4].date);
+let x=build(h,roles);assert.equal(x.cases.length,1);assert.equal(x.cases[0].baseline,4);assert.equal(x.cases[0].recent,6);assert.equal(x.cases[0].teamOpportunity,5);assert.equal(x.roleChecks[0].predicted,'DEFENSE_STARTER');
+assert.equal(build(h,new Map([[key(h[5]),'DEFENSE_STARTER']])).cases.length,0);
+assert.equal(build(h.slice(0,5),roles).cases.length,0);
+let alternate=new Map(roles);alternate.set(key(h[5]),'LISTED_SUBSTITUTE_DEFENSIVE_BOX');const y=build(h,alternate);assert.equal(y.cases[0].teamOpportunity,5);assert.equal(y.roleChecks[0].actual,'LISTED_SUBSTITUTE_DEFENSIVE_BOX');
+assert.equal(evaluate(x.cases,x.cases).status,'INSUFFICIENT_ROLE_HISTORY');
+assert.equal(classify(y.roleChecks).accuracy,0);
+console.log('defensive role usage regression checks passed');
