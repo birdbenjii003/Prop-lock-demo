@@ -20,23 +20,36 @@ function validateSource(s){
  return {f,rec,own,opp,ints};
 }
 function resolve(records,rows,t,n,j){const hits=records.filter(r=>r.team===t&&r.names.has(norm(n))&&r.jerseys.size===1&&r.jerseys.has(j)&&!r.notPlayed);return hits.length===1?rows.find(r=>r.team===t&&r.playerId===hits[0].id)??null:null;}
+function recoveryScopeDifference(stat,archive,school,own,opponent){return stat==='Fumbles Recovered'&&count(own)&&own>0&&count(opponent)&&school===own+opponent&&archive===opponent;}
 function audit(s,g,raw,rows){
  const src=validateSource(s),records=indexGame(g,raw),ts=sourceTeamStats(raw,g);if(!ts)throw Error('ARCHIVE_TEAM_STATS');
- const proofs=[],usage=[],withheld=[],conflicts=[],sourceConflicts=[],map=new Map(),candidate=new Map(),seen=new Set(),def=new Set();
+ const proofs=[],usage=[],withheld=[],conflicts=[],sourceConflicts=[],scopeDifferences=[],sourceOnlyPositives=[],map=new Map(),candidate=new Map(),seen=new Set(),def=new Set();
  const insert=(t,n,j)=>{const x=k(t,n,j);if(!candidate.has(x))candidate.set(x,[t,n,j]);};
  for(const t of s.teams){for(const [n,j] of t.defense){insert(t.id,n,j);def.add(k(t.id,n,j));}for(const [n,j,...v] of t.usage)if(j!==null&&v.some(x=>x>0))insert(t.id,n,j);}
  for(const [x] of [...src.f,...src.rec,...src.ints]){const t=JSON.parse(x)[0];const p=[...s.fumblePlayers.map(v=>v.slice(0,3)),...s.events.map(v=>v.slice(4,7)),...s.interceptors.map(v=>v.slice(0,3))].find(v=>k(...v)===x);if(!p)throw Error('SOURCE_POSITIVE_NAME');insert(...p);}
- for(const [x,[t,n,j]] of candidate){const r=resolve(records,rows,t,n,j);if(!r){withheld.push({team:t,name:n,jersey:j,reason:'EXACT_PLAYER_JERSEY_NOT_IN_NORMALIZED_BOX'});continue;}const id=t+'|'+r.playerKey;if(seen.has(id))throw Error('DUPLICATE_IDENTITY');seen.add(id);map.set(x,r);}
+ for(const [x,[t,n,j]] of candidate){const r=resolve(records,rows,t,n,j);if(!r){const matches=records.filter(q=>q.team===t&&q.names.has(norm(n)));withheld.push({team:t,name:n,jersey:j,reason:matches.length===0?'EXACT_NAME_ABSENT':matches.length>1?'NAME_AMBIGUOUS':matches[0].notPlayed?'DID_NOT_PLAY_CONFLICT':!matches[0].jerseys.has(j)||matches[0].jerseys.size!==1?'JERSEY_MISSING_OR_CONFLICT':'RAW_ONLY_NO_NORMALIZED_ROW',rawIdentityCandidates:matches.map(q=>({id:q.id,jerseys:[...q.jerseys],notPlayed:q.notPlayed}))});continue;}const id=t+'|'+r.playerKey;if(seen.has(id))throw Error('DUPLICATE_IDENTITY');seen.add(id);map.set(x,r);}
  for(const T of s.teams){const t=T.id,o=s.teams.find(x=>x.id!==t).id,rs=rows.filter(r=>r.team===t),team=ts.teams[t],other=ts.teams[o];
   if(T.fumbles[1]!==team['Team fumbles lost']||s.ints[t][0]!==other['Team interceptions thrown'])throw Error('TEAM_SOURCE_CONFLICT:'+t);
   const vals=[src.f,src.f,src.rec,src.ints,src.ints,src.ints],idx=[0,1,null,0,1,2];
   const fieldState={};
   for(const [i,stat] of fields.entries()){const positives=[...vals[i]].filter(([x,v])=>JSON.parse(x)[0]===t&&(idx[i]===null?v:v[idx[i]])!==0);
-   if(positives.some(([x])=>!map.has(x))){fieldState[stat]='POSITIVE_IDENTITY_UNRESOLVED';continue;}
-   const pv=new Map(positives.map(([x,v])=>[map.get(x).playerKey,idx[i]===null?v:v[idx[i]]]));
-   const bad=rs.filter(r=>Object.hasOwn(r.stats,stat)&&r.stats[stat]!== (pv.get(r.playerKey)??0));for(const r of bad)conflicts.push({team:t,playerKey:r.playerKey,name:r.name,stat,archive:r.stats[stat],school:pv.get(r.playerKey)??0});
-   if(bad.length){fieldState[stat]='ARCHIVE_EXPLICIT_CONFLICT';continue;}fieldState[stat]='RECONCILED';
-   for(const [x,r] of map)if(r.team===t){const v=pv.get(r.playerKey)??0;proofs.push({gameId:g.id,date:g.date,team:t,playerKey:r.playerKey,stat,value:v,source:s.url,evidence:stat==='Fumbles Recovered'?'EXHAUSTIVE_OWN_AND_OPPONENT_EVENTS':i<2?'INDIVIDUAL_FUMBLE_LIST_AND_EVENTS':'SCHOOL_RETURN_TOTAL_AND_SCORING',role:def.has(x)?'DEFENSE_STARTER':'SOURCE_ACTIVE',ownRecoveries:stat==='Fumbles Recovered'?src.own.get(x)??0:null,opponentRecoveries:stat==='Fumbles Recovered'?src.opp.get(x)??0:null});}
+   const unresolved=positives.filter(([x])=>!map.has(x));
+   for(const [x,v] of unresolved){const [team,name,jersey]=candidate.get(x);sourceOnlyPositives.push({gameId:g.id,team,name,jersey,stat,value:idx[i]===null?v:v[idx[i]],source:s.url,identityStatus:'WITHHELD_NO_VERIFIED_NORMALIZED_ID'});}
+   const pv=new Map(positives.filter(([x])=>map.has(x)).map(([x,v])=>[map.get(x).playerKey,idx[i]===null?v:v[idx[i]]]));
+   const byKey=new Map([...map].filter(([x,r])=>r.team===t).map(([x,r])=>[r.playerKey,x]));
+   const bad=[];
+   for(const r of rs.filter(r=>Object.hasOwn(r.stats,stat)&&r.stats[stat]!== (pv.get(r.playerKey)??0))){
+    const x=byKey.get(r.playerKey),archive=r.stats[stat],school=pv.get(r.playerKey)??0,own=src.own.get(x)??0,opponent=src.opp.get(x)??0;
+    if(recoveryScopeDifference(stat,archive,school,own,opponent)){scopeDifferences.push({team:t,playerKey:r.playerKey,name:r.name,stat,archive,school,own,opponent,reason:'ARCHIVE_MATCHES_OPPONENT_ONLY_IN_THIS_GAME'});continue;}
+    // Do not infer a negative when a named source positive is still unresolved.
+    if(unresolved.length&&!pv.has(r.playerKey))continue;
+    bad.push(r);conflicts.push({team:t,playerKey:r.playerKey,name:r.name,stat,archive,school});
+   }
+   if(bad.length){fieldState[stat]='ARCHIVE_EXPLICIT_CONFLICT';continue;}
+   const hasScopeDifference=scopeDifferences.some(x=>x.team===t&&x.stat===stat);
+   fieldState[stat]=unresolved.length?'PARTIAL_POSITIVES_ONLY_IDENTITY_UNRESOLVED':hasScopeDifference?'RECONCILED_SCHOOL_FULL_RECOVERY_ARCHIVE_DIFFERENT_SCOPE':'RECONCILED';
+   for(const [x,r] of map)if(r.team===t&&(!unresolved.length||pv.has(r.playerKey))){const v=pv.get(r.playerKey)??0;proofs.push({gameId:g.id,date:g.date,team:t,playerKey:r.playerKey,stat,value:v,source:s.url,evidence:stat==='Fumbles Recovered'?'EXHAUSTIVE_OWN_AND_OPPONENT_EVENTS':i<2?'INDIVIDUAL_FUMBLE_LIST_AND_EVENTS':'SCHOOL_RETURN_TOTAL_AND_SCORING',role:def.has(x)?'DEFENSE_STARTER':'SOURCE_ACTIVE',ownRecoveries:stat==='Fumbles Recovered'?src.own.get(x)??0:null,opponentRecoveries:stat==='Fumbles Recovered'?src.opp.get(x)??0:null,fieldCoverage:unresolved.length?'POSITIVE_ONLY':'COMPLETE_SOURCE_FIELD',archiveScopeDifference:scopeDifferences.some(d=>d.team===t&&d.stat===stat&&d.playerKey===r.playerKey)});}
+
   }
   const rawTotals=[team['Team passing attempts'],team['Team rushing attempts'],team['Team completions']];
   const teamUsage=rawTotals.every((n,i)=>n===T.usageTotals[i]);if(!teamUsage)sourceConflicts.push({team:t,reason:'USAGE_TEAM_TOTAL_CONFLICT',archive:rawTotals,school:T.usageTotals.slice(0,3)});
@@ -46,10 +59,10 @@ function audit(s,g,raw,rows){
   }
   sourceConflicts.push({team:t,fieldState,teamUsage});
  }
- return {proofs,usage,withheld,conflicts,sourceConflicts};
+ return {proofs,usage,withheld,conflicts,sourceConflicts,scopeDifferences,sourceOnlyPositives};
 }
 function usageCases(proofs,usage){const u=new Map(usage.map(x=>[JSON.stringify([x.gameId,x.team,x.playerKey]),x])),groups=new Map(),out=[];
- for(const p of proofs){if(!['Fumbles','Fumbles Lost'].includes(p.stat))continue;const x=u.get(JSON.stringify([p.gameId,p.team,p.playerKey]));if(!x||x.volume<=0)continue;const k=JSON.stringify([p.team,p.playerKey,p.stat]),a=groups.get(k)??[];a.push({...p,volume:x.volume});groups.set(k,a);}
+ for(const p of proofs){if(!['Fumbles','Fumbles Lost'].includes(p.stat)||p.fieldCoverage==='POSITIVE_ONLY')continue;const x=u.get(JSON.stringify([p.gameId,p.team,p.playerKey]));if(!x||x.volume<=0)continue;const k=JSON.stringify([p.team,p.playerKey,p.stat]),a=groups.get(k)??[];a.push({...p,volume:x.volume});groups.set(k,a);}
  for(const a of groups.values()){a.sort((x,y)=>x.date.localeCompare(y.date));for(let i=5;i<a.length;i++){const h=a.slice(i-5,i),p=a[i];if(new Set(h.map(x=>x.date)).size!==5||h.at(-1).date>=p.date||Date.parse(p.date)-Date.parse(h[0].date)>45*86400000)continue;out.push({stat:p.stat,game:p.gameId,playerKey:p.playerKey,actual:p.value,baseline:h.reduce((n,x)=>n+x.value,0)/5,usage:h.reduce((n,x)=>n+x.value,0)/h.reduce((n,x)=>n+x.volume,0)*h.slice(-3).reduce((n,x)=>n+x.volume,0)/3,priorThrough:h.at(-1).date});}}
  return out;
 }
@@ -84,10 +97,10 @@ async function run(){
  const proofs=[],usage=[],results=[];for(const s of manifest){
   const {g,raw,rows,publicRequests,archiveScope}=await getGame(a,s),scores=raw.header.competitions[0].competitors;if(s.teams.some(t=>Number(scores.find(x=>x.team.id===t.id)?.score)!==t.score))throw Error('SOURCE_SCORE_CONFLICT');
   const panelSides=s.teams.filter(t=>panel.panels.find(x=>x.year===s.year).teams.some(x=>x.team===t.id&&x.gameIds.includes(g.id))).map(t=>t.id);
-  const r=audit(s,g,raw,rows);proofs.push(...r.proofs);usage.push(...r.usage);results.push({gameId:g.id,date:g.date,publicRequests,archiveScope,panelSides,source:s.url,events:s.events.length,ownRecoveries:s.events.filter(x=>x[1]===x[4]).length,opponentRecoveries:s.events.filter(x=>x[1]!==x[4]).length,withheld:r.withheld,conflicts:r.conflicts,sourceConflicts:r.sourceConflicts,proofRows:r.proofs.length,verifiedUsageRows:r.usage.length});
+  const r=audit(s,g,raw,rows);proofs.push(...r.proofs);usage.push(...r.usage);results.push({gameId:g.id,date:g.date,publicRequests,archiveScope,panelSides,source:s.url,events:s.events.length,ownRecoveries:s.events.filter(x=>x[1]===x[4]).length,opponentRecoveries:s.events.filter(x=>x[1]!==x[4]).length,withheld:r.withheld,conflicts:r.conflicts,scopeDifferences:r.scopeDifferences,sourceOnlyPositives:r.sourceOnlyPositives,sourceConflicts:r.sourceConflicts,proofRows:r.proofs.length,verifiedUsageRows:r.usage.length});
  }
- const cases=usageCases(proofs,usage),summary=fields.map(stat=>({stat,byYear:[2024,2025].map(year=>{const p=proofs.filter(x=>x.stat===stat&&x.date.startsWith(''+year));return {year,sourceRows:p.length,positiveRows:p.filter(x=>x.value!==0).length,panelRows:p.filter(x=>results.find(r=>r.gameId===x.gameId)?.panelSides.includes(x.team)).length,usagePairedObservations:p.filter(x=>usage.some(u=>u.gameId===x.gameId&&u.playerKey===x.playerKey&&u.team===x.team)).length};})}));
- const report={contract:'ncaaf-full-fumble-source-usage-v1',games:results.length,sourceTeamSides:4,results,summary,verifiedBallHandlingRows:usage.length,usageCases:cases.length,defensiveSnapRows:0,defensiveSnapBlocker:'NO_VERIFIED_PLAYER_GAME_DEFENSIVE_SNAP_COUNTS_IN_FREE_SOURCES',publicRequests:results.reduce((n,x)=>n+x.publicRequests,0),canonicalScopesChanged:0,verifiedOutcomesAdded:0,paidRequests:0,projection_enabled:false,calibrationVerified:false,limitations:['Source fumble list and all eight independently named events; muffed punts included when officially charged. Own/opponent recovery counts are kept separate.','Ball-handling counts are actual recorded attempts/carries/receptions/returns, not all snaps, and sacks are not double-counted. Defensive snap usage remains missing.','This is a two-game field pilot across 2024 and 2025, not representative validation on its own. No prospective calibration or scope promotion.']};
+ const cases=usageCases(proofs,usage),summary=fields.map(stat=>({stat,byYear:[2024,2025].map(year=>{const p=proofs.filter(x=>x.stat===stat&&x.date.startsWith(''+year));return {year,sourceRows:p.length,positiveRows:p.filter(x=>x.value!==0).length,panelRows:p.filter(x=>results.find(r=>r.gameId===x.gameId)?.panelSides.includes(x.team)).length,usagePairedObservations:['Fumbles','Fumbles Lost'].includes(stat)?p.filter(x=>usage.some(u=>u.gameId===x.gameId&&u.playerKey===x.playerKey&&u.team===x.team)).length:0};})}));
+ const report={contract:'ncaaf-full-fumble-source-usage-v1',games:results.length,sourceTeamSides:4,results,summary,verifiedBallHandlingRows:usage.length,usageCases:cases.length,recoveryScopeDifferences:results.reduce((n,x)=>n+x.scopeDifferences.length,0),sourceOnlyPositives:results.reduce((n,x)=>n+x.sourceOnlyPositives.length,0),defensiveSnapRows:0,defensiveSnapBlocker:'NO_VERIFIED_PLAYER_GAME_DEFENSIVE_SNAP_COUNTS_IN_FREE_SOURCES',publicRequests:results.reduce((n,x)=>n+x.publicRequests,0),canonicalScopesChanged:0,verifiedOutcomesAdded:0,paidRequests:0,projection_enabled:false,calibrationVerified:false,limitations:['Source fumble list and all eight independently named events; muffed punts included when officially charged. Own/opponent recovery counts are kept separate.','Ball-handling counts are actual recorded attempts/carries/receptions/returns, not all snaps, and sacks are not double-counted. Defensive snap usage remains missing.','This is a two-game field pilot across 2024 and 2025, not representative validation on its own. No prospective calibration or scope promotion.']};
  fs.writeFileSync('.ncaaf-school-evidence/full-fumble-source-usage-v1.json',JSON.stringify({report,proofs,usage,cases}));console.log('NCAAF_FULL_FUMBLE_SOURCE_USAGE_V1',JSON.stringify(report));
 }
-if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1;});module.exports={validateSource,usageCases,selectExact};
+if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1;});module.exports={validateSource,usageCases,selectExact,recoveryScopeDifference};

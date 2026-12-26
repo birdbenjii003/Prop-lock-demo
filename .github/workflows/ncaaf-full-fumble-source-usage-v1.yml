@@ -52,6 +52,14 @@ jobs:
           path: .ncaaf-school-evidence/utah-outcome-evidence-v1.json
           key: ncaaf-utah-outcome-evidence-v1
           fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: |
+            .ncaaf-school-evidence/full-fumble-source-usage-v1.json
+            .ncaaf-fumble-source-extensions
+          key: ncaaf-full-fumble-source-usage-v2
+          fail-on-cache-miss: true
       - name: Replay independent source evidence
         if: github.event_name == 'push' && github.run_attempt == 1
         run: |
@@ -62,4 +70,4 @@ jobs:
           path: |
             .ncaaf-school-evidence/full-fumble-source-usage-v1.json
             .ncaaf-fumble-source-extensions
-          key: ncaaf-full-fumble-source-usage-v2
+          key: ncaaf-full-fumble-source-usage-v3
