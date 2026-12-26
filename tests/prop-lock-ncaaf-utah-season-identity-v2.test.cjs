@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),{resolve,fixTokens}=require('../scripts/prop-lock-ncaaf-utah-season-identity-v2.cjs'),{team}=require('../scripts/prop-lock-ncaaf-utah-season-matrix-v1.json');
+const p={name:'Example Player',jersey:7},r=(id,date,jerseys,player='1')=>({id:player,gameId:id,date,team,names:new Set(['exampleplayer']),jerseys:new Set(jerseys),notPlayed:false}),g={id:'3',date:'2025-10-03'},a=[r('1','2025-10-01',[7]),r('2','2025-10-02',[7])];
+assert.equal(resolve(p,g,a,[]).status,'STABLE_ID_NO_SAME_GAME_BOX');assert.equal(resolve(p,g,a,[]).priorOnly,true);
+assert.equal(resolve(p,g,[...a,r('3',g.date,[])],[]).status,'STABLE_ID_MISSING_JERSEY');
+assert.equal(resolve(p,g,[...a,r('3',g.date,[8])],[]).status,'SAME_GAME_JERSEY_CONFLICT');
+assert.equal(resolve(p,g,[...a,r('3',g.date,[7],'2')],[]).status,'AMBIGUOUS_IDENTITY');
+assert.equal(resolve(p,g,[a[0]],[]).status,'SINGLE_SEASON_MATCH');
+assert.equal(resolve(p,g,[a[0],r('4','2025-10-04',[7])],[]).priorOnly,false);
+assert.equal(resolve(p,g,[...a,{...r('3',g.date,[7]),notPlayed:true}],[]).status,'ARCHIVE_DNP_CONFLICT');
+assert.deepEqual(fixTokens(['2025-09-13',0,0,0,0,0,['Johnson']]),['T. Johnson']);
+assert.deepEqual(fixTokens(['2025-09-20',0,0,0,0,0,['Johnson']]),['Johnson']);
