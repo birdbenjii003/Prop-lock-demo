@@ -37,6 +37,13 @@ jobs:
             .ncaaf-rivalry-2025
           key: ncaaf-gamebook-expansion-evidence-v8
           fail-on-cache-miss: true
+      - name: Install PDF text extractor
+        if: github.event_name == 'push'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
       - name: Validate school chart and archive identity
         if: github.event_name == 'push'
         run: |
