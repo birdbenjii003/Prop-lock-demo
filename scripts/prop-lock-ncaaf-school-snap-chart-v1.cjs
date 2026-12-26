@@ -73,23 +73,38 @@ function resolve(observation,game,raw,rows,indexGame){
  // School film/coach chart statistics can disagree with official NCAA box counts; do not rewrite outcomes.
  return {status:'SCHOOL_CHART_SNAP_IDENTITY_LINKED',playerKey:r.playerKey,gameId:game.id,date:game.date,team:TEAM,opponent:r.opponent,individualDefensiveSnaps:observation.snaps,snapShare:null,schoolTackles:observation.schoolTackles,officialTackles:r.stats['Total Tackles']??null,officialTackleAgreement:r.stats['Total Tackles']===observation.schoolTackles,independentSnapChartVerified:false,eligibleForCalibration:false};
 }
+function resolveSeason(observation,game,local,season){
+ const name=norm(observation.name),same=x=>x.names.has(name),jersey=x=>x.jerseys.size===1&&x.jerseys.has(observation.jersey);
+ const own=local.filter(x=>x.team===TEAM&&same(x));
+ if(local.some(x=>x.team!==TEAM&&same(x)&&jersey(x)))return {status:'CROSS_TEAM_CONFLICT'};
+ if(own.length>1||own.some(x=>x.notPlayed||x.jerseys.size&&!jersey(x)))return {status:'SAME_GAME_CONTRADICTION'};
+ const scope=season.filter(x=>x.team===TEAM&&same(x)),ids=new Set(scope.map(x=>x.id));
+ if(ids.size!==1)return {status:ids.size?'SEASON_ID_AMBIGUOUS':'SEASON_EXACT_NAME_NOT_FOUND'};
+ if(scope.some(x=>x.jerseys.size&&!jersey(x)))return {status:'SEASON_JERSEY_CONFLICT'};
+ const id=[...ids][0],proof=[...new Map(scope.filter(x=>x.gameId!==game.id&&!x.notPlayed&&jersey(x)&&x.normalized).map(x=>[x.gameId,{gameId:x.gameId,date:x.date}])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+ if(own.length&&own[0].id!==id)return {status:'SAME_GAME_ID_CONFLICT'};
+ if(proof.length<2)return {status:'INSUFFICIENT_EXACT_SEASON_PROOF'};
+ return {status:'SCHOOL_CHART_STABLE_SEASON_ID_SHADOW',playerKey:'ncaaf:espn:'+id,proof,priorOnly:proof.filter(x=>x.date<game.date).length>=2,individualDefensiveSnaps:observation.snaps,snapShare:null,independentSnapChartVerified:false,eligibleForCalibration:false};
+}
 function run(paths){
  const {loadAll,archiveGame}=require('./prop-lock-ncaaf-gamebook-participation-v1.cjs'),{indexGame}=require('./prop-lock-ncaaf-school-identity.cjs'),a=loadAll(),output=[],summary=[];
  for(let j=0;j<sources.length;j++){
-  const src=sources[j],parsed=readSource(paths[j],src),counts={},missing=[],gameCoverage=[];
+  const src=sources[j],parsed=readSource(paths[j],src),counts={},recoveryCounts={},missing=[],gameCoverage=[],season=[];
+  for(const game of a[src.year].games.filter(g=>[g.home,g.away].includes(TEAM))){const x=archiveGame(a,game.id);const normalized=new Set(x.rows.filter(r=>r.team===TEAM).map(r=>r.playerId));season.push(...indexGame(x.g,x.raw).filter(r=>r.team===TEAM).map(r=>({...r,normalized:normalized.has(r.id)})));}
   for(let i=0;i<src.games.length;i++){
    const [name,date,opp,sc,os]=src.games[i],target=src.year+'-'+date,obs=parsed.records.filter(r=>r.gameIndex===i);
    const games=a[src.year].games.filter(g=>g.date===target&&[g.home,g.away].includes(TEAM)&&[g.home,g.away].includes(opp));
    if(games.length!==1){missing.push({date:target,opponent:name,rows:obs.length,reason:'ARCHIVE_GAME_UNAVAILABLE'});continue;}
    const {g,raw,rows}=archiveGame(a,games[0].id),c=raw.header?.competitions?.[0]?.competitors;
    if(!Array.isArray(c)||Number(c.find(x=>x.team.id===TEAM)?.score)!==sc||Number(c.find(x=>x.team.id===opp)?.score)!==os)throw Error('GAME_SCORE_CONFLICT:'+target);
-   let linked=0;for(const r of obs){const q=resolve(r,g,raw,rows,indexGame);counts[q.status]=(counts[q.status]??0)+1;if(q.playerKey){linked++;output.push({...q,source:src.url,sourceSha256:src.sha,name:r.name,jersey:r.jersey,position:r.position,publishedAfterSeason:true});}}
-   gameCoverage.push({gameId:g.id,date:g.date,schoolRows:obs.length,linked});
+   let linked=0,shadow=0;for(const r of obs){const q=resolve(r,g,raw,rows,indexGame);counts[q.status]=(counts[q.status]??0)+1;if(q.playerKey){linked++;output.push({...q,source:src.url,sourceSha256:src.sha,name:r.name,jersey:r.jersey,position:r.position,publishedAfterSeason:true});}else{const v=resolveSeason(r,g,indexGame(g,raw),season);recoveryCounts[v.status]=(recoveryCounts[v.status]??0)+1;if(v.playerKey){shadow++;output.push({...v,gameId:g.id,date:g.date,team:TEAM,opponent:opp,source:src.url,sourceSha256:src.sha,name:r.name,jersey:r.jersey,position:r.position,publishedAfterSeason:true,officialStatRowAdded:false});}}}
+   gameCoverage.push({gameId:g.id,date:g.date,schoolRows:obs.length,linked,shadow});
   }
-  summary.push({year:src.year,schoolGames:src.games.length,...Object.fromEntries(Object.entries(parsed).filter(([k])=>['sourcePositiveRows','schoolCrosscheckedRows','diagnostics'].includes(k))),retainedGames:gameCoverage.length,gameCoverage,missing,identityCounts:counts});
+  summary.push({year:src.year,schoolGames:src.games.length,...Object.fromEntries(Object.entries(parsed).filter(([k])=>['sourcePositiveRows','schoolCrosscheckedRows','diagnostics'].includes(k))),retainedGames:gameCoverage.length,gameCoverage,missing,identityCounts:counts,recoveryCounts});
  }
- const report={contract:'ncaaf-school-snap-chart-v1',source:'Clemson official season statistics, two-table cross-check',sourceRequests:2,paidRequests:0,schoolTeams:1,linkedRows:output.length,linkedGames:new Set(output.map(r=>r.gameId)).size,independentlyVerifiedRows:0,canonicalSnapRows:0,verifiedOutcomesAdded:0,projection_enabled:false,calibrationVerified:false,limitedRetrospectiveCoverage:true,summary};
- fs.mkdirSync('.ncaaf-school-evidence',{recursive:true});fs.writeFileSync('.ncaaf-school-evidence/school-snap-chart-v1.json',JSON.stringify({report,rows:output}));console.log('NCAAF_SCHOOL_SNAP_CHART',JSON.stringify(report));
+ if(new Set(output.map(r=>JSON.stringify([r.gameId,r.team,r.playerKey]))).size!==output.length)throw Error('DUPLICATE_LINKED_SNAP_ID');
+ const report={contract:'ncaaf-school-snap-chart-v2',source:'Clemson official season statistics, two-table cross-check',sourceRequests:2,paidRequests:0,schoolTeams:1,linkedRows:output.filter(r=>r.status==='SCHOOL_CHART_SNAP_IDENTITY_LINKED').length,shadowRows:output.filter(r=>r.status==='SCHOOL_CHART_STABLE_SEASON_ID_SHADOW').length,linkedGames:new Set(output.map(r=>r.gameId)).size,independentlyVerifiedRows:0,canonicalSnapRows:0,verifiedOutcomesAdded:0,projection_enabled:false,calibrationVerified:false,limitedRetrospectiveCoverage:true,summary};
+ fs.mkdirSync('.ncaaf-school-evidence',{recursive:true});fs.writeFileSync('.ncaaf-school-evidence/school-snap-chart-v2.json',JSON.stringify({report,rows:output}));console.log('NCAAF_SCHOOL_SNAP_CHART_V2',JSON.stringify(report));
 }
 if(require.main===module){try{if(process.argv[2]==='parse'){for(let i=0;i<sources.length;i++){const p=readSource(process.argv[i+3],sources[i]);console.log(JSON.stringify({...p,records:undefined}));}}else run(process.argv.slice(2));}catch(e){console.error(e.message);process.exitCode=1;}}
-module.exports={parse,readSource,resolve,sources};
+module.exports={parse,readSource,resolve,resolveSeason,sources};

@@ -20,3 +20,10 @@ test('exact game identity, independent verification and denominator withheld',()
  assert.equal(resolve(obs,g,{},[row],()=>[{...id,jerseys:new Set([4])}]).status,'ESPN_SAME_GAME_IDENTITY_WITHHELD');
  assert.equal(resolve(obs,g,{},[],()=>[id]).status,'NORMALIZED_APPEARANCE_MISSING');
 });
+test('stable season identity is shadow-only with two distinct normalized games and no contradiction',()=>{
+ const {resolveSeason}=require('../scripts/prop-lock-ncaaf-school-snap-chart-v1.cjs'),r={name:'T.J. Parker',jersey:3,snaps:12},g={id:'3',date:'2025-10-01'},p={id:'9',team:'228',names:new Set(['tjparker']),jerseys:new Set([3]),normalized:true,notPlayed:false},season=[{...p,gameId:'1',date:'2025-09-01'},{...p,gameId:'2',date:'2025-09-10'}];
+ assert.equal(resolveSeason(r,g,[],season).status,'SCHOOL_CHART_STABLE_SEASON_ID_SHADOW');assert.equal(resolveSeason(r,g,[],season).priorOnly,true);
+ assert.equal(resolveSeason(r,g,[],[season[0],season[0]]).status,'INSUFFICIENT_EXACT_SEASON_PROOF');
+ assert.equal(resolveSeason(r,g,[{...p,notPlayed:true}],season).status,'SAME_GAME_CONTRADICTION');
+ assert.equal(resolveSeason(r,g,[],[...season,{...p,id:'10'}]).status,'SEASON_ID_AMBIGUOUS');
+});
