@@ -1,0 +1,41 @@
+name: NCAAF defensive usage context
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaaf-defensive-usage-context.cjs'
+      - 'scripts/ncaaf-research-workspace.cjs'
+      - 'tests/ncaaf-research-workspace.test.cjs'
+      - '.github/workflows/ncaaf-defensive-usage-context.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-defensive-usage-context.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaaf-research-workspace.test.cjs tests/ncaaf-deep-dive.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: |
+            .ncaaf-school-evidence/participation-gamebook-v2.json
+            .ncaaf-school-evidence/school-shadow-benchmark-v1.json
+          key: ncaaf-school-participation-gamebook-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: .ncaaf-school-evidence/utah-season-identity-v2.json
+          key: ncaaf-utah-season-identity-v2
+          fail-on-cache-miss: true
+      - if: github.event_name == 'push'
+        run: |
+          node -e "const assert=require('node:assert/strict');const e=require('./scripts/ncaaf-defensive-usage-context.cjs').loadRoleEvidence();assert.equal(e.status,'VERIFIED_CACHED_SCHOOL_ROLES');assert.equal(e.roles.size,4541);assert.equal(e.conflictingRoleRows,0);console.log('NCAAF_DEFENSIVE_CONTEXT',JSON.stringify({verifiedRoleRows:e.roles.size,conflicts:e.conflictingRoleRows,individualSnaps:null,automaticAdjustment:null,requests:0}));"
