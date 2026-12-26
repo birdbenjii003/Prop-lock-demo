@@ -1,0 +1,52 @@
+name: NCAAF school snap chart v1
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-school-snap-chart-v1.cjs'
+      - 'tests/prop-lock-ncaaf-school-snap-chart-v1.test.cjs'
+      - '.github/workflows/ncaaf-school-snap-chart-v1.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-school-snap-chart-v1.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-school-snap-chart-v1.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - name: Validate school chart and archive identity
+        if: github.event_name == 'push'
+        run: |
+          command -v pdftotext
+          curl --fail --location --max-time 35 --silent --show-error 'https://data.clemsontigers.com/pdf/football/2024-25/ClemsonFBStats.pdf' -o /tmp/clemson-2024.pdf
+          curl --fail --location --max-time 35 --silent --show-error 'https://data.clemsontigers.com/pdf/football/2025-26/ClemsonFBStats.pdf' -o /tmp/clemson-2025.pdf
+          node scripts/prop-lock-ncaaf-school-snap-chart-v1.cjs /tmp/clemson-2024.pdf /tmp/clemson-2025.pdf
+          node -e "const assert=require('node:assert/strict');const q=require('./.ncaaf-school-evidence/school-snap-chart-v1.json');assert.ok(q.report.linkedRows>0);assert.ok(q.rows.every(r=>r.individualDefensiveSnaps>0&&r.snapShare===null&&!r.eligibleForCalibration));assert.equal(q.report.canonicalSnapRows,0);"
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v1.json
+          key: ncaaf-school-snap-chart-v1
