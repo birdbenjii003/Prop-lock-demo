@@ -6,3 +6,17 @@ const w=createWorkspace({rows,games}),input={playerKey:'ncaaf:espn:1',stat:'Rush
 test('player search is exact identity or name, cutoff protected',()=>{const q=w.search({query:'same name',asOf:input.asOf});assert.equal(q.totalMatches,2);assert.equal(w.search({query:'1',asOf:input.asOf}).totalMatches,1);assert.equal(w.search({query:'1',asOf:'2025-09-01'}).totalMatches,0);assert.equal(q.players[0].currentTeamStatCounts.Carries,10);assert.equal(q.players[0].verifiedCurrentRoster,false);});
 test('individual views match combined report and preserve negative stats',()=>{const q=w.run(input);assert.equal(q.report.deepDive.currentTeam.average,-10);assert.ok(q.report.historicalReferences.some(x=>x.value===-10&&x.relation==='BELOW'));assert.ok(q.report.conditionalReferences.some(x=>x.value===-10));assert.equal(q.report.evidenceDependence.combinedScore,null);assert.equal(q.projection_enabled,false);for(const [method,label] of Object.entries(METHOD_LABELS)){const v=w.run({...input,method});assert.deepEqual(v.detail,q.report[method]);assert.deepEqual(v.references,q.report.references.filter(r=>r.method===label));}});
 test('invalid and sparse inputs explicitly withheld, not replaced by samples',()=>{assert.equal(w.run({...input,method:'predict'}).reason,'INVALID_METHOD');assert.equal(w.run({...input,playerKey:'ncaaf:espn:999'}).reason,'PLAYER_HISTORY_UNAVAILABLE');assert.equal(w.run({...input,customWorkload:{Carries:-1}}).reason,'INVALID_CUSTOM_WORKLOAD');const q=w.run({...input,asOf:'2025-09-03'});assert.equal(q.report.deepDive.currentTeam.average,null);assert.equal(q.report.conditionalReferences.length,0);assert.equal(q.report.traitMatch.peerSample.average,null);assert.equal(q.overProbability,null);assert.equal(createWorkspace({rows:[...rows,rows[0]],games}).search({query:'1',asOf:input.asOf}).reason,'DUPLICATE_APPEARANCE');});
+
+test('verified defensive role context stays descriptive and cutoff safe',()=>{
+ const {buildRoleEvidence}=require('../scripts/ncaaf-defensive-usage-context.cjs');
+ const defense=rows.filter(r=>r.playerId==='1').map(r=>({...r,categories:['defensive'],stats:{'Total Tackles':5}}));
+ const role=buildRoleEvidence({report:{contract:'ncaaf-school-participation-gamebook-v2'},matches:defense.map((r,i)=>({...r,participationRole:i===7?'substitute':'defense',positiveDefenseAction:true}))},{report:{contract:'ncaaf-utah-season-identity-v2'},proof:[]});
+ const workspace=createWorkspace({rows:defense,games,defensiveRoleEvidence:role});
+ const q=workspace.run({...input,stat:'Total Tackles',method:'deepDive',asOf:'2025-09-09'});
+ assert.equal(q.detail.defensiveUsage.verifiedRoleGames,5);assert.equal(q.detail.defensiveUsage.starterGames,4);
+ assert.equal(q.detail.defensiveUsage.history.at(-1).gameId,'107');assert.equal(q.detail.defensiveUsage.currentRoleVerified,false);
+ assert.equal(q.detail.defensiveUsage.individualSnaps,null);assert.equal(q.detail.defensiveUsage.automaticAdjustment,null);assert.equal(q.projection_enabled,false);
+ const missing=createWorkspace({rows:defense,games}).run({...input,stat:'Total Tackles',method:'deepDive'});
+ assert.equal(missing.detail.defensiveUsage.verifiedRoleGames,0);assert.equal(missing.detail.defensiveUsage.unknownRoleGames,5);
+ assert.equal(w.run({...input,method:'deepDive'}).detail.defensiveUsage,undefined);
+});
