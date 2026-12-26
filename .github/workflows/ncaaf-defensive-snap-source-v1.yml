@@ -58,5 +58,5 @@ jobs:
       - uses: actions/cache/save@v4
         if: github.event_name == 'push' && github.run_attempt == 1
         with:
-          path: .ncaaf-school-evidence/defensive-snap-source-v1.json
-          key: ncaaf-defensive-snap-source-v1
+          path: .ncaaf-school-evidence/defensive-snap-source-v2.json
+          key: ncaaf-defensive-snap-source-v2
