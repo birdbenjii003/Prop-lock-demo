@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-25T19:53:29Z",
+  "fetchedAt": "2026-12-26T00:05:22Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -47,12 +47,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Soldier Field",
         "id": "3933",
@@ -72,12 +72,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "in",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
       "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "statusName": "STATUS_IN_PROGRESS",
       "venue": {
         "name": "Empower Field at Mile High",
         "id": "3937",

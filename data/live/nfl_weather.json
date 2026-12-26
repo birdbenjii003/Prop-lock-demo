@@ -2,38 +2,10 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-25T19:53:30Z",
-  "scheduleFetchedAt": "2026-12-25T19:53:29Z",
-  "calendarFetchedAt": "2026-12-25T19:53:29Z",
+  "fetchedAt": "2026-12-26T00:05:23Z",
+  "scheduleFetchedAt": "2026-12-26T00:05:22Z",
+  "calendarFetchedAt": "2026-12-26T00:05:23Z",
   "rows": [
-    {
-      "eventId": "401873142",
-      "kickoff": "2026-12-25T21:30:00Z",
-      "teams": [
-        {
-          "abbreviation": "DEN",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "BUF",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Empower Field at Mile High",
-        "id": "3937",
-        "indoor": false
-      },
-      "stadiumId": "DEN00",
-      "stadiumName": "Empower Field at Mile High",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-25T21:00:00Z",
-        "temperatureF": 55.5,
-        "windMph": 3.8,
-        "precipitationProbability": 0
-      }
-    },
     {
       "eventId": "401873143",
       "kickoff": "2026-12-26T01:15:00Z",
@@ -57,9 +29,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-26T01:00:00Z",
-        "temperatureF": 43.6,
-        "windMph": 6.0,
-        "precipitationProbability": 1
+        "temperatureF": 43.5,
+        "windMph": 6.3,
+        "precipitationProbability": 0
       }
     },
     {
@@ -129,8 +101,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 46.0,
-        "windMph": 3.8,
+        "temperatureF": 45.7,
+        "windMph": 6.0,
         "precipitationProbability": 1
       }
     },
@@ -201,9 +173,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 43.8,
-        "windMph": 7.3,
-        "precipitationProbability": 4
+        "temperatureF": 43.5,
+        "windMph": 5.6,
+        "precipitationProbability": 1
       }
     },
     {
@@ -229,9 +201,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 74.6,
-        "windMph": 6.7,
-        "precipitationProbability": 13
+        "temperatureF": 77.8,
+        "windMph": 4.3,
+        "precipitationProbability": 16
       }
     },
     {
@@ -257,8 +229,58 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 45.5,
-        "windMph": 3.6,
+        "temperatureF": 46.1,
+        "windMph": 4.1,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873152",
+      "kickoff": "2026-12-27T21:05:00Z",
+      "teams": [
+        {
+          "abbreviation": "LV",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "TEN",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Allegiant Stadium",
+        "id": "6501",
+        "indoor": true
+      },
+      "stadiumId": "VEG00",
+      "stadiumName": "Allegiant Stadium",
+      "status": "FIXED_INDOOR"
+    },
+    {
+      "eventId": "401873153",
+      "kickoff": "2026-12-27T21:25:00Z",
+      "teams": [
+        {
+          "abbreviation": "KC",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "SF",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Arrowhead Stadium",
+        "id": "3622",
+        "indoor": false
+      },
+      "stadiumId": "KAN00",
+      "stadiumName": "GEHA Field at Arrowhead Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2026-12-27T21:00:00Z",
+        "temperatureF": 45.2,
+        "windMph": 2.7,
         "precipitationProbability": 0
       }
     }
