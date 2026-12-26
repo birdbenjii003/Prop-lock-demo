@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-26T07:25:34Z",
+  "generatedAt": "2026-12-26T14:19:13Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 24,
-    "teamsStale": 8,
+    "teamsCurrent": 32,
+    "teamsStale": 0,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -67,51 +67,51 @@
     },
     {
       "team": "DAL",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 78,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "DEN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 79,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "DET",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 90,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "GB",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "HOU",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 89,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "IND",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "JAX",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 86,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "KC",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-24T14:56:58Z"
+      "fetchedAt": "2026-12-26T14:18:50Z"
     },
     {
       "team": "LAC",
