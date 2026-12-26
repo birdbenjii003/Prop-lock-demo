@@ -39,7 +39,7 @@ function diagnostic(observation,game,local,season,status){
  return {gameId:game.id,date:game.date,name:observation.name,jersey:observation.jersey,snaps:observation.snaps,status,candidates:[...grouped.values()].map(q=>({id:q.id,names:[...q.names],jerseys:[...q.jerseys],games:q.games.size,normalizedGames:q.normalizedGames.size,localNotPlayed:q.localNotPlayed})),localJerseyMatches:local.filter(x=>x.team===TEAM&&x.jerseys.has(observation.jersey)).map(x=>({id:x.id,names:[...x.names],notPlayed:x.notPlayed}))};
 }
 const key=r=>JSON.stringify([r.gameId,r.team,r.playerKey]);
-function audit({archives,gameReader,extra,parsed,indexGame,previous}){
+function audit({archives,gameReader,extra,parsed,indexGame,previous,recovery=()=>null}){
  const output=[],summary=[],pending=[],old=new Map(previous.rows.map(r=>[key(r),r]));
  for(const src of sources){
   const input=parsed.find(x=>x.year===src.year);if(!input||input.schoolCrosscheckedRows!==(src.year===2024?367:324))throw Error('SCHOOL_BASELINE_MISMATCH');
@@ -55,7 +55,7 @@ function audit({archives,gameReader,extra,parsed,indexGame,previous}){
    const local=indexGame(g,raw);let exact=0,shadow=0;
    for(const r of observations){
     let q=resolve(r,g,raw,rows,indexGame);
-    if(q.playerKey)exact++;else{q=resolveSeason(r,g,local,season);if(q.playerKey)shadow++;}
+    if(q.playerKey)exact++;else{q=resolveSeason(r,g,local,season);if(!q.playerKey)q=recovery(r,g,local,season,q)??q;if(q.playerKey)shadow++;}
     counts[q.status]=(counts[q.status]??0)+1;
     if(!q.playerKey){pending.push(diagnostic(r,g,local,season,q.status));continue;}
     output.push({...q,gameId:g.id,date:g.date,team:TEAM,opponent:opp,source:src.url,sourceSha256:src.sha,name:r.name,jersey:r.jersey,position:r.position,publishedAfterSeason:true,officialStatRowAdded:false});
