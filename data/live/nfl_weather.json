@@ -2,38 +2,10 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-26T00:05:23Z",
-  "scheduleFetchedAt": "2026-12-26T00:05:22Z",
-  "calendarFetchedAt": "2026-12-26T00:05:23Z",
+  "fetchedAt": "2026-12-26T08:43:08Z",
+  "scheduleFetchedAt": "2026-12-26T08:43:08Z",
+  "calendarFetchedAt": "2026-12-26T08:43:08Z",
   "rows": [
-    {
-      "eventId": "401873143",
-      "kickoff": "2026-12-26T01:15:00Z",
-      "teams": [
-        {
-          "abbreviation": "SEA",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "LAR",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Lumen Field",
-        "id": "3673",
-        "indoor": false
-      },
-      "stadiumId": "SEA00",
-      "stadiumName": "Lumen Field",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-26T01:00:00Z",
-        "temperatureF": 43.5,
-        "windMph": 6.3,
-        "precipitationProbability": 0
-      }
-    },
     {
       "eventId": "401873145",
       "kickoff": "2026-12-26T21:30:00Z",
@@ -101,9 +73,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 45.7,
-        "windMph": 6.0,
-        "precipitationProbability": 1
+        "temperatureF": 47.8,
+        "windMph": 5.7,
+        "precipitationProbability": 5
       }
     },
     {
@@ -173,9 +145,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 43.5,
-        "windMph": 5.6,
-        "precipitationProbability": 1
+        "temperatureF": 45.3,
+        "windMph": 4.1,
+        "precipitationProbability": 10
       }
     },
     {
@@ -201,9 +173,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 77.8,
-        "windMph": 4.3,
-        "precipitationProbability": 16
+        "temperatureF": 77.1,
+        "windMph": 5.5,
+        "precipitationProbability": 10
       }
     },
     {
@@ -229,9 +201,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 46.1,
-        "windMph": 4.1,
-        "precipitationProbability": 0
+        "temperatureF": 47.0,
+        "windMph": 4.7,
+        "precipitationProbability": 2
       }
     },
     {
@@ -279,10 +251,32 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T21:00:00Z",
-        "temperatureF": 45.2,
-        "windMph": 2.7,
+        "temperatureF": 48.0,
+        "windMph": 2.2,
         "precipitationProbability": 0
       }
+    },
+    {
+      "eventId": "401873154",
+      "kickoff": "2026-12-28T01:20:00Z",
+      "teams": [
+        {
+          "abbreviation": "DAL",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "JAX",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "AT&T Stadium",
+        "id": "3687",
+        "indoor": true
+      },
+      "stadiumId": "DAL00",
+      "stadiumName": "AT&T Stadium",
+      "status": "RETRACTABLE"
     }
   ]
 }
