@@ -1,0 +1,73 @@
+name: NCAAF school snap archive closure v3
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-school-snap-chart-v3.cjs'
+      - 'tests/prop-lock-ncaaf-school-snap-chart-v3.test.cjs'
+      - '.github/workflows/ncaaf-school-snap-archive-v3.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-school-snap-archive-v3.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-school-snap-chart-v1.test.cjs tests/prop-lock-ncaaf-school-snap-chart-v3.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v2.json
+          key: ncaaf-school-snap-chart-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: .ncaaf-snap-chart-input-v3
+          key: ncaaf-snap-chart-input-v3-${{ github.run_id }}
+          restore-keys: ncaaf-snap-chart-input-v3-
+      - name: Install PDF text extractor
+        if: github.event_name == 'push'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Close six-game archive gap and audit identity evidence
+        if: github.event_name == 'push'
+        run: |
+          node scripts/prop-lock-ncaaf-school-snap-chart-v3.cjs
+          node -e "const a=require('node:assert/strict');const q=require('./.ncaaf-school-evidence/school-snap-chart-v3.json');a.equal(q.report.extensionGames,6);a.equal(q.report.summary.reduce((s,x)=>s+x.gameCoverage.length,0),27);a.equal(q.rows.length+q.pending.length,691);a.equal(q.report.canonicalSnapRows,0);"
+      - uses: actions/cache/save@v4
+        if: always() && github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-snap-chart-input-v3
+          key: ncaaf-snap-chart-input-v3-${{ github.run_id }}
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v3.json
+          key: ncaaf-school-snap-chart-v3
