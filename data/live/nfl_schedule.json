@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-26T18:54:27Z",
+  "fetchedAt": "2026-12-26T23:42:17Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -122,12 +122,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "in",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
       "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "statusName": "STATUS_IN_PROGRESS",
       "venue": {
         "name": "Lucas Oil Stadium",
         "id": "3812",

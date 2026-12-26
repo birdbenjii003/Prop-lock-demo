@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "source": "nflverse/players",
   "verification": "unverified",
-  "fetchedAt": "2026-12-20T23:37:28Z",
-  "count": 17948,
+  "fetchedAt": "2026-12-26T23:42:18Z",
+  "count": 17950,
   "entries": [
     {
       "gsisId": "00-0000003",
@@ -96921,7 +96921,7 @@
       "gsisId": "00-0039483",
       "espnId": "4367699",
       "name": "Isaiah Johnson",
-      "position": "CB"
+      "position": "DB"
     },
     {
       "gsisId": "00-0039484",
@@ -104376,6 +104376,12 @@
       "position": "DE"
     },
     {
+      "gsisId": "00-0040945",
+      "espnId": "4702913",
+      "name": "RJ Maryland",
+      "position": "TE"
+    },
+    {
       "gsisId": "00-0040946",
       "espnId": "4683165",
       "name": "Jaden Nixon",
@@ -106071,7 +106077,7 @@
       "gsisId": "00-0041256",
       "espnId": "4837252",
       "name": "Jack Pyburn",
-      "position": "DE"
+      "position": "LB"
     },
     {
       "gsisId": "00-0041257",
@@ -107152,6 +107158,12 @@
       "espnId": "4695705",
       "name": "Marlin Klein",
       "position": "TE"
+    },
+    {
+      "gsisId": "00-0041473",
+      "espnId": "4430883",
+      "name": "Stephen Dix Jr",
+      "position": "LB"
     },
     {
       "gsisId": "00-0041475",

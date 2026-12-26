@@ -2,32 +2,10 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-26T18:54:28Z",
-  "scheduleFetchedAt": "2026-12-26T18:54:27Z",
-  "calendarFetchedAt": "2026-12-26T18:54:27Z",
+  "fetchedAt": "2026-12-26T23:42:19Z",
+  "scheduleFetchedAt": "2026-12-26T23:42:17Z",
+  "calendarFetchedAt": "2026-12-26T23:42:18Z",
   "rows": [
-    {
-      "eventId": "401873145",
-      "kickoff": "2026-12-26T21:30:00Z",
-      "teams": [
-        {
-          "abbreviation": "IND",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "CIN",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Lucas Oil Stadium",
-        "id": "3812",
-        "indoor": true
-      },
-      "stadiumId": "IND00",
-      "stadiumName": "Lucas Oil Stadium",
-      "status": "RETRACTABLE"
-    },
     {
       "eventId": "401873147",
       "kickoff": "2026-12-27T01:00:00Z",
@@ -73,9 +51,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 46.0,
-        "windMph": 4.8,
-        "precipitationProbability": 6
+        "temperatureF": 48.3,
+        "windMph": 8.5,
+        "precipitationProbability": 10
       }
     },
     {
@@ -145,9 +123,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 44.5,
+        "temperatureF": 45.6,
         "windMph": 3.5,
-        "precipitationProbability": 7
+        "precipitationProbability": 4
       }
     },
     {
@@ -173,9 +151,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 77.2,
-        "windMph": 4.9,
-        "precipitationProbability": 18
+        "temperatureF": 79.6,
+        "windMph": 6.0,
+        "precipitationProbability": 14
       }
     },
     {
@@ -201,7 +179,7 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 46.4,
+        "temperatureF": 47.0,
         "windMph": 4.7,
         "precipitationProbability": 2
       }
@@ -251,8 +229,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T21:00:00Z",
-        "temperatureF": 46.0,
-        "windMph": 3.0,
+        "temperatureF": 46.9,
+        "windMph": 3.1,
         "precipitationProbability": 0
       }
     },
