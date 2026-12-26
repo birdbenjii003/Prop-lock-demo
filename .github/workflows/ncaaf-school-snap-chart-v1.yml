@@ -51,9 +51,9 @@ jobs:
           curl --fail --location --max-time 35 --silent --show-error 'https://data.clemsontigers.com/pdf/football/2024-25/ClemsonFBStats.pdf' -o /tmp/clemson-2024.pdf
           curl --fail --location --max-time 35 --silent --show-error 'https://data.clemsontigers.com/pdf/football/2025-26/ClemsonFBStats.pdf' -o /tmp/clemson-2025.pdf
           node scripts/prop-lock-ncaaf-school-snap-chart-v1.cjs /tmp/clemson-2024.pdf /tmp/clemson-2025.pdf
-          node -e "const assert=require('node:assert/strict');const q=require('./.ncaaf-school-evidence/school-snap-chart-v1.json');assert.ok(q.report.linkedRows>0);assert.ok(q.rows.every(r=>r.individualDefensiveSnaps>0&&r.snapShare===null&&!r.eligibleForCalibration));assert.equal(q.report.canonicalSnapRows,0);"
+          node -e "const assert=require('node:assert/strict');const q=require('./.ncaaf-school-evidence/school-snap-chart-v2.json');assert.equal(q.report.linkedRows,403);assert.ok(q.report.shadowRows>0);assert.ok(q.rows.every(r=>r.individualDefensiveSnaps>0&&r.snapShare===null&&!r.eligibleForCalibration));assert.equal(q.report.canonicalSnapRows,0);"
       - uses: actions/cache/save@v4
         if: github.event_name == 'push' && github.run_attempt == 1
         with:
-          path: .ncaaf-school-evidence/school-snap-chart-v1.json
-          key: ncaaf-school-snap-chart-v1
+          path: .ncaaf-school-evidence/school-snap-chart-v2.json
+          key: ncaaf-school-snap-chart-v2
