@@ -58,7 +58,7 @@ jobs:
           path: |
             .ncaaf-school-evidence/full-fumble-source-usage-v1.json
             .ncaaf-fumble-source-extensions
-          key: ncaaf-full-fumble-source-usage-v2
+          key: ncaaf-full-fumble-source-usage-v3
           fail-on-cache-miss: true
       - name: Replay independent source evidence
         if: github.event_name == 'push' && github.run_attempt == 1
@@ -70,4 +70,4 @@ jobs:
           path: |
             .ncaaf-school-evidence/full-fumble-source-usage-v1.json
             .ncaaf-fumble-source-extensions
-          key: ncaaf-full-fumble-source-usage-v3
+          key: ncaaf-full-fumble-source-usage-v4
