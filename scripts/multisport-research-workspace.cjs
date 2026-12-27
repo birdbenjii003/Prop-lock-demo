@@ -93,7 +93,7 @@ function createWorkspace(data={}){
    const engine=sport==='MLB'?mlb:nhl,players=rowSearch(sport,src.rows,cut.asOf,engine);return players===null?fail(sport,'HISTORY_INVALID'):{players,rows:src.rows.filter(r=>r.date<cut.asOf),...(sport==='NHL'&&src.traitPeerArchive?{traitPeerArchive:src.traitPeerArchive}:{})};
   }
   if(sport==='NCAAB')return {college:ncaab.createWorkspace({rows:src.rows,teamEvidence:src.teamEvidence})};
-  return {college:ncaaf.createWorkspace({rows:src.rows,games:src.games,sourceEvidence:src.sourceEvidence})};
+  return {college:ncaaf.createWorkspace({rows:src.rows,games:src.games,sourceEvidence:src.sourceEvidence,defensiveRoleEvidence:src.defensiveRoleEvidence,schoolSnapEvidence:src.schoolSnapEvidence})};
  }
  function search(input={}){
   if(!obj(input)||!word(input.query)||input.query.trim().length>100||(input.sport!==undefined&&!SPORTS.includes(input.sport))||!Number.isInteger(input.limit??25)||(input.limit??25)<1||(input.limit??25)>100)return fail(input?.sport,'INVALID_SEARCH');

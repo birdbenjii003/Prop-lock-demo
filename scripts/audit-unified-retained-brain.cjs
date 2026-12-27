@@ -26,6 +26,11 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  console.log('UNIFIED_BRAIN_SOURCE_COVERAGE',JSON.stringify(session.coverage));
  assert.deepEqual(session.coverage.map(c=>c.sport),SPORTS);
  assert.ok(session.coverage.every(c=>c.status==='ARCHIVE_LOADED_UNVERIFIED'),'A six-sport source is unavailable');
+ const ncaafScope=session.coverage.find(c=>c.sport==='NCAAF'),nhlScope=session.coverage.find(c=>c.sport==='NHL');
+ assert.equal(ncaafScope.source,'RETAINED_NCAAF_TWO_SEASON_RESEARCH_ARCHIVE');
+ assert.equal(ncaafScope.sourceRows,89043);assert.equal(ncaafScope.games,1328);
+ assert.equal(ncaafScope.defensiveRoleRows,4541);assert.equal(ncaafScope.schoolCoverage.rows,713);
+ assert.equal(nhlScope.traitPeerSource,'VERIFIED_PEER_ARCHIVE');assert.equal(nhlScope.traitPeerRows,49965);
  const search=session.search({query:'a',limit:100});
  assert.equal(search.status,'HISTORICAL_PLAYER_SEARCH');
  assert.equal(search.coverage.length,SPORTS.length);
@@ -58,6 +63,26 @@ async function verify({loader=load,open=openRetainedBrain}={}){
   assert.ok(verified,'No real three-method report passed in '+sport);
   console.log('UNIFIED_SPORT_RESEARCH_PASS',JSON.stringify(verified));
  }
+ // Verify the new evidence actually survives the Brain adapter, not just cache restore.
+ const college=snapshots.get('NCAAF').data,players=new Map();
+ for(const r of college.rows){if(!college.schoolSnapEvidence.byPlayer.has(r.playerKey))continue;const a=players.get(r.playerKey)??[];a.push(r);players.set(r.playerKey,a);}
+ let defensive=null;
+ for(const [playerKey,a] of players){
+  a.sort((x,y)=>x.date.localeCompare(y.date)||x.gameId.localeCompare(y.gameId));const last=a.at(-1);
+  if(last.team!=='228'||!Object.hasOwn(last.stats,'Total Tackles'))continue;
+  const req={sport:'NCAAF',playerKey,stat:'Total Tackles',line:1.5,opponent:last.opponent},r=session.research(req),d=r.details?.deepDive?.defensiveUsage;
+  if(!d?.schoolReportedSnaps?.games)continue;
+  gates(r);assert.equal(d.individualSnaps,null);assert.equal(d.snapShare,null);
+  for(const method of Object.keys(METHODS)){assert.deepEqual(r.details[method].defensiveUsage,d);assert.deepEqual(session.method({...req,method}).detail,r.details[method]);}
+  assert.ok(d.schoolReportedSnaps.history.every(x=>!x.eligibleForCalibration));defensive={playerKey,schoolGames:d.schoolReportedSnaps.games};break;
+ }
+ assert.ok(defensive,'Verified NCAAF school evidence did not reach Brain reports');
+ const hockey=snapshots.get('NHL').data,skater=hockey.rows.filter(r=>r.playerKey==='nhl:8474150'&&r.role==='SKATER').sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+ assert.ok(skater,'Missing retained NHL peer audit skater');
+ const nhlReq={sport:'NHL',playerKey:skater.playerKey,role:'SKATER',stat:'hits',line:1.5,opponent:'14'},nhlReport=session.research(nhlReq),peer=nhlReport.details?.traitMatch?.expandedPeerHistory;
+ gates(nhlReport);assert.ok(peer?.priorPeerRows>0,'Verified NHL prior-season evidence did not reach Brain reports');
+ assert.equal(peer.productionEnabled,false);assert.deepEqual(session.method({...nhlReq,method:'traitMatch'}).detail,nhlReport.details.traitMatch);
+ console.log('UNIFIED_LATEST_EVIDENCE_PASS',JSON.stringify({defensive,nhlPeerRows:peer.priorPeerRows,nhlPeerStatus:peer.status}));
  // The mixed scan must preserve sport identity, reproduce individual reports,
  // deduplicate identical requests, and refuse unsupported stats.
  const duplicate={...selections[0],id:'DUPLICATE'},invalid={...selections[0],id:'UNSUPPORTED_STAT',stat:'NOT_A_SUPPORTED_STAT'};
@@ -73,7 +98,7 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(scan.rows.find(r=>r.id==='DUPLICATE').researchIndex,scan.rows[0].researchIndex);
  assert.equal(scan.rows.find(r=>r.id==='UNSUPPORTED_STAT').status,'UNAVAILABLE');
  assert.equal(session.research({...selections[0],asOf:session.asOf}).reason,'SESSION_CUTOFF_IMMUTABLE');
- const report={status:'SIX_SPORT_HISTORICAL_BRAIN_PASS',sports:results,searchCoverage:search.coverage.map(c=>({sport:c.sport,totalMatches:c.totalMatches})),researchReports:6,individualMethods:18,scanRows:8,uniqueScanExecutions:7,guardedUnsupportedRows:1,providerRequestsDuringResearch:0,predictionsEnabled:false,marketLinesVerified:false,calibrationPerformed:false};
+ const report={status:'SIX_SPORT_HISTORICAL_BRAIN_PASS',sports:results,searchCoverage:search.coverage.map(c=>({sport:c.sport,totalMatches:c.totalMatches})),researchReports:6,individualMethods:18,latestEvidenceChecks:{defensive,nhlPeerRows:peer.priorPeerRows,nhlPeerStatus:peer.status},scanRows:8,uniqueScanExecutions:7,guardedUnsupportedRows:1,providerRequestsDuringResearch:0,predictionsEnabled:false,marketLinesVerified:false,calibrationPerformed:false};
  console.log('UNIFIED_BRAIN_ACCEPTANCE',JSON.stringify(report));return report;
 }
 if(require.main===module)verify().catch(e=>{console.error(e);process.exitCode=1;});

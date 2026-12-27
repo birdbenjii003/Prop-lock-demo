@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/audit-unified-retained-brain.cjs'
+      - 'scripts/multisport-retained-audit.cjs'
+      - 'scripts/multisport-research-workspace.cjs'
       - '.github/workflows/unified-retained-brain.yml'
   workflow_dispatch:
 permissions:
@@ -42,10 +44,48 @@ jobs:
           restore-keys: ncaab-history-202511-v1-coverage-
       - uses: actions/cache/restore@v4
         with:
-          path: .ncaaf-source-cache
-          key: ncaaf-offline-unified-${{ github.run_id }}
-          restore-keys: ncaaf-normalized-2025-v1-
+          path: .nhl-peer-history
+          key: nhl-peer-history-2025-pinned-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-school-evidence/participation-gamebook-v2.json
+            .ncaaf-school-evidence/school-shadow-benchmark-v1.json
+          key: ncaaf-school-participation-gamebook-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-school-evidence/utah-season-identity-v2.json
+          key: ncaaf-utah-season-identity-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v12.json
+          key: ncaaf-school-snap-chart-v12
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-snap-chart-input-v3
+          key: ncaaf-snap-chart-input-v3-51926944161
+          fail-on-cache-miss: true
       - name: Open private temporary NBA source and verify all six sports
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -53,4 +93,4 @@ jobs:
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           python scripts/collect-nba-sdv-history.py --out "$tmp/nba.json"
-          NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node scripts/audit-unified-retained-brain.cjs
+          NCAAF_REQUIRE_FULL_RETAINED=1 NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
