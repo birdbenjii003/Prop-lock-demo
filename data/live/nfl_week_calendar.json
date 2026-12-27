@@ -3,7 +3,7 @@
   "source": "nflverse/nfldata",
   "verification": "unverified",
   "season": 2026,
-  "fetchedAt": "2026-12-26T23:42:18Z",
+  "fetchedAt": "2026-12-27T08:54:35Z",
   "games": [
     {
       "id": "401872656",
@@ -2302,7 +2302,8 @@
       "away": "CIN",
       "kickoff": "2026-12-26T21:30:00Z",
       "stadiumId": "IND00",
-      "stadiumName": "Lucas Oil Stadium"
+      "stadiumName": "Lucas Oil Stadium",
+      "roof": "closed"
     },
     {
       "id": "401873146",

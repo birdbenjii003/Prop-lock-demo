@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-26T23:42:17Z",
+  "fetchedAt": "2026-12-27T08:54:34Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -122,12 +122,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Lucas Oil Stadium",
         "id": "3812",
@@ -147,12 +147,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "U.S. Bank Stadium",
         "id": "5239",
