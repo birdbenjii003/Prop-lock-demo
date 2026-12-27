@@ -1,0 +1,835 @@
+[
+  {
+    "season": 2024,
+    "schoolTeam": "228",
+    "schoolPlayer": "Darien Mayo",
+    "schoolJersey": 49,
+    "schoolPosition": "DE",
+    "schoolHometown": {
+      "city": "York",
+      "state": "PA"
+    },
+    "schoolSource": "https://clemsontigers.com/sports/football/roster/season/2024/player/darien-mayo",
+    "independentGameLogSource": "https://www.sports-reference.com/cfb/players/darien-mayo-1/gamelog/2024/",
+    "independentGameLog": [
+      {
+        "date": "2024-09-07",
+        "opponent": "Appalachian State",
+        "schoolScore": 66,
+        "opponentScore": 20
+      },
+      {
+        "date": "2024-09-21",
+        "opponent": "NC State",
+        "schoolScore": 59,
+        "opponentScore": 35
+      },
+      {
+        "date": "2024-11-23",
+        "opponent": "The Citadel",
+        "schoolScore": 51,
+        "opponentScore": 14
+      }
+    ],
+    "schoolBioSeasonSnaps": 33,
+    "providerHistorical": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/5127019?lang=en&region=us",
+      "id": "5127019",
+      "fullName": "Darien Mayo",
+      "displayName": "Darien Mayo",
+      "jersey": "49",
+      "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+      },
+      "teams": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+        }
+      ],
+      "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/31?lang=en&region=us",
+        "id": "31",
+        "name": "Defensive End",
+        "displayName": "Defensive End",
+        "abbreviation": "DE",
+        "leaf": true,
+        "parent": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/71?lang=en&region=us"
+        }
+      },
+      "birthPlace": {
+        "city": "York",
+        "state": "PA",
+        "country": "USA"
+      },
+      "eventLog": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/5127019/eventlog?lang=en&region=us"
+      }
+    },
+    "providerRosterMembership": {
+      "count": 160,
+      "pageCount": 1,
+      "matches": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/5127019?lang=en&region=us"
+        }
+      ]
+    },
+    "providerEventLog": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/5127019/eventlog?lang=en&region=us",
+      "teams": {
+        "228": {
+          "team": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+          },
+          "id": "228"
+        }
+      },
+      "events": {
+        "count": 13,
+        "pageIndex": 1,
+        "pageSize": 25,
+        "pageCount": 1,
+        "items": [
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628323?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628323/competitions/401628323?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635532?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635532/competitions/401635532?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635552?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635552/competitions/401635552?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635561?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635561/competitions/401635561?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635569?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635569/competitions/401635569?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635576?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635576/competitions/401635576?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635588?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635588/competitions/401635588?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635600?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635600/competitions/401635600?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635607?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635607/competitions/401635607?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635582?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635582/competitions/401635582?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635614?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635614/competitions/401635614?lang=en&region=us"
+            },
+            "statistics": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635614/competitions/401635614/competitors/228/roster/5127019/statistics/0?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": true
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628444?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628444/competitions/401628444?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401673463?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401673463/competitions/401673463?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          }
+        ]
+      }
+    },
+    "sourceUrls": {
+      "historical": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/5127019?lang=en&region=us",
+      "roster": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228/athletes?limit=200",
+      "event": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/5127019/eventlog?lang=en&region=us"
+    },
+    "rawSha256": {
+      "historical": "482ef16d2dca70c6bf77ba89b79b8d4af99547ea497ff6f66fc8fc1005562abc",
+      "roster": "cd4abd2886f151323aa926b98d8132942c4be8b052e1eba7d931226c06673fab",
+      "event": "2e02f02ad9e818c24b743456c2fef55cf5c0d34937650b4c4f818217081e30d7"
+    }
+  },
+  {
+    "season": 2025,
+    "schoolTeam": "228",
+    "schoolPlayer": "Darien Mayo",
+    "schoolJersey": 49,
+    "schoolPosition": "DE",
+    "schoolHometown": {
+      "city": "York",
+      "state": "PA"
+    },
+    "schoolSource": "https://clemsontigers.com/sports/football/roster/season/2025/player/darien-mayo",
+    "independentGameLogSource": "https://www.sports-reference.com/cfb/players/darien-mayo-1/gamelog/2025/",
+    "independentGameLog": [
+      {
+        "date": "2025-09-06",
+        "opponent": "Troy",
+        "schoolScore": 27,
+        "opponentScore": 16
+      },
+      {
+        "date": "2025-09-20",
+        "opponent": "Syracuse",
+        "schoolScore": 21,
+        "opponentScore": 34
+      },
+      {
+        "date": "2025-10-04",
+        "opponent": "North Carolina",
+        "schoolScore": 38,
+        "opponentScore": 10
+      },
+      {
+        "date": "2025-10-11",
+        "opponent": "Boston College",
+        "schoolScore": 41,
+        "opponentScore": 10
+      },
+      {
+        "date": "2025-11-22",
+        "opponent": "Furman",
+        "schoolScore": 45,
+        "opponentScore": 10
+      },
+      {
+        "date": "2025-11-29",
+        "opponent": "South Carolina",
+        "schoolScore": 28,
+        "opponentScore": 14
+      },
+      {
+        "date": "2025-12-27",
+        "opponent": "Penn State",
+        "schoolScore": 10,
+        "opponentScore": 22
+      }
+    ],
+    "schoolBioSeasonSnaps": 62,
+    "providerHistorical": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5127019?lang=en&region=us",
+      "id": "5127019",
+      "fullName": "Darien Mayo",
+      "displayName": "Darien Mayo",
+      "jersey": "49",
+      "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/teams/228?lang=en&region=us"
+      },
+      "teams": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/teams/228?lang=en&region=us"
+        }
+      ],
+      "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/31?lang=en&region=us",
+        "id": "31",
+        "name": "Defensive End",
+        "displayName": "Defensive End",
+        "abbreviation": "DE",
+        "leaf": true,
+        "parent": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/71?lang=en&region=us"
+        }
+      },
+      "birthPlace": {
+        "city": "York",
+        "state": "PA",
+        "country": "USA"
+      },
+      "eventLog": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5127019/eventlog?lang=en&region=us"
+      }
+    },
+    "providerRosterMembership": {
+      "count": 166,
+      "pageCount": 1,
+      "matches": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5127019?lang=en&region=us"
+        }
+      ]
+    },
+    "providerEventLog": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5127019/eventlog?lang=en&region=us",
+      "teams": {
+        "228": {
+          "team": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/teams/228?lang=en&region=us"
+          },
+          "id": "228"
+        }
+      },
+      "events": {
+        "count": 12,
+        "pageIndex": 1,
+        "pageSize": 25,
+        "pageCount": 1,
+        "items": [
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401752671?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401752671/competitions/401752671?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754637?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754637/competitions/401754637?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754623?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754623/competitions/401754623?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754537?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754537/competitions/401754537?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754552?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754552/competitions/401754552?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754558?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754558/competitions/401754558?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754565?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754565/competitions/401754565?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754577?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754577/competitions/401754577?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754586?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754586/competitions/401754586?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754591?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754591/competitions/401754591?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754605?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754605/competitions/401754605?lang=en&region=us"
+            },
+            "statistics": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401754605/competitions/401754605/competitors/228/roster/5127019/statistics/0?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": true
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401752790?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401752790/competitions/401752790?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          }
+        ]
+      }
+    },
+    "sourceUrls": {
+      "historical": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5127019?lang=en&region=us",
+      "roster": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/teams/228/athletes?limit=200",
+      "event": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/5127019/eventlog?lang=en&region=us"
+    },
+    "rawSha256": {
+      "historical": "d7f1ff335639c3308cde665a637837a0c3d4ad5604b83d054927c25374333ed0",
+      "roster": "e82325e6cc1b105db70f7f173ed6973d8dbc243af15e971181e941d51438a120",
+      "event": "fccdb612a642a0aeeed5b18fdb8de073c8fa0d31577ede1723f6a452fcda15a5"
+    }
+  },
+  {
+    "season": 2024,
+    "schoolTeam": "228",
+    "schoolPlayer": "Zaire Patterson",
+    "schoolJersey": 91,
+    "schoolPosition": "DE",
+    "schoolHometown": {
+      "city": "Winston-Salem",
+      "state": "NC"
+    },
+    "schoolSource": "https://clemsontigers.com/sports/football/roster/season/2024/player/zaire-patterson",
+    "independentGameLogSource": "https://www.statmuse.com/cfb/player/zaire-patterson-66477/game-log?seasonYear=2024",
+    "independentGameLog": [
+      {
+        "date": "2024-10-12",
+        "opponent": "Wake Forest",
+        "schoolScore": 49,
+        "opponentScore": 14
+      },
+      {
+        "date": "2024-10-19",
+        "opponent": "Virginia",
+        "schoolScore": 48,
+        "opponentScore": 31
+      },
+      {
+        "date": "2024-11-09",
+        "opponent": "Virginia Tech",
+        "schoolScore": 24,
+        "opponentScore": 14
+      },
+      {
+        "date": "2024-11-16",
+        "opponent": "Pittsburgh",
+        "schoolScore": 24,
+        "opponentScore": 20
+      },
+      {
+        "date": "2024-11-23",
+        "opponent": "The Citadel",
+        "schoolScore": 51,
+        "opponentScore": 14
+      }
+    ],
+    "schoolBioSeasonSnaps": 26,
+    "providerHistorical": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4431502?lang=en&region=us",
+      "id": "4431502",
+      "fullName": "Zaire Patterson",
+      "displayName": "Zaire Patterson",
+      "jersey": "91",
+      "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+      },
+      "teams": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+        }
+      ],
+      "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/31?lang=en&region=us",
+        "id": "31",
+        "name": "Defensive End",
+        "displayName": "Defensive End",
+        "abbreviation": "DE",
+        "leaf": true,
+        "parent": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/71?lang=en&region=us"
+        }
+      },
+      "birthPlace": {
+        "city": "Winston-Salem",
+        "state": "NC",
+        "country": "USA"
+      },
+      "eventLog": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4431502/eventlog?lang=en&region=us"
+      }
+    },
+    "providerRosterMembership": {
+      "count": 160,
+      "pageCount": 1,
+      "matches": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4431502?lang=en&region=us"
+        }
+      ]
+    },
+    "providerEventLog": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4431502/eventlog?lang=en&region=us",
+      "teams": {
+        "228": {
+          "team": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+          },
+          "id": "228"
+        }
+      },
+      "events": {
+        "count": 13,
+        "pageIndex": 1,
+        "pageSize": 25,
+        "pageCount": 1,
+        "items": [
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628323?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628323/competitions/401628323?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635532?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635532/competitions/401635532?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635552?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635552/competitions/401635552?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635561?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635561/competitions/401635561?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635569?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635569/competitions/401635569?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635576?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635576/competitions/401635576?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635588?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635588/competitions/401635588?lang=en&region=us"
+            },
+            "statistics": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635588/competitions/401635588/competitors/228/roster/4431502/statistics/0?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": true
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635600?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635600/competitions/401635600?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635607?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635607/competitions/401635607?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635582?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635582/competitions/401635582?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635614?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401635614/competitions/401635614?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628444?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628444/competitions/401628444?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          },
+          {
+            "event": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401673463?lang=en&region=us"
+            },
+            "competition": {
+              "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401673463/competitions/401673463?lang=en&region=us"
+            },
+            "teamId": "228",
+            "played": false
+          }
+        ]
+      }
+    },
+    "sourceUrls": {
+      "historical": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4431502?lang=en&region=us",
+      "roster": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228/athletes?limit=200",
+      "event": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4431502/eventlog?lang=en&region=us"
+    },
+    "rawSha256": {
+      "historical": "1620be471ee4f026c1ae1533260143990507a9438a1bf1652325518042966d18",
+      "roster": "cd4abd2886f151323aa926b98d8132942c4be8b052e1eba7d931226c06673fab",
+      "event": "ca757cbb69bd7f8ae4ddf07993c77fd5cc21a2a4e0ac0584ca92282348e46ca9"
+    }
+  },
+  {
+    "season": 2025,
+    "schoolTeam": "228",
+    "schoolPlayer": "Zaire Patterson",
+    "schoolJersey": 91,
+    "schoolPosition": "DL",
+    "schoolHometown": {
+      "city": "Winston-Salem",
+      "state": "NC"
+    },
+    "schoolSource": "https://clemsontigers.com/sports/football/roster/player/zaire-patterson",
+    "independentGameLogSource": "https://www.sports-reference.com/cfb/players/zaire-patterson-1/gamelog/2025/",
+    "independentGameLog": [
+      {
+        "date": "2025-10-04",
+        "opponent": "North Carolina",
+        "schoolScore": 38,
+        "opponentScore": 10
+      },
+      {
+        "date": "2025-10-11",
+        "opponent": "Boston College",
+        "schoolScore": 41,
+        "opponentScore": 10
+      },
+      {
+        "date": "2025-11-22",
+        "opponent": "Furman",
+        "schoolScore": 45,
+        "opponentScore": 10
+      }
+    ],
+    "schoolBioSeasonSnaps": 13,
+    "providerHistorical": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4431502?lang=en&region=us",
+      "id": "4431502",
+      "fullName": "Zaire Patterson",
+      "displayName": "Zaire Patterson",
+      "jersey": "91",
+      "team": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/teams/228?lang=en&region=us"
+      },
+      "teams": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/teams/228?lang=en&region=us"
+        }
+      ],
+      "position": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/31?lang=en&region=us",
+        "id": "31",
+        "name": "Defensive End",
+        "displayName": "Defensive End",
+        "abbreviation": "DE",
+        "leaf": true,
+        "parent": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/71?lang=en&region=us"
+        }
+      },
+      "birthPlace": {
+        "city": "Winston-Salem",
+        "state": "NC",
+        "country": "USA"
+      },
+      "eventLog": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4431502/eventlog?lang=en&region=us"
+      }
+    },
+    "providerRosterMembership": {
+      "count": 166,
+      "pageCount": 1,
+      "matches": [
+        {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4431502?lang=en&region=us"
+        }
+      ]
+    },
+    "providerEventLog": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4431502/eventlog?lang=en&region=us"
+    },
+    "sourceUrls": {
+      "historical": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4431502?lang=en&region=us",
+      "roster": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/teams/228/athletes?limit=200",
+      "event": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2025/athletes/4431502/eventlog?lang=en&region=us"
+    },
+    "rawSha256": {
+      "historical": "09a28b01c01cd052c7b24c5eb421213060572c04e737dd6e14194d92954e87db",
+      "roster": "e82325e6cc1b105db70f7f173ed6973d8dbc243af15e971181e941d51438a120",
+      "event": "7e6a3520c6226493a580f0b22365d5ed98e044a836f0624bd16577c504b1b836"
+    }
+  }
+]
