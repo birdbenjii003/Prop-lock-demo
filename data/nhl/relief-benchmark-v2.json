@@ -1,0 +1,216 @@
+{
+  "auditCompletedDate": "2026-12-24",
+  "sourceRun": 51562291678,
+  "sourceJob": 159360226123,
+  "report": {
+    "contract": "nhl-relief-personal-rate-v2",
+    "source": "SportsDataverse CC BY 4.0, upstream NHL",
+    "comparison": {
+      "retainedReliefRows": 33,
+      "exact": 33,
+      "missing": 0,
+      "conflicts": 0
+    },
+    "coverage": {
+      "REFERENCE": {
+        "cases": 160,
+        "games": 154,
+        "players": 78,
+        "ready": true
+      },
+      "CALIBRATION": {
+        "cases": 211,
+        "games": 205,
+        "players": 69,
+        "ready": true
+      },
+      "HOLDOUT": {
+        "cases": 107,
+        "games": 106,
+        "players": 50,
+        "ready": true
+      }
+    },
+    "results": [
+      {
+        "stat": "saves",
+        "role": "GOALIE:RELIEVER:CONDITIONAL_PERSONAL_RATE",
+        "calibrationCases": 211,
+        "holdoutCases": 107,
+        "holdoutGames": 106,
+        "holdoutPlayers": 50,
+        "status": "DESCRIPTIVE_BENCHMARK_MEASURED",
+        "metrics": {
+          "baselineMAE": 5.2592873831775675,
+          "usagePairedCases": 107,
+          "pairedBaselineMAE": 5.2592873831775675,
+          "pairedUsageMAE": 5.5369433492423505,
+          "intervalCoverage": 0.8504672897196262,
+          "intervalTarget": 0.8,
+          "intervalWidth": 18.3875,
+          "rawBrier": 0.2482849662477371,
+          "calibratedPairedCases": 107,
+          "pairedRawBrier": 0.2482849662477371,
+          "pairedCalibratedBrier": 0.24915052746090527,
+          "reliability": [
+            {
+              "bin": 0,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 1,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 2,
+              "probability": 0.48826291079812206,
+              "cases": 107,
+              "observed": 0.45794392523364486
+            },
+            {
+              "bin": 3,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 4,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            }
+          ]
+        }
+      },
+      {
+        "stat": "shotsAgainst",
+        "role": "GOALIE:RELIEVER:CONDITIONAL_PERSONAL_RATE",
+        "calibrationCases": 211,
+        "holdoutCases": 107,
+        "holdoutGames": 106,
+        "holdoutPlayers": 50,
+        "status": "DESCRIPTIVE_BENCHMARK_MEASURED",
+        "metrics": {
+          "baselineMAE": 5.853913551401871,
+          "usagePairedCases": 107,
+          "pairedBaselineMAE": 5.853913551401871,
+          "pairedUsageMAE": 6.240523015703567,
+          "intervalCoverage": 0.8691588785046729,
+          "intervalTarget": 0.8,
+          "intervalWidth": 20.9125,
+          "rawBrier": 0.24982372472853603,
+          "calibratedPairedCases": 107,
+          "pairedRawBrier": 0.24982372472853603,
+          "pairedCalibratedBrier": 0.25046683653027474,
+          "reliability": [
+            {
+              "bin": 0,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 1,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 2,
+              "probability": 0.5117370892018779,
+              "cases": 107,
+              "observed": 0.48598130841121495
+            },
+            {
+              "bin": 3,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 4,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            }
+          ]
+        }
+      },
+      {
+        "stat": "goalsAgainst",
+        "role": "GOALIE:RELIEVER:CONDITIONAL_PERSONAL_RATE",
+        "calibrationCases": 211,
+        "holdoutCases": 107,
+        "holdoutGames": 106,
+        "holdoutPlayers": 50,
+        "status": "DESCRIPTIVE_BENCHMARK_MEASURED",
+        "metrics": {
+          "baselineMAE": 1.1160046728971964,
+          "usagePairedCases": 107,
+          "pairedBaselineMAE": 1.1160046728971964,
+          "pairedUsageMAE": 1.1606505517982149,
+          "intervalCoverage": 0.897196261682243,
+          "intervalTarget": 0.8,
+          "intervalWidth": 3.475,
+          "rawBrier": 0.25290765170000584,
+          "calibratedPairedCases": 107,
+          "pairedRawBrier": 0.25290765170000584,
+          "pairedCalibratedBrier": 0.24699128619875663,
+          "reliability": [
+            {
+              "bin": 0,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 1,
+              "probability": 0.4131455399061033,
+              "cases": 107,
+              "observed": 0.4392523364485981
+            },
+            {
+              "bin": 2,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 3,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            },
+            {
+              "bin": 4,
+              "probability": null,
+              "cases": 0,
+              "observed": null
+            }
+          ]
+        }
+      }
+    ],
+    "conditionalPersonalRateMeasuredScopes": 3,
+    "withheld": {
+      "insufficientAllRoleHistory": 139
+    },
+    "referenceExpectedSeconds": 1705.86875,
+    "individualizedMeasuredScopesAdded": 0,
+    "verifiedOutcomesAdded": 0,
+    "projection_enabled": false,
+    "calibrationVerified": false,
+    "roleKnownPregame": false,
+    "archiveDownloads": 8,
+    "paidRequests": 0,
+    "limitations": [
+      "Conditions on retrospective relief appearance. No DNP or chance of entering is estimated.",
+      "Reference relief workload fixed to 2022-23; five earlier same-team goalie appearances of any role, 45-day gap reset. Calibration 2023-24 and 2024-25, holdout 2025-26. No target workload used.",
+      "Only paired point-estimate MAE compares personal rate; probability and interval metrics remain pooled. Synthetic thresholds; not the original five-prior relief-only benchmark."
+    ]
+  }
+}
