@@ -1,6 +1,7 @@
 'use strict';
 const {report}=require('./research-evidence-core');
 const {reliefBenchmark}=require('./nhl-relief-benchmark-policy.cjs');
+const {reliefObservedHistory}=require('./nhl-relief-observed-history.cjs');
 const {expandedPeerHistory}=require('./nhl-trait-peer-extension.cjs');
 const {complete}=require('./nhl-trait-expanded.cjs');
 const {opponentFoundation}=require('./nhl-trait-opponent-foundation.cjs');
@@ -181,6 +182,11 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
   }
  }
  const reliefEvidence=role==='GOALIE'&&goalieRole==='RELIEVER'?reliefBenchmark(stat,asOf):null;
+ const personalRelief=reliefEvidence&&priorPeerArchive?reliefObservedHistory(deepOwn,priorPeerArchive,{playerKey,stat,line,asOf,opponent,latestTeam:latest.team}):null;
+ if(personalRelief){
+  d.extendedReliefHistory=personalRelief;
+  d.researchSummary.extendedReliefHistory=personalRelief;
+ }
  const references=[],ranges=[],missing=['FULL_HISTORY_COVERAGE','VERIFIED_GAME_CONTEXT','LINE_COMBINATIONS','SPECIAL_TEAMS_USAGE','CONFIRMED_GOALIE'],flags=[];
  const add=(method,label,value,kind='HISTORICAL')=>references.push({method,label,value,kind});
  if(d.alternateReferences.status==='OBSERVED_CONFLICT')flags.push('NHL_DEEP_DIVE_OBSERVED_CONFLICT');
@@ -192,6 +198,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
   if(reliefEvidence.status==='PERSONAL_RATE_NOT_IMPROVED')missing.push('RELIEF_INDIVIDUAL_RATE_NOT_IMPROVED');
  }
  if(d.status==='OBSERVED_HISTORY'){add('Deep Dive','Observed historical average',d.all.average);add('Deep Dive','Last ten observed average',d.recent.average);if(d.h2h.games>=5)add('Deep Dive','Observed opponent average',d.h2h.average);else missing.push('HEAD_TO_HEAD_SAMPLE');ranges.push({source:'Observed historical percentiles',kind:'OBSERVED',...d.range});}else missing.push('DEEP_DIVE_SAMPLE');
+ if(personalRelief?.referenceEligible&&!blocked&&d.status!=='OBSERVED_HISTORY')add('Deep Dive','Observed cross-season relief average (historical appearances only)',personalRelief.combined.average);
  if(s.status==='HYPOTHETICAL_ICE_TIME'){for(const a of s.references)add('Scenarios',a.label,a.estimate,'CONDITIONAL');ranges.push({source:'Hypothetical ice time',kind:'CONDITIONAL',...s.range});}else missing.push('SCENARIO_SAMPLE_OR_ROLE');
  if(s.conditions){
   if(s.conditions.conflict)flags.push('NHL_SCENARIO_CONDITION_CONFLICT');
