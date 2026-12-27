@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/audit-unified-retained-brain.cjs'
+      - 'scripts/collect-nba-private-unified.py'
       - 'scripts/multisport-retained-audit.cjs'
       - 'scripts/multisport-research-workspace.cjs'
       - '.github/workflows/unified-retained-brain.yml'
@@ -92,5 +93,5 @@ jobs:
           test -s .mlb-retrosheet/2026.json
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
-          python scripts/collect-nba-sdv-history.py --out "$tmp/nba.json"
+          python scripts/collect-nba-private-unified.py --out "$tmp/nba.json"
           NCAAF_REQUIRE_FULL_RETAINED=1 NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs

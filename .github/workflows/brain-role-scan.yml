@@ -1,0 +1,38 @@
+name: Brain role-specific scan acceptance
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-brain-scan.cjs'
+      - 'scripts/prop-lock-brain-live.cjs'
+      - 'scripts/multisport-research-workspace.cjs'
+      - 'scripts/audit-brain-role-scan.cjs'
+      - '.github/workflows/brain-role-scan.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .mlb-retrosheet/2026.json
+          key: mlb-retrosheet-chadwick-2026-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-cache
+          key: nhl-offline-role-scan-${{ github.run_id }}
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-peer-history
+          key: nhl-peer-history-2025-pinned-v1
+          fail-on-cache-miss: true
+      - run: node scripts/audit-brain-role-scan.cjs
