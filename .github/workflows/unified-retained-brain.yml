@@ -84,6 +84,8 @@ jobs:
           key: ncaaf-snap-chart-input-v3-51926944161
           fail-on-cache-miss: true
       - name: Open private temporary NBA source and verify all six sports
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
