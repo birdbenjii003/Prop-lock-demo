@@ -23,7 +23,13 @@ function reconcile(previous,e=evidence){
   const linked={status:'SCHOOL_CHART_HISTORICAL_ROSTER_ID_SHADOW',identityPolicy:'HISTORICAL_ROSTER_MEMBERSHIP_WITH_SCHOOL_TRANSFER_BIO',playerKey,gameId:r.gameId,date:r.date,team:'228',name:r.name,jersey:r.jersey,position:'S',individualDefensiveSnaps:r.snaps,source:'https://data.clemsontigers.com/pdf/football/2024-25/ClemsonFBStats.pdf',sourceSha256:'016e72f354327275bcc594547ae5d72f14fb25eef4674c55874493ecfed707fa',schoolPlayerKey:r.schoolPlayerKey,publishedAfterSeason:true,providerHistoricalTeamVerified:true,providerGameAppearanceVerified:false,providerHistoricalJerseyUnverified:true,providerMetadataJersey:7,sourceReconciliation:r.sourceReconciliation??null,identityEvidence:{schoolSource:e.schoolSource,transferSource:e.transferSource,providerSources:e.sourceUrls,sourceHashes:e.rawSha256},officialStatRowAdded:false,independentSnapChartVerified:false,eligibleForCalibration:false,snapShare:null};rows.push(linked);added.push(linked);seen.add(JSON.stringify([r.gameId,'228',playerKey]));
  }
  if(added.length!==7||rows.length+schoolOnly.length!==713||seen.size!==rows.length)throw Error('HISTORICAL_ROSTER_ACCOUNTING');
- const report={...previous.report,contract:'ncaaf-school-snap-chart-v8',shadowRows:previous.report.shadowRows+added.length,rosterOnlyIdentityRows:added.length,pendingRows:schoolOnly.length,schoolOnlyRows:schoolOnly.length,priorLinkRetained:previous.rows.length,schoolRequests:0,espnRequests:0,paidRequests:0};
+ const summary=structuredClone(previous.report.summary);
+ if(!Array.isArray(summary))throw Error('HISTORICAL_ROSTER_SUMMARY_MISSING');
+ const season=summary.find(x=>x.year===2024);if(!season)throw Error('HISTORICAL_ROSTER_SUMMARY_SEASON');
+ for(const r of added){const game=season.gameCoverage.find(x=>x.gameId===r.gameId);if(!game||game.pending<1)throw Error('HISTORICAL_ROSTER_SUMMARY_GAME');game.pending--;game.shadow++;game.rosterOnlyIdentity=(game.rosterOnlyIdentity??0)+1;}
+ if(season.identityCounts.SEASON_EXACT_NAME_NOT_FOUND<added.length)throw Error('HISTORICAL_ROSTER_SUMMARY_COUNTS');
+ season.identityCounts.SEASON_EXACT_NAME_NOT_FOUND-=added.length;season.identityCounts.SCHOOL_CHART_HISTORICAL_ROSTER_ID_SHADOW=added.length;
+ const report={...previous.report,summary,contract:'ncaaf-school-snap-chart-v8',shadowRows:previous.report.shadowRows+added.length,rosterOnlyIdentityRows:added.length,pendingRows:schoolOnly.length,schoolOnlyRows:schoolOnly.length,priorLinkRetained:previous.rows.length,schoolRequests:0,espnRequests:0,paidRequests:0};
  return {report,rows,schoolOnly,sourceConflicts:previous.sourceConflicts};
 }
 function run(){
