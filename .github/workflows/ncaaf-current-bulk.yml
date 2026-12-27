@@ -1,0 +1,35 @@
+name: NCAAF current bulk historical source gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-ncaaf-current-bulk.py'
+      - 'scripts/prop-lock-ncaaf-current-bulk.cjs'
+      - '.github/workflows/ncaaf-current-bulk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - name: Validate private bulk source and reports
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/collect-ncaaf-current-bulk.py "$tmp/raw.json"
+          node --max-old-space-size=6144 scripts/prop-lock-ncaaf-current-bulk.cjs "$tmp/raw.json" "$tmp/normalized.json"
