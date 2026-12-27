@@ -86,6 +86,17 @@ async function load(sport){
   return snapshots;
  }
  if(sport==='NCAAF'){
+  // Prefer the verified two-season archive. A requested or partially restored
+  // full archive must fail closed rather than silently downgrade to 2025.
+  if(process.env.NCAAF_REQUIRE_FULL_RETAINED==='1'||fs.existsSync('.ncaaf-history-2024')){
+   const c=require('./ncaaf-usage-archive.cjs').loadResearchArchive();
+   assert.equal(c.games.length,1328);assert.equal(c.rows.length,89043);
+   assert.equal(c.defensiveRoleEvidence.status,'VERIFIED_CACHED_SCHOOL_ROLES');
+   assert.equal(c.defensiveRoleEvidence.roles.size,4541);
+   assert.equal(c.schoolSnapEvidence.status,'SCHOOL_ARCHIVE_AVAILABLE');
+   assert.deepEqual(c.schoolSnapEvidence.coverage,{direct:512,shadow:201,rows:713,games:27});
+   return {data:c,source:'RETAINED_NCAAF_TWO_SEASON_RESEARCH_ARCHIVE',sourceCounts:{games:c.games.length,sourceTeamGames:c.sourceEvidence.size,defensiveRoleRows:c.defensiveRoleEvidence.roles.size,schoolCoverage:c.schoolSnapEvidence.coverage}};
+  }
   if(!fs.existsSync('.ncaaf-source-cache'))return unavailable('NCAAF_CACHE_NOT_RESTORED');
   const c=require('./ncaaf-history-expansion.cjs').loadNormalized(),sourceEvidence=require('./ncaaf-trait-match-audit.cjs').loadSource(c);
   return {data:{rows:c.rows,games:c.games,sourceEvidence},source:'RETAINED_NCAAF_FINAL_SUMMARIES',sourceCounts:{games:c.games.length,sourceTeamGames:sourceEvidence.size}};
