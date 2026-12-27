@@ -11,11 +11,6 @@ TAGS={"box":"espn_nba_player_boxscores","schedule":"espn_nba_schedules"}
 
 def fetch(url,limit):
     req=urllib.request.Request(url,headers={"User-Agent":"PropLock private research/1.0","Accept":"*/*"})
-    # Authenticate only canonical GitHub API metadata requests. Never forward
-    # the token to release assets, redirects, logs, or retained data.
-    token=os.environ.get("GITHUB_TOKEN")
-    if token and url in {f"https://api.github.com/repos/{SOURCE}/releases/tags/{tag}" for tag in TAGS.values()}:
-        req.add_unredirected_header("Authorization","Bearer "+token)
     with urllib.request.urlopen(req,timeout=60) as res:raw=res.read(limit+1)
     if len(raw)>limit:raise ValueError("Source exceeds size bound")
     return raw
