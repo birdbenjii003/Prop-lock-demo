@@ -39,19 +39,23 @@ def skater_rows(raw,schedules,year):
             side=r["home_away"]
             out.append({"sport":"NHL","playerKey":"nhl:"+r["player_id"],"playerId":int(r["player_id"]),"name":r["player_name"],"role":"SKATER","position":pos,"goalieRole":None,"gameId":gid,"date":s["game_date"],"team":ids[side],"opp":ids["away" if side=="home" else "home"],"venueSide":side,"seconds":seconds,"stats":stats})
     return out,{"games":len(games),"rows":len(out),"withheld":dict(withheld)}
+def published(root,tag,name):
+    meta=json.loads((root/(tag+".json")).read_text())
+    if meta.get("tag_name")!=tag:raise ValueError("WRONG_RELEASE:"+tag)
+    a=[x for x in meta["assets"] if x["name"]==name]
+    if len(a)!=1 or not re.fullmatch(r"sha256:[0-9a-f]{64}",a[0].get("digest") or "") or a[0].get("browser_download_url")!="https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"+tag+"/"+name:raise ValueError("UNVERIFIED_ASSET:"+name)
+    old=next((x["digest"] for x in pinned if x["name"]==name),None)
+    return b["load"](root/name,a[0]),{"name":name,"publishedDigest":a[0]["digest"],"previousPinnedDigest":old,"changed":old is not None and old!=a[0]["digest"]}
 def main():
-    root=Path(sys.argv[1]);meta=json.loads((root/"skater-release.json").read_text())
-    if meta.get("tag_name")!="nhl_skater_boxscores":raise ValueError("WRONG_RELEASE")
-    out=[];reports=[]
+    root=Path(sys.argv[1]);out=[];reports=[]
     for year in (2025,2026):
-        names=[f"goalie_box_{year}.csv",f"nhl_schedule_{year}.csv"]
-        gr,sr=[b["load"](root/n,next(a for a in pinned if a["name"]==n)) for n in names]
-        name=f"skater_box_{year}.csv";a=[x for x in meta["assets"] if x["name"]==name]
-        if len(a)!=1 or not re.fullmatch(r"sha256:[0-9a-f]{64}",a[0].get("digest") or "") or a[0].get("browser_download_url")!="https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_skater_boxscores/"+name:raise ValueError("UNVERIFIED_SKATER_ASSET:"+name)
-        sk,report=skater_rows(b["load"](root/name,a[0]),sr,year)
+        gr,gd=published(root,"nhl_goalie_boxscores",f"goalie_box_{year}.csv")
+        sr,sd=published(root,"nhl_schedules",f"nhl_schedule_{year}.csv")
+        raw,kd=published(root,"nhl_skater_boxscores",f"skater_box_{year}.csv")
+        sk,report=skater_rows(raw,sr,year)
         goalies,g=b["season"](gr,sr,year)
         if g["matchedBoxGames"]!=1312:raise ValueError("GOALIE_SCHEDULE_INCOMPLETE")
         for r in goalies:r["position"]="G"
-        out+=sk+goalies;reports.append({"year":year,"skater":report,"goalie":g,"skaterDigest":a[0]["digest"]})
+        out+=sk+goalies;reports.append({"year":year,"skater":report,"goalie":g,"assets":[gd,sd,kd]})
     Path(sys.argv[2]).write_text(json.dumps({"rows":out,"reports":reports}))
 if __name__=="__main__":main()
