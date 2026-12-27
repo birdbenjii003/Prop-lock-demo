@@ -1,0 +1,138 @@
+{
+  "season": 2024,
+  "schoolTeam": "228",
+  "schoolPlayer": "Sherrod Covil Jr.",
+  "schoolJersey": 5,
+  "schoolPosition": "S",
+  "schoolHometown": {
+    "city": "Chesapeake",
+    "state": "VA"
+  },
+  "schoolSource": "https://clemsontigers.com/sports/football/roster/season/2024/player/sherrod-covil-jr",
+  "transferSource": "https://hokiesports.com/sports/football/roster/season/2025/player/sherrod-covil",
+  "providerHistorical": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4685316?lang=en&region=us",
+    "id": "4685316",
+    "fullName": "Sherrod Covil",
+    "displayName": "Sherrod Covil",
+    "jersey": "7",
+    "team": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+    },
+    "teams": [
+      {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+      }
+    ],
+    "position": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/36?lang=en&region=us",
+      "id": "36",
+      "name": "Safety",
+      "displayName": "Safety",
+      "abbreviation": "S",
+      "leaf": true,
+      "parent": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/positions/35?lang=en&region=us"
+      }
+    },
+    "birthPlace": {
+      "city": "Chesapeake",
+      "state": "VA",
+      "country": "USA"
+    },
+    "eventLog": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4685316/eventlog?lang=en&region=us"
+    }
+  },
+  "providerRosterMembership": {
+    "count": 160,
+    "pageCount": 1,
+    "matches": [
+      {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4685316?lang=en&region=us"
+      }
+    ]
+  },
+  "providerEventLog": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4685316/eventlog?lang=en&region=us",
+    "teams": {
+      "228": {
+        "team": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228?lang=en&region=us"
+        },
+        "id": "228"
+      }
+    },
+    "events": {
+      "count": 2,
+      "pageIndex": 1,
+      "pageSize": 25,
+      "pageCount": 1,
+      "items": [
+        {
+          "event": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628444?lang=en&region=us"
+          },
+          "competition": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401628444/competitions/401628444?lang=en&region=us"
+          },
+          "teamId": "228",
+          "played": false
+        },
+        {
+          "event": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401673463?lang=en&region=us"
+          },
+          "competition": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401673463/competitions/401673463?lang=en&region=us"
+          },
+          "teamId": "228",
+          "played": false
+        }
+      ]
+    }
+  },
+  "providerCurrent": {
+    "id": "4685316",
+    "fullName": "Sherrod Covil",
+    "displayName": "Sherrod Covil",
+    "jersey": "7",
+    "birthPlace": {
+      "city": "Chesapeake",
+      "state": "VA",
+      "country": "USA",
+      "displayText": "Chesapeake, VA"
+    },
+    "position": {
+      "id": "36",
+      "name": "Safety",
+      "displayName": "Safety",
+      "abbreviation": "S",
+      "leaf": true,
+      "parent": {
+        "id": "35",
+        "name": "Defensive Back",
+        "displayName": "Defensive Back",
+        "abbreviation": "DB",
+        "leaf": true
+      }
+    },
+    "teams": [
+      {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/college-football/seasons/2026/teams/259?lang=en&region=us"
+      }
+    ]
+  },
+  "rawSha256": {
+    "covil-2024": "737af30644144218bd7f2615ce500d73f01962c7779031d38e48b155c5a89285",
+    "clemson-historical-roster-2024": "cd4abd2886f151323aa926b98d8132942c4be8b052e1eba7d931226c06673fab",
+    "covil-eventlog": "0553ecbb833e9d5db12b884505bb27554c29496a7062a35521e74e06cfda8951",
+    "vt-roster": "82343b6ae9ff95a9ea39544681e18def69f4cf6894a6b253a6e8fec1a97c94c6"
+  },
+  "sourceUrls": {
+    "covil-2024": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4685316?lang=en&region=us",
+    "clemson-historical-roster-2024": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/teams/228/athletes?limit=200",
+    "covil-eventlog": "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2024/athletes/4685316/eventlog?lang=en&region=us",
+    "vt-roster": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/259/roster"
+  }
+}
