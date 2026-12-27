@@ -5,7 +5,9 @@ on:
       - 'scripts/prop-lock-brain-scan.cjs'
       - 'scripts/prop-lock-brain-live.cjs'
       - 'scripts/multisport-research-workspace.cjs'
+      - 'scripts/nhl-current-retained-loader.cjs'
       - 'scripts/audit-brain-role-scan.cjs'
+      - 'scripts/multisport-retained-audit.cjs'
       - '.github/workflows/brain-role-scan.yml'
   workflow_dispatch:
 permissions:
@@ -35,4 +37,10 @@ jobs:
           path: .nhl-peer-history
           key: nhl-peer-history-2025-pinned-v1
           fail-on-cache-miss: true
-      - run: node scripts/audit-brain-role-scan.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-current-history
+          key: nhl-current-history-20261227-v1
+          fail-on-cache-miss: true
+      - run: node --test tests/nhl-current-retained-loader.test.cjs
+      - run: NHL_REQUIRE_CURRENT_RETAINED=1 node scripts/audit-brain-role-scan.cjs

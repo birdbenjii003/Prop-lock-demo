@@ -1,7 +1,7 @@
 'use strict';
 // Admit only source-verified regular-season rows after exact opening-cache reconciliation.
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const {load}=require('./multisport-retained-audit.cjs');
+const {loadNhlOpening}=require('./multisport-retained-audit.cjs');
 const {compare}=require('./nhl-trait-history-depth.cjs');
 const {createBrain}=require('./prop-lock-brain.cjs');
 const {fields}=require('./nhl-history-foundation.cjs');
@@ -24,7 +24,7 @@ function build(raw,retained){
 }
 async function main(){
  globalThis.fetch=()=>{throw Error('OFFLINE_FETCH_PROHIBITED');};
- const opening=await load('NHL');assert.equal(opening.data.rows.length,14617);assert.equal(opening.data.traitPeerArchive.status,'VERIFIED_PEER_ARCHIVE');
+ const opening=await loadNhlOpening();assert.equal(opening.data.rows.length,14617);assert.equal(opening.data.traitPeerArchive.status,'VERIFIED_PEER_ARCHIVE');
  const raw=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),q=build(raw,opening.data.rows);
  const asOf=new Date().toISOString().slice(0,10),current=q.rows.filter(r=>r.gameId.startsWith('202602')&&r.date<asOf);
  assert.ok(current.length>10000);const last=current.map(r=>r.date).sort().at(-1);assert.ok((Date.parse(asOf)-Date.parse(last))/86400000<=3);

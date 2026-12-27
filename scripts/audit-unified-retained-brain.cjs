@@ -30,6 +30,10 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(ncaafScope.source,'RETAINED_NCAAF_TWO_SEASON_RESEARCH_ARCHIVE');
  assert.equal(ncaafScope.sourceRows,89043);assert.equal(ncaafScope.games,1328);
  assert.equal(ncaafScope.defensiveRoleRows,4541);assert.equal(ncaafScope.schoolCoverage.rows,713);
+ assert.equal(nhlScope.source,'SPORTSDATAVERSE_NHL_CURRENT_HISTORICAL');
+ assert.equal(nhlScope.sourceRows,73241);assert.equal(nhlScope.games,1923);
+ assert.equal(nhlScope.latestRetainedPreCutoffDate,'2026-12-26');assert.equal(nhlScope.missingTeamRoleSlots,32);
+ assert.equal(nhlScope.sourceTier,'PINNED_CURRENT_HISTORICAL');
  assert.equal(nhlScope.traitPeerSource,'VERIFIED_PEER_ARCHIVE');assert.equal(nhlScope.traitPeerRows,49965);
  const search=session.search({query:'a',limit:100});
  assert.equal(search.status,'HISTORICAL_PLAYER_SEARCH');
@@ -43,12 +47,12 @@ async function verify({loader=load,open=openRetainedBrain}={}){
   assert.ok(snapshot,'Selected source scope absent');
   let verified;
   const picked=choose(sport,snapshot.data).sort((a,b)=>b.depth-a.depth);
-  for(const {depth,playerKey,stat,line,role,opponent} of picked.slice(0,12)){
+  for(const {depth,playerKey,stat,line,role,opponent,goalieRole,pitchingRole} of picked.slice(0,12)){
    const q=session.search({sport,query:playerKey});
    const p=q.players?.find(x=>x.playerKey===playerKey);
    if(!p||p.sport!==sport)continue;
    assert.equal(p.verifiedCurrentRoster,false);
-   const req={sport,playerKey,stat,line,opponent,...(role?{role}:{})};
+   const req={sport,playerKey,stat,line,opponent,...(role?{role}:{}),...(goalieRole?{goalieRole}:{}),...(pitchingRole?{pitchingRole}:{})};
    const r=session.research(req);
    if(r.status==='UNAVAILABLE'||!r.report?.historicalReferences.length)continue;
    gates(r);assert.equal(r.sport,sport);assert.equal(r.report.playerKey,playerKey);assert.equal(r.report.line,line);
@@ -77,10 +81,10 @@ async function verify({loader=load,open=openRetainedBrain}={}){
   assert.ok(d.schoolReportedSnaps.history.every(x=>!x.eligibleForCalibration));defensive={playerKey,schoolGames:d.schoolReportedSnaps.games};break;
  }
  assert.ok(defensive,'Verified NCAAF school evidence did not reach Brain reports');
- const hockey=snapshots.get('NHL').data,skater=hockey.rows.filter(r=>r.playerKey==='nhl:8474150'&&r.role==='SKATER').sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
- assert.ok(skater,'Missing retained NHL peer audit skater');
+ const hockey=snapshots.get('NHL').data,skater=hockey.rows.filter(r=>r.playerKey==='nhl:8475200'&&r.role==='SKATER').sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+ assert.ok(skater&&skater.date>='2026-12-01','Missing current NHL peer audit skater');
  const nhlReq={sport:'NHL',playerKey:skater.playerKey,role:'SKATER',stat:'hits',line:1.5,opponent:'14'},nhlReport=session.research(nhlReq),peer=nhlReport.details?.traitMatch?.expandedPeerHistory;
- gates(nhlReport);assert.ok(peer?.priorPeerRows>0,'Verified NHL prior-season evidence did not reach Brain reports');
+ gates(nhlReport);assert.ok(nhlReport.details.deepDive.all.games>=100);assert.ok(peer?.priorPeerRows>0,'Verified NHL prior-season evidence did not reach Brain reports');
  assert.equal(peer.productionEnabled,false);assert.deepEqual(session.method({...nhlReq,method:'traitMatch'}).detail,nhlReport.details.traitMatch);
  console.log('UNIFIED_LATEST_EVIDENCE_PASS',JSON.stringify({defensive,nhlPeerRows:peer.priorPeerRows,nhlPeerStatus:peer.status}));
  // The mixed scan must preserve sport identity, reproduce individual reports,

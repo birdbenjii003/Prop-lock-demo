@@ -20,6 +20,18 @@ function nflArchive(file='data/nfl_history_2023_2025.csv'){
  const profiles=JSON.parse(JSON.stringify(imported)),latest=profiles.flatMap(p=>p.records).sort((a,b)=>b.season-a.season||b.week-a.week)[0];
  return {data:{profiles},cut:{nflThrough:{season:latest.season,week:latest.week}},source:'REPOSITORY_NFLVERSE_ARCHIVE',sourceCounts:{profiles:profiles.length,rawPlayerWeeks:new Set(profiles.flatMap(p=>p.records.map(r=>p.playerKey+'|'+r.season+'|'+r.week))).size}};
 }
+async function loadNhlOpening(){
+  const dir='.nhl-cache';if(!fs.existsSync(dir))return unavailable('NHL_CACHE_NOT_RESTORED');
+  const names=fs.readdirSync(dir),schedules=names.filter(n=>/^schedule-[A-Z]+\.json$/.test(n));
+  if(!schedules.length)return unavailable('NHL_SCHEDULES_NOT_RETAINED');
+  const read=n=>JSON.parse(fs.readFileSync(path.join(dir,n),'utf8')),h=require('./nhl-history-cache.cjs');
+  const all=h.mergeSchedules(schedules.map(read)),games=all.filter(g=>names.includes('game-'+g.gameId+'.json')).slice(0,384);
+  if(!games.length)return unavailable('NHL_BOX_SCORES_NOT_RETAINED');
+  const cache=new Map(games.map(g=>[g.gameId,read('game-'+g.gameId+'.json')]));
+  const x=await h.collectBatch(games,cache,noFetch,0,true);assert.equal(x.requests,0);assert.equal(x.failures.length,0);assert.equal(x.completed.length+x.partial.length,games.length);
+  const peerArchive=require('./nhl-trait-peer-archive.cjs').loadPeerArchive();
+  return {data:{rows:x.rows,traitPeerArchive:peerArchive},source:'RETAINED_NHL_SCHEDULE_AND_BOX_SCORES',sourceCounts:{sourceTier:'OPENING_ONLY',currentArchiveReason:'NHL_CURRENT_ARCHIVE_NOT_RESTORED',games:games.length,completeGames:x.completed.length,partialGames:x.partial.length,withheld:x.withheld.length,scheduleFiles:schedules.length,traitPeerSource:peerArchive.status,traitPeerRows:peerArchive.rows?.length??0,traitPeerGames:peerArchive.games??0,traitPeerReason:peerArchive.reason??null}};
+}
 async function load(sport){
  if(sport==='NFL')return nflArchive();
  if(sport==='NBA'){
@@ -63,16 +75,12 @@ async function load(sport){
   return {data:{rows:x.rows},source:'RETAINED_MLB_BOX_SCORES',sourceCounts:{games:x.completed.length,withheld:x.withheld.length,independentScheduleRecheck:false}};
  }
  if(sport==='NHL'){
-  const dir='.nhl-cache';if(!fs.existsSync(dir))return unavailable('NHL_CACHE_NOT_RESTORED');
-  const names=fs.readdirSync(dir),schedules=names.filter(n=>/^schedule-[A-Z]+\.json$/.test(n));
-  if(!schedules.length)return unavailable('NHL_SCHEDULES_NOT_RETAINED');
-  const read=n=>JSON.parse(fs.readFileSync(path.join(dir,n),'utf8')),h=require('./nhl-history-cache.cjs');
-  const all=h.mergeSchedules(schedules.map(read)),games=all.filter(g=>names.includes('game-'+g.gameId+'.json')).slice(0,384);
-  if(!games.length)return unavailable('NHL_BOX_SCORES_NOT_RETAINED');
-  const cache=new Map(games.map(g=>[g.gameId,read('game-'+g.gameId+'.json')]));
-  const x=await h.collectBatch(games,cache,noFetch,0,true);assert.equal(x.requests,0);assert.equal(x.failures.length,0);assert.equal(x.completed.length+x.partial.length,games.length);
-  const peerArchive=require('./nhl-trait-peer-archive.cjs').loadPeerArchive();
-  return {data:{rows:x.rows,traitPeerArchive:peerArchive},source:'RETAINED_NHL_SCHEDULE_AND_BOX_SCORES',sourceCounts:{games:games.length,completeGames:x.completed.length,partialGames:x.partial.length,withheld:x.withheld.length,scheduleFiles:schedules.length,traitPeerSource:peerArchive.status,traitPeerRows:peerArchive.rows?.length??0,traitPeerGames:peerArchive.games??0,traitPeerReason:peerArchive.reason??null}};
+  const {loadCurrent,DEFAULT_FILE}=require('./nhl-current-retained-loader.cjs');
+  const file=process.env.NHL_CURRENT_RETAINED_FILE||DEFAULT_FILE;
+  // Missing optional archive retains a clearly labeled opening-only fallback.
+  // Explicitly requested or corrupt current archives never downgrade silently.
+  if(process.env.NHL_REQUIRE_CURRENT_RETAINED==='1'||process.env.NHL_CURRENT_RETAINED_FILE||fs.existsSync(file))return loadCurrent(file);
+  return loadNhlOpening();
  }
  if(sport==='NCAAB'){
   if(!fs.existsSync('.ncaab-cache')&&!fs.existsSync('.ncaab-current-cache'))return unavailable('NCAAB_CACHES_NOT_RESTORED');
@@ -195,5 +203,5 @@ async function main(){
  }
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={choose,audit,load};
+module.exports={choose,audit,load,loadNhlOpening};
 

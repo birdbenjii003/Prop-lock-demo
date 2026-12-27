@@ -6,6 +6,7 @@ on:
       - 'scripts/collect-nba-private-unified.py'
       - 'scripts/multisport-retained-audit.cjs'
       - 'scripts/multisport-research-workspace.cjs'
+      - 'scripts/nhl-current-retained-loader.cjs'
       - '.github/workflows/unified-retained-brain.yml'
   workflow_dispatch:
 permissions:
@@ -47,6 +48,11 @@ jobs:
         with:
           path: .nhl-peer-history
           key: nhl-peer-history-2025-pinned-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-current-history
+          key: nhl-current-history-20261227-v1
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
@@ -94,4 +100,4 @@ jobs:
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           python scripts/collect-nba-private-unified.py --out "$tmp/nba.json"
-          NCAAF_REQUIRE_FULL_RETAINED=1 NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
+          NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
