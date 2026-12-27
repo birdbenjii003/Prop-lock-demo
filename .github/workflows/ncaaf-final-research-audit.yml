@@ -1,0 +1,64 @@
+name: NCAAF final research gates
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaaf-*.cjs'
+      - 'tests/ncaaf-*.test.cjs'
+      - '.github/workflows/ncaaf-final-research-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-final-research-audit.yml'
+      - 'scripts/ncaaf-school-usage-context.cjs'
+      - 'scripts/ncaaf-usage-archive.cjs'
+      - 'scripts/ncaaf-final-research-audit.cjs'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaaf-{source-foundation,stat-foundation,deep-dive,scenarios,trait-match,research-workspace,school-usage-context}.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-source-cache
+            .ncaaf-history-2024
+          key: ncaaf-kick-opening-both-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-school-evidence/gamebook-expansion-v8.json
+            .ncaaf-rivalry-2025
+          key: ncaaf-gamebook-expansion-evidence-v8
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .ncaaf-school-evidence/participation-gamebook-v2.json
+            .ncaaf-school-evidence/school-shadow-benchmark-v1.json
+          key: ncaaf-school-participation-gamebook-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-school-evidence/utah-season-identity-v2.json
+          key: ncaaf-utah-season-identity-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v12.json
+          key: ncaaf-school-snap-chart-v12
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaaf-snap-chart-input-v3
+          key: ncaaf-snap-chart-input-v3-51926944161
+          fail-on-cache-miss: true
+      - name: Validate the actual archives and all defensive research scopes offline
+        run: node --max-old-space-size=8192 scripts/ncaaf-final-research-audit.cjs
