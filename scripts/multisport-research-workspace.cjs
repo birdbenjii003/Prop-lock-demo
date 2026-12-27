@@ -144,7 +144,7 @@ function createWorkspace(data={}){
    const report=adapt({sport,source});if(report.status==='UNAVAILABLE')return report;
    if(report.playerKey!==playerKey||report.stat!==(['MLB','NHL'].includes(sport)?role+':'+stat:stat)||report.line!==line||(sport!=='NFL'&&report.asOf!==asOf)||(opponent!==null&&report.opponent!==opponent))return fail(sport,'ENGINE_SELECTION_MISMATCH');
    const native=source.report??source,details=sport==='NFL'?{deepDive:native.deep,scenarios:native.scenarios,traitMatch:native.trait}:Object.fromEntries(Object.keys(METHODS).map(k=>[k,native[k]]));
-   const output={sport,playerKey,stat,role,line,opponent:report.opponent,asOf:report.asOf,nflThrough:sport==='NFL'?input.nflThrough:null,method,coverage:'BOUNDED_HISTORICAL_SOURCE_ONLY',marketLineVerified:false,calibrationVerified:false,...disabled};
+   const output={sport,playerKey,stat,role,line,...(sport==='MLB'&&role==='PITCHER'?{pitchingRole:source.pitchingRole??null,upcomingRoleConfirmed:false}:sport==='NHL'&&role==='GOALIE'?{goalieRole:source.goalieRole??null,upcomingRoleConfirmed:false}:{}),opponent:report.opponent,asOf:report.asOf,nflThrough:sport==='NFL'?input.nflThrough:null,method,coverage:'BOUNDED_HISTORICAL_SOURCE_ONLY',marketLineVerified:false,calibrationVerified:false,...disabled};
    if(method==='all')return {...output,status:report.status,report,details};
    return {...output,status:report.methods[method].sourceStatus,detail:details[method],methodEvidence:report.methods[method],overallResearchGaps:report.missing};
   }catch{return fail(sport,'RESEARCH_EXECUTION_FAILED');}
