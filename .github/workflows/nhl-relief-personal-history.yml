@@ -1,0 +1,33 @@
+name: NHL cached personal relief history
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-relief-observed-history.cjs'
+      - 'scripts/audit-nhl-relief-personal-history.cjs'
+      - 'tests/nhl-relief-observed-history.test.cjs'
+      - '.github/workflows/nhl-relief-personal-history.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cached:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nhl-relief-observed-history.test.cjs tests/nhl-research.test.cjs tests/nhl-relief-benchmark-policy.test.cjs tests/nhl-trait-peer-extension.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-peer-history
+          key: nhl-peer-history-2025-pinned-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-cache
+          key: nhl-relief-bulk-input-v2
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - run: node scripts/audit-nhl-relief-personal-history.cjs
