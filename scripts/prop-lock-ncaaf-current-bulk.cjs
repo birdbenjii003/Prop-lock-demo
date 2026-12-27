@@ -18,16 +18,21 @@ const teamKeys={'netPassingYards':'Team net passing yards','rushingYards':'Team 
 const rowKey=r=>r.playerKey+'|'+r.gameId;
 const inc=(a,k)=>a[k]=(a[k]??0)+1;
 function normalizeSeason(raw,year,now=Date.now()){
- const schedule=new Map(),allIds=new Set(),withheld={},categoryCounts={},statCounts={},groups=new Map(),teamRows=new Map(),dates=[];
+ const schedule=new Map(),allIds=new Set(),withheld={},categoryCounts={},statCounts={},groups=new Map(),teamRows=new Map(),dates=[],scheduleStatuses={};
  for(const r of raw.schedule){
   const gid=field(r,'game_id');assert.ok(id(gid)&&!allIds.has(gid),'SCHEDULE_KEY_CONFLICT');allIds.add(gid);
   assert.equal(Number(field(r,'season')),year);
-  if(bool(field(r,'status_type_completed'))!==true||field(r,'status_type_name')!=='STATUS_FINAL')continue;
+  const status=field(r,'status_type_name')??field(r,'status'),completed=field(r,'status_type_completed');
+  inc(scheduleStatuses,String(status));
+  // Legacy CSV publishes explicit status rather than separate enum/completed.
+  // Only exact final markers qualify; present completion Boolean must agree.
+  if(!['STATUS_FINAL','FINAL','Final','final'].includes(status)||completed!==null&&bool(completed)!==true)continue;
   const home=field(r,'home_id'),away=field(r,'away_id'),start=Date.parse(field(r,'game_date')),hs=integer(field(r,'home_score')),as=integer(field(r,'away_score'));
   assert.ok(id(home)&&id(away)&&home!==away&&Number.isFinite(start)&&start<now&&hs!==null&&as!==null,'FINAL_GAME_FIELDS_INVALID:'+gid);
   const date=eastern.format(new Date(start));assert.ok(date.startsWith(String(year)+'-')||date.startsWith(String(year+1)+'-01-'),'SEASON_DATE_INVALID');
   schedule.set(gid,{id:gid,date,start:new Date(start).toISOString(),home,away,status:'FINAL',neutralSite:bool(field(r,'neutral_site')),scores:{[home]:hs,[away]:as}});dates.push(date);
  }
+ console.log('NCAAF_BULK_SCHEDULE_STATUS',JSON.stringify({year,scheduleStatuses,completedGames:schedule.size}));
  assert.ok(schedule.size>=600,'COMPLETED_SCHEDULE_INSUFFICIENT:'+schedule.size);
  for(const r of raw.player){
   const gid=field(r,'game_id'),g=schedule.get(gid);if(!g){inc(withheld,'PLAYER_OUTSIDE_FINAL_SCHEDULE');continue;}
