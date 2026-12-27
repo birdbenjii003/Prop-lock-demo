@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "source": "SPORTSDATAVERSE_NHL_2024_25_PEER_HISTORY",
+  "season": 2025,
+  "sourceRun": 52125132670,
+  "sourceJob": 161178810219,
+  "attribution": "SportsDataverse fastRhockey, CC BY 4.0; upstream NHL",
+  "games": 1312,
+  "rows": 49965,
+  "skaterRows": 47221,
+  "goalieRows": 2744,
+  "assets": {
+    "goalie_box_2025.csv": "586de2d8430181029b2f07d75eedcdbbd6aeb64cd4da81fd22bea7a6334fe8c6",
+    "nhl_schedule_2025.csv": "65416dc8ba802d084f8c381dc804d54c0208a2d0e38e45304f6a79c47c0adb05",
+    "skater_box_2025.csv": "1e7fbe2b9c031c3f26edb29243c9d933c74b9383e16a687dfb6b9a50926b73c9"
+  },
+  "normalizedSha256": "b4fa213a0a6a32fd922ea3799a138f7d71d8efaff5504d8bb0d18dd9708f7ea8"
+}
