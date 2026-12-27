@@ -5,6 +5,12 @@ on:
       - 'scripts/nhl-current-historical.*'
       - 'scripts/nhl-trait-history-depth.py'
       - '.github/workflows/nhl-current-historical.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/nhl-current-historical.*'
+      - 'data/nhl/current-history-20261227-manifest.json'
+      - '.github/workflows/nhl-current-historical.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,7 +54,9 @@ jobs:
           key: nhl-current-source-20261227-v1
       - name: Verify source overlap and latest Brain research
         run: node scripts/nhl-current-historical.cjs /tmp/nhl-current-source.json .nhl-current-history/2026-27.json
+      - name: Verify pinned normalized archive
+        run: echo "$(node -p "require('./data/nhl/current-history-20261227-manifest.json').normalizedSha256")  .nhl-current-history/2026-27.json" | sha256sum -c -
       - uses: actions/cache/save@v4
         with:
           path: .nhl-current-history
-          key: nhl-current-history-${{ github.run_id }}
+          key: nhl-current-history-20261227-v1
