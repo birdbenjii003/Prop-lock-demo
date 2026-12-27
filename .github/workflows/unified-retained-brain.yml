@@ -4,6 +4,10 @@ on:
     paths:
       - 'scripts/audit-unified-retained-brain.cjs'
       - 'scripts/collect-nba-private-unified.py'
+      - 'scripts/collect-ncaaf-private-current.py'
+      - 'scripts/prop-lock-ncaaf-current-retained.cjs'
+      - 'data/ncaaf/current-private-20261227-pin.json'
+      - 'tests/prop-lock-ncaaf-current-retained.test.cjs'
       - 'scripts/multisport-retained-audit.cjs'
       - 'scripts/multisport-research-workspace.cjs'
       - 'scripts/nhl-current-retained-loader.cjs'
@@ -90,7 +94,7 @@ jobs:
           path: .ncaaf-snap-chart-input-v3
           key: ncaaf-snap-chart-input-v3-51926944161
           fail-on-cache-miss: true
-      - name: Open private temporary NBA source and verify all six sports
+      - name: Open private NBA and NCAAF sources and verify all six sports
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -100,4 +104,8 @@ jobs:
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           python scripts/collect-nba-private-unified.py --out "$tmp/nba.json"
-          NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
+          node --test tests/prop-lock-ncaaf-current-retained.test.cjs
+          python scripts/collect-ncaaf-private-current.py "$tmp/ncaaf-raw.json"
+          node scripts/prop-lock-ncaaf-current-retained.cjs "$tmp/ncaaf-raw.json" "$tmp/ncaaf.json"
+          rm "$tmp/ncaaf-raw.json"
+          NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NCAAF_REQUIRE_CURRENT_RETAINED=1 NCAAF_PRIVATE_CURRENT_FILE="$tmp/ncaaf.json" NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
