@@ -1,0 +1,38 @@
+name: NCAAF public independent snap count audit v13
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-school-snap-chart-v13.cjs'
+      - 'tests/prop-lock-ncaaf-school-snap-chart-v13.test.cjs'
+      - 'tests/clemson-school-snap-audit-v13.fixture.json'
+      - 'data/ncaaf/clemson-public-pff-snap-evidence-v1.json'
+      - '.github/workflows/ncaaf-school-snap-archive-v13.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-school-snap-archive-v13.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-school-snap-chart-v*.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v12.json
+          key: ncaaf-school-snap-chart-v12
+          fail-on-cache-miss: true
+      - if: github.event_name == 'push'
+        run: node scripts/prop-lock-ncaaf-school-snap-chart-v13.cjs
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v13.json
+          key: ncaaf-school-snap-chart-v13
