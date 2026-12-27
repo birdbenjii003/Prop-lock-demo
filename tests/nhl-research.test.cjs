@@ -46,3 +46,14 @@ test('latest-team role sample supports all three goalie stats without future lea
   assert.equal(x.traitMatch.roleContext.upcomingRoleConfirmed,false);assert.equal(x.projection_enabled,false);
  }
 });
+test('relief model evidence is diagnostic only, never a research reference or prediction',()=>{
+ const a=Array.from({length:6},(_,i)=>goalie(i,'10','RELIEVER'));
+ const historic=run(a,reliefOpts),current=run(a,{...reliefOpts,asOf:'2026-12-27'});
+ assert.equal(historic.reliefBenchmark.reason,'AUDIT_NOT_YET_AVAILABLE_AS_OF');
+ assert.equal(current.reliefBenchmark.status,'PERSONAL_RATE_NOT_IMPROVED');
+ assert.ok(current.missing.includes('RELIEF_INDIVIDUAL_RATE_NOT_IMPROVED'));
+ assert.ok(current.missing.includes('RELIEF_PROSPECTIVE_CALIBRATION_REQUIRED'));
+ assert.deepEqual(current.references,historic.references);
+ assert.equal(current.projection_enabled,false);assert.equal(current.overProbability,null);
+ assert.equal(run(a,{...reliefOpts,goalieRole:null,asOf:'2026-12-27'}).reliefBenchmark,undefined);
+});
