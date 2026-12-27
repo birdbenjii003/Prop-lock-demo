@@ -2,60 +2,10 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-27T18:54:12Z",
-  "scheduleFetchedAt": "2026-12-27T18:54:11Z",
-  "calendarFetchedAt": "2026-12-27T18:54:12Z",
+  "fetchedAt": "2026-12-27T23:58:06Z",
+  "scheduleFetchedAt": "2026-12-27T23:58:05Z",
+  "calendarFetchedAt": "2026-12-27T23:58:05Z",
   "rows": [
-    {
-      "eventId": "401873152",
-      "kickoff": "2026-12-27T21:05:00Z",
-      "teams": [
-        {
-          "abbreviation": "LV",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "TEN",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Allegiant Stadium",
-        "id": "6501",
-        "indoor": true
-      },
-      "stadiumId": "VEG00",
-      "stadiumName": "Allegiant Stadium",
-      "status": "FIXED_INDOOR"
-    },
-    {
-      "eventId": "401873153",
-      "kickoff": "2026-12-27T21:25:00Z",
-      "teams": [
-        {
-          "abbreviation": "KC",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "SF",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Arrowhead Stadium",
-        "id": "3622",
-        "indoor": false
-      },
-      "stadiumId": "KAN00",
-      "stadiumName": "GEHA Field at Arrowhead Stadium",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-27T21:00:00Z",
-        "temperatureF": 46.1,
-        "windMph": 2.8,
-        "precipitationProbability": 0
-      }
-    },
     {
       "eventId": "401873154",
       "kickoff": "2026-12-28T01:20:00Z",

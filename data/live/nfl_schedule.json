@@ -4,7 +4,7 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-27T18:54:11Z",
+  "fetchedAt": "2026-12-27T23:58:05Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
@@ -172,12 +172,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Acrisure Stadium",
         "id": "3752",
@@ -197,12 +197,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Mercedes-Benz Stadium",
         "id": "5348",
@@ -222,12 +222,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Caesars Superdome",
         "id": "3493",
@@ -247,12 +247,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "M&T Bank Stadium",
         "id": "3814",
@@ -272,12 +272,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "Hard Rock Stadium",
         "id": "3948",
@@ -297,12 +297,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "in",
+      "state": "post",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
-      "completed": false,
-      "statusName": "STATUS_IN_PROGRESS",
+      "completed": true,
+      "statusName": "STATUS_FINAL",
       "venue": {
         "name": "MetLife Stadium",
         "id": "3839",
@@ -322,12 +322,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "in",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
       "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "statusName": "STATUS_IN_PROGRESS",
       "venue": {
         "name": "Allegiant Stadium",
         "id": "6501",
@@ -347,12 +347,12 @@
           "homeAway": "away"
         }
       ],
-      "state": "pre",
+      "state": "in",
       "season": 2026,
       "seasonType": 2,
       "week": 16,
       "completed": false,
-      "statusName": "STATUS_SCHEDULED",
+      "statusName": "STATUS_IN_PROGRESS",
       "venue": {
         "name": "Arrowhead Stadium",
         "id": "3622",
