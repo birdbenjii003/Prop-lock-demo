@@ -1,0 +1,127 @@
+{
+  "validationRun": 52135126856,
+  "assets": {
+    "player_box_2025.csv": {
+      "sha256": "4c0009375e0f40d29f89dce92eaa034229892346baa2b491cfd58710f28691e6",
+      "size": 8910074,
+      "rows": 80498,
+      "updatedAt": "2026-10-18T22:38:14Z"
+    },
+    "player_box_2026.csv": {
+      "sha256": "6764a505e4e54f9ff8838ff00d0cc9a1143d7240ab2fbf7f23839ec41df1f95e",
+      "size": 8901742,
+      "rows": 80483,
+      "updatedAt": "2026-12-27T09:32:13Z"
+    },
+    "team_box_2025.csv": {
+      "sha256": "4ecc44939c4a90760fced98b8802a6d2483556516fe47410c41ccb79f8ed10b8",
+      "size": 203897,
+      "rows": 1916,
+      "updatedAt": "2026-10-09T06:08:05Z"
+    },
+    "team_box_2026.csv": {
+      "sha256": "69cf757ded9cdc32d1fc766d621d31805968f928d365948a78cbcbe33ec2c5cd",
+      "size": 201905,
+      "rows": 1896,
+      "updatedAt": "2026-12-27T09:31:59Z"
+    },
+    "cfb_schedule_2025.csv": {
+      "sha256": "2b8e4e24f3c62c8833b7e15703675d9648f438aaa01de966e6498eae50b1d86f",
+      "size": 155659,
+      "rows": 958,
+      "updatedAt": "2026-10-09T06:15:06Z"
+    },
+    "cfb_schedule_2026.csv": {
+      "sha256": "72d4a70342bd917c2db6e34b957258a80e99752d0ea5c2cf29c0edcd55411956",
+      "size": 153287,
+      "rows": 948,
+      "updatedAt": "2026-12-27T09:33:32Z"
+    }
+  },
+  "overlap": {
+    "oldGames": 689,
+    "matchedGames": 689,
+    "oldRows": 46626,
+    "matchedRows": 46610,
+    "identityConflicts": 0,
+    "missingRows": 16,
+    "matchedStats": 321863,
+    "missingStats": 4,
+    "valueConflicts": 11,
+    "teamCompared": 13780,
+    "teamConflicts": 2,
+    "examples": [
+      {
+        "gameId": "401752810",
+        "playerKey": "ncaaf:espn:5157315",
+        "stat": "Longest Reception",
+        "old": 0,
+        "bulk": -1
+      },
+      {
+        "gameId": "401752810",
+        "playerKey": "ncaaf:espn:5076653",
+        "stat": "Kick Returns",
+        "old": 4,
+        "bulk": 5
+      },
+      {
+        "gameId": "401762463",
+        "playerKey": "ncaaf:espn:5219693",
+        "stat": "Kick Returns",
+        "old": 4,
+        "bulk": 5
+      },
+      {
+        "gameId": "401760379",
+        "playerKey": "ncaaf:espn:4682927",
+        "stat": "Longest Rush",
+        "old": 5,
+        "bulk": 10
+      },
+      {
+        "gameId": "401760379",
+        "playerKey": "ncaaf:espn:4607267",
+        "stat": "Kick Returns",
+        "old": 1,
+        "bulk": 2
+      },
+      {
+        "gameId": "401762829",
+        "playerKey": "ncaaf:espn:5150658",
+        "stat": "Longest Kick Return",
+        "old": 0,
+        "bulk": -1
+      },
+      {
+        "gameId": "401762838",
+        "playerKey": "ncaaf:espn:5295191",
+        "stat": "Longest Kick Return",
+        "old": 0,
+        "bulk": -35
+      },
+      {
+        "gameId": "401756945",
+        "playerKey": "ncaaf:espn:4888706",
+        "stat": "Longest Punt Return",
+        "old": 0,
+        "bulk": -1
+      },
+      {
+        "gameId": "401756949",
+        "playerKey": "ncaaf:espn:5257815",
+        "stat": "Extra Point Attempts",
+        "old": 8,
+        "bulk": 7
+      },
+      {
+        "gameId": "401756949",
+        "playerKey": "ncaaf:espn:4432759",
+        "stat": "Passing Attempts",
+        "old": 59,
+        "bulk": 58
+      }
+    ]
+  },
+  "normalizedSha256": "e4deb18737b1678d6133416af6ed41a6d9ae530f3081972708943408dc85180c"
+}
