@@ -76,10 +76,31 @@ def run(old,root,out):
             game_roles[r["gameId"]].add((r["team"],r["role"]))
         if len(game_roles)!=len(final) or len({r["team"] for r in rows})!=32:raise ValueError("LEAGUE_COVERAGE_GAP")
         if len({(r["playerKey"],r["gameId"]) for r in rows})!=len(rows):raise ValueError("DUPLICATE_PLAYER_GAME")
-        deficient=sum(len(x)!=4 for x in game_roles.values())
-        # Retain observed valid records but report missing team-role boxes explicitly.
-        if deficient>max(5,len(final)*.01):raise ValueError("EXCESS_ROLE_COVERAGE_GAPS")
-        reports.append({"season":year,"completedGames":len(final),"rows":len(rows),"skaters":sreport,"goalies":greport,"teams":32,"lastDate":str(last),"partialRoleGames":deficient,"assets":[ka,ga,sa]})
+        # Missing team-role slots are evaluated against 2 team-games per game.
+        # Every missing slot must be a goalie source discrepancy, not a missing
+        # box or an invented zero. The raw goalie parser already checked both identities.
+        raw_goalies=defaultdict(list)
+        for r in go:raw_goalies[(r["game_id"],r["team_id"])].append(r)
+        gaps=[]
+        for gid,observed in game_roles.items():
+            teams={team for team,role in observed if role=="SKATER"}
+            if len(teams)!=2:raise ValueError("SKATER_TEAM_EVIDENCE_GAP:"+gid)
+            for team in teams:
+                if (team,"GOALIE") in observed:continue
+                bad=[]
+                for r in raw_goalies[(gid,team)]:
+                    seconds=module["b"]["parse_toi"](r["toi"])
+                    if seconds==0:continue
+                    stat=[module["b"]["integer"](r[k]) for k in ("saves","shots_against","goals_against")]
+                    invalid=seconds is None or not 0<seconds<=3900 or r["starter"].strip().lower() not in ("true","false") or any(v is None for v in stat) or stat[0]+stat[2]!=stat[1]
+                    if not invalid:raise ValueError("UNEXPLAINED_MISSING_VALID_GOALIE:"+gid)
+                    bad.append({"playerId":r["player_id"],"reason":"INVALID_ROLE_TOI_OR_COUNTS"})
+                if not bad:raise ValueError("UNEXPLAINED_MISSING_GOALIE_TEAM:"+gid)
+                gaps.append({"gameId":gid,"team":team,"withheld":bad})
+        deficient=len({g["gameId"] for g in gaps})
+        print("NHL_CURRENT_ROLE_GAP_DIAGNOSTIC",json.dumps({"year":year,"missingTeamRoleSlots":len(gaps),"teamGames":2*len(final),"gaps":gaps}))
+        if len(gaps)>max(4,int(2*len(final)*.01)):raise ValueError("EXCESS_EXPLAINED_ROLE_COVERAGE_GAPS:"+str(year)+":"+str(len(gaps)))
+        reports.append({"season":year,"completedGames":len(final),"rows":len(rows),"skaters":sreport,"goalies":greport,"teams":32,"lastDate":str(last),"partialRoleGames":deficient,"missingTeamRoleSlots":len(gaps),"roleGaps":gaps,"assets":[ka,ga,sa]})
         allrows.extend(rows)
     allrows.sort(key=lambda r:(r["date"],r["gameId"],r["playerKey"]))
     result={"schemaVersion":1,"source":"SPORTSDATAVERSE_NHL_CURRENT_HISTORICAL","attribution":"SportsDataverse fastRhockey, CC BY 4.0; upstream NHL","reports":reports,"rows":allrows}
