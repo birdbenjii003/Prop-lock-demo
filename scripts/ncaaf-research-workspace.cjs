@@ -3,7 +3,7 @@ const {createDeepDive}=require('./ncaaf-deep-dive.cjs');
 const {createScenarios}=require('./ncaaf-scenarios.cjs');
 const {createTraitMatch}=require('./ncaaf-trait-match.cjs');
 const {STATS}=require('./ncaaf-stat-foundation.cjs');
-const {loadRoleEvidence,defensiveUsage}=require('./ncaaf-defensive-usage-context.cjs');
+const {defensiveUsage}=require('./ncaaf-defensive-usage-context.cjs');
 const METHOD_LABELS={deepDive:'Deep Dive',scenarios:'Scenarios',traitMatch:'Trait Match'};
 const safe={projection_enabled:false,overProbability:null,underProbability:null,predictiveRange:null,adjustedRange:null};
 const fail=reason=>({sport:'NCAAF',status:'UNAVAILABLE',reason,...safe});
@@ -25,7 +25,7 @@ function combined(d,s,t){
  if(d.defensiveUsage?.individualSnapStatus)gaps.push(d.defensiveUsage.individualSnapStatus);if(d.currentTeam.average===null)gaps.push('CURRENT_TEAM_STAT_SAMPLE');if(!d.headToHead||d.headToHead.average===null)gaps.push('DIRECT_OPPONENT_SAMPLE');if(!conditional.length)gaps.push('CONDITIONAL_WORKLOAD_SAMPLE');if(t.peerSample.average===null)gaps.push('COMPARABLE_PLAYER_SAMPLE');if(!t.reliability.sourceReady)gaps.push('CORRELATED_SOURCE_TEAM_SAMPLE');if(!t.reliability.relativeReady)gaps.push('RELATIVE_OPPONENT_SAMPLE');
  return {status:!historical.length?'INSUFFICIENT_HISTORICAL_EVIDENCE':flags.length?'CONFLICTING_DESCRIPTIVE_EVIDENCE':'PARTIAL_DESCRIPTIVE_EVIDENCE',references:refs,historicalReferences:historical,conditionalReferences:conditional,flags,gaps,observedRange:d.observedRange,referenceSpan:d.referenceSpan,conditionalRange:s.workload.range,evidenceDependence:{independentMethods:false,combinedScore:null},automaticAdjustment:null,...safe};
 }
-function createWorkspace({rows,games=[],sourceEvidence=new Map(),defensiveRoleEvidence=null}={}){
+function createWorkspace({rows,games=[],sourceEvidence=new Map(),defensiveRoleEvidence=null,schoolSnapEvidence=null}={}){
  const d=createDeepDive(rows);const validation=d.run({});if(validation.reason!=='INVALID_INPUT'||!Array.isArray(games)||!(sourceEvidence instanceof Map))return {search:()=>fail(validation.reason==='INVALID_INPUT'?'INVALID_CONTEXT':validation.reason),run:()=>fail(validation.reason==='INVALID_INPUT'?'INVALID_CONTEXT':validation.reason)};
  const s=createScenarios(rows),t=createTraitMatch(rows,games,sourceEvidence),byPlayer=new Map();
  for(const r of rows){const a=byPlayer.get(r.playerKey)??[];a.push(r);byPlayer.set(r.playerKey,a);}for(const a of byPlayer.values())a.sort(order);
@@ -33,7 +33,9 @@ function createWorkspace({rows,games=[],sourceEvidence=new Map(),defensiveRoleEv
   if(!input||typeof input!=='object')return fail('INVALID_SEARCH');const {query,asOf,limit=25}=input;
   if(typeof query!=='string'||!query.trim()||query.length>100||!day(asOf)||!Number.isInteger(limit)||limit<1||limit>100)return fail('INVALID_SEARCH');
   const needle=query.trim().toLowerCase(),exact=/^(?:ncaaf:espn:)?[1-9]\d*$/.test(needle),matches=[];
-  for(const [playerKey,a] of byPlayer){const prior=a.filter(r=>r.date<asOf);if(!prior.length)continue;const last=prior.at(-1),name=typeof last.name==='string'?last.name:null;
+  const exactKey=needle.startsWith('ncaaf:espn:')?needle:'ncaaf:espn:'+needle;
+  const candidates=exact?(byPlayer.has(exactKey)?[[exactKey,byPlayer.get(exactKey)]]:[]):byPlayer;
+  for(const [playerKey,a] of candidates){const prior=a.filter(r=>r.date<asOf);if(!prior.length)continue;const last=prior.at(-1),name=typeof last.name==='string'?last.name:null;
    const isExact=playerKey===needle||last.playerId===needle;if(exact?!isExact:!name?.toLowerCase().includes(needle))continue;
    let i=prior.length-1;while(i>0&&prior[i-1].team===last.team)i--;const teams=new Set(prior.filter(r=>r.date===last.date).map(r=>r.team)),counts={};
    for(const r of prior.slice(i))for(const k of Object.keys(r.stats))counts[k]=(counts[k]??0)+1;
@@ -42,7 +44,7 @@ function createWorkspace({rows,games=[],sourceEvidence=new Map(),defensiveRoleEv
   matches.sort((a,b)=>(a.name??'').localeCompare(b.name??'')||a.playerKey.localeCompare(b.playerKey));
   return {sport:'NCAAF',status:'HISTORICAL_PLAYER_SEARCH',asOf,totalMatches:matches.length,players:matches.slice(0,limit),supportedStats:STATS,coverage:'BOUNDED_ACCEPTED_HISTORY_ONLY',...safe};
  }
- function withDefensiveUsage(detail){if(detail.status==='UNAVAILABLE')return detail;const prior=(byPlayer.get(detail.playerKey)??[]).filter(r=>r.date<detail.asOf);let i=prior.length-1;while(i>0&&prior[i-1].team===detail.historicalTeam)i--;const ctx=defensiveUsage(prior.slice(i),detail.stat,detail.asOf,defensiveRoleEvidence,sourceEvidence);return ctx?{...detail,defensiveUsage:ctx}:detail;}
+ function withDefensiveUsage(detail){if(detail.status==='UNAVAILABLE')return detail;const prior=(byPlayer.get(detail.playerKey)??[]).filter(r=>r.date<detail.asOf);let i=prior.length-1;while(i>0&&prior[i-1].team===detail.historicalTeam)i--;const ctx=defensiveUsage(prior.slice(i),detail.stat,detail.asOf,defensiveRoleEvidence,sourceEvidence,schoolSnapEvidence);return ctx?{...detail,defensiveUsage:ctx}:detail;}
  function deepDive(request){return withDefensiveUsage(d.run(request));}
  function run(input={}){
   if(!input||typeof input!=='object'||Array.isArray(input))return fail('INVALID_INPUT');const {method='all',...request}=input;
@@ -55,6 +57,6 @@ function createWorkspace({rows,games=[],sourceEvidence=new Map(),defensiveRoleEv
  }
  return {search,run};
 }
-if(require.main===module){try{const input=JSON.parse(process.argv[2]??'null');if(!input||!['search','research'].includes(input.action))throw Error('Expected JSON action search or research');const {action,...params}=input,cache=require('./ncaaf-history-expansion.cjs').loadNormalized(),sourceEvidence=require('./ncaaf-trait-match-audit.cjs').loadSource(cache),w=createWorkspace({...cache,sourceEvidence,defensiveRoleEvidence:loadRoleEvidence()}),out=action==='search'?w.search(params):w.run(params);console.log(JSON.stringify(out,null,2));if(out.status==='UNAVAILABLE')process.exitCode=1;}catch(e){console.error(e.message);process.exitCode=1;}}
+if(require.main===module){try{const input=JSON.parse(process.argv[2]??'null');if(!input||!['search','research'].includes(input.action))throw Error('Expected JSON action search or research');const {action,...params}=input,cache=require('./ncaaf-usage-archive.cjs').loadResearchArchive(),w=createWorkspace(cache),out=action==='search'?w.search(params):w.run(params);console.log(JSON.stringify(out,null,2));if(out.status==='UNAVAILABLE')process.exitCode=1;}catch(e){console.error(e.message);process.exitCode=1;}}
 module.exports={createWorkspace,METHOD_LABELS,references};
 
