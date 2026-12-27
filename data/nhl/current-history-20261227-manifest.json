@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "source": "SPORTSDATAVERSE_NHL_CURRENT_HISTORICAL",
+  "sourceRun": 52130584805,
+  "asOf": "2026-12-27",
+  "lastDate": "2026-12-26",
+  "rows": 73241,
+  "games": 1923,
+  "openingExact": 14617,
+  "normalizedSha256": "61e3cf972ddb03178179955e7eb7afa2fab1d887b3cbc32a5758c5440615affd",
+  "seasons": [
+    {
+      "season": 2026,
+      "games": 1312,
+      "rows": 49965,
+      "missingTeamRoleSlots": 23
+    },
+    {
+      "season": 2027,
+      "games": 611,
+      "rows": 23276,
+      "missingTeamRoleSlots": 9
+    }
+  ],
+  "cacheKey": "nhl-current-history-20261227-v1",
+  "attribution": "SportsDataverse fastRhockey, CC BY 4.0; upstream NHL",
+  "limits": [
+    "Regular season only",
+    "Missing or conflicting records withheld",
+    "No current roster, upcoming role or calibration verification"
+  ]
+}
