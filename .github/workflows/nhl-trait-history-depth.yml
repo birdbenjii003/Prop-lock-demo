@@ -1,0 +1,60 @@
+name: NHL targeted trait historical depth
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-trait-history-depth.*'
+      - 'tests/nhl-trait-history-depth.test.cjs'
+      - '.github/workflows/nhl-trait-history-depth.yml'
+permissions:
+  contents: read
+jobs:
+  shadow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 -m py_compile scripts/nhl-trait-history-depth.py
+          node --test tests/nhl-trait-history-depth.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-cache
+          key: nhl-relief-bulk-input-v2
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        id: raw
+        with:
+          path: .nhl-trait-depth-raw
+          key: nhl-trait-depth-raw-20261227-v1
+      - name: Download bounded published snapshots
+        if: steps.raw.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          work=".nhl-trait-depth-raw"
+          mkdir -p "$work"
+          for tag in nhl_skater_boxscores nhl_goalie_boxscores nhl_schedules; do
+            curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 "https://api.github.com/repos/sportsdataverse/sportsdataverse-data/releases/tags/${tag}" -o "$work/${tag}.json"
+          done
+          for y in 2025 2026; do
+            curl -fLsS --proto '=https' --proto-redir '=https' --max-time 45 --max-filesize 20000000 "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_skater_boxscores/skater_box_${y}.csv" -o "$work/skater_box_${y}.csv"
+            curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_goalie_boxscores/goalie_box_${y}.csv" -o "$work/goalie_box_${y}.csv"
+            curl -fLsS --proto '=https' --proto-redir '=https' --max-time 30 --max-filesize 1000000 "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_schedules/nhl_schedule_${y}.csv" -o "$work/nhl_schedule_${y}.csv"
+          done
+      - uses: actions/cache/save@v4
+        if: steps.raw.outputs.cache-hit != 'true'
+        with:
+          path: .nhl-trait-depth-raw
+          key: nhl-trait-depth-raw-20261227-v1
+      - name: Source-verified season-level shadow comparison
+        env:
+          NHL_TRAIT_SOURCE_REQUESTS: ${{ steps.raw.outputs.cache-hit == 'true' && '0' || '9' }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python3 scripts/nhl-trait-history-depth.py .nhl-trait-depth-raw "$work/rows.json"
+          node scripts/nhl-trait-history-depth.cjs "$work/rows.json"
