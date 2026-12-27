@@ -1,0 +1,28 @@
+name: NHL final retained research readiness
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-final-research-readiness.cjs'
+      - 'tests/nhl-final-research-readiness.test.cjs'
+      - '.github/workflows/nhl-final-research-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retained-readiness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nhl-final-research-readiness.test.cjs tests/nhl-research.test.cjs tests/nhl-relief-benchmark-policy.test.cjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-cache
+          key: nhl-relief-bulk-input-v2
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - name: Audit retained games without downloads
+        run: node scripts/nhl-final-research-readiness.cjs
