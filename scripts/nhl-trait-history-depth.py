@@ -7,7 +7,7 @@ base=Path(__file__).with_name("nhl-relief-bulk-evidence-v2.py")
 b=runpy.run_path(str(base))
 pinned=json.loads(base.with_suffix(".json").read_text())
 fields={"goals":"goals","assists":"assists","points":"points","shots":"shots_on_goal","hits":"hits","blockedShots":"blocked_shots","penaltyMinutes":"pim","powerPlayGoals":"power_play_goals"}
-def skater_rows(raw,schedules,year):
+def skater_rows(raw,schedules,year,expected_games=1312):
     prefix=str(year-1)+"02"
     games={}
     for s in schedules:
@@ -15,7 +15,7 @@ def skater_rows(raw,schedules,year):
         if not re.fullmatch(prefix+r"\d{4}",gid) or s["game_state"] not in ("OFF","FINAL"):continue
         if gid in games or s["home_team_abbr"]==s["away_team_abbr"]:raise ValueError("SCHEDULE_CONFLICT")
         date.fromisoformat(s["game_date"]);games[gid]=s
-    if len(games)!=1312:raise ValueError("COMPLETE_SCHEDULE_REQUIRED")
+    if len(games)!=expected_games:raise ValueError("EXPECTED_SCHEDULE_COVERAGE_REQUIRED")
     required={"game_id","home_away","team_id","team_abbrev","player_id","player_name","position","toi",*fields.values()}
     if not raw or not required.issubset(raw[0]):raise ValueError("SKATER_SCHEMA:"+",".join(raw[0] if raw else []))
     by=defaultdict(list)
