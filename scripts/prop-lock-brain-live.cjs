@@ -1,7 +1,7 @@
 'use strict';
 // Unauthenticated, caller-supplied pregame snapshots. No network, forecast or automatic adjustments.
 const {SPORTS}=require('./research-evidence-gateway.cjs');
-const {MAX_CANDIDATES}=require('./prop-lock-brain-scan.cjs');
+const {MAX_CANDIDATES,validateRoleScope,selectedRoleScope}=require('./prop-lock-brain-scan.cjs');
 const {alignNflWeek}=require('./prop-lock-nfl-week-bridge.cjs');
 const CONTRACT='prop-lock-live-intake-v1';
 const disabled={marketLineVerified:false,liveFeedConnected:false,currentRosterVerified:false,contextVerified:false,calibrationVerified:false,projection_enabled:false,combinedScore:null,overProbability:null,underProbability:null};
@@ -33,10 +33,11 @@ function checkEvent(e,now){
  return timing(e.observedAt,now,windows.event);
 }
 function checkMarket(m,e,now){
- if(!keys(m,['sport','eventId','playerKey','stat','line','role','team','opponent','observedAt','source'])||
+ if(!keys(m,['sport','eventId','playerKey','stat','line','role','team','opponent','observedAt','source','pitchingRole','goalieRole'])||
  !SPORTS.includes(m.sport)||!word(m.eventId)||!word(m.playerKey)||!playerPatterns[m.sport].test(m.playerKey)||!word(m.stat)||!word(m.source)||!Number.isFinite(m.line)||(m.sport!=='NCAAF'&&m.line<0)||
  !word(m.team)||!word(m.opponent)||m.team===m.opponent||
  (m.sport==='MLB'?!['BATTER','PITCHER'].includes(m.role):m.sport==='NHL'?!['SKATER','GOALIE'].includes(m.role):m.role!=null))return 'INVALID_MARKET';
+ const roleError=validateRoleScope(m);if(roleError)return roleError;
  if(m.sport!==e.sport||m.eventId!==e.eventId||!e.teams.includes(m.team)||!e.teams.includes(m.opponent))return 'MARKET_EVENT_MISMATCH';
  return timing(m.observedAt,now,windows.market);
 }
@@ -78,7 +79,7 @@ function researchSlate(brain,input){
    rows.at(-1).nflAlignment=alignment;
    if(alignment.status!=='ALIGNED_SUPPLIED_UNVERIFIED'){rows.at(-1).researchStatus='UNAVAILABLE';rows.at(-1).researchReason=alignment.reason;continue;}
   }
-  candidates.push({id:entry.id,sport:m.sport,playerKey:m.playerKey,stat:m.stat,line:m.line,role:m.role??null,opponent:m.opponent});
+  candidates.push({id:entry.id,sport:m.sport,playerKey:m.playerKey,stat:m.stat,line:m.line,role:m.role??null,opponent:m.opponent,...selectedRoleScope(m)});
  }
  let scan=null;
  if(candidates.length){
