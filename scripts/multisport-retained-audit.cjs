@@ -71,7 +71,8 @@ async function load(sport){
   if(!games.length)return unavailable('NHL_BOX_SCORES_NOT_RETAINED');
   const cache=new Map(games.map(g=>[g.gameId,read('game-'+g.gameId+'.json')]));
   const x=await h.collectBatch(games,cache,noFetch,0,true);assert.equal(x.requests,0);assert.equal(x.failures.length,0);assert.equal(x.completed.length+x.partial.length,games.length);
-  return {data:{rows:x.rows},source:'RETAINED_NHL_SCHEDULE_AND_BOX_SCORES',sourceCounts:{games:games.length,completeGames:x.completed.length,partialGames:x.partial.length,withheld:x.withheld.length,scheduleFiles:schedules.length}};
+  const peerArchive=require('./nhl-trait-peer-archive.cjs').loadPeerArchive();
+  return {data:{rows:x.rows,traitPeerArchive:peerArchive},source:'RETAINED_NHL_SCHEDULE_AND_BOX_SCORES',sourceCounts:{games:games.length,completeGames:x.completed.length,partialGames:x.partial.length,withheld:x.withheld.length,scheduleFiles:schedules.length,traitPeerSource:peerArchive.status,traitPeerRows:peerArchive.rows?.length??0,traitPeerGames:peerArchive.games??0,traitPeerReason:peerArchive.reason??null}};
  }
  if(sport==='NCAAB'){
   if(!fs.existsSync('.ncaab-cache')&&!fs.existsSync('.ncaab-current-cache'))return unavailable('NCAAB_CACHES_NOT_RESTORED');
@@ -184,3 +185,4 @@ async function main(){
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
 module.exports={choose,audit,load};
+
