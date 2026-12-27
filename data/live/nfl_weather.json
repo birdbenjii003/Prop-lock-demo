@@ -2,166 +2,10 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-27T08:54:35Z",
-  "scheduleFetchedAt": "2026-12-27T08:54:34Z",
-  "calendarFetchedAt": "2026-12-27T08:54:35Z",
+  "fetchedAt": "2026-12-27T18:54:12Z",
+  "scheduleFetchedAt": "2026-12-27T18:54:11Z",
+  "calendarFetchedAt": "2026-12-27T18:54:12Z",
   "rows": [
-    {
-      "eventId": "401873144",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "PIT",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "CAR",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Acrisure Stadium",
-        "id": "3752",
-        "indoor": false
-      },
-      "stadiumId": "PIT00",
-      "stadiumName": "Acrisure Stadium",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 47.4,
-        "windMph": 5.0,
-        "precipitationProbability": 9
-      }
-    },
-    {
-      "eventId": "401873146",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "ATL",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "TB",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Mercedes-Benz Stadium",
-        "id": "5348",
-        "indoor": true
-      },
-      "stadiumId": "ATL97",
-      "stadiumName": "Mercedes-Benz Stadium",
-      "status": "RETRACTABLE"
-    },
-    {
-      "eventId": "401873148",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "NO",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "ARI",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Caesars Superdome",
-        "id": "3493",
-        "indoor": true
-      },
-      "stadiumId": "NOR00",
-      "stadiumName": "Caesars Superdome",
-      "status": "FIXED_INDOOR"
-    },
-    {
-      "eventId": "401873149",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "BAL",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "CLE",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "M&T Bank Stadium",
-        "id": "3814",
-        "indoor": false
-      },
-      "stadiumId": "BAL00",
-      "stadiumName": "M&T Bank Stadium",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 46.3,
-        "windMph": 1.6,
-        "precipitationProbability": 11
-      }
-    },
-    {
-      "eventId": "401873150",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "MIA",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "LAC",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Hard Rock Stadium",
-        "id": "3948",
-        "indoor": false
-      },
-      "stadiumId": "MIA00",
-      "stadiumName": "Hard Rock Stadium",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 81.1,
-        "windMph": 4.1,
-        "precipitationProbability": 7
-      }
-    },
-    {
-      "eventId": "401873151",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "NYJ",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "NE",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "MetLife Stadium",
-        "id": "3839",
-        "indoor": false
-      },
-      "stadiumId": "NYC01",
-      "stadiumName": "MetLife Stadium",
-      "status": "FORECAST_AVAILABLE",
-      "forecast": {
-        "forecastAt": "2026-12-27T18:00:00Z",
-        "temperatureF": 47.3,
-        "windMph": 1.6,
-        "precipitationProbability": 5
-      }
-    },
     {
       "eventId": "401873152",
       "kickoff": "2026-12-27T21:05:00Z",
@@ -207,8 +51,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2026-12-27T21:00:00Z",
-        "temperatureF": 46.0,
-        "windMph": 1.2,
+        "temperatureF": 46.1,
+        "windMph": 2.8,
         "precipitationProbability": 0
       }
     },
