@@ -6,6 +6,7 @@ on:
       - 'scripts/nhl-*.cjs'
       - 'scripts/audit-nhl-history.cjs'
       - 'tests/nhl-*.cjs'
+      - 'data/nhl/relief-benchmark-v2.json'
       - '.github/workflows/nhl-history-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -19,5 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/nhl-history-foundation.test.cjs tests/nhl-research.test.cjs tests/nhl-hockey-context.test.cjs tests/research-evidence-core.test.cjs
+      - run: node --test tests/nhl-history-foundation.test.cjs tests/nhl-research.test.cjs tests/nhl-relief-benchmark-policy.test.cjs tests/nhl-hockey-context.test.cjs tests/research-evidence-core.test.cjs
       - run: node scripts/audit-nhl-history.cjs
+
