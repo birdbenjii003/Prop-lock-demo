@@ -22,7 +22,7 @@ function combined(d,s,t){
  const straddles=a=>a.some(r=>r.relation==='ABOVE')&&a.some(r=>r.relation==='BELOW');
  if(straddles(historical))flags.push('HISTORICAL_REFERENCES_STRADDLE_LINE');if(straddles(conditional))flags.push('CONDITIONAL_REFERENCES_STRADDLE_LINE');
  if(historical.some(r=>r.relation==='ABOVE')&&conditional.some(r=>r.relation==='BELOW')||historical.some(r=>r.relation==='BELOW')&&conditional.some(r=>r.relation==='ABOVE'))flags.push('HISTORICAL_CONDITIONAL_DISAGREEMENT');
- if(d.currentTeam.average===null)gaps.push('CURRENT_TEAM_STAT_SAMPLE');if(!d.headToHead||d.headToHead.average===null)gaps.push('DIRECT_OPPONENT_SAMPLE');if(!conditional.length)gaps.push('CONDITIONAL_WORKLOAD_SAMPLE');if(t.peerSample.average===null)gaps.push('COMPARABLE_PLAYER_SAMPLE');if(!t.reliability.sourceReady)gaps.push('CORRELATED_SOURCE_TEAM_SAMPLE');if(!t.reliability.relativeReady)gaps.push('RELATIVE_OPPONENT_SAMPLE');
+ if(d.defensiveUsage?.individualSnapStatus)gaps.push(d.defensiveUsage.individualSnapStatus);if(d.currentTeam.average===null)gaps.push('CURRENT_TEAM_STAT_SAMPLE');if(!d.headToHead||d.headToHead.average===null)gaps.push('DIRECT_OPPONENT_SAMPLE');if(!conditional.length)gaps.push('CONDITIONAL_WORKLOAD_SAMPLE');if(t.peerSample.average===null)gaps.push('COMPARABLE_PLAYER_SAMPLE');if(!t.reliability.sourceReady)gaps.push('CORRELATED_SOURCE_TEAM_SAMPLE');if(!t.reliability.relativeReady)gaps.push('RELATIVE_OPPONENT_SAMPLE');
  return {status:!historical.length?'INSUFFICIENT_HISTORICAL_EVIDENCE':flags.length?'CONFLICTING_DESCRIPTIVE_EVIDENCE':'PARTIAL_DESCRIPTIVE_EVIDENCE',references:refs,historicalReferences:historical,conditionalReferences:conditional,flags,gaps,observedRange:d.observedRange,referenceSpan:d.referenceSpan,conditionalRange:s.workload.range,evidenceDependence:{independentMethods:false,combinedScore:null},automaticAdjustment:null,...safe};
 }
 function createWorkspace({rows,games=[],sourceEvidence=new Map(),defensiveRoleEvidence=null}={}){
@@ -42,17 +42,19 @@ function createWorkspace({rows,games=[],sourceEvidence=new Map(),defensiveRoleEv
   matches.sort((a,b)=>(a.name??'').localeCompare(b.name??'')||a.playerKey.localeCompare(b.playerKey));
   return {sport:'NCAAF',status:'HISTORICAL_PLAYER_SEARCH',asOf,totalMatches:matches.length,players:matches.slice(0,limit),supportedStats:STATS,coverage:'BOUNDED_ACCEPTED_HISTORY_ONLY',...safe};
  }
- function deepDive(request){const detail=d.run(request);if(detail.status==='UNAVAILABLE')return detail;const prior=(byPlayer.get(detail.playerKey)??[]).filter(r=>r.date<detail.asOf);let i=prior.length-1;while(i>0&&prior[i-1].team===detail.historicalTeam)i--;const ctx=defensiveUsage(prior.slice(i),detail.stat,detail.asOf,defensiveRoleEvidence);return ctx?{...detail,defensiveUsage:ctx}:detail;}
+ function withDefensiveUsage(detail){if(detail.status==='UNAVAILABLE')return detail;const prior=(byPlayer.get(detail.playerKey)??[]).filter(r=>r.date<detail.asOf);let i=prior.length-1;while(i>0&&prior[i-1].team===detail.historicalTeam)i--;const ctx=defensiveUsage(prior.slice(i),detail.stat,detail.asOf,defensiveRoleEvidence,sourceEvidence);return ctx?{...detail,defensiveUsage:ctx}:detail;}
+ function deepDive(request){return withDefensiveUsage(d.run(request));}
  function run(input={}){
   if(!input||typeof input!=='object'||Array.isArray(input))return fail('INVALID_INPUT');const {method='all',...request}=input;
   if(method!=='all'&&!Object.hasOwn(METHOD_LABELS,method))return fail('INVALID_METHOD');
-  const engines={deepDive:{run:deepDive},scenarios:s,traitMatch:t};
+  const engines={deepDive:{run:deepDive},scenarios:{run:request=>withDefensiveUsage(s.run(request))},traitMatch:{run:request=>withDefensiveUsage(t.run(request))}};
   const base=x=>({sport:'NCAAF',playerKey:x.playerKey,stat:x.stat,line:x.line,asOf:x.asOf,opponent:x.opponent,historicalTeam:x.historicalTeam,method,coverage:'BOUNDED_ACCEPTED_HISTORY_ONLY',marketLineVerified:false,calibrationVerified:false,...safe});
   if(method!=='all'){const detail=engines[method].run(request);if(detail.status==='UNAVAILABLE')return fail(detail.reason);return {...base(detail),status:detail.status,detail,references:references(method,detail,detail.line)};}
-  const a=deepDive(request);if(a.status==='UNAVAILABLE')return fail(a.reason);const b=s.run(request);if(b.status==='UNAVAILABLE')return fail(b.reason);const c=t.run(request);if(c.status==='UNAVAILABLE')return fail(c.reason);
+  const a=deepDive(request);if(a.status==='UNAVAILABLE')return fail(a.reason);const b=engines.scenarios.run(request);if(b.status==='UNAVAILABLE')return fail(b.reason);const c=engines.traitMatch.run(request);if(c.status==='UNAVAILABLE')return fail(c.reason);
   const report=combined(a,b,c);return {...base(a),status:report.status,report:{...report,deepDive:a,scenarios:b,traitMatch:c}};
  }
  return {search,run};
 }
 if(require.main===module){try{const input=JSON.parse(process.argv[2]??'null');if(!input||!['search','research'].includes(input.action))throw Error('Expected JSON action search or research');const {action,...params}=input,cache=require('./ncaaf-history-expansion.cjs').loadNormalized(),sourceEvidence=require('./ncaaf-trait-match-audit.cjs').loadSource(cache),w=createWorkspace({...cache,sourceEvidence,defensiveRoleEvidence:loadRoleEvidence()}),out=action==='search'?w.search(params):w.run(params);console.log(JSON.stringify(out,null,2));if(out.status==='UNAVAILABLE')process.exitCode=1;}catch(e){console.error(e.message);process.exitCode=1;}}
 module.exports={createWorkspace,METHOD_LABELS,references};
+

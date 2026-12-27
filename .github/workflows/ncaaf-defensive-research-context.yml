@@ -1,0 +1,28 @@
+name: NCAAF defensive research context regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/ncaaf-*.cjs'
+      - 'scripts/prop-lock-ncaaf-defensive-*.cjs'
+      - 'tests/ncaaf-research-workspace.test.cjs'
+      - 'tests/prop-lock-ncaaf-defensive-*.test.cjs'
+      - '.github/workflows/ncaaf-defensive-research-context.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ncaaf-defensive-usage-context.cjs'
+      - 'scripts/ncaaf-research-workspace.cjs'
+      - 'tests/ncaaf-research-workspace.test.cjs'
+      - '.github/workflows/ncaaf-defensive-research-context.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ncaaf-research-workspace.test.cjs tests/prop-lock-ncaaf-defensive-{opportunity,role-usage}-v1.test.cjs

@@ -20,3 +20,32 @@ test('verified defensive role context stays descriptive and cutoff safe',()=>{
  assert.equal(missing.detail.defensiveUsage.verifiedRoleGames,0);assert.equal(missing.detail.defensiveUsage.unknownRoleGames,5);
  assert.equal(w.run({...input,method:'deepDive'}).detail.defensiveUsage,undefined);
 });
+
+
+test('all three defensive views share cutoff-safe role and opponent workload with no snap inference',()=>{
+ const {buildRoleEvidence}=require('../scripts/ncaaf-defensive-usage-context.cjs');
+ const defense=rows.filter(r=>r.playerId==='1').map(r=>({...r,categories:['defensive','interceptions'],stats:{'Total Tackles':5,'Defensive Interceptions':1}}));
+ const role=buildRoleEvidence({report:{contract:'ncaaf-school-participation-gamebook-v2'},matches:defense.map(r=>({...r,participationRole:'defense'}))},{report:{contract:'ncaaf-utah-season-identity-v2'},proof:[]});
+ const sourceEvidence=new Map(games.map(g=>[g.id,{gameId:g.id,date:g.date,home:g.home,away:g.away,teams:{'1':{'Team passing attempts':10,'Team rushing attempts':10},'2':{'Team passing attempts':30,'Team rushing attempts':40}}}]));
+ const query={...input,stat:'Total Tackles',asOf:'2025-09-09'};
+ const workspace=createWorkspace({rows:defense,games,sourceEvidence,defensiveRoleEvidence:role}),all=workspace.run(query);
+ const ctx=all.report.deepDive.defensiveUsage;
+ assert.equal(ctx.opponentWorkload.games,5);assert.equal(ctx.opponentWorkload.averageRecordedAttempts,70);
+ assert.equal(ctx.opponentWorkload.history.at(-1).gameId,'107');
+ assert.equal(ctx.individualSnapStatus,'INDEPENDENT_PLAYER_SNAP_SOURCE_UNAVAILABLE');
+ assert.equal(ctx.individualSnaps,null);assert.equal(ctx.snapShare,null);assert.equal(ctx.automaticAdjustment,null);
+ assert.ok(all.report.gaps.includes(ctx.individualSnapStatus));
+ for(const method of Object.keys(METHOD_LABELS)){
+  assert.deepEqual(all.report[method].defensiveUsage,ctx);
+  assert.deepEqual(workspace.run({...query,method}).detail.defensiveUsage,ctx);
+ }
+ assert.equal(all.report.scenarios.workload.references.length,0);assert.equal(all.report.conditionalReferences.length,0);
+ assert.equal(all.projection_enabled,false);assert.equal(all.report.evidenceDependence.combinedScore,null);
+ assert.equal(workspace.run({...query,stat:'Defensive Interceptions',method:'deepDive'}).detail.defensiveUsage.verifiedRoleGames,5);
+ // Missing, wrong opponent, malformed and unauthorized role evidence cannot be counted.
+ sourceEvidence.delete('103');sourceEvidence.get('104').away='999';sourceEvidence.get('105').teams['2']['Team passing attempts']=-1;
+ const invalid=createWorkspace({rows:defense,games,sourceEvidence,defensiveRoleEvidence:{status:'ROLE_CACHE_INVALID',roles:role.roles}}).run({...query,method:'scenarios'}).detail.defensiveUsage;
+ assert.equal(invalid.verifiedRoleGames,0);assert.equal(invalid.unknownRoleGames,5);
+ assert.equal(invalid.opponentWorkload.games,2);assert.equal(invalid.opponentWorkload.missingGames,3);assert.equal(invalid.opponentWorkload.averageRecordedAttempts,null);
+ assert.equal(invalid.individualSnaps,null);
+});
