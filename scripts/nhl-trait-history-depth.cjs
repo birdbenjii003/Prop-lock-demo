@@ -63,7 +63,7 @@ async function main(){
  // Shadow only: tolerate at most 0.5% source revisions/missing, never an identity conflict.
  // No current-season archive rows are admitted to the expanded sample.
  assert.equal(overlap.identityConflicts,0);assert.ok(overlap.exact>=x.rows.length*.995,'Sufficient verified overlap required');
- const r={...audit(x.rows,prior),overlap,priorRows:prior.length,sourceReports:q.reports,sourceRequests:7};
+ const r={...audit(x.rows,prior),overlap,priorRows:prior.length,sourceReports:q.reports,sourceRequests:Number(process.env.NHL_TRAIT_SOURCE_REQUESTS??0)};
  console.log('NHL_TRAIT_HISTORY_DEPTH',JSON.stringify(r));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
