@@ -1,0 +1,37 @@
+name: NCAAF school historical roster identity v8
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaaf-school-snap-chart-v8.cjs'
+      - 'tests/prop-lock-ncaaf-school-snap-chart-v8.test.cjs'
+      - 'data/ncaaf/covil-2024-roster-identity.json'
+      - '.github/workflows/ncaaf-school-snap-archive-v8.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ncaaf-school-snap-archive-v8.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-ncaaf-school-snap-chart-v*.test.cjs
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'push'
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v7.json
+          key: ncaaf-school-snap-chart-v7
+          fail-on-cache-miss: true
+      - if: github.event_name == 'push'
+        run: node scripts/prop-lock-ncaaf-school-snap-chart-v8.cjs
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          path: .ncaaf-school-evidence/school-snap-chart-v8.json
+          key: ncaaf-school-snap-chart-v8
