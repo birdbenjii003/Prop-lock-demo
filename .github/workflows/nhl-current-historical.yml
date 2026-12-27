@@ -1,0 +1,54 @@
+name: NHL current historical coverage acquisition
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-current-historical.*'
+      - 'scripts/nhl-trait-history-depth.py'
+      - '.github/workflows/nhl-current-historical.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-cache
+          key: nhl-current-opening-${{ github.run_id }}
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-peer-history
+          key: nhl-peer-history-2025-pinned-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-trait-depth-raw
+          key: nhl-trait-depth-raw-20261227-v1
+      - uses: actions/cache/restore@v4
+        id: current
+        with:
+          path: .nhl-current-source
+          key: nhl-current-source-20261227-v1
+      - name: Acquire and validate published snapshots
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/nhl-current-historical.py .nhl-trait-depth-raw .nhl-current-source /tmp/nhl-current-source.json
+      - uses: actions/cache/save@v4
+        if: steps.current.outputs.cache-hit != 'true'
+        with:
+          path: .nhl-current-source
+          key: nhl-current-source-20261227-v1
+      - name: Verify source overlap and latest Brain research
+        run: node scripts/nhl-current-historical.cjs /tmp/nhl-current-source.json .nhl-current-history/2026-27.json
+      - uses: actions/cache/save@v4
+        with:
+          path: .nhl-current-history
+          key: nhl-current-history-${{ github.run_id }}
