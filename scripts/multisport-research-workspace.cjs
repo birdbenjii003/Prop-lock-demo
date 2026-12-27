@@ -90,7 +90,7 @@ function createWorkspace(data={}){
    return {profiles:h.profiles,players:profileSearch(sport,h.profiles),issues:h.issues};
   }
   if(sport==='MLB'||sport==='NHL'){
-   const engine=sport==='MLB'?mlb:nhl,players=rowSearch(sport,src.rows,cut.asOf,engine);return players===null?fail(sport,'HISTORY_INVALID'):{players,rows:src.rows.filter(r=>r.date<cut.asOf)};
+   const engine=sport==='MLB'?mlb:nhl,players=rowSearch(sport,src.rows,cut.asOf,engine);return players===null?fail(sport,'HISTORY_INVALID'):{players,rows:src.rows.filter(r=>r.date<cut.asOf),...(sport==='NHL'&&src.traitPeerArchive?{traitPeerArchive:src.traitPeerArchive}:{})};
   }
   if(sport==='NCAAB')return {college:ncaab.createWorkspace({rows:src.rows,teamEvidence:src.teamEvidence})};
   return {college:ncaaf.createWorkspace({rows:src.rows,games:src.games,sourceEvidence:src.sourceEvidence})};
@@ -137,7 +137,7 @@ function createWorkspace(data={}){
      const profile=a.profiles.find(p=>p.playerKey===playerKey&&p.stat===stat);
      source=nbaThreeStep(profile,line,{profiles:a.profiles,opponent,now:Date.parse(asOf),...custom});
     }else{
-     const engine=sport==='MLB'?mlb:nhl;source=engine.run(a.rows,{playerKey,stat,line,asOf,role,opponent,...custom});
+     const engine=sport==='MLB'?mlb:nhl;source=engine.run(a.rows,{playerKey,stat,line,asOf,role,opponent,...custom},sport==='NHL'?a.traitPeerArchive??null:undefined);
     }
    }
    if(source?.status==='UNAVAILABLE')return fail(sport,source.reason??'SOURCE_UNAVAILABLE');
@@ -152,3 +152,4 @@ function createWorkspace(data={}){
  return {search,run};
 }
 module.exports={createWorkspace};
+
