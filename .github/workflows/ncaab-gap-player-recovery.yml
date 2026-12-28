@@ -1,0 +1,24 @@
+name: NCAAB two-game individual recovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-ncaab-gap-player-recovery.cjs'
+      - '.github/workflows/ncaab-gap-player-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify two final player boxes without claiming full team totals
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          node scripts/collect-ncaab-gap-player-recovery.cjs "$tmp/gaps.json"
