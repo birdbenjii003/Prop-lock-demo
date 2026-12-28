@@ -99,7 +99,9 @@ async function load(sport){
   const file=process.env.NCAAB_PRIVATE_RETAINED_FILE;
   if(process.env.NCAAB_REQUIRE_CURRENT_RETAINED==='1'||file){
    if(!file)return unavailable('NCAAB_CURRENT_PRIVATE_ARCHIVE_NOT_PROVIDED');
-   return require('./ncaab-current-private-retained.cjs').loadCurrent(file);
+   const recovered=process.env.NCAAB_GAP_RECOVERY_FILE,schedule=process.env.NCAAB_GAP_SCHEDULE_FILE;
+   if(!recovered||!schedule)return unavailable('NCAAB_SCHOOL_RECOVERY_NOT_PROVIDED');
+   return require('./ncaab-current-private-retained.cjs').loadCurrent(file,recovered,schedule);
   }
   if(!fs.existsSync('.ncaab-cache')&&!fs.existsSync('.ncaab-current-cache'))return unavailable('NCAAB_CACHES_NOT_RESTORED');
   const snapshots=[];

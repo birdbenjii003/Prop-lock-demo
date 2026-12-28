@@ -32,12 +32,16 @@ function mergeCached(bulk,archives){
  assert.equal(teamEvidence.size,bulk.games.length);
  return {rows,games:bulk.games,teamEvidence,preservedCachedGames:oldByGame.size,preservedCachedRows:oldKeys.size};
 }
-async function loadCurrent(file){
+async function loadCurrent(file,recoveryFile,scheduleFile){
  const bulk=loadBulk(file),{batch,DENSE_DATES}=require('./ncaab-history-cache.cjs'),{loadCache}=require('./ncaab-current-cache-research.cjs'),{compare}=require('./audit-ncaab-private-bulk.cjs');
  const prior=await batch({offline:true,target:512,dates:DENSE_DATES});assert.equal(prior.report.status,'BOUNDED_HISTORY_READY');assert.equal(prior.report.requests,0);
  const current=loadCache({season:2027});assert.equal(current.requests,0);
  const comparisons=[compare(prior,bulk),compare(current,bulk)];assert.deepEqual(comparisons,pin.comparisons,'NCAAB_CACHED_OVERLAP_CHANGED');
  const merged=mergeCached(bulk,[prior,current]);assert.equal(merged.preservedCachedGames,935);assert.equal(merged.preservedCachedRows,20102);
- return {data:merged,source:'SPORTSDATAVERSE_ESPN_NCAAB_TWO_SEASON_PRIVATE_RETAINED',sourceCounts:{sourceTier:'PINNED_CURRENT_HISTORICAL',games:merged.games.length,bulkRows:bulk.rows.length,priorSeasonGames:6299,currentSeasonGames:2756,currentSeasonLastDate:'2026-12-23',preservedCachedGames:merged.preservedCachedGames,preservedCachedRows:merged.preservedCachedRows,withheldTeamBoxGames:2,attribution:bulk.attribution,fullScheduleCoverageVerified:false}};
+ const {recovery,appendRecovery}=require('./ncaab-school-team-recovery.cjs');
+ const extra=recovery(recoveryFile,scheduleFile),complete=appendRecovery(merged,extra);
+ assert.equal(complete.games.length,9057);assert.equal(complete.rows.length,187980);assert.equal(complete.teamEvidence.size,9057);
+ console.log('NCAAB_SCHOOL_TEAM_RECOVERY_PASS',JSON.stringify({games:2,rows:48,diagnostics:extra.diagnostics,paidRequests:0}));
+ return {data:complete,source:'SPORTSDATAVERSE_ESPN_NCAAB_TWO_SEASON_PRIVATE_RETAINED',sourceCounts:{sourceTier:'PINNED_CURRENT_HISTORICAL',games:complete.games.length,bulkRows:bulk.rows.length,priorSeasonGames:6300,currentSeasonGames:2757,currentSeasonLastDate:'2026-12-23',preservedCachedGames:merged.preservedCachedGames,preservedCachedRows:merged.preservedCachedRows,withheldTeamBoxGames:0,recoveredSchoolTeamBoxGames:2,recoveredPlayerRows:48,finalScheduleGamesInSnapshot:9057,attribution:bulk.attribution,fullScheduleCoverageVerified:false}};
 }
 module.exports={loadBulk,mergeCached,loadCurrent,pin};

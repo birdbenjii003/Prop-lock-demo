@@ -12,6 +12,10 @@ on:
       - 'scripts/collect-ncaab-private-retained.py'
       - 'scripts/ncaab-current-private-retained.cjs'
       - 'scripts/probe-ncaab-bulk-gaps.cjs'
+      - 'scripts/collect-ncaab-gap-player-recovery.cjs'
+      - 'scripts/ncaab-school-team-recovery.cjs'
+      - 'scripts/ncaab-opponent-context.cjs'
+      - 'data/ncaab/two-game-school-team-recovery-v1.json'
       - 'data/ncaab/current-private-20261227-pin.json'
       - 'tests/ncaab-current-private-retained.test.cjs'
       - 'scripts/prop-lock-ncaaf-current-retained.cjs'
@@ -119,5 +123,5 @@ jobs:
           rm "$tmp/ncaaf-raw.json"
           node --test tests/ncaab-current-private-retained.test.cjs
           python scripts/collect-ncaab-private-retained.py "$tmp/ncaab.json" "$tmp/ncaab-gaps.json"
-          node scripts/probe-ncaab-bulk-gaps.cjs "$tmp/ncaab-gaps.json"
-          NCAAB_REQUIRE_CURRENT_RETAINED=1 NCAAB_PRIVATE_RETAINED_FILE="$tmp/ncaab.json" NFL_REQUIRE_CURRENT_RETAINED=1 NFL_PRIVATE_RETAINED_FILE="$tmp/nfl.csv" NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NCAAF_REQUIRE_CURRENT_RETAINED=1 NCAAF_PRIVATE_CURRENT_FILE="$tmp/ncaaf.json" NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
+          node scripts/collect-ncaab-gap-player-recovery.cjs "$tmp/ncaab-recovered.json"
+          NCAAB_REQUIRE_CURRENT_RETAINED=1 NCAAB_PRIVATE_RETAINED_FILE="$tmp/ncaab.json" NCAAB_GAP_RECOVERY_FILE="$tmp/ncaab-recovered.json" NCAAB_GAP_SCHEDULE_FILE="$tmp/ncaab-gaps.json" NFL_REQUIRE_CURRENT_RETAINED=1 NFL_PRIVATE_RETAINED_FILE="$tmp/nfl.csv" NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NCAAF_REQUIRE_CURRENT_RETAINED=1 NCAAF_PRIVATE_CURRENT_FILE="$tmp/ncaaf.json" NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs

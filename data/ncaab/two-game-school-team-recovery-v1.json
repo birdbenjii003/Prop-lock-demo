@@ -1,0 +1,96 @@
+{
+  "sourceValidationRun": 52219314688,
+  "normalizedSha256": "4616e271d50e451402ea70c6112e2128d87a4877bc327d422670ce37a6f6ae06",
+  "cases": [
+    {
+      "game": {
+        "id": "401823003",
+        "date": "2025-11-10",
+        "start": "2025-11-10T23:30:00.000Z",
+        "home": "2754",
+        "away": "130195",
+        "status": "FINAL",
+        "neutralSite": false,
+        "periods": 2,
+        "scores": {
+          "2754": 115,
+          "130195": 53
+        }
+      },
+      "rows": 22,
+      "sources": [
+        "https://ysusports.com/sports/mens-basketball/stats/2025-26/penn-state-shenango/boxscore/8809",
+        "https://horizonleague.org/boxscore.aspx?id=7ltyipP022aUJKmSgYVs3wXi7up73ghniwD5ElWyd07J7BNseBaMQePf0fY%2F3yUPJEQWSnOD1KsrgcvJXyjGFsuJlowP5fUIuGvV8R5dAuQQtJiTcvBpyBgD3hCyF2ZVIV3akijfEsdSDJhDlte2AoXEQ%3D&path=mbball"
+      ],
+      "teams": {
+        "2754": {
+          "points": 115,
+          "rebounds": 56,
+          "assists": 24,
+          "threes": 12,
+          "steals": 20,
+          "blocks": 6,
+          "totalTurnovers": 12,
+          "teamOnlyTurnovers": 0,
+          "teamOnlyRebounds": 2
+        },
+        "130195": {
+          "points": 53,
+          "rebounds": 28,
+          "assists": 15,
+          "threes": 7,
+          "steals": 5,
+          "blocks": 2,
+          "totalTurnovers": 24,
+          "teamOnlyTurnovers": 1,
+          "teamOnlyRebounds": 5
+        }
+      }
+    },
+    {
+      "game": {
+        "id": "401928625",
+        "date": "2026-11-30",
+        "start": "2026-12-01T01:00:00.000Z",
+        "home": "2623",
+        "away": "2815",
+        "status": "FINAL",
+        "neutralSite": false,
+        "periods": 2,
+        "scores": {
+          "2623": 61,
+          "2815": 84
+        }
+      },
+      "rows": 26,
+      "sources": [
+        "https://missouristatebears.com/sports/mens-basketball/stats/2026/lindenwood/boxscore/8045",
+        "https://lindenwoodlions.com/sports/mens-basketball/stats/2026-27/missouri-state-university/boxscore/28036"
+      ],
+      "teams": {
+        "2623": {
+          "points": 61,
+          "rebounds": 36,
+          "assists": 10,
+          "threes": 4,
+          "steals": 9,
+          "blocks": 3,
+          "totalTurnovers": 9,
+          "teamOnlyTurnovers": 0,
+          "teamOnlyRebounds": 6
+        },
+        "2815": {
+          "points": 84,
+          "rebounds": 47,
+          "assists": 15,
+          "threes": 8,
+          "steals": 7,
+          "blocks": 7,
+          "totalTurnovers": 13,
+          "teamOnlyTurnovers": 0,
+          "teamOnlyRebounds": 2
+        }
+      }
+    }
+  ]
+}
