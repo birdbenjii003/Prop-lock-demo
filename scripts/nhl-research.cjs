@@ -42,6 +42,7 @@ const {opportunityVolume}=require('./nhl-deep-dive-opportunity-volume.cjs');
 const {opportunity}=require('./nhl-deep-dive-opportunity.cjs');
 const {context}=require('./nhl-hockey-context.cjs');
 const {fields}=require('./nhl-history-foundation.cjs');
+const {verifiedRecovery}=require('./nhl-goalie-gap-recovery.cjs');
 const id=x=>typeof x==='string'&&/^[1-9]\d*$/.test(x);
 const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const count=x=>Number.isSafeInteger(x)&&x>=0;
@@ -50,7 +51,7 @@ const summary=(a,stat,line)=>({games:a.length,average:a.length?mean(a.map(r=>r.s
 function valid(r){
  if(r?.sport!=='NHL'||!Number.isSafeInteger(r.playerId)||r.playerId<=0||r.playerKey!=='nhl:'+r.playerId||!id(r.gameId)||!date(r.date)||!id(r.team)||!id(r.opp)||r.team===r.opp||!Number.isInteger(r.seconds)||r.seconds<=0||r.seconds>3900||!fields[r.role]?.every(k=>count(r.stats?.[k])))return false;
  const s=r.stats;
- return r.role==='SKATER'?s.points===s.goals+s.assists&&s.goals<=s.shots&&s.powerPlayGoals<=s.goals:s.saves+s.goalsAgainst===s.shotsAgainst;
+ return r.role==='SKATER'?s.points===s.goals+s.assists&&s.goals<=s.shots&&s.powerPlayGoals<=s.goals:(r.goalieEventRecovery?verifiedRecovery(r):s.saves+s.goalsAgainst===s.shotsAgainst);
 }
 function deepDive(own,stat,line,opponent){
  const workload=usage(own,{stat,opponent});
@@ -188,6 +189,10 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
   d.researchSummary.extendedReliefHistory=personalRelief;
  }
  const references=[],ranges=[],missing=['FULL_HISTORY_COVERAGE','VERIFIED_GAME_CONTEXT','LINE_COMBINATIONS','SPECIAL_TEAMS_USAGE','CONFIRMED_GOALIE'],flags=[];
+ if(role==='GOALIE'&&deepOwn.some(r=>r.goalieEventRecovery)){
+  flags.push('NHL_GOALIE_SOURCE_SPECIFIC_EVENT_RECONCILIATION');
+  d.goalieSourceReconciliation={status:'SOURCE_SPECIFIC_OBSERVED_HISTORY',marketSettlementVerified:false,records:deepOwn.filter(r=>r.goalieEventRecovery).map(r=>({gameId:r.gameId,date:r.date,goalieRole:r.goalieRole,stats:r.stats,...r.goalieEventRecovery}))};
+ }
  const add=(method,label,value,kind='HISTORICAL')=>references.push({method,label,value,kind});
  if(d.alternateReferences.status==='OBSERVED_CONFLICT')flags.push('NHL_DEEP_DIVE_OBSERVED_CONFLICT');
  if(d.alternateReferences.status==='EXPERIMENTAL_OR_CONDITIONAL_DISAGREEMENT')flags.push('NHL_DEEP_DIVE_EXPERIMENTAL_OR_CONDITIONAL_DISAGREEMENT');
@@ -212,7 +217,7 @@ function run(rows,{playerKey,role,stat,line,asOf,opponent=null,goalieRole=null,c
  if(t.status==='DESCRIPTIVE_PEER_MATCH')add('Trait Match','Observed comparable-player average',t.sample.average);
  if(t.expandedPeerHistory?.status==='DESCRIPTIVE_EXPANDED_PEER_MATCH')add('Trait Match','Prior-season expanded comparable-player average (source-common traits)',t.expandedPeerHistory.sample.production.mean);
  if(!['DESCRIPTIVE_PEER_MATCH','DESCRIPTIVE_EXPANDED_PEER_MATCH'].includes(t.status))missing.push('TRAIT_SAMPLE_OR_CONTEXT');
- return {...report({sport:'NHL',playerKey,stat:role+':'+stat,line,references,ranges,missing,flags}),role,goalieRole,asOf,opponent,...(reliefEvidence?{reliefBenchmark:reliefEvidence}:{}),deepDive:d,scenarios:s,traitMatch:t,hockey:{...context(own,rows.filter(valid),{role,opponent,asOf}),...(roleContext?{roleContext}:{})},evidenceDependence:{independentMethods:false,combinedScore:null,groups:[{methods:['Deep Dive','Scenarios'],reason:'Shared player appearances'},{methods:['Trait Match'],reason:'Peer and opponent samples may overlap and use player profile'}]},limitations:['Observed appearances need not be contiguous.','Goalie roles are historical, not confirmed upcoming assignments.','Peer matching uses position, ice time and production-rate proxies, not verified tactical traits.','Conditional ice-time estimates are not calibrated forecasts.']};
+ return {...report({sport:'NHL',playerKey,stat:role+':'+stat,line,references,ranges,missing,flags}),role,goalieRole,asOf,opponent,...(d.goalieSourceReconciliation?{goalieSourceReconciliation:d.goalieSourceReconciliation}:{}),...(reliefEvidence?{reliefBenchmark:reliefEvidence}:{}),deepDive:d,scenarios:s,traitMatch:t,hockey:{...context(own,rows.filter(valid),{role,opponent,asOf}),...(roleContext?{roleContext}:{})},evidenceDependence:{independentMethods:false,combinedScore:null,groups:[{methods:['Deep Dive','Scenarios'],reason:'Shared player appearances'},{methods:['Trait Match'],reason:'Peer and opponent samples may overlap and use player profile'}]},limitations:['Observed appearances need not be contiguous.','Goalie roles are historical, not confirmed upcoming assignments.','Peer matching uses position, ice time and production-rate proxies, not verified tactical traits.','Conditional ice-time estimates are not calibrated forecasts.']};
 }
 module.exports={run,deepDive,scenarios,traitMatch,fields};
 

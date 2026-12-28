@@ -98,6 +98,22 @@ def run(archive,old,root,out):
             r["currentOfficialBox"]={k:g.get(k) for k in ("saveShotsAgainst","goalsAgainst","toi","starter","saves","shotsAgainst")}
             r["boxSha256"]=hashlib.sha256(p.read_bytes()).hexdigest()
         except Exception as e:r["officialBoxReason"]=str(e)[:160]
+    pin=P("data/nhl/goalie-gap-event-recovery-v1.json")
+    if pin.exists():
+        expected=json.loads(pin.read_text())["entries"]
+        actual=[]
+        for r in results:
+            box=r.get("currentOfficialBox");raw=r["raw"]
+            stats={"saves":raw["saves"],"shotsAgainst":raw["shots_against"],"goalsAgainst":raw["goals_against"]}
+            if box:
+                if box["starter"] is not True or box["toi"]!=r["toi"]:raise ValueError("PIN_CURRENT_BOX_ROLE")
+                stats={k:box[k] for k in ("saves","shotsAgainst","goalsAgainst")}
+                if box["saveShotsAgainst"]!=str(stats["saves"])+"/"+str(stats["shotsAgainst"]):raise ValueError("PIN_CURRENT_BOX_COUNTS")
+            goals=[g for g in r["goalDetails"] if g["shotType"] is None]
+            if stats["saves"]!=r["eventSaves"] or stats["goalsAgainst"]!=r["eventGoals"] or len(goals)!=stats["saves"]+stats["goalsAgainst"]-stats["shotsAgainst"] or len(goals)>1:raise ValueError("PIN_EVENT_RECONCILIATION")
+            actual.append({"gameId":r["gameId"],"playerId":int(r["playerId"]),"team":r["team"],"opp":r["opp"],"date":r["date"],"name":r["name"],"venueSide":r["venueSide"],"seconds":base["parse_toi"](r["toi"]),"goalieRole":"STARTER","stats":stats,"originalStats":{"saves":raw["saves"],"shotsAgainst":raw["shots_against"],"goalsAgainst":raw["goals_against"]},"eventSaves":r["eventSaves"],"eventGoals":r["eventGoals"],"nonShotGoalEventId":goals[0]["eventId"] if goals else None,"eventSha256":r["eventSha256"],"boxSha256":r.get("boxSha256"),"disposition":"UPDATED_OFFICIAL_BOX_AND_EVENTS" if box else "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"})
+        if actual!=expected:raise ValueError("RECOVERY_PIN_MISMATCH")
+        print("NHL_GOALIE_RECOVERY_PIN_VERIFIED",len(actual))
     result={"status":"ALL_TARGETS_AUDITED","counts":dict(counts),"requests":requests,"officialBoxChecks":sum("currentOfficialBox" in r for r in results),"paidRequests":0,"promoted":0,"results":results}
     (out/"report.json").write_text(json.dumps(result,separators=(",",":")))
     print("NHL_GOALIE_GAP_EVENT_AUDIT",json.dumps(result,separators=(",",":")))

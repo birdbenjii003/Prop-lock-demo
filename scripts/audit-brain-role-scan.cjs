@@ -22,7 +22,7 @@ function choose(rows,{role,field}){
 async function main(){
  globalThis.fetch=()=>{throw Error('OFFLINE_FETCH_PROHIBITED');};
  const data={},samples=[];
- for(const s of spec){const x=await load(s.sport);assert.ok(x.data?.rows?.length);if(s.sport==='NHL'){assert.equal(x.source,'SPORTSDATAVERSE_NHL_CURRENT_HISTORICAL');assert.equal(x.data.rows.length,73241);assert.equal(x.sourceCounts.traitPeerRows,49965);assert.equal(x.data.traitPeerArchive.status,'VERIFIED_PEER_ARCHIVE');}else assert.equal(x.data.rows.length,70395);data[s.sport]=x.data;samples.push({...s,...choose(x.data.rows,s)});}
+ for(const s of spec){const x=await load(s.sport);assert.ok(x.data?.rows?.length);if(s.sport==='NHL'){assert.equal(x.source,'SPORTSDATAVERSE_NHL_CURRENT_HISTORICAL');assert.equal(x.data.rows.length,73273);assert.equal(x.sourceCounts.recoveredGoalieRows,32);assert.equal(x.sourceCounts.missingTeamRoleSlots,0);assert.equal(x.sourceCounts.traitPeerRows,49965);assert.equal(x.data.traitPeerArchive.status,'VERIFIED_PEER_ARCHIVE');}else assert.equal(x.data.rows.length,70395);data[s.sport]=x.data;samples.push({...s,...choose(x.data.rows,s)});}
  const brain=createBrain(data),workspace=createWorkspace(data),candidates=[],expected=new Map();
  for(const s of samples){
   for(const value of ['STARTER','RELIEVER']){

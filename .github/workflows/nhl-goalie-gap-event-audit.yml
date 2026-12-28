@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'scripts/nhl-goalie-gap-event-audit.py'
+      - 'scripts/nhl-goalie-gap-recovery.cjs'
+      - 'data/nhl/goalie-gap-event-recovery-v1.json'
+      - 'tests/nhl-goalie-gap-recovery.test.cjs'
       - '.github/workflows/nhl-goalie-gap-event-audit.yml'
   workflow_dispatch:
 permissions:
@@ -13,6 +16,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nhl-goalie-gap-recovery.test.cjs tests/nhl-research.test.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

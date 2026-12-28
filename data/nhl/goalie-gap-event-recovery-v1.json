@@ -1,0 +1,877 @@
+{
+  "schemaVersion": 1,
+  "baseArchiveSha256": "61e3cf972ddb03178179955e7eb7afa2fab1d887b3cbc32a5758c5440615affd",
+  "sourceRun": 52279574570,
+  "source": "Pinned SportsDataverse box rows reconciled against NHL official play-by-play; two corrected via official updated boxscore",
+  "limitations": [
+    "Shared NHL upstream, not independent corroboration; use published source definition, not market settlement.",
+    "Untyped goal event explains exact one-shot difference; do not infer own-goal cause without independent confirmation.",
+    "Original raw source values retained; no prediction or grading promotion."
+  ],
+  "entries": [
+    {
+      "gameId": "2025021285",
+      "playerId": 8482515,
+      "team": "10",
+      "opp": "25",
+      "date": "2026-04-13",
+      "name": "A. Akhtyamov",
+      "venueSide": "home",
+      "seconds": 3545,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 27,
+        "shotsAgainst": 32,
+        "goalsAgainst": 6
+      },
+      "originalStats": {
+        "saves": 27,
+        "shotsAgainst": 32,
+        "goalsAgainst": 6
+      },
+      "eventSaves": 27,
+      "eventGoals": 6,
+      "nonShotGoalEventId": 886,
+      "eventSha256": "ed44b4f859d03e39421fddc8017d9db2a408266e40e8fd8bfa4902d07722d4aa",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025021123",
+      "playerId": 8478916,
+      "team": "55",
+      "opp": "13",
+      "date": "2026-03-24",
+      "name": "J. Daccord",
+      "venueSide": "away",
+      "seconds": 3884,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 21,
+        "shotsAgainst": 24,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 21,
+        "shotsAgainst": 24,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 21,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 959,
+      "eventSha256": "329b55030c363040c3d84ef9d5d34b71b90e16c122cbac13ef60027eadbacb42",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025021102",
+      "playerId": 8476341,
+      "team": "26",
+      "opp": "7",
+      "date": "2026-03-21",
+      "name": "A. Forsberg",
+      "venueSide": "home",
+      "seconds": 3515,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 30,
+        "shotsAgainst": 32,
+        "goalsAgainst": 3
+      },
+      "originalStats": {
+        "saves": 30,
+        "shotsAgainst": 32,
+        "goalsAgainst": 3
+      },
+      "eventSaves": 30,
+      "eventGoals": 3,
+      "nonShotGoalEventId": 863,
+      "eventSha256": "d70839be8d72a4eed4e7d5d21a1bdfdbc7d5cb5c91f4bb755840d675dce4a074",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025021109",
+      "playerId": 8476883,
+      "team": "14",
+      "opp": "22",
+      "date": "2026-03-21",
+      "name": "A. Vasilevskiy",
+      "venueSide": "away",
+      "seconds": 3600,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 26,
+        "shotsAgainst": 27,
+        "goalsAgainst": 2
+      },
+      "originalStats": {
+        "saves": 26,
+        "shotsAgainst": 27,
+        "goalsAgainst": 2
+      },
+      "eventSaves": 26,
+      "eventGoals": 2,
+      "nonShotGoalEventId": 552,
+      "eventSha256": "373a53d003e8f140b1c194290bc331109bb968ef16d4e74a9c4c1ad86cda2d5d",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025021058",
+      "playerId": 8476316,
+      "team": "28",
+      "opp": "9",
+      "date": "2026-03-15",
+      "name": "L. Brossoit",
+      "venueSide": "away",
+      "seconds": 3549,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 18,
+        "shotsAgainst": 23,
+        "goalsAgainst": 6
+      },
+      "originalStats": {
+        "saves": 18,
+        "shotsAgainst": 23,
+        "goalsAgainst": 6
+      },
+      "eventSaves": 18,
+      "eventGoals": 6,
+      "nonShotGoalEventId": 169,
+      "eventSha256": "8321b4e1c22d6b34db2ddad40e9da3c0f630b009d7d14f3fdf07cc2beaffdf69",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025021019",
+      "playerId": 8480981,
+      "team": "19",
+      "opp": "2",
+      "date": "2026-03-10",
+      "name": "J. Hofer",
+      "venueSide": "home",
+      "seconds": 3715,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 46,
+        "shotsAgainst": 49,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 46,
+        "shotsAgainst": 49,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 46,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 704,
+      "eventSha256": "e66849b3d85fee8f32436cbc54140ddce51eb75f0cf3477b9ee47f1d7ae25842",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025021003",
+      "playerId": 8480045,
+      "team": "7",
+      "opp": "14",
+      "date": "2026-03-08",
+      "name": "U. Luukkonen",
+      "venueSide": "home",
+      "seconds": 3561,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 22,
+        "shotsAgainst": 28,
+        "goalsAgainst": 7
+      },
+      "originalStats": {
+        "saves": 22,
+        "shotsAgainst": 28,
+        "goalsAgainst": 7
+      },
+      "eventSaves": 22,
+      "eventGoals": 7,
+      "nonShotGoalEventId": 803,
+      "eventSha256": "eb33fb57296d9d12ca17e55ee20bd1ceb175c7d39115cf45b52e62a9f67ef64d",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020930",
+      "playerId": 8479312,
+      "team": "7",
+      "opp": "13",
+      "date": "2026-02-27",
+      "name": "A. Lyon",
+      "venueSide": "away",
+      "seconds": 3600,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 28,
+        "shotsAgainst": 29,
+        "goalsAgainst": 2
+      },
+      "originalStats": {
+        "saves": 28,
+        "shotsAgainst": 29,
+        "goalsAgainst": 2
+      },
+      "eventSaves": 28,
+      "eventGoals": 2,
+      "nonShotGoalEventId": 1169,
+      "eventSha256": "65ad375dc69cad1cbf1cecde37723ccb6a5229e3b184bdeb0984c9a083a93c61",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020723",
+      "playerId": 8481529,
+      "team": "21",
+      "opp": "10",
+      "date": "2026-01-12",
+      "name": "T. Miner",
+      "venueSide": "home",
+      "seconds": 3808,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 28,
+        "shotsAgainst": 31,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 28,
+        "shotsAgainst": 31,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 28,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 301,
+      "eventSha256": "42d910024717b07a38abab90f0798e6a12ecbd94bd2d7768cf5c2c1f33c8e662",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020708",
+      "playerId": 8479406,
+      "team": "30",
+      "opp": "2",
+      "date": "2026-01-10",
+      "name": "F. Gustavsson",
+      "venueSide": "home",
+      "seconds": 3666,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 24,
+        "shotsAgainst": 27,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 24,
+        "shotsAgainst": 27,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 24,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 210,
+      "eventSha256": "a1ca0ec3d099772f4c1dc036aadc6b8cb6aac7b670c904bc37bd0115ea479ecb",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020671",
+      "playerId": 8483548,
+      "team": "12",
+      "opp": "25",
+      "date": "2026-01-06",
+      "name": "B. Bussi",
+      "venueSide": "home",
+      "seconds": 3581,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 21,
+        "shotsAgainst": 23,
+        "goalsAgainst": 3
+      },
+      "originalStats": {
+        "saves": 21,
+        "shotsAgainst": 23,
+        "goalsAgainst": 3
+      },
+      "eventSaves": 21,
+      "eventGoals": 3,
+      "nonShotGoalEventId": 285,
+      "eventSha256": "697bc0517825c9d735381c69f23bd978585ae67ed7400bd777b0a520858ba834",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020660",
+      "playerId": 8474596,
+      "team": "1",
+      "opp": "12",
+      "date": "2026-01-04",
+      "name": "J. Allen",
+      "venueSide": "home",
+      "seconds": 3344,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 27,
+        "shotsAgainst": 29,
+        "goalsAgainst": 3
+      },
+      "originalStats": {
+        "saves": 27,
+        "shotsAgainst": 29,
+        "goalsAgainst": 3
+      },
+      "eventSaves": 27,
+      "eventGoals": 3,
+      "nonShotGoalEventId": 101,
+      "eventSha256": "54a46d0e4f0479f7bed48be3519d0e7faeee08b4a6989053690aaeb0824532bf",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020655",
+      "playerId": 8482661,
+      "team": "30",
+      "opp": "26",
+      "date": "2026-01-03",
+      "name": "J. Wallstedt",
+      "venueSide": "away",
+      "seconds": 3851,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 35,
+        "shotsAgainst": 38,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 35,
+        "shotsAgainst": 38,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 35,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 15,
+      "eventSha256": "54b4fb701e73207c1b37cdc0a55bda7be8d2a1f3cfe828c3dcde5d38ee346e97",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020630",
+      "playerId": 8481692,
+      "team": "20",
+      "opp": "4",
+      "date": "2025-12-31",
+      "name": "D. Wolf",
+      "venueSide": "home",
+      "seconds": 3600,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 26,
+        "shotsAgainst": 26,
+        "goalsAgainst": 1
+      },
+      "originalStats": {
+        "saves": 26,
+        "shotsAgainst": 26,
+        "goalsAgainst": 1
+      },
+      "eventSaves": 26,
+      "eventGoals": 1,
+      "nonShotGoalEventId": 603,
+      "eventSha256": "ab35d4404586b0ac6aaba77602fafd268f33e708105890c2ca1cdf80f2bee20c",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020613",
+      "playerId": 8480280,
+      "team": "6",
+      "opp": "20",
+      "date": "2025-12-29",
+      "name": "J. Swayman",
+      "venueSide": "away",
+      "seconds": 3713,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 19,
+        "shotsAgainst": 20,
+        "goalsAgainst": 2
+      },
+      "originalStats": {
+        "saves": 19,
+        "shotsAgainst": 20,
+        "goalsAgainst": 2
+      },
+      "eventSaves": 19,
+      "eventGoals": 2,
+      "nonShotGoalEventId": 210,
+      "eventSha256": "ad744e115f6e8a8bef12358b23a380da3b854f32675569911f4e3fcc9d9f0908",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020599",
+      "playerId": 8477967,
+      "team": "23",
+      "opp": "28",
+      "date": "2025-12-27",
+      "name": "T. Demko",
+      "venueSide": "home",
+      "seconds": 3596,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 32,
+        "shotsAgainst": 36,
+        "goalsAgainst": 5
+      },
+      "originalStats": {
+        "saves": 32,
+        "shotsAgainst": 36,
+        "goalsAgainst": 5
+      },
+      "eventSaves": 32,
+      "eventGoals": 5,
+      "nonShotGoalEventId": 252,
+      "eventSha256": "97d1def16a7ecf1c90d8508ffb80dce045d5b8f14cc4f1ef33cde626b94cecb5",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020561",
+      "playerId": 8478916,
+      "team": "55",
+      "opp": "28",
+      "date": "2025-12-20",
+      "name": "J. Daccord",
+      "venueSide": "away",
+      "seconds": 3600,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 35,
+        "shotsAgainst": 36,
+        "goalsAgainst": 2
+      },
+      "originalStats": {
+        "saves": 35,
+        "shotsAgainst": 36,
+        "goalsAgainst": 2
+      },
+      "eventSaves": 35,
+      "eventGoals": 2,
+      "nonShotGoalEventId": 110,
+      "eventSha256": "0460cb8609eb7bee3be284516276abd1d11468dfe2bec8c2b19b1ddde10cf5e8",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020470",
+      "playerId": 8481668,
+      "team": "5",
+      "opp": "24",
+      "date": "2025-12-09",
+      "name": "A. Silovs",
+      "venueSide": "home",
+      "seconds": 3888,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 26,
+        "shotsAgainst": 28,
+        "goalsAgainst": 3
+      },
+      "originalStats": {
+        "saves": 26,
+        "shotsAgainst": 28,
+        "goalsAgainst": 3
+      },
+      "eventSaves": 26,
+      "eventGoals": 3,
+      "nonShotGoalEventId": 406,
+      "eventSha256": "51dafb89ef19d1138c3a0d39b6c62f0897d5abdd72a832a46955b758eb5650bb",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020307",
+      "playerId": 8479361,
+      "team": "10",
+      "opp": "19",
+      "date": "2025-11-18",
+      "name": "J. Woll",
+      "venueSide": "home",
+      "seconds": 3846,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 28,
+        "shotsAgainst": 29,
+        "goalsAgainst": 2
+      },
+      "originalStats": {
+        "saves": 28,
+        "shotsAgainst": 29,
+        "goalsAgainst": 2
+      },
+      "eventSaves": 28,
+      "eventGoals": 2,
+      "nonShotGoalEventId": 74,
+      "eventSha256": "b960282f082c2deed5fe88e11cb971c26441ccd7ea8c95f0b584fb7e4c9141a2",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020282",
+      "playerId": 8478872,
+      "team": "68",
+      "opp": "2",
+      "date": "2025-11-14",
+      "name": "K. Vejmelka",
+      "venueSide": "home",
+      "seconds": 3693,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 19,
+        "shotsAgainst": 21,
+        "goalsAgainst": 3
+      },
+      "originalStats": {
+        "saves": 19,
+        "shotsAgainst": 21,
+        "goalsAgainst": 3
+      },
+      "eventSaves": 19,
+      "eventGoals": 3,
+      "nonShotGoalEventId": 162,
+      "eventSha256": "da13f18b13087a7fe4a4281eb9a9cb95a2b0f741415611bc990c8d41fb143316",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020236",
+      "playerId": 8476883,
+      "team": "14",
+      "opp": "15",
+      "date": "2025-11-08",
+      "name": "A. Vasilevskiy",
+      "venueSide": "home",
+      "seconds": 3574,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 29,
+        "shotsAgainst": 30,
+        "goalsAgainst": 2
+      },
+      "originalStats": {
+        "saves": 29,
+        "shotsAgainst": 30,
+        "goalsAgainst": 2
+      },
+      "eventSaves": 29,
+      "eventGoals": 2,
+      "nonShotGoalEventId": 804,
+      "eventSha256": "229abb031ec7044d19e4d078b51ca9b9d84d926b60465c1943c9374eb29ca2f0",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020208",
+      "playerId": 8481020,
+      "team": "18",
+      "opp": "30",
+      "date": "2025-11-04",
+      "name": "J. Annunen",
+      "venueSide": "away",
+      "seconds": 3672,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 22,
+        "shotsAgainst": 24,
+        "goalsAgainst": 3
+      },
+      "originalStats": {
+        "saves": 22,
+        "shotsAgainst": 24,
+        "goalsAgainst": 3
+      },
+      "eventSaves": 22,
+      "eventGoals": 3,
+      "nonShotGoalEventId": 1052,
+      "eventSha256": "d9700d6e74f89e05e4c4cc53e2289468ad81e34336030a90bce38980c39eae6f",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2025020184",
+      "playerId": 8482137,
+      "team": "28",
+      "opp": "21",
+      "date": "2025-11-01",
+      "name": "Y. Askarov",
+      "venueSide": "home",
+      "seconds": 3708,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 37,
+        "shotsAgainst": 38,
+        "goalsAgainst": 2
+      },
+      "originalStats": {
+        "saves": 37,
+        "shotsAgainst": 38,
+        "goalsAgainst": 2
+      },
+      "eventSaves": 37,
+      "eventGoals": 2,
+      "nonShotGoalEventId": 104,
+      "eventSha256": "cb0125a0a2095fabd31e079e422e7b693046ea22297ceb085788c92059921cba",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2026020572",
+      "playerId": 8476341,
+      "team": "26",
+      "opp": "29",
+      "date": "2026-12-19",
+      "name": "A. Forsberg",
+      "venueSide": "away",
+      "seconds": 3900,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 27,
+        "shotsAgainst": 31,
+        "goalsAgainst": 5
+      },
+      "originalStats": {
+        "saves": 27,
+        "shotsAgainst": 31,
+        "goalsAgainst": 5
+      },
+      "eventSaves": 27,
+      "eventGoals": 5,
+      "nonShotGoalEventId": 303,
+      "eventSha256": "105f69c32a0636d1be1b9501c6b643d327c3e746a8dc9ca4e90128fa1cba2c1c",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2026020529",
+      "playerId": 8475683,
+      "team": "10",
+      "opp": "24",
+      "date": "2026-12-13",
+      "name": "S. Bobrovsky",
+      "venueSide": "home",
+      "seconds": 3473,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 30,
+        "shotsAgainst": 33,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 30,
+        "shotsAgainst": 33,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 30,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 395,
+      "eventSha256": "eacdb4b59444c59d5f00dbc1d19d16d1bc0c5d4407a68e34e72cff8ca29e30a6",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2026020530",
+      "playerId": 8476412,
+      "team": "19",
+      "opp": "14",
+      "date": "2026-12-13",
+      "name": "J. Binnington",
+      "venueSide": "home",
+      "seconds": 3600,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 25,
+        "shotsAgainst": 31,
+        "goalsAgainst": 7
+      },
+      "originalStats": {
+        "saves": 25,
+        "shotsAgainst": 31,
+        "goalsAgainst": 7
+      },
+      "eventSaves": 25,
+      "eventGoals": 7,
+      "nonShotGoalEventId": 656,
+      "eventSha256": "05b9d2b8d400b3cb79e9878fafe4bf39fb98784fdd80bac748f1e0b961299b40",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2026020490",
+      "playerId": 8482193,
+      "team": "3",
+      "opp": "12",
+      "date": "2026-12-08",
+      "name": "D. Garand",
+      "venueSide": "away",
+      "seconds": 3600,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 37,
+        "shotsAgainst": 42,
+        "goalsAgainst": 6
+      },
+      "originalStats": {
+        "saves": 37,
+        "shotsAgainst": 42,
+        "goalsAgainst": 6
+      },
+      "eventSaves": 37,
+      "eventGoals": 6,
+      "nonShotGoalEventId": 211,
+      "eventSha256": "9e8673a0385270af04f9947052e7c23c7ea7d09edee1c0e28fcfa3c10165a0e6",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2026020426",
+      "playerId": 8480843,
+      "team": "24",
+      "opp": "26",
+      "date": "2026-11-28",
+      "name": "L. Dostal",
+      "venueSide": "away",
+      "seconds": 3449,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 27,
+        "shotsAgainst": 32,
+        "goalsAgainst": 5
+      },
+      "originalStats": {
+        "saves": 27,
+        "shotsAgainst": 31,
+        "goalsAgainst": 5
+      },
+      "eventSaves": 27,
+      "eventGoals": 5,
+      "nonShotGoalEventId": null,
+      "eventSha256": "ff77253e0132c463e488d3b05e601c8c1d7eab483ff1d141fc1f54ec1b579621",
+      "boxSha256": "daf8324744a15332b4627a5e273fb954d17ca1191050299e6b4b64287caf746b",
+      "disposition": "UPDATED_OFFICIAL_BOX_AND_EVENTS"
+    },
+    {
+      "gameId": "2026020349",
+      "playerId": 8482221,
+      "team": "22",
+      "opp": "14",
+      "date": "2026-11-19",
+      "name": "D. Levi",
+      "venueSide": "away",
+      "seconds": 3510,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 18,
+        "shotsAgainst": 20,
+        "goalsAgainst": 3
+      },
+      "originalStats": {
+        "saves": 17,
+        "shotsAgainst": 19,
+        "goalsAgainst": 3
+      },
+      "eventSaves": 18,
+      "eventGoals": 3,
+      "nonShotGoalEventId": 939,
+      "eventSha256": "f4234f12fb0fda82bfcc4d1a0ceb8ca083b777fb94abd5c3dc34873b8e5f8bef",
+      "boxSha256": "9700f9d582dfac764bc804f08dfe34bf0e7ef2864ad90b7c0b94253b653737f8",
+      "disposition": "UPDATED_OFFICIAL_BOX_AND_EVENTS"
+    },
+    {
+      "gameId": "2026020326",
+      "playerId": 8478435,
+      "team": "4",
+      "opp": "22",
+      "date": "2026-11-15",
+      "name": "D. Vladar",
+      "venueSide": "home",
+      "seconds": 3495,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 16,
+        "shotsAgainst": 19,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 16,
+        "shotsAgainst": 19,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 16,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 242,
+      "eventSha256": "6b6f8b6b9e5168927695df0b8d81d4856dec84388284d061b97c431f90d061d1",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2026020176",
+      "playerId": 8477465,
+      "team": "22",
+      "opp": "10",
+      "date": "2026-10-24",
+      "name": "T. Jarry",
+      "venueSide": "home",
+      "seconds": 3585,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 25,
+        "shotsAgainst": 30,
+        "goalsAgainst": 6
+      },
+      "originalStats": {
+        "saves": 25,
+        "shotsAgainst": 30,
+        "goalsAgainst": 6
+      },
+      "eventSaves": 25,
+      "eventGoals": 6,
+      "nonShotGoalEventId": 351,
+      "eventSha256": "201fb68a81760853e572e1f90562101342599a0f1e0989f3dffa00ed46ce4099",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    },
+    {
+      "gameId": "2026020177",
+      "playerId": 8478872,
+      "team": "68",
+      "opp": "14",
+      "date": "2026-10-24",
+      "name": "K. Vejmelka",
+      "venueSide": "home",
+      "seconds": 3704,
+      "goalieRole": "STARTER",
+      "stats": {
+        "saves": 29,
+        "shotsAgainst": 32,
+        "goalsAgainst": 4
+      },
+      "originalStats": {
+        "saves": 29,
+        "shotsAgainst": 32,
+        "goalsAgainst": 4
+      },
+      "eventSaves": 29,
+      "eventGoals": 4,
+      "nonShotGoalEventId": 134,
+      "eventSha256": "de5791d617f072f47c90e8a759d3d5bd7dcfce6369670e951c319eda33df0ac5",
+      "boxSha256": null,
+      "disposition": "RETAINED_BOX_AND_EVENTS_EXPLAIN_NON_SHOT_GOAL"
+    }
+  ]
+}
