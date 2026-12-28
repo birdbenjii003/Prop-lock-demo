@@ -1,0 +1,51 @@
+name: NHL changed publication candidate
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit-nhl-refresh-candidate.cjs'
+      - '.github/workflows/nhl-refresh-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-cache
+          key: nhl-refresh-opening-${{ github.run_id }}
+          restore-keys: nhl-history-20252026-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-peer-history
+          key: nhl-peer-history-2025-pinned-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-trait-depth-raw
+          key: nhl-trait-depth-raw-20261227-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-current-history
+          key: nhl-current-history-20261227-v1
+          fail-on-cache-miss: true
+      - name: Source acquisition and preservation of approved NHL history
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/nhl-current-historical.py .nhl-trait-depth-raw "$tmp/source" "$tmp/raw.json"
+          node scripts/nhl-current-historical.cjs "$tmp/raw.json" "$tmp/candidate.json"
+          node scripts/audit-nhl-refresh-candidate.cjs .nhl-current-history/2026-27.json "$tmp/candidate.json"
