@@ -32,8 +32,8 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(nflScope.currentTeams,32);assert.equal(nflScope.currentLastDate,'2026-12-21');assert.equal(nflScope.individualSnapsVerified,false);
  const collegeScope=session.coverage.find(c=>c.sport==='NCAAB');
  assert.equal(collegeScope.source,'SPORTSDATAVERSE_ESPN_NCAAB_TWO_SEASON_PRIVATE_RETAINED');
- assert.equal(collegeScope.games,9055);assert.equal(collegeScope.bulkRows,187927);assert.equal(collegeScope.preservedCachedGames,935);assert.equal(collegeScope.preservedCachedRows,20102);
- assert.equal(collegeScope.latestRetainedPreCutoffDate,'2026-12-23');assert.equal(collegeScope.currentSeasonGames,2756);assert.equal(collegeScope.priorSeasonGames,6299);assert.equal(collegeScope.withheldTeamBoxGames,2);
+ assert.equal(collegeScope.games,9057);assert.equal(collegeScope.bulkRows,187927);assert.equal(collegeScope.preservedCachedGames,935);assert.equal(collegeScope.preservedCachedRows,20102);
+ assert.equal(collegeScope.latestRetainedPreCutoffDate,'2026-12-23');assert.equal(collegeScope.currentSeasonGames,2757);assert.equal(collegeScope.priorSeasonGames,6300);assert.equal(collegeScope.withheldTeamBoxGames,0);assert.equal(collegeScope.recoveredSchoolTeamBoxGames,2);assert.equal(collegeScope.recoveredPlayerRows,48);assert.equal(collegeScope.sourceRows,187980);
  const ncaafScope=session.coverage.find(c=>c.sport==='NCAAF'),nhlScope=session.coverage.find(c=>c.sport==='NHL');
  assert.equal(ncaafScope.source,'RETAINED_NCAAF_THREE_SEASON_PRIVATE_RESEARCH_ARCHIVE');
  assert.equal(ncaafScope.sourceRows,154200);assert.equal(ncaafScope.games,2276);
@@ -88,6 +88,13 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  }
  console.log('UNIFIED_NFL_CURRENT_RESEARCH_PASS',JSON.stringify({nflCases,methods:15}));
  const basketball=snapshots.get('NCAAB').data,basketballCases=[];
+ const {buildOpponentIndex,opponentContext}=require('./ncaab-opponent-context.cjs');
+ const recoveredRows=basketball.rows.filter(r=>['401823003','401928625'].includes(r.gameId));assert.equal(recoveredRows.length,48);
+ const recoveredIndex=buildOpponentIndex(recoveredRows,basketball.teamEvidence);
+ for(const team of ['2754','130195','2623','2815'])for(const stat of Object.keys(require('./nba-history-foundation').NBA_STATS)){
+  const entry=recoveredIndex.get(team)?.[0];assert.ok(entry?.sourceProduced[stat]?.sourceKind==='SCHOOL_CONFERENCE_BOX'&&entry.sourceAllowed[stat]?.sourceKind==='SCHOOL_CONFERENCE_BOX');
+  const report=opponentContext(recoveredIndex,team,stat,session.asOf);assert.ok(report.sourceTeamContext.schoolBoxSources.length>=2);assert.equal(report.sourceTeamContext.all.games,1);
+ }
  const playerKey='ncaab:espn:4869764',history=basketball.rows.filter(r=>r.playerKey===playerKey).sort((a,b)=>a.date.localeCompare(b.date)||a.gameId.localeCompare(b.gameId));
  assert.ok(history.length>=50&&history.some(r=>r.date<'2026-08-01')&&history.filter(r=>r.date>='2026-08-01').length>=10);
  const last=history.at(-1);
