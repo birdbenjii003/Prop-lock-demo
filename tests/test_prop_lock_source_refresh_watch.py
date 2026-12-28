@@ -30,10 +30,16 @@ class WatchTests(unittest.TestCase):
         r = watch.monitor(self.m, self.fetch)
         self.assertEqual(len(self.calls), 13)
         self.assertEqual(len(set(self.calls)), 13)
-        self.assertEqual(r["sports"], {"NFL": "PIN_UNCHANGED", "NBA": "BASELINE_REQUIRED",
+        self.assertEqual(r["sports"], {"NFL": "PIN_UNCHANGED", "NBA": "PIN_UNCHANGED",
                                      "NHL": "PIN_UNCHANGED", "NCAAF": "PIN_UNCHANGED",
                                      "NCAAB": "PIN_UNCHANGED", "MLB": "SEASONAL_ARCHIVE"})
         self.assertEqual((r["paidRequests"], r["rawDownloads"], r["promotionAllowed"]), (0, 0, False))
+
+    def test_missing_nba_baseline(self):
+        for a in self.m["targets"]:
+            if a["sport"] == "NBA":
+                a["sha256"] = a["size"] = None
+        self.assertEqual(watch.monitor(self.m, self.fetch)["sports"]["NBA"], "BASELINE_REQUIRED")
 
     def test_change(self):
         self.releases[self.calls_key()]["assets"][0]["digest"] = "sha256:" + "b" * 64

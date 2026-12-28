@@ -1,0 +1,39 @@
+name: NBA verified refresh baseline
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-nba-refresh-baseline.py'
+      - 'scripts/collect-nba-private-unified.py'
+      - 'scripts/collect-nba-sdv-history.py'
+      - 'scripts/audit-nba-sdv-history.cjs'
+      - '.github/workflows/nba-refresh-baseline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nba-verified-refresh-baseline-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing NBA source normalization tests
+        run: python3 -m unittest discover -s tests -p test_nba_sdv_history.py -v
+      - name: Acquire bounded archive, validate Brain, emit metadata only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/collect-nba-private-unified.py --out "$tmp/nba.json"
+          NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node scripts/audit-nba-sdv-history.cjs | tee "$tmp/audit.log"
+          python3 scripts/prop-lock-nba-refresh-baseline.py "$tmp/nba.json" "$tmp/audit.log"

@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Export only verified NBA source metadata from a private, audited archive."""
+import datetime as dt
+import hashlib
+import json
+import pathlib
+import re
+import sys
+
+SOURCE = "sportsdataverse/sportsdataverse-data"
+TAGS = {"box": ("espn_nba_player_boxscores", "player_box"), "schedule": ("espn_nba_schedules", "nba_schedule")}
+
+
+def proof(archive, log, as_of):
+    data = json.loads(archive)
+    if data.get("schemaVersion") != 1 or data.get("source") != "SPORTSDATAVERSE_ESPN_NBA_PRIVATE":
+        raise ValueError("NBA_ARCHIVE_IDENTITY")
+    coverage = data["coverage"]
+    if [c["season"] for c in coverage] != [2026, 2027] or set(data["assets"]) != {"2026", "2027"}:
+        raise ValueError("NBA_SEASON_SCOPE")
+    if len(data["rows"]) != sum(c["rows"] for c in coverage):
+        raise ValueError("NBA_ROW_COUNT_MISMATCH")
+    for c in coverage:
+        n = c["completedScheduleGames"]
+        if (c["teams"] != 30 or c["gamesWithRows"] < .98 * n or c["gamesWithRows"] > n
+                or c["rows"] < 16 * n or (c["season"] == 2026 and n != 1230)
+                or (c["season"] == 2027 and not 300 <= n <= 1230)):
+            raise ValueError("NBA_COVERAGE_GATE")
+    last = dt.date.fromisoformat(coverage[-1]["lastDate"])
+    if not 0 <= (as_of - last).days <= 3:
+        raise ValueError("NBA_SOURCE_STALE_OR_FUTURE")
+    def marker(name):
+        lines = [l[len(name)+1:] for l in log.splitlines() if l.startswith(name+" ")]
+        if len(lines) != 1:
+            raise ValueError("NBA_AUDIT_MARKER_MISSING_OR_DUPLICATE")
+        return json.loads(lines[0])
+    audit = marker("NBA_SDV_RESEARCH_AUDIT")
+    brain = marker("NBA_SDV_PRIVATE_BRAIN_PASS")
+    if (audit["status"] != "RETAINED_BOUNDED_INTEGRATION_PASS" or len(audit["statCategories"]) != 11
+            or audit["individualReports"] != 33 or brain != {"verified": 3, "requests": 0,
+                    "publicRetention": False, "predictionsEnabled": False}):
+        raise ValueError("NBA_RESEARCH_GATE")
+    assets = {}
+    for season in (2026, 2027):
+        entries = data["assets"][str(season)]
+        if set(entries) != set(TAGS):
+            raise ValueError("NBA_ASSET_SCOPE")
+        for kind, (tag, prefix) in TAGS.items():
+            a = entries[kind]
+            name = f"{prefix}_{season}.csv"
+            url = f"https://github.com/{SOURCE}/releases/download/{tag}/{name}"
+            if (a["url"] != url or not re.fullmatch(r"[0-9a-f]{64}", a["sha256"])
+                    or type(a["size"]) is not int or not 0 < a["size"] <= 30_000_000):
+                raise ValueError("NBA_ASSET_IDENTITY_OR_DIGEST")
+            assets[name] = {k: a[k] for k in ("sha256", "size", "updatedAt")}
+    return {"schemaVersion": 1, "source": data["source"], "validatedDate": as_of.isoformat(),
+            "normalizedSha256": hashlib.sha256(archive).hexdigest(), "assets": assets,
+            "coverage": coverage, "statCategories": len(audit["statCategories"]),
+            "individualReports": audit["individualReports"], "methodParitySelections": brain["verified"],
+            "paidRequests": 0, "promotionAllowed": False}
+
+
+def main():
+    archive = pathlib.Path(sys.argv[1])
+    if not archive.is_file() or archive.stat().st_size >= 50_000_000:
+        raise ValueError("NBA_PRIVATE_ARCHIVE_SIZE")
+    report = proof(archive.read_bytes(), pathlib.Path(sys.argv[2]).read_text(),
+                   dt.datetime.now(dt.timezone.utc).date())
+    print("NBA_VERIFIED_REFRESH_BASELINE " + json.dumps(report, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()
