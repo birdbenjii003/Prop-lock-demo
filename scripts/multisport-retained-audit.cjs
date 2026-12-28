@@ -88,6 +88,7 @@ async function load(sport){
   return {data:{rows:x.rows},source:'RETAINED_MLB_BOX_SCORES',sourceCounts:{games:x.completed.length,withheld:x.withheld.length,independentScheduleRecheck:false}};
  }
  if(sport==='NHL'){
+  if(process.env.PROP_LOCK_APPROVED_CANDIDATE_DIR)return require('./prop-lock-runtime-promotion.cjs').loadApproved(sport,process.env.PROP_LOCK_APPROVED_CANDIDATE_DIR);
   const {loadCurrent,DEFAULT_FILE}=require('./nhl-current-retained-loader.cjs');
   const file=process.env.NHL_CURRENT_RETAINED_FILE||DEFAULT_FILE;
   // Missing optional archive retains a clearly labeled opening-only fallback.
@@ -96,6 +97,7 @@ async function load(sport){
   return loadNhlOpening();
  }
  if(sport==='NCAAB'){
+  if(process.env.PROP_LOCK_APPROVED_CANDIDATE_DIR)return require('./prop-lock-runtime-promotion.cjs').loadApproved(sport,process.env.PROP_LOCK_APPROVED_CANDIDATE_DIR);
   const file=process.env.NCAAB_PRIVATE_RETAINED_FILE;
   if(process.env.NCAAB_REQUIRE_CURRENT_RETAINED==='1'||file){
    if(!file)return unavailable('NCAAB_CURRENT_PRIVATE_ARCHIVE_NOT_PROVIDED');

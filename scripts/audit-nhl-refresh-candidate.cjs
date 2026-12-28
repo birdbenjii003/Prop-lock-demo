@@ -72,7 +72,7 @@ function main(){
   assert.ok(found,'NHL_CANDIDATE_ROLE_NOT_SEARCHABLE:'+role+'/'+goalieRole);
  }
  const scan=brain.scan({candidates:selections,asOf});if(scan.status!=='SCAN_PROCESSED')console.log('NHL_REFRESH_SCAN_DIAGNOSTIC',JSON.stringify(scan));assert.equal(scan.status,'SCAN_PROCESSED');assert.equal(scan.counts.uniqueResearchExecutions,3);
- const bytes=JSON.stringify(result.rows);console.log('NHL_REFRESH_CANDIDATE_PASS',JSON.stringify({...result.counts,combinedRows:result.rows.length,candidateRowsSha256:crypto.createHash('sha256').update(bytes).digest('hex'),roleChecks:3,paidRequests:0,promotionAllowed:false,predictionsEnabled:false}));
+ const bytes=JSON.stringify(result.rows);if(process.argv[4])fs.writeFileSync(process.argv[4],bytes,{mode:0o600,flag:'wx'});console.log('NHL_REFRESH_CANDIDATE_PASS',JSON.stringify({...result.counts,combinedRows:result.rows.length,candidateRowsSha256:crypto.createHash('sha256').update(bytes).digest('hex'),roleChecks:3,paidRequests:0,promotionAllowed:false,predictionsEnabled:false}));
 }
 if(require.main===module)try{main();}catch(e){console.error(e.stack);process.exitCode=1;}
 module.exports={compareCandidate};

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "approvedDate": "2026-12-28",
+  "policy": "Exact validated candidate only; no automatic approval for future source updates. NBA continuity unresolved.",
+  "sports": {
+    "NHL": {
+      "proof": "data/nhl/current-private-20261228-pin.json",
+      "sha256": "8cb40cea6a25458c8b5e545a85e49a74cef27488fba85a9d7d8ce7386d668ff1",
+      "rows": 73540,
+      "games": 1930,
+      "lastDate": "2026-12-27"
+    },
+    "NCAAB": {
+      "proof": "data/ncaab/current-private-20261228-pin.json",
+      "sha256": "a37cda0989451f528ae2daec0a40e43c77e8c6e22d31d2c6bb08ac3f5b0eb555",
+      "rows": 188087,
+      "games": 9061,
+      "lastDate": "2026-12-27"
+    }
+  },
+  "blocked": {
+    "NBA": {
+      "reason": "PREVIOUS_NORMALIZED_ARCHIVE_CHANGED",
+      "run": 52299724679,
+      "job": 161743320730,
+      "priorRows": 36755,
+      "priorGames": 1695,
+      "orderingVariants": 12,
+      "priorSeasonSourceUnchanged": true,
+      "promotionAllowed": false
+    }
+  }
+}
