@@ -9,6 +9,11 @@ on:
       - 'data/nfl/current-private-20261227-pin.json'
       - 'tests/nfl-current-retained-loader.test.cjs'
       - 'scripts/collect-ncaaf-private-current.py'
+      - 'scripts/collect-ncaab-private-retained.py'
+      - 'scripts/ncaab-current-private-retained.cjs'
+      - 'scripts/probe-ncaab-bulk-gaps.cjs'
+      - 'data/ncaab/current-private-20261227-pin.json'
+      - 'tests/ncaab-current-private-retained.test.cjs'
       - 'scripts/prop-lock-ncaaf-current-retained.cjs'
       - 'data/ncaaf/current-private-20261227-pin.json'
       - 'tests/prop-lock-ncaaf-current-retained.test.cjs'
@@ -43,15 +48,13 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .ncaab-current-cache
-          key: ncaab-offline-unified-current-${{ github.run_id }}
-          restore-keys: |
-            ncaab-slate-cache-v1-
-            ncaab-current-season-v1-
+          key: ncaab-slate-cache-v1-calibration-50975997744-1
+          fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: .ncaab-cache
-          key: ncaab-offline-unified-prior-${{ github.run_id }}
-          restore-keys: ncaab-history-202511-v1-coverage-
+          key: ncaab-history-202511-v1-coverage-50483611474-4
+          fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: .nhl-peer-history
@@ -98,7 +101,7 @@ jobs:
           path: .ncaaf-snap-chart-input-v3
           key: ncaaf-snap-chart-input-v3-51926944161
           fail-on-cache-miss: true
-      - name: Open private NFL, NBA and NCAAF sources and verify all six sports
+      - name: Open private NFL, NBA, NCAAB and NCAAF sources and verify all six sports
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -114,4 +117,7 @@ jobs:
           python scripts/collect-ncaaf-private-current.py "$tmp/ncaaf-raw.json"
           node scripts/prop-lock-ncaaf-current-retained.cjs "$tmp/ncaaf-raw.json" "$tmp/ncaaf.json"
           rm "$tmp/ncaaf-raw.json"
-          NFL_REQUIRE_CURRENT_RETAINED=1 NFL_PRIVATE_RETAINED_FILE="$tmp/nfl.csv" NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NCAAF_REQUIRE_CURRENT_RETAINED=1 NCAAF_PRIVATE_CURRENT_FILE="$tmp/ncaaf.json" NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
+          node --test tests/ncaab-current-private-retained.test.cjs
+          python scripts/collect-ncaab-private-retained.py "$tmp/ncaab.json" "$tmp/ncaab-gaps.json"
+          node scripts/probe-ncaab-bulk-gaps.cjs "$tmp/ncaab-gaps.json"
+          NCAAB_REQUIRE_CURRENT_RETAINED=1 NCAAB_PRIVATE_RETAINED_FILE="$tmp/ncaab.json" NFL_REQUIRE_CURRENT_RETAINED=1 NFL_PRIVATE_RETAINED_FILE="$tmp/nfl.csv" NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NCAAF_REQUIRE_CURRENT_RETAINED=1 NCAAF_PRIVATE_CURRENT_FILE="$tmp/ncaaf.json" NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
