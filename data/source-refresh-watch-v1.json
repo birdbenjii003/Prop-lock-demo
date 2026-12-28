@@ -39,24 +39,24 @@
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "nhl_skater_boxscores",
       "name": "skater_box_2027.csv",
-      "sha256": "332cd264240a9f69814da9e920f5b669d3558408b0cfe69e6e4900a41f7244ed",
-      "size": 2261795
+      "sha256": "819da37c15eaa77a11602ac8fca5424184788ed0bbb19ae83faf2ba777c20073",
+      "size": 2287668
     },
     {
       "sport": "NHL",
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "nhl_goalie_boxscores",
       "name": "goalie_box_2027.csv",
-      "sha256": "1804fb5138961685a4034dfbed25e6060e86dc0fd27452a53a5b381c965bf43d",
-      "size": 282318
+      "sha256": "41b3109f38048d2f39b03421ffaadca9d20df69cc73bbd9f4c353725dbc62f71",
+      "size": 285549
     },
     {
       "sport": "NHL",
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "nhl_schedules",
       "name": "nhl_schedule_2027.csv",
-      "sha256": "3d0c0458cb5b162a9c7b0492538f5319384fadbf2b95779c84ef1d3a6fab652d",
-      "size": 366729
+      "sha256": "2034a608877b80b69f3856464a30acfbebbfe6a92f9fada5904c9e397109d9b4",
+      "size": 367366
     },
     {
       "sport": "NCAAF",
@@ -113,7 +113,7 @@
   "baselineEvidence": {
     "NFL": "data/nfl/current-private-20261228-pin.json",
     "NBA": "data/nba/current-private-20261228-pin.json",
-    "NHL": "Source validation run 52130584805 job 161196254012 (2027 assets)",
+    "NHL": "data/nhl/current-private-20261228-pin.json",
     "NCAAF": "data/ncaaf/current-private-20261227-pin.json",
     "NCAAB": "data/ncaab/current-private-20261227-pin.json"
   }

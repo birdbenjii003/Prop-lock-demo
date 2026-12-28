@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "sourceValidationRun": 52295263142,
+  "sourceValidationJob": 161728431130,
+  "validatedDate": "2026-12-28",
+  "previousRuntimePin": "data/nhl/current-history-20261227-manifest.json",
+  "candidateStatus": "VALIDATED_CANDIDATE_PENDING_PROMOTION",
+  "sourceAssets": [
+    {
+      "name": "skater_box_2026.csv",
+      "sha256": "103e8c75a44c9fb9ff102cc52f2122b98553a8373f2c77e40494387cdbc2e47b",
+      "size": 5141427
+    },
+    {
+      "name": "goalie_box_2026.csv",
+      "sha256": "645fbff89fceae3f238b374b94e46c7ec96b981de4c3e2bfe2e3adb772dc5fc7",
+      "size": 640095
+    },
+    {
+      "name": "nhl_schedule_2026.csv",
+      "sha256": "b241e39c8f6519514a1e1e8e7fc2c435b4f7572d3a6109842cc6bc4198e3c5ff",
+      "size": 449649
+    },
+    {
+      "name": "skater_box_2027.csv",
+      "sha256": "819da37c15eaa77a11602ac8fca5424184788ed0bbb19ae83faf2ba777c20073",
+      "size": 2287668
+    },
+    {
+      "name": "goalie_box_2027.csv",
+      "sha256": "41b3109f38048d2f39b03421ffaadca9d20df69cc73bbd9f4c353725dbc62f71",
+      "size": 285549
+    },
+    {
+      "name": "nhl_schedule_2027.csv",
+      "sha256": "2034a608877b80b69f3856464a30acfbebbfe6a92f9fada5904c9e397109d9b4",
+      "size": 367366
+    }
+  ],
+  "sourceRequests": 9,
+  "sourceSnapshotSha256": "62c2ef5cfc2a2465b843efff78f9eefa7b660d8879908b59fea986603538042d",
+  "lastDate": "2026-12-27",
+  "coverage": [
+    {
+      "season": 2026,
+      "games": 1312,
+      "rows": 49965,
+      "lastDate": "2026-04-16",
+      "sourceMissingGoalieSlots": 23
+    },
+    {
+      "season": 2027,
+      "games": 618,
+      "rows": 23543,
+      "lastDate": "2026-12-27",
+      "sourceMissingGoalieSlots": 9
+    }
+  ],
+  "priorRows": 73241,
+  "recoveredRows": 32,
+  "sourceRows": 73508,
+  "priorGames": 1923,
+  "newGames": 7,
+  "newRows": 267,
+  "acceptedNewGames": 7,
+  "acceptedNewRows": 267,
+  "newRoleGaps": 0,
+  "withheldNewGames": 0,
+  "conflicts": 0,
+  "combinedRows": 73540,
+  "candidateRowsSha256": "8cb40cea6a25458c8b5e545a85e49a74cef27488fba85a9d7d8ce7386d668ff1",
+  "roleChecks": 3,
+  "paidRequests": 0,
+  "promotionAllowed": false,
+  "predictionsEnabled": false
+}
