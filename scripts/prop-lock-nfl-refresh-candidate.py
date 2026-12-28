@@ -6,6 +6,8 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import re
 import pathlib
 import sys
 from zoneinfo import ZoneInfo
@@ -15,6 +17,20 @@ spec = importlib.util.spec_from_file_location("weekly", ROOT / "scripts/collect-
 weekly = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(weekly)
 PIN = ROOT / "data/nfl/current-private-20261227-pin.json"
+
+
+def cache_bypass_transport():
+    original = weekly.get
+    run = os.environ.get("GITHUB_RUN_ID", "local") + "-" + os.environ.get("GITHUB_RUN_ATTEMPT", "1")
+    if not re.fullmatch(r"[a-zA-Z0-9-]+", run):
+        raise ValueError("INVALID_RUN_ID")
+    def get(url, limit, metadata=False):
+        # For the race-prone schedule download only, bypass stale CDN objects.
+        # The acquired bytes must still match the exact release metadata SHA/size.
+        if not metadata and url == "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv":
+            url += "?download=1&prop_lock_refresh=" + run
+        return original(url, limit, metadata)
+    weekly.get = get
 
 
 def serialize(rows):
@@ -44,6 +60,7 @@ def main(oldfile, out):
         old = list(reader)
     if not all(int(r["season"]) < 2026 for r in old):
         raise ValueError("OLD_ARCHIVE_OVERLAP")
+    cache_bypass_transport()
     rows = weekly.acquire("stats_player", ["stats_player_week_2026.csv"])["stats_player_week_2026.csv"]
     games = weekly.acquire("schedules", ["games.csv"])["games.csv"]
     schedule = weekly.schedule_index(games, 2026)
