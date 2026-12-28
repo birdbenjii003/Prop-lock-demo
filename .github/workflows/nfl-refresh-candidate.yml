@@ -1,0 +1,30 @@
+name: NFL changed publication candidate
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-nfl-refresh-candidate.py'
+      - '.github/workflows/nfl-refresh-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reproduce previous pin, check complete new weeks and offline Brain
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/prop-lock-nfl-refresh-candidate.py data/nfl_history_2023_2025.csv "$tmp/combined.csv"
+          node scripts/audit-nfl-current-weekly.cjs "$tmp/combined.csv"
