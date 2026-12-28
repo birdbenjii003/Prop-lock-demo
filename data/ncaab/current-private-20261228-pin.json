@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "sourceValidationRun": 52298081741,
+  "sourceValidationJob": 161737799040,
+  "previousRuntimePin": "data/ncaab/current-private-20261227-pin.json",
+  "candidateStatus": "VALIDATED_CANDIDATE_PENDING_PROMOTION",
+  "assets": {
+    "player_box_2026.csv": {
+      "sha256": "88218d52e36350e4f13da4fdc07cddc001a9e0dc66bb9fa2716b040473cb6073",
+      "size": 107203377,
+      "updatedAt": "2026-12-12T05:12:55Z"
+    },
+    "player_box_2027.csv": {
+      "sha256": "b794fd68d52c166b329e452c074bcab2707a27ed98e9f189dd989e1ae60e0579",
+      "size": 46770537,
+      "updatedAt": "2026-12-28T11:36:48Z"
+    },
+    "team_box_2026.csv": {
+      "sha256": "91cd43084ee9c5c783ba0ca03c2e0dbe5c314df2c1ce5a683aaa02a414502a96",
+      "size": 7400707,
+      "updatedAt": "2026-12-12T04:56:39Z"
+    },
+    "team_box_2027.csv": {
+      "sha256": "9a8212f4f4f52fb594fca1578504d5f4fb8efde28d6266f9e3cf6ddfbf475fc5",
+      "size": 3252273,
+      "updatedAt": "2026-12-28T11:34:40Z"
+    },
+    "mbb_schedule_2026.csv": {
+      "sha256": "4d3a8671fe8cfd2c4d4c2faaff4d70460afc4b55880e89d3d9bb8a4797639ac6",
+      "size": 29557108,
+      "updatedAt": "2026-09-01T20:00:43Z"
+    },
+    "mbb_schedule_2027.csv": {
+      "sha256": "75a49fd0909c4cd6af1b81489a64ab65b2d2d45f4296a7702157d323582d8319",
+      "size": 19494153,
+      "updatedAt": "2026-12-28T11:56:12Z"
+    }
+  },
+  "cutoff": "2026-12-28",
+  "coverage": [
+    {
+      "season": 2026,
+      "finalScheduleGames": 6300,
+      "eligibleScheduleGames": 6300,
+      "games": 6299,
+      "rows": 126782,
+      "teams": 727,
+      "players": 9988,
+      "lastDate": "2026-04-06",
+      "withheld": {
+        "DID_NOT_PLAY": 69344,
+        "MINUTES_UNVERIFIED": 728
+      },
+      "missingGames": {
+        "TEAM_BOX_COVERAGE_GAP": 1
+      },
+      "missingExamples": [
+        {
+          "gameId": "401823003",
+          "reason": "TEAM_BOX_COVERAGE_GAP"
+        }
+      ],
+      "teamChecks": {
+        "MATCH": 85651,
+        "DIFFERENCE": 52927
+      }
+    },
+    {
+      "season": 2027,
+      "finalScheduleGames": 2761,
+      "eligibleScheduleGames": 2761,
+      "games": 2760,
+      "rows": 61252,
+      "teams": 708,
+      "players": 10238,
+      "lastDate": "2026-12-27",
+      "withheld": {
+        "DID_NOT_PLAY": 25013,
+        "MINUTES_UNVERIFIED": 370
+      },
+      "missingGames": {
+        "TEAM_BOX_COVERAGE_GAP": 1
+      },
+      "missingExamples": [
+        {
+          "gameId": "401928625",
+          "reason": "TEAM_BOX_COVERAGE_GAP"
+        }
+      ],
+      "teamChecks": {
+        "MATCH": 37383,
+        "DIFFERENCE": 23337
+      }
+    }
+  ],
+  "rows": 188034,
+  "games": 9059,
+  "normalizedSha256": "a3e42e46f67cf6b0bf0f83b5c2f52f8d3347c84c4f448db0305f0c1515100281",
+  "priorSnapshotExact": true,
+  "requests": 9,
+  "paidRequests": 0,
+  "priorGames": 9057,
+  "priorRows": 187980,
+  "preservedCachedGames": 935,
+  "preservedSchoolGames": 2,
+  "preservedSchoolRows": 48,
+  "newGames": 4,
+  "newRows": 107,
+  "combinedGames": 9061,
+  "combinedRows": 188087,
+  "methods": 33,
+  "newGameSelections": 11,
+  "candidateDigest": "a37cda0989451f528ae2daec0a40e43c77e8c6e22d31d2c6bb08ac3f5b0eb555",
+  "promotionAllowed": false,
+  "predictionsEnabled": false
+}

@@ -87,24 +87,24 @@
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "espn_mens_college_basketball_player_boxscores",
       "name": "player_box_2027.csv",
-      "sha256": "6926a1171f50686bbd654971bdd90756f391b6f12050f3a764a5eafbe4c4f029",
-      "size": 46694914
+      "sha256": "b794fd68d52c166b329e452c074bcab2707a27ed98e9f189dd989e1ae60e0579",
+      "size": 46770537
     },
     {
       "sport": "NCAAB",
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "espn_mens_college_basketball_team_boxscores",
       "name": "team_box_2027.csv",
-      "sha256": "d39defac37b70f82795f12495b78d802515fc6322752a6232c383a224b45f309",
-      "size": 3247061
+      "sha256": "9a8212f4f4f52fb594fca1578504d5f4fb8efde28d6266f9e3cf6ddfbf475fc5",
+      "size": 3252273
     },
     {
       "sport": "NCAAB",
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "espn_mens_college_basketball_schedules",
       "name": "mbb_schedule_2027.csv",
-      "sha256": "3990ff537ad3b7d5dfcb0929857ee46825e6c09bd57e5a38044898984dfc47f1",
-      "size": 19481330
+      "sha256": "75a49fd0909c4cd6af1b81489a64ab65b2d2d45f4296a7702157d323582d8319",
+      "size": 19494153
     }
   ],
   "seasonal": {
@@ -115,6 +115,6 @@
     "NBA": "data/nba/current-private-20261228-pin.json",
     "NHL": "data/nhl/current-private-20261228-pin.json",
     "NCAAF": "data/ncaaf/current-private-20261227-pin.json",
-    "NCAAB": "data/ncaab/current-private-20261227-pin.json"
+    "NCAAB": "data/ncaab/current-private-20261228-pin.json"
   }
 }
