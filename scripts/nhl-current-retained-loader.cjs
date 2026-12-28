@@ -26,8 +26,9 @@ function loadCurrent(file=DEFAULT_FILE){
   const q=verifyCurrent(fs.readFileSync(file));
   const peers=require('./nhl-trait-peer-archive.cjs').loadPeerArchive();
   if(peers.status!=='VERIFIED_PEER_ARCHIVE')return {reason:peers.reason??'NHL_PRIOR_PEER_ARCHIVE_UNAVAILABLE'};
-  const currentKeys=new Set(q.rows.map(key));assert.ok(peers.rows.every(r=>!currentKeys.has(key(r))),'NHL_ARCHIVE_SCOPE_OVERLAP');
-  return {data:{rows:q.rows,traitPeerArchive:peers},source:q.source,sourceCounts:{sourceTier:'PINNED_CURRENT_HISTORICAL',pinnedAsOf:manifest.asOf,games:manifest.games,openingExact:manifest.openingExact,seasons:manifest.seasons,missingTeamRoleSlots:manifest.seasons.reduce((n,r)=>n+r.missingTeamRoleSlots,0),traitPeerSource:peers.status,traitPeerRows:peers.rows.length,traitPeerGames:peers.games,traitPeerReason:null,attribution:q.attribution,limitations:q.limitations}};
+  const recovery=require('./nhl-goalie-gap-recovery.cjs').apply(q,manifest);
+  const currentKeys=new Set(recovery.rows.map(key));assert.ok(peers.rows.every(r=>!currentKeys.has(key(r))),'NHL_ARCHIVE_SCOPE_OVERLAP');
+  return {data:{rows:recovery.rows,traitPeerArchive:peers},source:q.source,sourceCounts:{sourceTier:'PINNED_CURRENT_HISTORICAL',pinnedAsOf:manifest.asOf,games:manifest.games,openingExact:manifest.openingExact,seasons:recovery.seasons,missingTeamRoleSlots:0,originalMissingTeamRoleSlots:32,recoveredGoalieRows:32,goalieGapRecovery:recovery.sourceEvidence,traitPeerSource:peers.status,traitPeerRows:peers.rows.length,traitPeerGames:peers.games,traitPeerReason:null,attribution:q.attribution,limitations:[...q.limitations,...recovery.sourceEvidence.limitations]}};
  }catch(e){return {reason:'NHL_CURRENT_ARCHIVE_VALIDATION_FAILED'};}
 }
 module.exports={loadCurrent,verifyCurrent,DEFAULT_FILE,manifest};

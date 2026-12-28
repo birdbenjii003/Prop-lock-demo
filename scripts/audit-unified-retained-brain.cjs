@@ -41,8 +41,8 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(ncaafScope.latestRetainedPreCutoffDate,'2026-12-26');assert.equal(ncaafScope.sourceTier,'CURRENT_PRIVATE_ARCHIVE');
  assert.equal(ncaafScope.defensiveRoleRows,4541);assert.equal(ncaafScope.schoolCoverage.rows,713);
  assert.equal(nhlScope.source,'SPORTSDATAVERSE_NHL_CURRENT_HISTORICAL');
- assert.equal(nhlScope.sourceRows,73241);assert.equal(nhlScope.games,1923);
- assert.equal(nhlScope.latestRetainedPreCutoffDate,'2026-12-26');assert.equal(nhlScope.missingTeamRoleSlots,32);
+ assert.equal(nhlScope.sourceRows,73273);assert.equal(nhlScope.games,1923);
+ assert.equal(nhlScope.latestRetainedPreCutoffDate,'2026-12-26');assert.equal(nhlScope.missingTeamRoleSlots,0);
  assert.equal(nhlScope.sourceTier,'PINNED_CURRENT_HISTORICAL');
  assert.equal(nhlScope.traitPeerSource,'VERIFIED_PEER_ARCHIVE');assert.equal(nhlScope.traitPeerRows,49965);
  const search=session.search({query:'a',limit:100});
@@ -132,7 +132,12 @@ async function verify({loader=load,open=openRetainedBrain}={}){
   assert.ok(d.schoolReportedSnaps.history.every(x=>!x.eligibleForCalibration));defensive={playerKey,schoolGames:d.schoolReportedSnaps.games};break;
  }
  assert.ok(defensive,'Verified NCAAF school evidence did not reach Brain reports');
- const hockey=snapshots.get('NHL').data,skater=hockey.rows.filter(r=>r.playerKey==='nhl:8475200'&&r.role==='SKATER').sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+ const hockey=snapshots.get('NHL').data;
+ const recovered=hockey.rows.filter(r=>r.goalieEventRecovery);assert.equal(recovered.length,32);assert.equal(recovered.filter(r=>r.goalieEventRecovery.nonShotGoalEventId!==null).length,31);
+ assert.equal(new Set(hockey.rows.map(r=>r.gameId+':'+r.team+':'+r.role)).size,1923*4);
+ for(const e of [recovered.find(r=>r.gameId==='2025020307'),recovered.find(r=>r.gameId==='2026020426'),recovered.find(r=>r.gameId==='2026020349')]){assert.ok(e);const q=session.research({sport:'NHL',playerKey:e.playerKey,role:'GOALIE',goalieRole:'STARTER',stat:'saves',line:25.5,opponent:e.opp});gates(q);assert.ok(q.details.deepDive.goalieSourceReconciliation?.records.some(r=>r.gameId===e.gameId),'Recovered evidence must reach research report');assert.equal(q.details.deepDive.goalieSourceReconciliation.marketSettlementVerified,false);}
+ console.log('UNIFIED_NHL_GOALIE_RECOVERY_PASS',JSON.stringify({rows:hockey.rows.length,recovered:recovered.length,teamRoleSlots:1923*4,missingTeamRoleSlots:0,correctedBoxes:2,nonShotGoals:31,marketSettlementVerified:false}));
+ const skater=hockey.rows.filter(r=>r.playerKey==='nhl:8475200'&&r.role==='SKATER').sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
  assert.ok(skater&&skater.date>='2026-12-01','Missing current NHL peer audit skater');
  const nhlReq={sport:'NHL',playerKey:skater.playerKey,role:'SKATER',stat:'hits',line:1.5,opponent:'14'},nhlReport=session.research(nhlReq),peer=nhlReport.details?.traitMatch?.expandedPeerHistory;
  gates(nhlReport);assert.ok(nhlReport.details.deepDive.all.games>=100);assert.ok(peer?.priorPeerRows>0,'Verified NHL prior-season evidence did not reach Brain reports');

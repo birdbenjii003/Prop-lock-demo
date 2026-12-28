@@ -1,0 +1,49 @@
+name: NHL specific goalie source discrepancy audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/nhl-goalie-gap-event-audit.py'
+      - 'scripts/nhl-goalie-gap-recovery.cjs'
+      - 'data/nhl/goalie-gap-event-recovery-v1.json'
+      - 'tests/nhl-goalie-gap-recovery.test.cjs'
+      - '.github/workflows/nhl-goalie-gap-event-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nhl-goalie-gap-recovery.test.cjs tests/nhl-research.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-current-history
+          key: nhl-current-history-20261227-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-current-source
+          key: nhl-current-source-20261227-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-trait-depth-raw
+          key: nhl-trait-depth-raw-20261227-v1
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nhl-goalie-gap-events
+          key: nhl-goalie-gap-events-20261228-v1
+      - run: python3 scripts/nhl-goalie-gap-event-audit.py .nhl-current-history/2026-27.json .nhl-trait-depth-raw .nhl-current-source .nhl-goalie-gap-events
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .nhl-goalie-gap-events
+          key: nhl-goalie-gap-events-20261228-v1
