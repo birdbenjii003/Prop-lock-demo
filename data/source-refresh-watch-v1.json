@@ -23,16 +23,16 @@
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "espn_nba_player_boxscores",
       "name": "player_box_2027.csv",
-      "sha256": null,
-      "size": null
+      "sha256": "1cd49bf750f556548b3edc13d05ea376955df1b5605d1b7710ab9aaf6846c415",
+      "size": 6478204
     },
     {
       "sport": "NBA",
       "repo": "sportsdataverse/sportsdataverse-data",
       "tag": "espn_nba_schedules",
       "name": "nba_schedule_2027.csv",
-      "sha256": null,
-      "size": null
+      "sha256": "749900a02e94ad1ce6b29542de40b04855e8c36364bae2a60490b8bbe14f0083",
+      "size": 4738366
     },
     {
       "sport": "NHL",
@@ -112,7 +112,7 @@
   },
   "baselineEvidence": {
     "NFL": "data/nfl/current-private-20261227-pin.json",
-    "NBA": "Existing collector validates bytes per run but does not persist a verified source digest baseline.",
+    "NBA": "data/nba/current-private-20261228-pin.json",
     "NHL": "Source validation run 52130584805 job 161196254012 (2027 assets)",
     "NCAAF": "data/ncaaf/current-private-20261227-pin.json",
     "NCAAB": "data/ncaab/current-private-20261227-pin.json"

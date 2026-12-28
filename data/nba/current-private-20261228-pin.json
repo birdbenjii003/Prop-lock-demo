@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "source": "SPORTSDATAVERSE_ESPN_NBA_PRIVATE",
+  "validatedDate": "2026-12-28",
+  "normalizedSha256": "1a6bcd07eb85a2ba8689a1f3d1beebcd066e1db57bd18f39a23b2cb86f958c0f",
+  "assets": {
+    "player_box_2026.csv": {
+      "sha256": "027311d6e9448d7ed723f550d147fbec9878533c2ecb4b5ff2fb19c12851049f",
+      "size": 18536327,
+      "updatedAt": "2026-12-12T02:53:14Z"
+    },
+    "nba_schedule_2026.csv": {
+      "sha256": "5a4a7473fce1c49d56382211c5955ad405f421d59869143b1d501e997e79223e",
+      "size": 9153001,
+      "updatedAt": "2026-09-09T05:18:11Z"
+    },
+    "player_box_2027.csv": {
+      "sha256": "1cd49bf750f556548b3edc13d05ea376955df1b5605d1b7710ab9aaf6846c415",
+      "size": 6478204,
+      "updatedAt": "2026-12-27T12:28:32Z"
+    },
+    "nba_schedule_2027.csv": {
+      "sha256": "749900a02e94ad1ce6b29542de40b04855e8c36364bae2a60490b8bbe14f0083",
+      "size": 4738366,
+      "updatedAt": "2026-12-27T12:29:05Z"
+    }
+  },
+  "coverage": [
+    {
+      "season": 2026,
+      "completedScheduleGames": 1230,
+      "gamesWithRows": 1230,
+      "rows": 26547,
+      "teams": 30,
+      "withheld": {
+        "ALL_STAR_EXCLUDED": 4,
+        "CUP_FINAL_EXCLUDED": 1,
+        "DID_NOT_PLAY": 5529,
+        "ZERO_MINUTES": 80,
+        "MISSING_OR_INVALID_PARTICIPATION_STATS": 13,
+        "MISSING_PLAYER_ID": 22
+      },
+      "lastDate": "2026-04-12"
+    },
+    {
+      "season": 2027,
+      "completedScheduleGames": 465,
+      "gamesWithRows": 465,
+      "rows": 10208,
+      "teams": 30,
+      "withheld": {
+        "CUP_FINAL_EXCLUDED": 1,
+        "DID_NOT_PLAY": 1911,
+        "ZERO_MINUTES": 33,
+        "MISSING_OR_INVALID_PARTICIPATION_STATS": 3
+      },
+      "lastDate": "2026-12-26"
+    }
+  ],
+  "statCategories": 11,
+  "individualReports": 33,
+  "methodParitySelections": 3,
+  "paidRequests": 0,
+  "promotionAllowed": false,
+  "sourceValidationRun": 52292690270,
+  "sourceValidationJob": 161719864503
+}
