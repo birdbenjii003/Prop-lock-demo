@@ -1,0 +1,42 @@
+name: NCAAB changed publication candidate
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-ncaab-refresh-candidate.py'
+      - 'scripts/audit-ncaab-refresh-candidate.cjs'
+      - '.github/workflows/ncaab-refresh-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-slate-cache-v1-calibration-50975997744-1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-history-202511-v1-coverage-50483611474-4
+          fail-on-cache-miss: true
+      - name: Verify prior snapshot and new games, preserving recovered school data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/prop-lock-ncaab-refresh-candidate.py "$tmp/previous.json" "$tmp/current.json" "$tmp/gaps.json"
+          node scripts/collect-ncaab-gap-player-recovery.cjs "$tmp/recovery.json"
+          node --max-old-space-size=6144 scripts/audit-ncaab-refresh-candidate.cjs "$tmp/previous.json" "$tmp/current.json" "$tmp/recovery.json" "$tmp/gaps.json"
