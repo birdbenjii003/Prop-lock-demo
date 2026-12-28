@@ -60,12 +60,55 @@ def proof(archive, log, as_of):
             "paidRequests": 0, "promotionAllowed": False}
 
 
+
+def previous_snapshot(archive, pin):
+    data = json.loads(archive)
+    previous = dict(data)
+    old_assets, old_rows = {}, []
+    for c in pin["coverage"]:
+        season = c["season"]
+        old_assets[str(season)] = {}
+        for kind, (tag, prefix) in TAGS.items():
+            name = f"{prefix}_{season}.csv"
+            a = pin["assets"][name]
+            old_assets[str(season)][kind] = {
+                "url": f"https://github.com/{SOURCE}/releases/download/{tag}/{name}",
+                "size": a["size"], "sha256": a["sha256"], "updatedAt": a["updatedAt"]}
+        lower = f"{season-1}-10-01"
+        rows = [r for r in data["rows"] if lower <= r["date"] <= c["lastDate"]]
+        if len(rows) != c["rows"] or len({r["gameId"] for r in rows}) != c["gamesWithRows"]:
+            raise ValueError("NBA_PREVIOUS_COVERAGE_CHANGED")
+        old_rows.extend(rows)
+    previous["assets"], previous["coverage"], previous["rows"] = old_assets, pin["coverage"], old_rows
+    raw = json.dumps(previous, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf-8")
+    sha = hashlib.sha256(raw).hexdigest()
+    if sha != pin["normalizedSha256"]:
+        raise ValueError("NBA_PREVIOUS_NORMALIZED_ARCHIVE_CHANGED")
+    if len(data["rows"]) < len(old_rows):
+        raise ValueError("NBA_CURRENT_ROWS_REGRESSION")
+    old_keys = {(r["playerId"], r["gameId"]) for r in old_rows}
+    new_rows = [r for r in data["rows"] if (r["playerId"], r["gameId"]) not in old_keys]
+    old_games = {r["gameId"] for r in old_rows}
+    new_games = {r["gameId"] for r in new_rows}
+    if new_games & old_games:
+        raise ValueError("NBA_UNREVIEWED_PRIOR_GAME_ADDITION")
+    return {"previousSnapshotExact": True, "previousNormalizedSha256": sha,
+            "priorRows": len(old_rows), "priorGames": len(old_games),
+            "newRows": len(new_rows), "newGames": len(new_games)}
+
 def main():
     archive = pathlib.Path(sys.argv[1])
     if not archive.is_file() or archive.stat().st_size >= 50_000_000:
         raise ValueError("NBA_PRIVATE_ARCHIVE_SIZE")
-    report = proof(archive.read_bytes(), pathlib.Path(sys.argv[2]).read_text(),
-                   dt.datetime.now(dt.timezone.utc).date())
+    raw = archive.read_bytes()
+    report = proof(raw, pathlib.Path(sys.argv[2]).read_text(), dt.datetime.now(dt.timezone.utc).date())
+    root = pathlib.Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / 'data/source-refresh-watch-v1.json').read_text())
+    pin_path = manifest['baselineEvidence']['NBA']
+    if not re.fullmatch(r'data/nba/current-private-[a-zA-Z0-9-]+-pin\.json', pin_path):
+        raise ValueError('NBA_PREVIOUS_PIN_PATH')
+    pin = json.loads((root / pin_path).read_text())
+    report.update(previous_snapshot(raw, pin))
     print("NBA_VERIFIED_REFRESH_BASELINE " + json.dumps(report, separators=(",", ":")))
 
 
