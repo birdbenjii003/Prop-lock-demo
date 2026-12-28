@@ -145,12 +145,23 @@ def monitor(m, fetch=fetch_metadata):
             "paidRequests": 0, "rawDownloads": 0, "promotionAllowed": False}
 
 
+def candidate_routes(report):
+    # Only these three source-specific validators have verified continuity gates.
+    # No paid market fetch, NBA (continuity unresolved), NCAAF, or MLB route.
+    return {sport.lower() + "_candidate": "true" if report["sports"].get(sport) == "SOURCE_UPDATE_AVAILABLE"
+            else "false" for sport in ("NFL", "NHL", "NCAAB")}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--require-available", action="store_true")
     args = p.parse_args()
     report = monitor(json.loads(MANIFEST.read_text()))
     print("SOURCE_REFRESH_WATCH " + json.dumps(report, separators=(",", ":")))
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+            for k, v in candidate_routes(report).items():
+                out.write(f"{k}={v}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write("## Prop Lock source publication watch\n\n")
@@ -159,6 +170,8 @@ def main():
                 out.write(f"| {k} | {v} |\n")
             out.write(f"\nMetadata requests: {report['requests']}/{MAX_REQUESTS}; paid requests: 0; raw downloads: 0.\n")
             out.write("\nUnchanged publication does not prove the source is current. Changes require full validation; no automatic promotion.\n")
+            out.write("\nAutomatic candidate routes: " + ", ".join(k for k,v in candidate_routes(report).items() if v == "true") + "\n")
+            out.write("NBA changes need continuity review; NCAAF and MLB use separate review paths.\n")
     if args.require_available and "SOURCE_UNAVAILABLE" in report["sports"].values():
         return 1
     return 0

@@ -6,6 +6,7 @@ on:
       - 'scripts/audit-ncaab-refresh-candidate.cjs'
       - '.github/workflows/ncaab-refresh-candidate.yml'
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
