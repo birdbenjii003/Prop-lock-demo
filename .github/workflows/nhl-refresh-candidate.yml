@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'scripts/audit-nhl-refresh-candidate.cjs'
+      - 'scripts/prop-lock-runtime-promotion.cjs'
+      - 'scripts/audit-private-runtime-promotion.cjs'
+      - 'data/runtime-refresh-promotions-v1.json'
       - '.github/workflows/nhl-refresh-candidate.yml'
   workflow_dispatch:
   workflow_call:
@@ -49,4 +52,7 @@ jobs:
           trap 'rm -rf "$tmp"' EXIT
           python3 scripts/nhl-current-historical.py .nhl-trait-depth-raw "$tmp/source" "$tmp/raw.json"
           node scripts/nhl-current-historical.cjs "$tmp/raw.json" "$tmp/candidate.json"
-          node scripts/audit-nhl-refresh-candidate.cjs .nhl-current-history/2026-27.json "$tmp/candidate.json"
+          node scripts/audit-nhl-refresh-candidate.cjs .nhl-current-history/2026-27.json "$tmp/candidate.json" "$tmp/approved-candidate.json"
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            node scripts/audit-private-runtime-promotion.cjs NHL "$tmp/approved-candidate.json" "$tmp/runtime"
+          fi

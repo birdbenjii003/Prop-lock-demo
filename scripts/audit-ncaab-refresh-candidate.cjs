@@ -32,7 +32,9 @@ async function main(){
   assert.ok(accepted,'NO_REFRESH_RESEARCH:'+stat);
  }
  if(newGames.length)assert.ok(newGameSelections>0,'NO_NEW_GAME_RESEARCH');
- const candidateDigest=crypto.createHash('sha256').update(JSON.stringify({rows,games,teamEvidence:[...teamEvidence]})).digest('hex');
+ const bytes=JSON.stringify({rows,games,teamEvidence:[...teamEvidence]});
+ if(process.argv[6])fs.writeFileSync(process.argv[6],bytes,{mode:0o600,flag:'wx'});
+ const candidateDigest=crypto.createHash('sha256').update(bytes).digest('hex');
  console.log('NCAAB_REFRESH_CANDIDATE_PASS',JSON.stringify({priorGames:oldIds.size,priorRows:oldKeys.size,preservedCachedGames:935,preservedSchoolGames:2,preservedSchoolRows:48,newGames:newGames.length,newRows:newRows.length,combinedGames:games.length,combinedRows:rows.length,methods,newGameSelections,candidateDigest,paidRequests:0,promotionAllowed:false,predictionsEnabled:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e.stack);process.exitCode=1;});
