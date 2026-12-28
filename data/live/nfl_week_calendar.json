@@ -3,7 +3,7 @@
   "source": "nflverse/nfldata",
   "verification": "unverified",
   "season": 2026,
-  "fetchedAt": "2026-12-27T23:58:05Z",
+  "fetchedAt": "2026-12-28T09:52:29Z",
   "games": [
     {
       "id": "401872656",
@@ -2392,7 +2392,8 @@
       "away": "JAX",
       "kickoff": "2026-12-28T01:20:00Z",
       "stadiumId": "DAL00",
-      "stadiumName": "AT&T Stadium"
+      "stadiumName": "AT&T Stadium",
+      "roof": "closed"
     },
     {
       "id": "401873155",
