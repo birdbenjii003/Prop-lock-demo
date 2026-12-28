@@ -1,0 +1,31 @@
+name: NFL 2026 weekly source quality
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-nfl-current-weekly.py'
+      - 'scripts/audit-nfl-current-weekly.cjs'
+      - '.github/workflows/nfl-current-weekly-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check source quality and actual NFL importer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-nfl-current-weekly.py data/nfl_history_2023_2025.csv "$tmp/combined.csv"
+          node scripts/audit-nfl-current-weekly.cjs "$tmp/combined.csv"
