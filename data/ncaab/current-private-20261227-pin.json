@@ -1,0 +1,273 @@
+{
+  "sourceValidationRun": 52218337543,
+  "cutoff": "2026-12-27",
+  "normalizedSha256": "fc7429feb16c99031dffcf2c9d844f1a436a3c15f78f9127bec4e687e727e947",
+  "coverage": [
+    {
+      "season": 2026,
+      "finalScheduleGames": 6300,
+      "eligibleScheduleGames": 6300,
+      "games": 6299,
+      "rows": 126782,
+      "teams": 727,
+      "players": 9988,
+      "lastDate": "2026-04-06",
+      "withheld": {
+        "DID_NOT_PLAY": 69344,
+        "MINUTES_UNVERIFIED": 728
+      },
+      "missingGames": {
+        "TEAM_BOX_COVERAGE_GAP": 1
+      },
+      "missingExamples": [
+        {
+          "gameId": "401823003",
+          "reason": "TEAM_BOX_COVERAGE_GAP"
+        }
+      ],
+      "teamChecks": {
+        "MATCH": 85651,
+        "DIFFERENCE": 52927
+      }
+    },
+    {
+      "season": 2027,
+      "finalScheduleGames": 2757,
+      "eligibleScheduleGames": 2757,
+      "games": 2756,
+      "rows": 61145,
+      "teams": 708,
+      "players": 10236,
+      "lastDate": "2026-12-23",
+      "withheld": {
+        "DID_NOT_PLAY": 24980,
+        "MINUTES_UNVERIFIED": 370
+      },
+      "missingGames": {
+        "TEAM_BOX_COVERAGE_GAP": 1
+      },
+      "missingExamples": [
+        {
+          "gameId": "401928625",
+          "reason": "TEAM_BOX_COVERAGE_GAP"
+        }
+      ],
+      "teamChecks": {
+        "MATCH": 37321,
+        "DIFFERENCE": 23311
+      }
+    }
+  ],
+  "assets": {
+    "player_box_2026.csv": {
+      "sha256": "88218d52e36350e4f13da4fdc07cddc001a9e0dc66bb9fa2716b040473cb6073",
+      "size": 107203377,
+      "updatedAt": "2026-12-12T05:12:55Z"
+    },
+    "player_box_2027.csv": {
+      "sha256": "6926a1171f50686bbd654971bdd90756f391b6f12050f3a764a5eafbe4c4f029",
+      "size": 46694914,
+      "updatedAt": "2026-12-27T11:25:36Z"
+    },
+    "team_box_2026.csv": {
+      "sha256": "91cd43084ee9c5c783ba0ca03c2e0dbe5c314df2c1ce5a683aaa02a414502a96",
+      "size": 7400707,
+      "updatedAt": "2026-12-12T04:56:39Z"
+    },
+    "team_box_2027.csv": {
+      "sha256": "d39defac37b70f82795f12495b78d802515fc6322752a6232c383a224b45f309",
+      "size": 3247061,
+      "updatedAt": "2026-12-27T11:24:14Z"
+    },
+    "mbb_schedule_2026.csv": {
+      "sha256": "4d3a8671fe8cfd2c4d4c2faaff4d70460afc4b55880e89d3d9bb8a4797639ac6",
+      "size": 29557108,
+      "updatedAt": "2026-09-01T20:00:43Z"
+    },
+    "mbb_schedule_2027.csv": {
+      "sha256": "3990ff537ad3b7d5dfcb0929857ee46825e6c09bd57e5a38044898984dfc47f1",
+      "size": 19481330,
+      "updatedAt": "2026-12-27T11:35:49Z"
+    }
+  },
+  "comparisons": [
+    {
+      "oldGames": 512,
+      "matchedGames": 512,
+      "oldRows": 10910,
+      "matchedRows": 10897,
+      "identityConflicts": 0,
+      "missingRows": 13,
+      "matchedStats": 76279,
+      "valueConflicts": 0,
+      "minuteConflicts": 16,
+      "examples": []
+    },
+    {
+      "oldGames": 423,
+      "matchedGames": 423,
+      "oldRows": 9192,
+      "matchedRows": 9192,
+      "identityConflicts": 0,
+      "missingRows": 0,
+      "matchedStats": 64315,
+      "valueConflicts": 29,
+      "minuteConflicts": 8,
+      "examples": [
+        {
+          "gameId": "401911203",
+          "playerKey": "ncaab:espn:5176035",
+          "stat": "turnovers",
+          "old": 2,
+          "bulk": 1
+        },
+        {
+          "gameId": "401911204",
+          "playerKey": "ncaab:espn:5239812",
+          "stat": "assists",
+          "old": 0,
+          "bulk": 1
+        },
+        {
+          "gameId": "401911205",
+          "playerKey": "ncaab:espn:5312889",
+          "stat": "turnovers",
+          "old": 2,
+          "bulk": 3
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5239996",
+          "stat": "rebounds",
+          "old": 8,
+          "bulk": 11
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5239996",
+          "stat": "steals",
+          "old": 3,
+          "bulk": 2
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "rebounds",
+          "old": 4,
+          "bulk": 5
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "assists",
+          "old": 3,
+          "bulk": 5
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "blocks",
+          "old": 0,
+          "bulk": 1
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "turnovers",
+          "old": 4,
+          "bulk": 6
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:4895747",
+          "stat": "rebounds",
+          "old": 4,
+          "bulk": 2
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "stat": "Points",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Rebounds",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Assists",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Three Pointers Made",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Steals",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Blocks",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Turnovers",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Points + Rebounds + Assists",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Points + Rebounds",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Points + Assists",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    },
+    {
+      "stat": "Rebounds + Assists",
+      "playerKey": "ncaab:espn:4869764",
+      "depth": 53,
+      "current": 13,
+      "opponentSourceGames": 43
+    }
+  ],
+  "cacheKeys": {
+    "prior": "ncaab-history-202511-v1-coverage-50483611474-4",
+    "current": "ncaab-slate-cache-v1-calibration-50975997744-1"
+  }
+}
