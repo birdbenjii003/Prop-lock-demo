@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-28",
+  "targets": [
+    {
+      "sport": "NFL",
+      "repo": "nflverse/nflverse-data",
+      "tag": "stats_player",
+      "name": "stats_player_week_2026.csv",
+      "sha256": "9d05ca21964570cc14f3dccae4cbe6e09b2fedebe7cdf1cdadbd5fa60f5ad9a7",
+      "size": 7335092
+    },
+    {
+      "sport": "NFL",
+      "repo": "nflverse/nflverse-data",
+      "tag": "schedules",
+      "name": "games.csv",
+      "sha256": "1768fbf3a9217b53d6c9495ae841262544e9ee1aff6d301222bb757265574387",
+      "size": 2197320
+    },
+    {
+      "sport": "NBA",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_nba_player_boxscores",
+      "name": "player_box_2027.csv",
+      "sha256": null,
+      "size": null
+    },
+    {
+      "sport": "NBA",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_nba_schedules",
+      "name": "nba_schedule_2027.csv",
+      "sha256": null,
+      "size": null
+    },
+    {
+      "sport": "NHL",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "nhl_skater_boxscores",
+      "name": "skater_box_2027.csv",
+      "sha256": "332cd264240a9f69814da9e920f5b669d3558408b0cfe69e6e4900a41f7244ed",
+      "size": 2261795
+    },
+    {
+      "sport": "NHL",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "nhl_goalie_boxscores",
+      "name": "goalie_box_2027.csv",
+      "sha256": "1804fb5138961685a4034dfbed25e6060e86dc0fd27452a53a5b381c965bf43d",
+      "size": 282318
+    },
+    {
+      "sport": "NHL",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "nhl_schedules",
+      "name": "nhl_schedule_2027.csv",
+      "sha256": "3d0c0458cb5b162a9c7b0492538f5319384fadbf2b95779c84ef1d3a6fab652d",
+      "size": 366729
+    },
+    {
+      "sport": "NCAAF",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_cfb_player_box",
+      "name": "player_box_2026.csv",
+      "sha256": "6764a505e4e54f9ff8838ff00d0cc9a1143d7240ab2fbf7f23839ec41df1f95e",
+      "size": 8901742
+    },
+    {
+      "sport": "NCAAF",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_cfb_team_box",
+      "name": "team_box_2026.csv",
+      "sha256": "69cf757ded9cdc32d1fc766d621d31805968f928d365948a78cbcbe33ec2c5cd",
+      "size": 201905
+    },
+    {
+      "sport": "NCAAF",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_cfb_schedules",
+      "name": "cfb_schedule_2026.csv",
+      "sha256": "72d4a70342bd917c2db6e34b957258a80e99752d0ea5c2cf29c0edcd55411956",
+      "size": 153287
+    },
+    {
+      "sport": "NCAAB",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_mens_college_basketball_player_boxscores",
+      "name": "player_box_2027.csv",
+      "sha256": "6926a1171f50686bbd654971bdd90756f391b6f12050f3a764a5eafbe4c4f029",
+      "size": 46694914
+    },
+    {
+      "sport": "NCAAB",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_mens_college_basketball_team_boxscores",
+      "name": "team_box_2027.csv",
+      "sha256": "d39defac37b70f82795f12495b78d802515fc6322752a6232c383a224b45f309",
+      "size": 3247061
+    },
+    {
+      "sport": "NCAAB",
+      "repo": "sportsdataverse/sportsdataverse-data",
+      "tag": "espn_mens_college_basketball_schedules",
+      "name": "mbb_schedule_2027.csv",
+      "sha256": "3990ff537ad3b7d5dfcb0929857ee46825e6c09bd57e5a38044898984dfc47f1",
+      "size": 19481330
+    }
+  ],
+  "seasonal": {
+    "MLB": "Fixed 2026 Retrosheet archive; no rolling source admitted."
+  },
+  "baselineEvidence": {
+    "NFL": "data/nfl/current-private-20261227-pin.json",
+    "NBA": "Existing collector validates bytes per run but does not persist a verified source digest baseline.",
+    "NHL": "Source validation run 52130584805 job 161196254012 (2027 assets)",
+    "NCAAF": "data/ncaaf/current-private-20261227-pin.json",
+    "NCAAB": "data/ncaab/current-private-20261227-pin.json"
+  }
+}

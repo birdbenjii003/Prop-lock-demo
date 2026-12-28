@@ -1,0 +1,31 @@
+name: Prop Lock source publication watch
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-source-refresh-watch.py'
+      - 'tests/test_prop_lock_source_refresh_watch.py'
+      - 'data/source-refresh-watch-v1.json'
+      - 'data/*/current-private-*-pin.json'
+      - '.github/workflows/prop-lock-source-refresh-watch.yml'
+  schedule:
+    - cron: '17 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: prop-lock-source-watch-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify publication gate
+        run: python3 tests/test_prop_lock_source_refresh_watch.py
+      - name: Inspect public release metadata only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/prop-lock-source-refresh-watch.py --require-available
