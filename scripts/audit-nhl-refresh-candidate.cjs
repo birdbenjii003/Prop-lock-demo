@@ -64,14 +64,14 @@ function main(){
   const group=[...by.values()].sort((a,b)=>b.length-a.length);
   let found=false;
   for(const a of group.slice(0,10)){
-   const r=a.at(-1),req={sport:'NHL',playerKey:r.playerKey,role,stat,line:1.5,opponent:r.opp,asOf,...(goalieRole?{goalieRole}:{})},report=brain.research(req);
+   const r=a.at(-1),req={sport:'NHL',playerKey:r.playerKey,role,stat,line:1.5,opponent:r.opp,...(goalieRole?{goalieRole}:{})},report=brain.research({...req,asOf});
    if(!report.report?.historicalReferences.length)continue;
    assert.equal(report.projection_enabled,false);assert.equal(report.calibrationVerified,false);assert.ok(report.details.deepDive.all.games>=a.length);
    selections.push({id:goalieRole??role,...req});found=true;break;
   }
   assert.ok(found,'NHL_CANDIDATE_ROLE_NOT_SEARCHABLE:'+role+'/'+goalieRole);
  }
- const scan=brain.scan({candidates:selections,asOf});assert.equal(scan.status,'SCAN_PROCESSED');assert.equal(scan.counts.uniqueResearchExecutions,3);
+ const scan=brain.scan({candidates:selections,asOf});if(scan.status!=='SCAN_PROCESSED')console.log('NHL_REFRESH_SCAN_DIAGNOSTIC',JSON.stringify(scan));assert.equal(scan.status,'SCAN_PROCESSED');assert.equal(scan.counts.uniqueResearchExecutions,3);
  const bytes=JSON.stringify(result.rows);console.log('NHL_REFRESH_CANDIDATE_PASS',JSON.stringify({...result.counts,combinedRows:result.rows.length,candidateRowsSha256:crypto.createHash('sha256').update(bytes).digest('hex'),roleChecks:3,paidRequests:0,promotionAllowed:false,predictionsEnabled:false}));
 }
 if(require.main===module)try{main();}catch(e){console.error(e.stack);process.exitCode=1;}
