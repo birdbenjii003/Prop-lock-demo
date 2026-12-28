@@ -33,7 +33,6 @@ jobs:
         with:
           path: .nhl-trait-depth-raw
           key: nhl-trait-depth-raw-20261227-v1
-          fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: .nhl-current-history
