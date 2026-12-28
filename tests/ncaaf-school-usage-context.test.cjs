@@ -32,3 +32,29 @@ test('school research is cutoff-safe, noncanonical and never supplies a missing 
  assert.ok(q.report);for(const method of ['deepDive','scenarios','traitMatch'])assert.equal(q.report[method].defensiveUsage.schoolReportedSnaps.games,6);
  assert.equal(q.report.deepDive.currentTeam.games,5);assert.equal(q.projection_enabled,false);assert.equal(q.overProbability,null);
 });
+
+test('public independent-report comparison preserves distinct school and reported values, without canonical promotion',()=>{
+ const tuples=require('./clemson-school-snap-audit-v13.fixture.json');
+ const scope=sources.flatMap(s=>s.games.map(g=>({date:s.year+'-'+g[1],opponent:g[2],source:s.url,sourceSha256:s.sha})));
+ const keys=new Map(),rows=tuples.map(([date,name,position,individualDefensiveSnaps],i)=>{
+  const k=date.slice(0,4)+'|'+name;if(!keys.has(k))keys.set(k,String(keys.size+1));
+  const game=scope.find(s=>s.date===date);
+  return {...game,gameId:String(100+scope.indexOf(game)),team:'228',playerKey:'ncaaf:espn:'+keys.get(k),name,position,jersey:0,individualDefensiveSnaps,status:i<512?'SCHOOL_CHART_SNAP_IDENTITY_LINKED':'SCHOOL_CHART_STABLE_SEASON_ID_SHADOW',independentSnapChartVerified:false,eligibleForCalibration:false,publishedAfterSeason:true};
+ });
+ const cache={...fixture(),rows},e=buildSchoolUsage(cache,{includePublishedComparison:true});
+ assert.deepEqual(e.publishedComparisonCoverage,{games:14,matched:237,disagreed:126,notListed:15,noQualifiedSource:335,seasonAgreements:40,seasonDisagreements:57,rawIndependentGameChartAvailable:false,productionSnapUsageReady:false,eligibleForCalibration:false});
+ const playerKey='ncaaf:espn:'+keys.get('2025|Wade Woodaz'),source=e.byPlayer.get(playerKey),current=source.map(r=>({...r,completed:true,categories:['defensive'],stats:{'Total Tackles':2}}));
+ const q=schoolUsage(current,availableFrom,e);
+ const w=q.history.find(r=>r.date==='2025-09-20');
+ assert.equal(w.schoolReportedDefensiveSnaps,65);assert.equal(w.publicGameCountComparison.reportedPffSnaps,63);assert.equal(w.publicGameCountComparison.alternativePublishedCount,64);assert.equal(w.publicGameCountComparison.publisherDisagreement,true);
+ assert.equal(w.publicSeasonCountComparison.schoolSeasonSnaps,610);assert.equal(w.publicSeasonCountComparison.pffSeasonSnaps,610);assert.equal(w.publicSeasonCountComparison.gameLevelEvidence,false);
+ assert.equal(q.publishedComparison.eligibleForCalibration,false);assert.equal(q.publishedComparison.rawIndependentGameChartVerified,false);assert.equal(q.individualSnaps,null);assert.equal(q.snapShare,null);
+ assert.equal(q.publishedComparison.matches+q.publishedComparison.disagreements+q.publishedComparison.notListed+q.publishedComparison.noQualifiedSource,q.games);
+ assert.equal(schoolUsage(current,'2026-12-26',e).publishedComparison,undefined);
+ const mismatched=structuredClone(current);mismatched.find(r=>r.date==='2025-09-20').opponent='999';assert.equal(schoolUsage(mismatched,availableFrom,e).history.some(r=>r.date==='2025-09-20'),false);
+ assert.equal(defensiveUsage(current,'Total Tackles',availableFrom,null,new Map(),e).schoolReportedSnaps.publishedComparison.eligibleForCalibration,false);
+ const rows2=current.map(r=>({...r,sport:'NCAAF',provider:'ESPN',playerId:playerKey.split(':').at(-1)})),games=rows2.map(r=>({id:r.gameId,date:r.date,home:'228',away:r.opponent})),workspace=createWorkspace({rows:rows2,games,schoolSnapEvidence:e});
+ const req={playerKey,stat:'Total Tackles',line:2.5,asOf:availableFrom,opponent:rows2.at(-1).opponent},report=workspace.run(req);
+ assert.ok(report.report);assert.equal(report.projection_enabled,false);
+ for(const method of ['deepDive','scenarios','traitMatch']){assert.deepEqual(report.report[method].defensiveUsage.schoolReportedSnaps,q);assert.deepEqual(workspace.run({...req,method}).detail,report.report[method]);}
+});

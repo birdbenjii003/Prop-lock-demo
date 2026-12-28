@@ -125,7 +125,7 @@ async function load(sport){
    assert.equal(c.defensiveRoleEvidence.roles.size,4541);
    assert.equal(c.schoolSnapEvidence.status,'SCHOOL_ARCHIVE_AVAILABLE');
    assert.deepEqual(c.schoolSnapEvidence.coverage,{direct:512,shadow:201,rows:713,games:27});
-   const sourceCounts={games:c.games.length,sourceTeamGames:c.sourceEvidence.size,defensiveRoleRows:c.defensiveRoleEvidence.roles.size,schoolCoverage:c.schoolSnapEvidence.coverage};
+   const sourceCounts={games:c.games.length,sourceTeamGames:c.sourceEvidence.size,defensiveRoleRows:c.defensiveRoleEvidence.roles.size,schoolCoverage:c.schoolSnapEvidence.coverage,schoolPublishedComparison:c.schoolSnapEvidence.publishedComparisonCoverage};
    if(requireCurrent){
     const {loadCurrent,mergeCurrent}=require('./prop-lock-ncaaf-current-retained.cjs');
     const current=loadCurrent(currentFile),merged=mergeCurrent(c,current);
