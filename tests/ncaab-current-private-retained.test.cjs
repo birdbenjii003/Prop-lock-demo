@@ -1,0 +1,11 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {loadBulk,mergeCached}=require('../scripts/ncaab-current-private-retained.cjs');
+const g={id:'1',date:'2026-12-23',start:'2026-12-23T22:00:00.000Z',home:'3',away:'4'},g2={...g,id:'2'};
+const row={gameId:g.id,date:g.date,start:g.start,team:g.home,opponent:g.away,playerKey:'ncaab:espn:123',points:5};
+const prior={...row,points:6},other={...row,gameId:g2.id};
+const e={status:'RECONCILED',date:g.date};
+const bulk={games:[g,g2],rows:[row,other],teamEvidence:new Map([[g.id,e],[g2.id,e]])};
+test('old game and team evidence wins over differing bulk values',()=>{const oe={...e,old:true};const m=mergeCached(bulk,[{rows:[prior],teamEvidence:new Map([[g.id,oe]])}]);assert.equal(m.rows.length,2);assert.equal(m.rows[0],prior);assert.equal(m.rows[1],other);assert.equal(m.teamEvidence.get(g.id),oe);assert.equal(bulk.rows[0].points,5);});
+test('cross-team or duplicate cached game cannot be merged',()=>{assert.throws(()=>mergeCached(bulk,[{rows:[{...prior,team:'99'}],teamEvidence:new Map([[g.id,e]])}]),/CACHED_ROW_SCOPE_CONFLICT/);const a={rows:[prior],teamEvidence:new Map([[g.id,e]])};assert.throws(()=>mergeCached(bulk,[a,a]),/CACHED_GAME_SCOPE_CONFLICT/);});
+test('altered or missing bulk cannot be substituted',()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'ncaab-pin-'));try{const f=path.join(d,'bad.json');assert.throws(()=>loadBulk(f),/ENOENT/);fs.writeFileSync(f,'{}');assert.throws(()=>loadBulk(f),/NCAAB_PRIVATE_ARCHIVE_DIGEST/);}finally{fs.rmSync(d,{recursive:true,force:true});}});

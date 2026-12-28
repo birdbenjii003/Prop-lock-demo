@@ -96,6 +96,11 @@ async function load(sport){
   return loadNhlOpening();
  }
  if(sport==='NCAAB'){
+  const file=process.env.NCAAB_PRIVATE_RETAINED_FILE;
+  if(process.env.NCAAB_REQUIRE_CURRENT_RETAINED==='1'||file){
+   if(!file)return unavailable('NCAAB_CURRENT_PRIVATE_ARCHIVE_NOT_PROVIDED');
+   return require('./ncaab-current-private-retained.cjs').loadCurrent(file);
+  }
   if(!fs.existsSync('.ncaab-cache')&&!fs.existsSync('.ncaab-current-cache'))return unavailable('NCAAB_CACHES_NOT_RESTORED');
   const snapshots=[];
   if(fs.existsSync('.ncaab-cache')){

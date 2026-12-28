@@ -30,6 +30,10 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(nflScope.source,'NFLVERSE_CURRENT_PRIVATE_RETAINED');assert.deepEqual(nflScope.latestRetainedWeek,{season:2026,week:15});
  assert.equal(nflScope.currentGames,224);assert.equal(nflScope.currentRows,15504);assert.equal(nflScope.combinedRawRows,69926);
  assert.equal(nflScope.currentTeams,32);assert.equal(nflScope.currentLastDate,'2026-12-21');assert.equal(nflScope.individualSnapsVerified,false);
+ const collegeScope=session.coverage.find(c=>c.sport==='NCAAB');
+ assert.equal(collegeScope.source,'SPORTSDATAVERSE_ESPN_NCAAB_TWO_SEASON_PRIVATE_RETAINED');
+ assert.equal(collegeScope.games,9055);assert.equal(collegeScope.bulkRows,187927);assert.equal(collegeScope.preservedCachedGames,935);assert.equal(collegeScope.preservedCachedRows,20102);
+ assert.equal(collegeScope.latestRetainedPreCutoffDate,'2026-12-23');assert.equal(collegeScope.currentSeasonGames,2756);assert.equal(collegeScope.priorSeasonGames,6299);assert.equal(collegeScope.withheldTeamBoxGames,2);
  const ncaafScope=session.coverage.find(c=>c.sport==='NCAAF'),nhlScope=session.coverage.find(c=>c.sport==='NHL');
  assert.equal(ncaafScope.source,'RETAINED_NCAAF_THREE_SEASON_PRIVATE_RESEARCH_ARCHIVE');
  assert.equal(ncaafScope.sourceRows,154200);assert.equal(ncaafScope.games,2276);
@@ -83,6 +87,18 @@ async function verify({loader=load,open=openRetainedBrain}={}){
   nflCases.push({stat,playerKey,currentDepth:current.length,week:15,methods:3});
  }
  console.log('UNIFIED_NFL_CURRENT_RESEARCH_PASS',JSON.stringify({nflCases,methods:15}));
+ const basketball=snapshots.get('NCAAB').data,basketballCases=[];
+ const playerKey='ncaab:espn:4869764',history=basketball.rows.filter(r=>r.playerKey===playerKey).sort((a,b)=>a.date.localeCompare(b.date)||a.gameId.localeCompare(b.gameId));
+ assert.ok(history.length>=50&&history.some(r=>r.date<'2026-08-01')&&history.filter(r=>r.date>='2026-08-01').length>=10);
+ const last=history.at(-1);
+ for(const stat of Object.keys(require('./nba-history-foundation').NBA_STATS)){
+  const req={sport:'NCAAB',playerKey,stat,line:1.5,opponent:last.opponent},r=session.research(req);
+  assert.ok(r.report?.historicalReferences.length);gates(r);
+  for(const method of Object.keys(METHODS)){const m=session.method({...req,method});assert.deepEqual(m.detail,r.details[method]);assert.deepEqual(m.methodEvidence,r.report.methods[method]);gates(m);}
+  const context=r.details.traitMatch.opponentGameContext?.sourceTeamContext?.all;assert.ok(context?.games>=5,'NCAAB_BULK_OPPONENT_EVIDENCE_MISSING');
+  basketballCases.push({stat,depth:history.length,currentDepth:history.filter(r=>r.date>='2026-08-01').length,opponentSourceGames:context.games,methods:3});
+ }
+ console.log('UNIFIED_NCAAB_CURRENT_RESEARCH_PASS',JSON.stringify({basketballCases,methods:33,rows:basketball.rows.length,games:basketball.games.length}));
  // Verify the new evidence actually survives the Brain adapter, not just cache restore.
  const college=snapshots.get('NCAAF').data,players=new Map();
  for(const r of college.rows){if(!college.schoolSnapEvidence.byPlayer.has(r.playerKey))continue;const a=players.get(r.playerKey)??[];a.push(r);players.set(r.playerKey,a);}
@@ -130,7 +146,7 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(scan.rows.find(r=>r.id==='DUPLICATE').researchIndex,scan.rows[0].researchIndex);
  assert.equal(scan.rows.find(r=>r.id==='UNSUPPORTED_STAT').status,'UNAVAILABLE');
  assert.equal(session.research({...selections[0],asOf:session.asOf}).reason,'SESSION_CUTOFF_IMMUTABLE');
- const report={status:'SIX_SPORT_HISTORICAL_BRAIN_PASS',sports:results,searchCoverage:search.coverage.map(c=>({sport:c.sport,totalMatches:c.totalMatches})),researchReports:6,individualMethods:18,latestEvidenceChecks:{defensive,currentCases,nflCases,nhlPeerRows:peer.priorPeerRows,nhlPeerStatus:peer.status},scanRows:8,uniqueScanExecutions:7,guardedUnsupportedRows:1,providerRequestsDuringResearch:0,predictionsEnabled:false,marketLinesVerified:false,calibrationPerformed:false};
+ const report={status:'SIX_SPORT_HISTORICAL_BRAIN_PASS',sports:results,searchCoverage:search.coverage.map(c=>({sport:c.sport,totalMatches:c.totalMatches})),researchReports:6,individualMethods:18,latestEvidenceChecks:{defensive,currentCases,nflCases,basketballCases,nhlPeerRows:peer.priorPeerRows,nhlPeerStatus:peer.status},scanRows:8,uniqueScanExecutions:7,guardedUnsupportedRows:1,providerRequestsDuringResearch:0,predictionsEnabled:false,marketLinesVerified:false,calibrationPerformed:false};
  console.log('UNIFIED_BRAIN_ACCEPTANCE',JSON.stringify(report));return report;
 }
 if(require.main===module)verify().catch(e=>{console.error(e);process.exitCode=1;});
