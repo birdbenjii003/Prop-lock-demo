@@ -7,6 +7,7 @@ on:
       - 'data/source-refresh-watch-v1.json'
       - 'data/*/current-private-*-pin.json'
       - '.github/workflows/prop-lock-source-refresh-watch.yml'
+      - '.github/workflows/*-refresh-candidate.yml'
   schedule:
     - cron: '17 15 * * *'
   workflow_dispatch:
@@ -19,6 +20,10 @@ jobs:
   watch:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    outputs:
+      nfl_candidate: ${{ steps.inspect.outputs.nfl_candidate }}
+      nhl_candidate: ${{ steps.inspect.outputs.nhl_candidate }}
+      ncaab_candidate: ${{ steps.inspect.outputs.ncaab_candidate }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +31,25 @@ jobs:
       - name: Verify publication gate
         run: python3 tests/test_prop_lock_source_refresh_watch.py
       - name: Inspect public release metadata only
+        id: inspect
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/prop-lock-source-refresh-watch.py --require-available
+  nfl_validation:
+    needs: watch
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.watch.outputs.nfl_candidate == 'true' }}
+    uses: ./.github/workflows/nfl-refresh-candidate.yml
+    permissions:
+      contents: read
+  nhl_validation:
+    needs: watch
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.watch.outputs.nhl_candidate == 'true' }}
+    uses: ./.github/workflows/nhl-refresh-candidate.yml
+    permissions:
+      contents: read
+  ncaab_validation:
+    needs: watch
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.watch.outputs.ncaab_candidate == 'true' }}
+    uses: ./.github/workflows/ncaab-refresh-candidate.yml
+    permissions:
+      contents: read

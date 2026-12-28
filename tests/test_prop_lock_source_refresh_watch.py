@@ -41,6 +41,14 @@ class WatchTests(unittest.TestCase):
                 a["sha256"] = a["size"] = None
         self.assertEqual(watch.monitor(self.m, self.fetch)["sports"]["NBA"], "BASELINE_REQUIRED")
 
+    def test_candidate_routing(self):
+        clean = watch.monitor(self.m, self.fetch)
+        self.assertEqual(watch.candidate_routes(clean), {"nfl_candidate": "false", "nhl_candidate": "false", "ncaab_candidate": "false"})
+        clean["sports"].update({"NFL":"SOURCE_UPDATE_AVAILABLE","NHL":"SOURCE_UNAVAILABLE",
+                                "NCAAB":"SOURCE_UPDATE_AVAILABLE","NBA":"SOURCE_UPDATE_AVAILABLE",
+                                "NCAAF":"SOURCE_UPDATE_AVAILABLE","MLB":"SOURCE_UPDATE_AVAILABLE"})
+        self.assertEqual(watch.candidate_routes(clean), {"nfl_candidate":"true","nhl_candidate":"false","ncaab_candidate":"true"})
+
     def test_change(self):
         self.releases[self.calls_key()]["assets"][0]["digest"] = "sha256:" + "b" * 64
         r = watch.monitor(self.m, self.fetch)
