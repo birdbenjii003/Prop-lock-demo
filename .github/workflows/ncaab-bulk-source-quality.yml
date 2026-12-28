@@ -1,0 +1,45 @@
+name: NCAAB two-season bulk source quality
+on:
+  pull_request:
+    paths:
+      - 'scripts/collect-ncaab-private-bulk.py'
+      - 'scripts/audit-ncaab-private-bulk.cjs'
+      - '.github/workflows/ncaab-bulk-source-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-current-cache
+          key: ncaab-offline-unified-current-${{ github.run_id }}
+          restore-keys: |
+            ncaab-slate-cache-v1-
+            ncaab-current-season-v1-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ncaab-cache
+          key: ncaab-offline-unified-prior-${{ github.run_id }}
+          restore-keys: ncaab-history-202511-v1-coverage-
+          fail-on-cache-miss: true
+      - name: Privately validate both seasons and replay all categories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-ncaab-private-bulk.py "$tmp/bulk.json"
+          node --max-old-space-size=6144 scripts/audit-ncaab-private-bulk.cjs "$tmp/bulk.json"
