@@ -9,16 +9,22 @@ const mlb=require('./mlb-research.cjs'),nhl=require('./nhl-research.cjs');
 const nextDay=date=>new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
 const noFetch=()=>{throw Error('OFFLINE_FETCH_PROHIBITED');};
 const unavailable=reason=>({reason});
-function nflArchive(file='data/nfl_history_2023_2025.csv'){
+function nflArchive(file='data/nfl_history_2023_2025.csv',current=false){
  if(!fs.existsSync(file))return unavailable('NFL_ARCHIVE_NOT_RETAINED');
  // Reuse the actual browser importer; no duplicate parser or invented player profiles.
  const html=fs.readFileSync('index.html','utf8'),start=html.indexOf('function parseCsv(raw)'),end=html.indexOf('function setMode(v)',start);
  assert.ok(start>=0&&end>start,'NFL importer boundaries changed');
  const c=vm.createContext({});vm.runInContext(html.slice(start,end),c,{filename:'index.html:historical-import'});
- const {imported}=c.convertCsvToProps(fs.readFileSync(file,'utf8'));
+ const verified=current?require('./nfl-current-retained-loader.cjs'):null;
+ const {imported}=c.convertCsvToProps(verified?verified.verifyCurrentCsv(file):fs.readFileSync(file,'utf8'));
  assert.ok(imported.length>0);
  const profiles=JSON.parse(JSON.stringify(imported)),latest=profiles.flatMap(p=>p.records).sort((a,b)=>b.season-a.season||b.week-a.week)[0];
- return {data:{profiles},cut:{nflThrough:{season:latest.season,week:latest.week}},source:'REPOSITORY_NFLVERSE_ARCHIVE',sourceCounts:{profiles:profiles.length,rawPlayerWeeks:new Set(profiles.flatMap(p=>p.records.map(r=>p.playerKey+'|'+r.season+'|'+r.week))).size}};
+ const sourceCounts={profiles:profiles.length,rawPlayerWeeks:new Set(profiles.flatMap(p=>p.records.map(r=>p.playerKey+'|'+r.season+'|'+r.week))).size};
+ if(verified){
+  const {pin}=verified;assert.equal(profiles.length,pin.profiles);assert.equal(latest.season,2026);assert.equal(latest.week,pin.current.latestCompleteWeek);
+  return {data:{profiles},cut:{nflThrough:{season:latest.season,week:latest.week}},source:'NFLVERSE_CURRENT_PRIVATE_RETAINED',sourceCounts:{...sourceCounts,sourceTier:'PINNED_CURRENT_HISTORICAL',combinedRawRows:pin.combinedRawRows,currentRows:pin.current.rows,currentGames:pin.current.games,currentTeams:pin.current.teams,currentLastDate:pin.current.lastDate,attribution:pin.attribution,individualSnapsVerified:false}};
+ }
+ return {data:{profiles},cut:{nflThrough:{season:latest.season,week:latest.week}},source:'REPOSITORY_NFLVERSE_ARCHIVE',sourceCounts:{...sourceCounts,sourceTier:'HISTORICAL_2023_2025_ONLY',currentArchiveReason:'NFL_CURRENT_PRIVATE_ARCHIVE_NOT_PROVIDED'}};
 }
 async function loadNhlOpening(){
   const dir='.nhl-cache';if(!fs.existsSync(dir))return unavailable('NHL_CACHE_NOT_RESTORED');
@@ -33,7 +39,14 @@ async function loadNhlOpening(){
   return {data:{rows:x.rows,traitPeerArchive:peerArchive},source:'RETAINED_NHL_SCHEDULE_AND_BOX_SCORES',sourceCounts:{sourceTier:'OPENING_ONLY',currentArchiveReason:'NHL_CURRENT_ARCHIVE_NOT_RESTORED',games:games.length,completeGames:x.completed.length,partialGames:x.partial.length,withheld:x.withheld.length,scheduleFiles:schedules.length,traitPeerSource:peerArchive.status,traitPeerRows:peerArchive.rows?.length??0,traitPeerGames:peerArchive.games??0,traitPeerReason:peerArchive.reason??null}};
 }
 async function load(sport){
- if(sport==='NFL')return nflArchive();
+ if(sport==='NFL'){
+  const file=process.env.NFL_PRIVATE_RETAINED_FILE;
+  if(process.env.NFL_REQUIRE_CURRENT_RETAINED==='1'||file){
+   if(!file)return unavailable('NFL_CURRENT_PRIVATE_ARCHIVE_NOT_PROVIDED');
+   return nflArchive(file,true);
+  }
+  return nflArchive();
+ }
  if(sport==='NBA'){
   const privateFile=process.env.NBA_PRIVATE_RETAINED_FILE;
   if(privateFile){

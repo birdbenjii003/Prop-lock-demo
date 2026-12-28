@@ -26,6 +26,10 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  console.log('UNIFIED_BRAIN_SOURCE_COVERAGE',JSON.stringify(session.coverage));
  assert.deepEqual(session.coverage.map(c=>c.sport),SPORTS);
  assert.ok(session.coverage.every(c=>c.status==='ARCHIVE_LOADED_UNVERIFIED'),'A six-sport source is unavailable');
+ const nflScope=session.coverage.find(c=>c.sport==='NFL');
+ assert.equal(nflScope.source,'NFLVERSE_CURRENT_PRIVATE_RETAINED');assert.deepEqual(nflScope.latestRetainedWeek,{season:2026,week:15});
+ assert.equal(nflScope.currentGames,224);assert.equal(nflScope.currentRows,15504);assert.equal(nflScope.combinedRawRows,69926);
+ assert.equal(nflScope.currentTeams,32);assert.equal(nflScope.currentLastDate,'2026-12-21');assert.equal(nflScope.individualSnapsVerified,false);
  const ncaafScope=session.coverage.find(c=>c.sport==='NCAAF'),nhlScope=session.coverage.find(c=>c.sport==='NHL');
  assert.equal(ncaafScope.source,'RETAINED_NCAAF_THREE_SEASON_PRIVATE_RESEARCH_ARCHIVE');
  assert.equal(ncaafScope.sourceRows,154200);assert.equal(ncaafScope.games,2276);
@@ -69,6 +73,16 @@ async function verify({loader=load,open=openRetainedBrain}={}){
   assert.ok(verified,'No real three-method report passed in '+sport);
   console.log('UNIFIED_SPORT_RESEARCH_PASS',JSON.stringify(verified));
  }
+ const nflCases=[],nfl=snapshots.get('NFL').data.profiles;
+ for(const [stat,playerKey] of [['Passing Yards','id:00-0033106'],['Rushing Yards','id:00-0032764'],['Receiving Yards','id:00-0032764'],['Targets','id:00-0032764'],['Carries','id:00-0032764']]){
+  const p=nfl.find(x=>x.playerKey===playerKey&&x.stat===stat);assert.ok(p?.records.some(x=>x.season===2025));
+  const current=p.records.filter(r=>r.season===2026);assert.equal(current.length,14);assert.equal(current.at(-1).week,15);
+  const req={sport:'NFL',playerKey,stat,line:1.5,opponent:current.at(-1).opp},r=session.research(req);
+  assert.ok(r.report?.historicalReferences.length);gates(r);
+  for(const method of Object.keys(METHODS)){const m=session.method({...req,method});assert.deepEqual(m.detail,r.details[method]);assert.deepEqual(m.methodEvidence,r.report.methods[method]);gates(m);}
+  nflCases.push({stat,playerKey,currentDepth:current.length,week:15,methods:3});
+ }
+ console.log('UNIFIED_NFL_CURRENT_RESEARCH_PASS',JSON.stringify({nflCases,methods:15}));
  // Verify the new evidence actually survives the Brain adapter, not just cache restore.
  const college=snapshots.get('NCAAF').data,players=new Map();
  for(const r of college.rows){if(!college.schoolSnapEvidence.byPlayer.has(r.playerKey))continue;const a=players.get(r.playerKey)??[];a.push(r);players.set(r.playerKey,a);}
@@ -116,7 +130,7 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(scan.rows.find(r=>r.id==='DUPLICATE').researchIndex,scan.rows[0].researchIndex);
  assert.equal(scan.rows.find(r=>r.id==='UNSUPPORTED_STAT').status,'UNAVAILABLE');
  assert.equal(session.research({...selections[0],asOf:session.asOf}).reason,'SESSION_CUTOFF_IMMUTABLE');
- const report={status:'SIX_SPORT_HISTORICAL_BRAIN_PASS',sports:results,searchCoverage:search.coverage.map(c=>({sport:c.sport,totalMatches:c.totalMatches})),researchReports:6,individualMethods:18,latestEvidenceChecks:{defensive,currentCases,nhlPeerRows:peer.priorPeerRows,nhlPeerStatus:peer.status},scanRows:8,uniqueScanExecutions:7,guardedUnsupportedRows:1,providerRequestsDuringResearch:0,predictionsEnabled:false,marketLinesVerified:false,calibrationPerformed:false};
+ const report={status:'SIX_SPORT_HISTORICAL_BRAIN_PASS',sports:results,searchCoverage:search.coverage.map(c=>({sport:c.sport,totalMatches:c.totalMatches})),researchReports:6,individualMethods:18,latestEvidenceChecks:{defensive,currentCases,nflCases,nhlPeerRows:peer.priorPeerRows,nhlPeerStatus:peer.status},scanRows:8,uniqueScanExecutions:7,guardedUnsupportedRows:1,providerRequestsDuringResearch:0,predictionsEnabled:false,marketLinesVerified:false,calibrationPerformed:false};
  console.log('UNIFIED_BRAIN_ACCEPTANCE',JSON.stringify(report));return report;
 }
 if(require.main===module)verify().catch(e=>{console.error(e);process.exitCode=1;});

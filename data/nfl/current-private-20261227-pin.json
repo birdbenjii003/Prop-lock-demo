@@ -1,0 +1,80 @@
+{
+  "sourceValidationRun": 52216082089,
+  "cutoff": "2026-12-27",
+  "combinedSha256": "9a6ba2cc8e3283dfa898b48070b73aade6a7cb07230b62c459c14c2c5c8fc357",
+  "combinedRawRows": 69926,
+  "current": {
+    "season": 2026,
+    "latestCompleteWeek": 15,
+    "games": 224,
+    "rows": 15504,
+    "teams": 32,
+    "players": 1943,
+    "lastDate": "2026-12-21",
+    "withheld": {
+      "NOT_PRE_CUTOFF_FINAL": 550
+    },
+    "partialOrLaterWeekRows": 412,
+    "sourceRowsWithPositiveOffensiveOpportunity": 4506,
+    "positions": {
+      "QB": 545,
+      "K": 468,
+      "DE": 1130,
+      "FS": 83,
+      "OLB": 92,
+      "P": 451,
+      "LS": 54,
+      "WR": 2122,
+      "S": 42,
+      "TE": 1166,
+      "OT": 394,
+      "MLB": 54,
+      "LB": 2586,
+      "DT": 1458,
+      "RB": 1329,
+      "C": 143,
+      "CB": 1699,
+      "NT": 24,
+      "G": 264,
+      "SAF": 1406,
+      "DB": 264,
+      "ILB": 34,
+      "FB": 59,
+      "DL": 49
+    }
+  },
+  "comparison": {
+    "oldRows": 18522,
+    "matchedRows": 18522,
+    "missingRows": 0,
+    "identityConflicts": 0,
+    "matchedStats": 203742,
+    "missingStats": 0,
+    "valueConflicts": 0
+  },
+  "profiles": 3941,
+  "sourceAssets": [
+    {
+      "name": "stats_player_week_2025.csv",
+      "sha256": "a188e8e99a825beb9c7a4f54b56c02cb224ecb9e9cb371f62bb85d2feb97d861",
+      "size": 8650419,
+      "rows": 19400,
+      "updatedAt": "2026-12-17T13:05:59Z"
+    },
+    {
+      "name": "stats_player_week_2026.csv",
+      "sha256": "9d05ca21964570cc14f3dccae4cbe6e09b2fedebe7cdf1cdadbd5fa60f5ad9a7",
+      "size": 7335092,
+      "rows": 16466,
+      "updatedAt": "2026-12-28T01:02:32Z"
+    },
+    {
+      "name": "games.csv",
+      "sha256": "1768fbf3a9217b53d6c9495ae841262544e9ee1aff6d301222bb757265574387",
+      "size": 2197320,
+      "rows": 7548,
+      "updatedAt": "2026-12-28T03:16:07Z"
+    }
+  ],
+  "attribution": "nflverse CC BY 4.0; schedule data Lee Sharpe; upstream terms apply; private research only"
+}
