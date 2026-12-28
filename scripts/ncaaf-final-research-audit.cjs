@@ -12,6 +12,7 @@ function audit(cache){
  const {rows,games,sourceEvidence,defensiveRoleEvidence:role,schoolSnapEvidence:school}=cache;
  assert.equal(role.status,'VERIFIED_CACHED_SCHOOL_ROLES');assert.equal(role.roles.size,4541);assert.equal(role.conflictingRoleRows,0);
  assert.equal(school.status,'SCHOOL_ARCHIVE_AVAILABLE');assert.deepEqual(school.coverage,{direct:512,shadow:201,rows:713,games:27});
+ assert.deepEqual(school.publishedComparisonCoverage,{games:14,matched:237,disagreed:126,notListed:15,noQualifiedSource:335,seasonAgreements:40,seasonDisagreements:57,rawIndependentGameChartAvailable:false,productionSnapUsageReady:false,eligibleForCalibration:false});
  const byGame=new Map(games.map(g=>[g.id,g])),byKey=new Map(rows.map(r=>[key(r),r])),byPlayer=new Map(),yearCounts={},statCounts={};
  assert.equal(byGame.size,games.length);assert.equal(byKey.size,rows.length);
  let roleRows=0,schoolMatched=0,teamPaired=0,defenseRows=0;
@@ -20,7 +21,7 @@ function audit(cache){
   const g=byGame.get(x.gameId);assert.ok(g&&g.date===x.date&&[g.home,g.away].includes(x.team)&&[g.home,g.away].includes(x.opponent),'SCHOOL_GAME_MISMATCH');
   const r=byKey.get(key(x));if(r){assert.equal(r.date,x.date);assert.equal(r.opponent,x.opponent);schoolMatched++;}
   if(x.identityStatus==='SCHOOL_CHART_SNAP_IDENTITY_LINKED')assert.ok(r,'DIRECT_IDENTITY_MISSING');
-  assert.equal(x.independentSnapChartVerified,false);assert.equal(x.eligibleForCalibration,false);
+  assert.equal(x.independentSnapChartVerified,false);assert.equal(x.eligibleForCalibration,false);assert.equal(x.publicGameCountComparison.schoolDefensiveSnaps,x.schoolReportedDefensiveSnaps);assert.equal(x.publicGameCountComparison.rawPffChartVerified,false);assert.equal(x.publicSeasonCountComparison.gameLevelEvidence,false);
  }
  for(const g of games){const y=yearCounts[g.date.slice(0,4)]??={games:0,defensiveRows:0,teamWorkloadRows:0,roleRows:0};y.games++;}
  for(const r of rows){
@@ -81,7 +82,7 @@ function audit(cache){
   }
  }
  assert.equal(other.size,STATS.length-stats.length);
- return {contract:'ncaaf-final-research-audit-v1',phases:{multiSourceUsage:'PASS',historicalCoverage:'PASS_WITH_DISCLOSED_GAPS',threeMethodIntegration:'PASS'},games:games.length,players:byPlayer.size,playerGameRows:rows.length,defenseRows,roleRows,teamWorkloadPairedRows:teamPaired,teamWorkloadMissingRows:defenseRows-teamPaired,schoolCoverage:school.coverage,schoolMatchedNormalizedRows:schoolMatched,yearCounts,statCounts,...counts,exactIndependentSnapCoverage:'UNAVAILABLE',canonicalSnapRows:0,projection_enabled:false,calibrationVerified:false,requests:0,paidRequests:0};
+ return {contract:'ncaaf-final-research-audit-v1',phases:{multiSourceUsage:'PASS',historicalCoverage:'PASS_WITH_DISCLOSED_GAPS',threeMethodIntegration:'PASS'},games:games.length,players:byPlayer.size,playerGameRows:rows.length,defenseRows,roleRows,teamWorkloadPairedRows:teamPaired,teamWorkloadMissingRows:defenseRows-teamPaired,schoolCoverage:school.coverage,schoolPublishedComparison:school.publishedComparisonCoverage,schoolMatchedNormalizedRows:schoolMatched,yearCounts,statCounts,...counts,exactIndependentSnapCoverage:'UNAVAILABLE',canonicalSnapRows:0,projection_enabled:false,calibrationVerified:false,requests:0,paidRequests:0};
 }
 if(require.main===module)try{
  const q=audit(require('./ncaaf-usage-archive.cjs').loadResearchArchive());

@@ -40,6 +40,7 @@ async function verify({loader=load,open=openRetainedBrain}={}){
  assert.equal(ncaafScope.historicalGames,1328);assert.equal(ncaafScope.currentGames,948);assert.equal(ncaafScope.currentRows,65157);
  assert.equal(ncaafScope.latestRetainedPreCutoffDate,'2026-12-26');assert.equal(ncaafScope.sourceTier,'CURRENT_PRIVATE_ARCHIVE');
  assert.equal(ncaafScope.defensiveRoleRows,4541);assert.equal(ncaafScope.schoolCoverage.rows,713);
+ assert.deepEqual(ncaafScope.schoolPublishedComparison,{games:14,matched:237,disagreed:126,notListed:15,noQualifiedSource:335,seasonAgreements:40,seasonDisagreements:57,rawIndependentGameChartAvailable:false,productionSnapUsageReady:false,eligibleForCalibration:false});
  assert.equal(nhlScope.source,'SPORTSDATAVERSE_NHL_CURRENT_HISTORICAL');
  assert.equal(nhlScope.sourceRows,73273);assert.equal(nhlScope.games,1923);
  assert.equal(nhlScope.latestRetainedPreCutoffDate,'2026-12-26');assert.equal(nhlScope.missingTeamRoleSlots,0);
@@ -126,12 +127,15 @@ async function verify({loader=load,open=openRetainedBrain}={}){
   a.sort((x,y)=>x.date.localeCompare(y.date)||x.gameId.localeCompare(y.gameId));const last=a.at(-1);
   if(last.team!=='228'||!Object.hasOwn(last.stats,'Total Tackles'))continue;
   const req={sport:'NCAAF',playerKey,stat:'Total Tackles',line:1.5,opponent:last.opponent},r=session.research(req),d=r.details?.deepDive?.defensiveUsage;
-  if(!d?.schoolReportedSnaps?.games)continue;
+  if(!d?.schoolReportedSnaps?.games||!d.schoolReportedSnaps.publishedComparison?.matches)continue;
   gates(r);assert.equal(d.individualSnaps,null);assert.equal(d.snapShare,null);
   for(const method of Object.keys(METHODS)){assert.deepEqual(r.details[method].defensiveUsage,d);assert.deepEqual(session.method({...req,method}).detail,r.details[method]);}
-  assert.ok(d.schoolReportedSnaps.history.every(x=>!x.eligibleForCalibration));defensive={playerKey,schoolGames:d.schoolReportedSnaps.games};break;
+  assert.ok(d.schoolReportedSnaps.history.every(x=>!x.eligibleForCalibration&&x.publicGameCountComparison));
+  const c=d.schoolReportedSnaps.publishedComparison;assert.equal(c.eligibleForCalibration,false);assert.equal(c.rawIndependentGameChartVerified,false);assert.equal(c.matches+c.disagreements+c.notListed+c.noQualifiedSource,d.schoolReportedSnaps.games);
+  defensive={playerKey,schoolGames:d.schoolReportedSnaps.games,publicComparison:c};break;
  }
- assert.ok(defensive,'Verified NCAAF school evidence did not reach Brain reports');
+ assert.ok(defensive,'Verified NCAAF public comparison evidence did not reach Brain reports');
+ console.log('UNIFIED_NCAAF_SNAP_COMPARISON_PASS',JSON.stringify({coverage:ncaafScope.schoolPublishedComparison,example:defensive,canonicalSnapRows:0,paidRequests:0}));
  const hockey=snapshots.get('NHL').data;
  const recovered=hockey.rows.filter(r=>r.goalieEventRecovery);assert.equal(recovered.length,32);assert.equal(recovered.filter(r=>r.goalieEventRecovery.nonShotGoalEventId!==null).length,31);
  assert.equal(new Set(hockey.rows.map(r=>r.gameId+':'+r.team+':'+r.role)).size,1923*4);
