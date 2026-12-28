@@ -4,6 +4,10 @@ on:
     paths:
       - 'scripts/audit-unified-retained-brain.cjs'
       - 'scripts/collect-nba-private-unified.py'
+      - 'scripts/collect-nfl-private-current.py'
+      - 'scripts/nfl-current-retained-loader.cjs'
+      - 'data/nfl/current-private-20261227-pin.json'
+      - 'tests/nfl-current-retained-loader.test.cjs'
       - 'scripts/collect-ncaaf-private-current.py'
       - 'scripts/prop-lock-ncaaf-current-retained.cjs'
       - 'data/ncaaf/current-private-20261227-pin.json'
@@ -94,7 +98,7 @@ jobs:
           path: .ncaaf-snap-chart-input-v3
           key: ncaaf-snap-chart-input-v3-51926944161
           fail-on-cache-miss: true
-      - name: Open private NBA and NCAAF sources and verify all six sports
+      - name: Open private NFL, NBA and NCAAF sources and verify all six sports
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -103,9 +107,11 @@ jobs:
           test -s .mlb-retrosheet/2026.json
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
+          node --test tests/nfl-current-retained-loader.test.cjs
+          python scripts/collect-nfl-private-current.py data/nfl_history_2023_2025.csv "$tmp/nfl.csv"
           python scripts/collect-nba-private-unified.py --out "$tmp/nba.json"
           node --test tests/prop-lock-ncaaf-current-retained.test.cjs
           python scripts/collect-ncaaf-private-current.py "$tmp/ncaaf-raw.json"
           node scripts/prop-lock-ncaaf-current-retained.cjs "$tmp/ncaaf-raw.json" "$tmp/ncaaf.json"
           rm "$tmp/ncaaf-raw.json"
-          NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NCAAF_REQUIRE_CURRENT_RETAINED=1 NCAAF_PRIVATE_CURRENT_FILE="$tmp/ncaaf.json" NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
+          NFL_REQUIRE_CURRENT_RETAINED=1 NFL_PRIVATE_RETAINED_FILE="$tmp/nfl.csv" NHL_REQUIRE_CURRENT_RETAINED=1 NCAAF_REQUIRE_FULL_RETAINED=1 NCAAF_REQUIRE_CURRENT_RETAINED=1 NCAAF_PRIVATE_CURRENT_FILE="$tmp/ncaaf.json" NBA_PRIVATE_RETAINED_FILE="$tmp/nba.json" node --max-old-space-size=6144 scripts/audit-unified-retained-brain.cjs
