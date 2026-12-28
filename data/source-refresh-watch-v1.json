@@ -7,16 +7,16 @@
       "repo": "nflverse/nflverse-data",
       "tag": "stats_player",
       "name": "stats_player_week_2026.csv",
-      "sha256": "9d05ca21964570cc14f3dccae4cbe6e09b2fedebe7cdf1cdadbd5fa60f5ad9a7",
-      "size": 7335092
+      "sha256": "f46ff482ec3e02e49e352c87062141c775fd8ca0de1a54cacd0d3a1085083aea",
+      "size": 7367340
     },
     {
       "sport": "NFL",
       "repo": "nflverse/nflverse-data",
       "tag": "schedules",
       "name": "games.csv",
-      "sha256": "1768fbf3a9217b53d6c9495ae841262544e9ee1aff6d301222bb757265574387",
-      "size": 2197320
+      "sha256": "b2dd44170046f063b0414bc0065f9f317728bfa86ffc5081759398e1138a3227",
+      "size": 2197382
     },
     {
       "sport": "NBA",
@@ -111,7 +111,7 @@
     "MLB": "Fixed 2026 Retrosheet archive; no rolling source admitted."
   },
   "baselineEvidence": {
-    "NFL": "data/nfl/current-private-20261227-pin.json",
+    "NFL": "data/nfl/current-private-20261228-pin.json",
     "NBA": "data/nba/current-private-20261228-pin.json",
     "NHL": "Source validation run 52130584805 job 161196254012 (2027 assets)",
     "NCAAF": "data/ncaaf/current-private-20261227-pin.json",
