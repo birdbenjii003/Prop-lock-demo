@@ -35,11 +35,18 @@ def audit_event(gid, team, player, box, event, reference):
         counts[kind]+=1
         if kind=="goal":
             goals.append({"eventId":p["eventId"],"period":p.get("periodDescriptor",{}).get("number"),"shotType":d.get("shotType"),"detailKeys":sorted(d.keys()),"goalieInNetId":goalie})
+    roster=[r for r in event.get("rosterSpots",[]) if r.get("playerId")==target and str(r.get("teamId"))==team]
+    if len(roster)!=1:raise ValueError("EVENT_PLAYER_ROSTER_IDENTITY")
+    side=box["home_away"]
+    if side not in ("home","away") or str(event.get(side+"Team",{}).get("id"))!=team:raise ValueError("EVENT_PLAYER_SIDE")
+    if box["starter"].lower()!="true" or not 0<base["parse_toi"](box["toi"])<=3900 or not box["player_name"].strip():raise ValueError("RAW_ROLE_IDENTITY")
     raw={k:base["integer"](box[k]) for k in ("saves","shots_against","goals_against")}
     s,g=counts["shot-on-goal"],counts["goal"]
     match={"saves":s==raw["saves"],"goalsAgainst":g==raw["goals_against"],"shotsIncludingGoals":s+g==raw["shots_against"]}
-    status="EVENT_TRIO_RECONCILED" if all(match.values()) else "EVENT_SOURCE_CONFLICT"
-    return {"gameId":gid,"team":team,"playerId":player,"date":reference["date"],"starter":box["starter"],"toi":box["toi"],"raw":raw,"eventSaves":s,"eventGoals":g,"eventShotsIncludingGoals":s+g,"otherEvents":dict(other),"goalDetails":goals,"matches":match,"status":status}
+    untyped=[x for x in goals if x["shotType"] is None]
+    nonshot=match["saves"] and match["goalsAgainst"] and len(untyped)==1 and s+g==raw["shots_against"]+1 and raw["shots_against"]>=s
+    status="EVENT_NON_SHOT_GOAL_EXPLAINED" if nonshot else "EVENT_TRIO_RECONCILED" if all(match.values()) else "EVENT_SOURCE_CONFLICT"
+    return {"gameId":gid,"team":team,"playerId":player,"date":reference["date"],"name":box["player_name"],"opp":reference["team"],"venueSide":side,"starter":box["starter"],"toi":box["toi"],"raw":raw,"eventSaves":s,"eventGoals":g,"eventShotsIncludingGoals":s+g,"otherEvents":dict(other),"goalDetails":goals,"matches":match,"status":status}
 def run(archive,old,root,out):
     q=read_pinned(archive);out.mkdir(parents=True,exist_ok=True);rows=q["rows"];results=[];requests=0
     for report in q["reports"]:
@@ -72,7 +79,26 @@ def run(archive,old,root,out):
             results.append(result)
     if len(results)!=32:raise ValueError("EXPECTED_32_PINNED_GAPS")
     counts=Counter(r["status"] for r in results)
-    result={"status":"ALL_TARGETS_AUDITED","counts":dict(counts),"requests":requests,"paidRequests":0,"promoted":0,"results":results}
+    # Only the two unexplained cases get a second official source request.
+    for r in results:
+        if r["status"]!="EVENT_SOURCE_CONFLICT":continue
+        try:
+            gid=r["gameId"];p=out/(gid+"-box.json")
+            if not p.exists():
+                req=urllib.request.Request("https://api-web.nhle.com/v1/gamecenter/"+gid+"/boxscore",headers={"User-Agent":"PropLock research/1.0","Accept":"application/json"})
+                with urllib.request.urlopen(req,timeout=20) as resp: raw=resp.read(2_000_001)
+                if len(raw)>2_000_000:raise ValueError("BOX_LIMIT")
+                p.write_bytes(raw)
+            x=json.loads(p.read_bytes())
+            side=r["venueSide"]
+            if str(x.get("id"))!=gid or x.get("gameDate")!=r["date"] or str(x.get(side+"Team",{}).get("id"))!=r["team"] or x.get("gameState") not in ("OFF","FINAL"):raise ValueError("BOX_IDENTITY")
+            candidates=[g for g in x["playerByGameStats"][side+"Team"]["goalies"] if str(g.get("playerId"))==r["playerId"]]
+            if len(candidates)!=1:raise ValueError("BOX_PLAYER")
+            g=candidates[0]
+            r["currentOfficialBox"]={k:g.get(k) for k in ("saveShotsAgainst","goalsAgainst","toi","starter","saves","shotsAgainst")}
+            r["boxSha256"]=hashlib.sha256(p.read_bytes()).hexdigest()
+        except Exception as e:r["officialBoxReason"]=str(e)[:160]
+    result={"status":"ALL_TARGETS_AUDITED","counts":dict(counts),"requests":requests,"officialBoxChecks":sum("currentOfficialBox" in r for r in results),"paidRequests":0,"promoted":0,"results":results}
     (out/"report.json").write_text(json.dumps(result,separators=(",",":")))
     print("NHL_GOALIE_GAP_EVENT_AUDIT",json.dumps(result,separators=(",",":")))
     if counts["SOURCE_UNAVAILABLE"]:raise ValueError("EVENT_SOURCE_UNAVAILABLE")
