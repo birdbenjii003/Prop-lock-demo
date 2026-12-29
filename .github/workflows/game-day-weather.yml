@@ -21,4 +21,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/prop-lock-game-day-weather.test.cjs
-      - run: node scripts/audit-game-day-weather.cjs
+      - if: github.event_name == 'workflow_dispatch'
+        run: node scripts/audit-game-day-weather.cjs

@@ -9,6 +9,7 @@ const {createScheduleSource,attachScheduleReview}=require('./prop-lock-market-sc
 const {createRosterSource}=require('./prop-lock-market-roster.cjs');
 const {createAvailabilitySource}=require('./prop-lock-market-availability.cjs');
 const {createGameDaySource}=require('./prop-lock-game-day-schedule.cjs');
+const {createScheduleRefresher}=require('./prop-lock-schedule-refresher.cjs');
 const {createWeatherSource}=require('./prop-lock-game-day-weather.cjs');
 const {createPersonnelSource}=require('./prop-lock-game-day-personnel.cjs');
 const {createScenarioContextSource,attachProviderScenario}=require('./prop-lock-game-day-scenarios.cjs');
@@ -62,10 +63,10 @@ async function body(req){
  let x;try{x=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('INVALID_JSON');}
  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('INVALID_INPUT');return x;
 }
-function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),scheduleSource=createScheduleSource(),rosterSource=createRosterSource(),availabilitySource=createAvailabilitySource(),gameDaySource=createGameDaySource(),weatherSource=createWeatherSource({gameDaySource}),personnelSource=createPersonnelSource({gameDaySource}),scenarioContextSource=createScenarioContextSource({gameDaySource,weatherSource,personnelSource}),clock=Date.now}={}){
+function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),scheduleSource=createScheduleSource(),rosterSource=createRosterSource(),availabilitySource=createAvailabilitySource(),gameDaySource=createGameDaySource(),weatherSource=createWeatherSource({gameDaySource}),personnelSource=createPersonnelSource({gameDaySource}),scenarioContextSource=createScenarioContextSource({gameDaySource,weatherSource,personnelSource}),scheduleRefresher=createScheduleRefresher({gameDaySource}),clock=Date.now}={}){
  if(!session||!Array.isArray(session.coverage))throw Error('RETAINED_SESSION_REQUIRED');
  let retained=null,generation=0;
- return http.createServer(async(req,res)=>{
+ const server=http.createServer(async(req,res)=>{
   // Local-only: reject external Host headers and cross-origin requests.
   const local=req.socket.localPort,host=req.headers.host;
   if(!['127.0.0.1:'+local,'localhost:'+local].includes(host))return error(res,403,'LOCAL_HOST_REQUIRED');
@@ -74,7 +75,7 @@ function createResearchServer(session,{marketSource=createMarketSource(),identit
   if(req.method==='GET'&&Object.hasOwn(files,url)){
    const [name,type]=files[url];res.writeHead(200,{...headers,'Content-Type':type});return res.end(fs.readFileSync(path.join(ROOT,name)));
   }
-  if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,providerConfigured:marketSource.enabled(),gameDayConfigured:gameDaySource.enabled(),weatherConfigured:weatherSource.enabled(),personnelConfigured:personnelSource.enabled(),gameDayScenariosConfigured:scenarioContextSource.enabled(),projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
+  if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,providerConfigured:marketSource.enabled(),gameDayConfigured:gameDaySource.enabled(),weatherConfigured:weatherSource.enabled(),personnelConfigured:personnelSource.enabled(),gameDayScenariosConfigured:scenarioContextSource.enabled(),scheduleRefresh:scheduleRefresher.state(),projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
   const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan','/api/market-import':'marketImport','/api/provider-markets':'providerMarkets','/api/provider-research':'providerResearch','/api/game-day-schedule':'gameDay','/api/game-day-weather':'gameDayWeather','/api/game-day-personnel':'gameDayPersonnel','/api/game-day-scenarios':'gameDayScenarios'};
   if(req.method!=='POST'||!Object.hasOwn(methods,url))return error(res,404,'NOT_FOUND');
   try{
@@ -100,6 +101,7 @@ function createResearchServer(session,{marketSource=createMarketSource(),identit
    const result=method==='marketImport'?importMarkets(session,x):session[method](x);return send(res,200,result);
   }catch(e){if(!res.destroyed)error(res,400,['JSON_REQUIRED','REQUEST_TOO_LARGE','INVALID_JSON','INVALID_INPUT'].includes(e.message)?e.message:'REQUEST_FAILED');}
  });
+ server.on('listening',()=>scheduleRefresher.start());server.on('close',()=>scheduleRefresher.stop());return server;
 }
 async function main(){
  const session=await openRetainedBrain();

@@ -4,7 +4,17 @@ const {ROUTES}=require('./prop-lock-game-day-schedule.cjs');
 const ROOT='https://api.weather.gov',TTL=600000,MAX_BYTES=2*1024*1024;
 const VENUES=[
  {espnVenueId:'7221',name:'Protective Stadium',city:'Birmingham',region:'AL',lat:33.528,lon:-86.8092,source:'https://s3.amazonaws.com/sidearm.sites.theamerican.sidearmsports.com/documents/2024/9/2/UAB.pdf',exposure:'FIXED_OUTDOOR'},
- {espnVenueId:'4013',name:'Camping World Stadium',city:'Orlando',region:'FL',lat:28.5389,lon:-81.4028,source:'https://en.wikipedia.org/wiki/Camping_World_Stadium',exposure:'FIXED_OUTDOOR'}
+ {espnVenueId:'4013',name:'Camping World Stadium',city:'Orlando',region:'FL',lat:28.5389,lon:-81.4028,source:'https://en.wikipedia.org/wiki/Camping_World_Stadium',exposure:'FIXED_OUTDOOR'},
+ // Reviewed against retained ESPN Week 16 venue IDs and independently located stadiums.
+ {"espnVenueId":"3806","name":"Lincoln Financial Field","city":"Philadelphia","region":"PA","lat":39.9008,"lon":-75.1675,"source":"https://en.wikipedia.org/wiki/Lincoln_Financial_Field","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3933","name":"Soldier Field","city":"Chicago","region":"IL","lat":41.8623,"lon":-87.6167,"source":"https://en.wikipedia.org/wiki/Soldier_Field","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3937","name":"Empower Field at Mile High","city":"Denver","region":"CO","lat":39.7439,"lon":-105.02,"source":"https://en.wikipedia.org/wiki/Empower_Field_at_Mile_High","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3673","name":"Lumen Field","city":"Seattle","region":"WA","lat":47.5952,"lon":-122.3316,"source":"https://en.wikipedia.org/wiki/Lumen_Field","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3752","name":"Acrisure Stadium","city":"Pittsburgh","region":"PA","lat":40.4467,"lon":-80.0158,"source":"https://en.wikipedia.org/wiki/Acrisure_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3814","name":"M&T Bank Stadium","city":"Baltimore","region":"MD","lat":39.2781,"lon":-76.6228,"source":"https://en.wikipedia.org/wiki/M%26T_Bank_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3948","name":"Hard Rock Stadium","city":"Miami Gardens","region":"FL","lat":25.9581,"lon":-80.2389,"source":"https://en.wikipedia.org/wiki/Hard_Rock_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3839","name":"MetLife Stadium","city":"East Rutherford","region":"NJ","lat":40.8136,"lon":-74.0744,"source":"https://en.wikipedia.org/wiki/MetLife_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ {"espnVenueId":"3622","name":"Arrowhead Stadium","city":"Kansas City","region":"MO","lat":39.0489,"lon":-94.4839,"source":"https://en.wikipedia.org/wiki/Arrowhead_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"}
 ];
 const flags={paidRequests:0,projection_enabled:false,automaticAdjustment:null,contextVerified:false,weatherObserved:false};
 const fail=(reason,extra={})=>({status:'UNAVAILABLE',reason,...flags,requests:0,...extra});
@@ -51,7 +61,7 @@ function createWeatherSource({gameDaySource,env=process.env,fetcher=globalThis.f
   function render(payload,at,requests,cacheHit){
    const t=clock();if(t-at>=TTL||t<at||!fresh(s.fetchedAt,t,TTL)||time(e.startsAt)<=t)return fail('EVIDENCE_EXPIRED', {...identity,requests});
    const forecast=parseForecast(payload,time(e.startsAt),t);
-   return forecast?{status:'KICKOFF_FORECAST_OBSERVED',...identity,coordinates:{latitude:v.lat,longitude:v.lon,source:v.source,exposure:v.exposure},forecast,source:'NWS_HOURLY_FORECAST',fetchedAt:new Date(at).toISOString(),expiresAt:new Date(at+TTL).toISOString(),requests,cacheHit,...flags}:fail('NO_VALID_KICKOFF_FORECAST',{...identity,requests});
+   return forecast?{status:'KICKOFF_FORECAST_OBSERVED',...identity,coordinates:{latitude:v.lat,longitude:v.lon,source:v.source,identityEvidence:v.identityEvidence??null,exposure:v.exposure},forecast,source:'NWS_HOURLY_FORECAST',fetchedAt:new Date(at).toISOString(),expiresAt:new Date(at+TTL).toISOString(),requests,cacheHit,...flags}:fail('NO_VALID_KICKOFF_FORECAST',{...identity,requests});
   }
   if(old&&now>=old.at&&now-old.at<TTL)return render(old.payload,old.at,0,true);
   if(busy.has(k))return fail('WEATHER_REQUEST_IN_PROGRESS',identity);
