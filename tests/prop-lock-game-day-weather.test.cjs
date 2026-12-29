@@ -2,13 +2,13 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createWeatherSource,parseForecast,venueMatch}=require('../scripts/prop-lock-game-day-weather.cjs');
 const now=Date.parse('2026-12-29T17:00:00Z'),start='2026-12-29T18:30:00Z';
-const v={espnVenueId:'99',name:'Protective Stadium',city:'Birmingham',region:'AL',indoor:false};
+const v={espnVenueId:'7221',name:'Protective Stadium',city:'Birmingham',region:'AL',indoor:false};
 const event={eventId:'123',sport:'NCAAF',startsAt:start,state:'SCHEDULED',pregameScheduleObserved:true,venue:v};
 const schedule=(e=event)=>({status:'SCOREBOARD_OBSERVED',fetchedAt:new Date(now).toISOString(),events:[e],requests:0});
 const forecast={properties:{updateTime:'2026-12-29T16:00:00Z',generatedAt:'2026-12-29T16:30:00Z',periods:[{startTime:'2026-12-29T12:00:00-06:00',endTime:'2026-12-29T13:00:00-06:00',temperature:62,temperatureUnit:'F',windSpeed:'8 mph',windDirection:'N',probabilityOfPrecipitation:{value:20},shortForecast:'Cloudy'}]}};
 const input={sport:'NCAAF',eventId:'123'};
 const env={PROP_LOCK_WEATHER_ENABLED:'true'};
-test('exact stadium tuple and outdoor exposure required',()=>{assert.ok(venueMatch(v));for(const patch of [{city:'Orlando'},{region:'FL'},{indoor:true},{indoor:null},{name:'Other Stadium'},{espnVenueId:null}])assert.equal(venueMatch({...v,...patch}),null);});
+test('exact stadium tuple and outdoor exposure required',()=>{assert.ok(venueMatch(v));for(const patch of [{city:'Orlando'},{region:'FL'},{indoor:true},{indoor:null},{name:'Other Stadium'},{espnVenueId:null},{espnVenueId:'99'}])assert.equal(venueMatch({...v,...patch}),null);});
 test('only a unique, fresh kickoff hour in valid units is accepted',()=>{assert.equal(parseForecast(forecast,Date.parse(start),now).temperatureF,62);for(const patch of [{updateTime:'2026-12-28T00:00:00Z'},{periods:[]},{periods:[forecast.properties.periods[0],forecast.properties.periods[0]]}])assert.equal(parseForecast({properties:{...forecast.properties,...patch}},Date.parse(start),now),null);});
 test('two calls, reuse data, no market or prediction; expired evidence is withheld',async()=>{let n=0,t=now;const source=createWeatherSource({env,clock:()=>t,gameDaySource:{snapshot:async()=>schedule()},fetcher:async(url,options)=>{n++;assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');if(n===1){assert.equal(url,'https://api.weather.gov/points/33.528,-86.8092');return new Response(JSON.stringify({properties:{forecastHourly:'https://api.weather.gov/gridpoints/BMX/1,2/forecast/hourly'}}));}return new Response(JSON.stringify(forecast));}});
  const a=await source.snapshot(input);assert.equal(a.status,'KICKOFF_FORECAST_OBSERVED');assert.equal(a.requests,2);assert.equal(a.weatherObserved,false);assert.equal(a.automaticAdjustment,null);assert.equal(a.paidRequests,0);
