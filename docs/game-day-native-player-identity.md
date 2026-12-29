@@ -30,3 +30,5 @@ availability, eligibility, market or calibration verification.
 The historical NFL ID/name check is recorded as evidence, not live coverage.
 NHL requires its own verified candidate source or operator-reviewed mapping.
 No network requests are introduced by the candidate loader or identity review.
+
+Candidate fallback checks both the observed ESPN ID and existing reviewed native-player records, regardless of review date. A reviewed record for another ESPN ID that is absent from the event still blocks substitution. A crosswalk without a reverse-presence check also withholds fallback. This prevents unreviewed candidates from silently overtaking operator review.
