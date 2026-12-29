@@ -131,13 +131,26 @@ def collect(fetch,selected=None):
             "teamProposals":[{"sport":"NHL","kind":"team","providerId":eid,"canonicalId":nid,"code":code,"providerEvidence":ESPN,"canonicalEvidence":NHL} for eid,nid,code in teams],
             "diagnostics":{"teams":len(teams),"matched":len(rows),"globallyWithheld":len(proposals)-len(rows),"teamCoverage":diagnostics,"requests":fetch.requests,"paidRequests":0},"promotionAllowed":False,"playerIdentityVerified":False}
 
+def directory_diagnostics(fetch):
+    espn,nhl=fetch.get(ESPN),fetch.get(NHL)
+    teams=directory(espn,nhl)
+    matched={e for e,_,_ in teams}
+    unmatched=[x["team"] for x in espn["sports"][0]["leagues"][0]["teams"] if ident(x["team"]["id"]) not in matched]
+    native=[x for x in nhl["data"] if x.get("triCode") in ("MTL","UTA","UTAH") or any(w in name(x["fullName"]) for w in ("montreal","montréal","utah"))]
+    return {"matchedTeams":len(teams),"unmatchedEspn":[{k:x.get(k) for k in ("id","displayName","abbreviation")} for x in unmatched],"nativeCandidates":[{k:x.get(k) for k in ("id","fullName","triCode","franchiseId")} for x in native],"requests":fetch.requests,"paidRequests":0}
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--fetch-public",action="store_true",required=True)
     parser.add_argument("--teams",nargs="+",help="Explicit team native abbreviations; omit to compare all matched teams.")
-    parser.add_argument("--out",required=True,type=pathlib.Path)
+    parser.add_argument("--out",type=pathlib.Path)
+    parser.add_argument("--directory-only",action="store_true")
     a=parser.parse_args()
     if a.teams and (len(a.teams)>32 or len(set(a.teams))!=len(a.teams) or any(not CODE.fullmatch(t) for t in a.teams)):raise ValueError("TEAM_SCOPE")
+    if a.directory_only:
+        if a.out or a.teams:raise ValueError("DIRECTORY_ONLY_SCOPE")
+        print("NHL_TEAM_DIRECTORY_DIAGNOSTICS",json.dumps(directory_diagnostics(Fetch()),ensure_ascii=False));return
+    if not a.out:raise ValueError("PRIVATE_DESTINATION_REQUIRED")
     out=a.out.absolute()
     if out.parent.resolve().is_relative_to(ROOT.resolve()) or out.is_symlink():raise ValueError("PRIVATE_DESTINATION_REQUIRED")
     out.parent.mkdir(parents=True,exist_ok=True,mode=0o700)

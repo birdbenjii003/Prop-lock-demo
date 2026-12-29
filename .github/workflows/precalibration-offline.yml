@@ -51,10 +51,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Validate reviewed Montreal and Utah aliases only
+      - name: Diagnose unmatched public team-directory records
         shell: bash
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --teams MTL UTA --out "$tmp/candidates.json"
+          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --directory-only
