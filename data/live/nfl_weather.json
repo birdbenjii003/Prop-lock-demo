@@ -2,31 +2,8 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-28T23:50:39Z",
-  "scheduleFetchedAt": "2026-12-28T23:50:38Z",
-  "calendarFetchedAt": "2026-12-28T23:50:39Z",
-  "rows": [
-    {
-      "eventId": "401873155",
-      "kickoff": "2026-12-29T01:15:00Z",
-      "teams": [
-        {
-          "abbreviation": "DET",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "NYG",
-          "homeAway": "away"
-        }
-      ],
-      "venue": {
-        "name": "Ford Field",
-        "id": "3727",
-        "indoor": true
-      },
-      "stadiumId": "DET00",
-      "stadiumName": "Ford Field",
-      "status": "FIXED_INDOOR"
-    }
-  ]
+  "fetchedAt": "2026-12-29T09:40:46Z",
+  "scheduleFetchedAt": "2026-12-29T09:40:45Z",
+  "calendarFetchedAt": "2026-12-29T09:40:45Z",
+  "rows": []
 }
