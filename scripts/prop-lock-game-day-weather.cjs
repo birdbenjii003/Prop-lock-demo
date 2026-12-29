@@ -14,16 +14,29 @@ const VENUES=[
  {"espnVenueId":"3814","name":"M&T Bank Stadium","city":"Baltimore","region":"MD","lat":39.2781,"lon":-76.6228,"source":"https://en.wikipedia.org/wiki/M%26T_Bank_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
  {"espnVenueId":"3948","name":"Hard Rock Stadium","city":"Miami Gardens","region":"FL","lat":25.9581,"lon":-80.2389,"source":"https://en.wikipedia.org/wiki/Hard_Rock_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
  {"espnVenueId":"3839","name":"MetLife Stadium","city":"East Rutherford","region":"NJ","lat":40.8136,"lon":-74.0744,"source":"https://en.wikipedia.org/wiki/MetLife_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
- {"espnVenueId":"3622","name":"Arrowhead Stadium","city":"Kansas City","region":"MO","lat":39.0489,"lon":-94.4839,"source":"https://en.wikipedia.org/wiki/Arrowhead_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"}
+ {"espnVenueId":"3622","name":"Arrowhead Stadium","city":"Kansas City","region":"MO","lat":39.0489,"lon":-94.4839,"source":"https://en.wikipedia.org/wiki/Arrowhead_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/commit/4a5b35241d25cd8609c2478690bd2d93f6c5bce1"},
+ // Additional current stadium identities from the retained completed-week archive.
+ {"espnVenueId":"3738","name":"Gillette Stadium","city":"Foxborough","region":"MA","lat":42.091,"lon":-71.264,"source":"https://en.wikipedia.org/wiki/Gillette_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"},
+ {"espnVenueId":"3679","name":"Huntington Bank Field","city":"Cleveland","region":"OH","lat":41.5061,"lon":-81.6994,"source":"https://en.wikipedia.org/wiki/Huntington_Bank_Field","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"},
+ {"espnVenueId":"3719","name":"Northwest Stadium","city":"Landover","region":"MD","lat":38.9078,"lon":-76.8644,"source":"https://en.wikipedia.org/wiki/Northwest_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"},
+ {"espnVenueId":"3628","name":"Bank of America Stadium","city":"Charlotte","region":"NC","lat":35.2258,"lon":-80.8528,"source":"https://en.wikipedia.org/wiki/Bank_of_America_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"},
+ {"espnVenueId":"3874","name":"Paycor Stadium","city":"Cincinnati","region":"OH","lat":39.095,"lon":-84.516,"source":"https://en.wikipedia.org/wiki/Paycor_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"},
+ {"espnVenueId":"4738","name":"Levi's Stadium","city":"Santa Clara","region":"CA","lat":37.403,"lon":-121.97,"source":"https://en.wikipedia.org/wiki/Levi%27s_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"},
+ {"espnVenueId":"3798","name":"Lambeau Field","city":"Green Bay","region":"WI","lat":44.5014,"lon":-88.0622,"source":"https://en.wikipedia.org/wiki/Lambeau_Field","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"},
+ {"espnVenueId":"3712","name":"EverBank Stadium","city":"Jacksonville","region":"FL","lat":30.3239,"lon":-81.6375,"source":"https://en.wikipedia.org/wiki/EverBank_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json","validBefore":"2027-03-01"},
+ {"espnVenueId":"11938","name":"Highmark Stadium","city":"Orchard Park","region":"NY","lat":42.7731,"lon":-78.7922,"source":"https://en.wikipedia.org/wiki/Highmark_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json","validFrom":"2026-06-23"},
+ {"espnVenueId":"3810","name":"Nissan Stadium","city":"Nashville","region":"TN","lat":36.1664,"lon":-86.7714,"source":"https://en.wikipedia.org/wiki/Nissan_Stadium_%28Nashville%29","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json","validBefore":"2027-03-01"},
+ {"espnVenueId":"3886","name":"Raymond James Stadium","city":"Tampa","region":"FL","lat":27.9758,"lon":-82.5033,"source":"https://en.wikipedia.org/wiki/Raymond_James_Stadium","exposure":"FIXED_OUTDOOR","identityEvidence":"https://github.com/birdbenjii003/Prop-lock-demo/blob/06cd1d2f28f2345e770a4c52726ee621e37c91b1/data/live/nfl_completed_weeks.json"}
 ];
+const COVERED=[{espnVenueId:'7065',name:'SoFi Stadium',city:'Inglewood',region:'CA',source:'https://www.sofistadium.com/plan-your-visit/a-z-guide'}];
 const flags={paidRequests:0,projection_enabled:false,automaticAdjustment:null,contextVerified:false,weatherObserved:false};
 const fail=(reason,extra={})=>({status:'UNAVAILABLE',reason,...flags,requests:0,...extra});
 const time=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(x)?Date.parse(x):NaN;
 const fresh=(x,now,ttl)=>Number.isFinite(time(x))&&time(x)<=now&&now-time(x)<ttl;
 const key=x=>typeof x==='string'?x.trim().toLowerCase():'';
-function venueMatch(v){
+function venueMatch(v,startsAt){
  if(!v||!/^\d{1,12}$/.test(v.espnVenueId??'')||v.indoor!==false)return null;
- return VENUES.find(x=>x.espnVenueId===v.espnVenueId&&key(x.name)===key(v.name)&&key(x.city)===key(v.city)&&key(x.region)===key(v.region))??null;
+ return VENUES.find(x=>x.espnVenueId===v.espnVenueId&&key(x.name)===key(v.name)&&key(x.city)===key(v.city)&&key(x.region)===key(v.region)&&(!x.validBefore||typeof startsAt==='string'&&startsAt.slice(0,10)<x.validBefore)&&(!x.validFrom||typeof startsAt==='string'&&startsAt.slice(0,10)>=x.validFrom))??null;
 }
 function parseForecast(payload,start,now){
  const p=payload?.properties;
@@ -56,7 +69,9 @@ function createWeatherSource({gameDaySource,env=process.env,fetcher=globalThis.f
   if(!e||s.status!=='SCOREBOARD_OBSERVED'||!fresh(s.fetchedAt,now,TTL)||e.state!=='SCHEDULED'||!e.pregameScheduleObserved||time(e.startsAt)<=now)return fail('FRESH_PREGAME_EVENT_REQUIRED',base);
   const identity={...base,startsAt:e.startsAt,venue:e.venue,scheduleFetchedAt:s.fetchedAt};
   if(e.venue?.indoor===true)return {...fail('SOURCE_REPORTS_INDOOR',identity),status:'OUTDOOR_WEATHER_NOT_APPLIED'};
-  const v=venueMatch(e.venue);if(!v)return fail('VENUE_COORDINATES_OR_EXPOSURE_NOT_REVIEWED',identity);
+  const covered=COVERED.find(x=>x.espnVenueId===e.venue?.espnVenueId&&key(x.name)===key(e.venue.name)&&key(x.city)===key(e.venue.city)&&key(x.region)===key(e.venue.region));
+  if(covered)return {...fail('REVIEWED_FIXED_ROOF',identity),status:'OUTDOOR_WEATHER_NOT_APPLIED',roofSource:covered.source};
+  const v=venueMatch(e.venue,e.startsAt);if(!v)return fail('VENUE_COORDINATES_OR_EXPOSURE_NOT_REVIEWED',identity);
   const k=v.lat+','+v.lon,old=cache.get(k);
   function render(payload,at,requests,cacheHit){
    const t=clock();if(t-at>=TTL||t<at||!fresh(s.fetchedAt,t,TTL)||time(e.startsAt)<=t)return fail('EVIDENCE_EXPIRED', {...identity,requests});

@@ -22,3 +22,17 @@ test('nine retained NFL outdoor venue identities are matched without any network
  assert.equal(new Set(VENUES.map(x=>x.espnVenueId)).size,VENUES.length);
  for(const id of ids){const x=VENUES.find(v=>v.espnVenueId===id);assert.ok(x?.identityEvidence?.endsWith('4a5b35241d25cd8609c2478690bd2d93f6c5bce1'));assert.ok(Number.isFinite(x.lat)&&Number.isFinite(x.lon));assert.equal(venueMatch({...x,indoor:false}),x);for(const patch of [{indoor:true},{indoor:null},{city:'Wrong'},{region:'ZZ'},{name:'Wrong'}])assert.equal(venueMatch({...x,indoor:false,...patch}),null);}
 });
+
+test('remaining eleven NFL open-field stadiums match retained IDs; relocations are time bounded',()=>{
+ const {VENUES}=require('../scripts/prop-lock-game-day-weather.cjs');
+ const ids=['3738','3679','3719','3628','3874','4738','3798','3712','11938','3810','3886'];
+ assert.equal(new Set(VENUES.map(x=>x.espnVenueId)).size,VENUES.length);
+ for(const id of ids){const v=VENUES.find(x=>x.espnVenueId===id);assert.ok(v?.identityEvidence?.includes('/06cd1d2f28f2345e770a4c52726ee621e37c91b1/'));assert.equal(venueMatch({...v,indoor:false},start),v);assert.equal(venueMatch({...v,indoor:true},start),null);assert.equal(venueMatch({...v,indoor:false,city:'Wrong'},start),null);}
+ for(const id of ['3712','3810']){const v=VENUES.find(x=>x.espnVenueId===id);assert.equal(venueMatch({...v,indoor:false},'2027-09-01T17:00:00Z'),null);}
+ const newHighmark=VENUES.find(x=>x.espnVenueId==='11938');assert.equal(venueMatch({...newHighmark,indoor:false},'2025-12-29T18:00:00Z'),null);
+});
+test('independent venue evidence prevents outdoor forecasts for SoFi despite ESPN indoor false',async()=>{
+ let calls=0;const venue={espnVenueId:'7065',name:'SoFi Stadium',city:'Inglewood',region:'CA',indoor:false};
+ const source=createWeatherSource({env,clock:()=>now,gameDaySource:{snapshot:async()=>schedule({...event,sport:'NFL',venue})},fetcher:async()=>{calls++;throw Error('no request allowed');}});
+ const r=await source.snapshot({sport:'NFL',eventId:'123'});assert.equal(r.status,'OUTDOOR_WEATHER_NOT_APPLIED');assert.equal(r.reason,'REVIEWED_FIXED_ROOF');assert.equal(r.requests,0);assert.equal(calls,0);
+});
