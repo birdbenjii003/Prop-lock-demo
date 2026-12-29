@@ -48,6 +48,7 @@ function assemble(bulk,archives,extra,p=pin){
  }
  return complete;
 }
+const eligibleReport=r=>Number.isSafeInteger(r?.report?.deepDive?.all?.games)&&r.report.deepDive.all.games>0&&(r.report.traitMatch?.opponentGameContext?.sourceTeamContext?.all?.games??0)>=5;
 function auditMethods(data,cutoff){
  const w=createWorkspace({rows:data.rows,teamEvidence:data.teamEvidence}),by=new Map();
  for(const r of data.rows){const a=by.get(r.playerKey)??[];a.push(r);by.set(r.playerKey,a);}
@@ -58,7 +59,7 @@ function auditMethods(data,cutoff){
   let accepted=false;
   for(const a of players.slice(0,50)){
    const last=a.at(-1),q={stat,playerKey:last.playerKey,opponent:last.opponent,line:Math.floor(a.slice(-10).reduce((s,r)=>s+read(r),0)/10)+.5,asOf:cutoff},r=w.run(q);
-   if(!r.report?.deepDive||!r.report.deepDive.allHistory?.games||(r.report.traitMatch.opponentGameContext?.sourceTeamContext?.all?.games??0)<5)continue;
+   if(!eligibleReport(r))continue;
    assert.equal(r.projection_enabled,false);assert.equal(r.calibrationVerified,false);
    for(const method of ['deepDive','scenarios','traitMatch']){assert.deepEqual(w.run({...q,method}).detail,r.report[method]);methods++;}
    latestSelections++;accepted=true;break;
@@ -89,4 +90,4 @@ async function main(){
  console.log('NCAAB_FULL_REPLACEMENT_CANDIDATE',JSON.stringify({status:'VALIDATED_REPLACEMENT_CONTINUITY_UNPROVEN',candidateDigest:hash(bytes),combinedGames:data.games.length,combinedRows:data.rows.length,preservedCachedGames:data.preservedCachedGames,preservedCachedRows:data.preservedCachedRows,recoveredSchoolGames:extra.games.length,recoveredSchoolRows:extra.rows.length,...audit,requestsDuringResearch:0,paidRequests:0,promotionAllowed:false,predictionsEnabled:false,calibrationVerified:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={loadPinned,assemble,auditMethods,savePrivate};
+module.exports={loadPinned,assemble,auditMethods,savePrivate,eligibleReport};
