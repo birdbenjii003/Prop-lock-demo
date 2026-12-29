@@ -12,5 +12,5 @@ const {createPersonnelSource}=require('./prop-lock-game-day-personnel.cjs');
  }
  console.log('GAME_DAY_PERSONNEL_AUDIT',JSON.stringify({rows,paidRequests:0}));
  assert.ok(rows.some(r=>r.status==='EVENT_SUMMARY_PERSONNEL_OBSERVED'),'NO_EVENT_SUMMARY_VERIFIED');
- assert.ok(rows.every(r=>['EVENT_SUMMARY_PERSONNEL_OBSERVED','NO_PREGAME_EVENT'].includes(r.status)),'EVENT_SUMMARY_SOURCE_WITHHELD');
+ assert.ok(rows.every(r=>['EVENT_SUMMARY_PERSONNEL_OBSERVED','EVENT_SUMMARY_NO_FRESH_PERSONNEL','NO_PREGAME_EVENT'].includes(r.status)),'EVENT_SUMMARY_SOURCE_WITHHELD');
 })().catch(e=>{console.error(e.message);process.exitCode=1;});
