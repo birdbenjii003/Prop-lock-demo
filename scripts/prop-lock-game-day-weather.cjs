@@ -3,8 +3,8 @@
 const {ROUTES}=require('./prop-lock-game-day-schedule.cjs');
 const ROOT='https://api.weather.gov',TTL=600000,MAX_BYTES=2*1024*1024;
 const VENUES=[
- {name:'Protective Stadium',city:'Birmingham',region:'AL',lat:33.528,lon:-86.8092,source:'https://s3.amazonaws.com/sidearm.sites.theamerican.sidearmsports.com/documents/2024/9/2/UAB.pdf',exposure:'FIXED_OUTDOOR'},
- {name:'Camping World Stadium',city:'Orlando',region:'FL',lat:28.53889,lon:-81.40278,source:'https://en.wikipedia.org/wiki/Camping_World_Stadium',exposure:'FIXED_OUTDOOR'}
+ {espnVenueId:'7221',name:'Protective Stadium',city:'Birmingham',region:'AL',lat:33.528,lon:-86.8092,source:'https://s3.amazonaws.com/sidearm.sites.theamerican.sidearmsports.com/documents/2024/9/2/UAB.pdf',exposure:'FIXED_OUTDOOR'},
+ {espnVenueId:'4013',name:'Camping World Stadium',city:'Orlando',region:'FL',lat:28.5389,lon:-81.4028,source:'https://en.wikipedia.org/wiki/Camping_World_Stadium',exposure:'FIXED_OUTDOOR'}
 ];
 const flags={paidRequests:0,projection_enabled:false,automaticAdjustment:null,contextVerified:false,weatherObserved:false};
 const fail=(reason,extra={})=>({status:'UNAVAILABLE',reason,...flags,requests:0,...extra});
@@ -13,7 +13,7 @@ const fresh=(x,now,ttl)=>Number.isFinite(time(x))&&time(x)<=now&&now-time(x)<ttl
 const key=x=>typeof x==='string'?x.trim().toLowerCase():'';
 function venueMatch(v){
  if(!v||!/^\d{1,12}$/.test(v.espnVenueId??'')||v.indoor!==false)return null;
- return VENUES.find(x=>key(x.name)===key(v.name)&&key(x.city)===key(v.city)&&key(x.region)===key(v.region))??null;
+ return VENUES.find(x=>x.espnVenueId===v.espnVenueId&&key(x.name)===key(v.name)&&key(x.city)===key(v.city)&&key(x.region)===key(v.region))??null;
 }
 function parseForecast(payload,start,now){
  const p=payload?.properties;
@@ -33,7 +33,7 @@ function createWeatherSource({gameDaySource,env=process.env,fetcher=globalThis.f
   attempts.push(now);onRequest();
   const r=await fetcher(url,{headers:{Accept:'application/geo+json','User-Agent':'PropLockPersonalResearch/1.0 (private research)'},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
   if(r.status===403||r.status===429){blockedUntil=now+TTL;throw Error('WEATHER_ACCESS_OR_RATE_LIMIT');}
-  if(!r.ok||!r.body)throw Error('WEATHER_REQUEST_FAILED');
+  if(!r.ok)throw Error('WEATHER_HTTP_'+r.status);if(!r.body)throw Error('WEATHER_EMPTY_BODY');
   const reader=r.body.getReader(),chunks=[];let bytes=0;
   try{for(;;){const {value,done}=await reader.read();if(done)break;bytes+=value.length;if(bytes>MAX_BYTES){await reader.cancel();throw Error('WEATHER_RESPONSE_LIMIT');}chunks.push(Buffer.from(value));}}finally{reader.releaseLock();}
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
