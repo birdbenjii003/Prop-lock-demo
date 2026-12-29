@@ -1,0 +1,26 @@
+name: Pre-calibration offline readiness
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-schedule-refresher.cjs'
+      - 'scripts/prop-lock-nba-offline-continuity.cjs'
+      - 'scripts/prop-lock-game-day-weather.cjs'
+      - 'scripts/prop-lock-research-server.cjs'
+      - 'tests/prop-lock-precalibration.test.cjs'
+      - 'tests/prop-lock-game-day-weather.test.cjs'
+      - '.github/workflows/precalibration-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-precalibration.test.cjs tests/prop-lock-game-day-schedule.test.cjs tests/prop-lock-game-day-weather.test.cjs tests/prop-lock-game-day-personnel.test.cjs tests/prop-lock-game-day-scenarios.test.cjs
