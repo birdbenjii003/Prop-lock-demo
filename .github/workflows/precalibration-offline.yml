@@ -6,6 +6,10 @@ on:
       - 'scripts/prop-lock-nba-offline-continuity.cjs'
       - 'scripts/recover-nba-approved-private.py'
       - 'scripts/multisport-retained-audit.cjs'
+      - 'scripts/prop-lock-final-readiness.cjs'
+      - 'tests/prop-lock-final-readiness.test.cjs'
+      - 'scripts/collect-nhl-identity-candidates.py'
+      - 'tests/test_nhl_identity_candidates.py'
       - 'tests/test_nba_approved_private_recovery.py'
       - 'scripts/prop-lock-game-day-weather.cjs'
       - 'scripts/prop-lock-game-day-schedule.cjs'
@@ -35,5 +39,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/prop-lock-precalibration.test.cjs tests/prop-lock-game-day-schedule.test.cjs tests/prop-lock-game-day-weather.test.cjs tests/prop-lock-game-day-personnel.test.cjs tests/prop-lock-game-day-scenarios.test.cjs
+      - run: node --test tests/prop-lock-final-readiness.test.cjs tests/prop-lock-precalibration.test.cjs tests/prop-lock-game-day-schedule.test.cjs tests/prop-lock-game-day-weather.test.cjs tests/prop-lock-game-day-personnel.test.cjs tests/prop-lock-game-day-scenarios.test.cjs
       - run: python3 -m unittest discover -s tests -p test_nba_approved_private_recovery.py -v
+
+      - run: python3 -m unittest discover -s tests -p test_nhl_identity_candidates.py -v
+  nhl-public-probe:
+    if: github.event_name == 'pull_request' && github.head_ref == 'precalibration-final-gate-nhl-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare two public roster pairs without persisting source rows
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --teams BOS TOR --out "$tmp/candidates.json"
