@@ -33,3 +33,16 @@ test('six request rolling ceiling including empty and failed responses',async()=
  let t=now,calls=0;const s=createGameDaySource({env:{PROP_LOCK_GAME_DAY_ENABLED:'true'},clock:()=>t,fetcher:async()=>{calls++;return new Response('',{status:500});}});
  for(const sport of Object.keys(ROUTES))assert.equal((await s.snapshot({sport})).requests,1);t+=60001;assert.equal((await s.snapshot({sport:'NBA'})).requests,0);assert.equal(calls,6);
 });
+
+test('private server returns game-day evidence without calling market source',async()=>{
+ const {createResearchServer}=require('../scripts/prop-lock-research-server.cjs');
+ let requests=0,marketCalls=0;
+ const gameDaySource=createGameDaySource({env:{PROP_LOCK_GAME_DAY_ENABLED:'true'},clock:()=>now,fetcher:async()=>{requests++;return new Response(JSON.stringify(fixture()));}});
+ const server=createResearchServer({status:'HISTORICAL_SESSION_OPEN',coverage:[]},{gameDaySource,marketSource:{enabled:()=>false,snapshot:async()=>{marketCalls++;throw Error('not allowed');}}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+ try{
+  const info=await (await fetch(url+'/api/session')).json();assert.equal(info.gameDayConfigured,true);
+  const get=()=>fetch(url+'/api/game-day-schedule',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sport:'NBA'})}).then(r=>r.json());
+  assert.equal((await get()).events.length,1);assert.equal((await get()).cacheHit,true);assert.equal(requests,1);assert.equal(marketCalls,0);
+ }finally{await new Promise(r=>server.close(r));}
+});
