@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto');
-const {loadPinned,assemble,savePrivate}=require('../scripts/audit-ncaab-replacement-candidate.cjs');
+const {loadPinned,assemble,savePrivate,eligibleReport}=require('../scripts/audit-ncaab-replacement-candidate.cjs');
 const {compare}=require('../scripts/audit-ncaab-private-bulk.cjs');
 const g={id:'1',date:'2026-12-27',start:'2026-12-27T20:00:00.000Z',home:'3',away:'4'},g2={...g,id:'2'},gap={...g,id:'3'};
 const r={sport:'NCAAB',completed:true,gameId:g.id,date:g.date,start:g.start,team:g.home,opponent:g.away,playerKey:'ncaab:espn:123',minutes:20,points:5,rebounds:1,assists:0,threes:0,steals:0,blocks:0,turnovers:0};
@@ -12,3 +12,4 @@ test('candidate bytes must match exact pin',()=>{const d=fs.mkdtempSync(path.joi
 test('preserves prior values and evidence and appends independently recovered game',()=>{const m=assemble(bulk,[arc],extra,p);assert.deepEqual(m.rows,[prior,other,extraRow]);assert.equal(m.teamEvidence.get(g.id),oe);assert.equal(m.games.length,3);});
 test('refuses changed retained overlap or missing school gap',()=>{assert.throws(()=>assemble(bulk,[{...arc,rows:[{...prior,points:5}]}],extra,p),/RETAINED_OVERLAP_CHANGED/);assert.throws(()=>assemble(bulk,[arc],{rows:[],games:[],teamEvidence:new Map()},p),/GAP_RECOVERY_SCOPE_CHANGED/);});
 test('candidate writer will not overwrite different existing bytes',()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'ncaab-repl-'));try{const f=path.join(d,'out.json');savePrivate(f,Buffer.from('first'));savePrivate(f,Buffer.from('first'));assert.throws(()=>savePrivate(f,Buffer.from('second')),/EXISTING_CANDIDATE_DIFFERS/);assert.equal(fs.readFileSync(f,'utf8'),'first');}finally{fs.rmSync(d,{recursive:true,force:true});}});
+test('audit requires real Deep Dive all history field and opponent team evidence',()=>{const r={report:{deepDive:{all:{games:25}},traitMatch:{opponentGameContext:{sourceTeamContext:{all:{games:8}}}}}};assert.equal(eligibleReport(r),true);assert.equal(eligibleReport({report:{...r.report,deepDive:{allHistory:{games:25}}}}),false);r.report.deepDive.all.games=0;assert.equal(eligibleReport(r),false);});
