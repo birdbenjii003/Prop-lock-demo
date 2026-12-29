@@ -84,7 +84,7 @@ const HISTORICAL_KEYS={NFL:/^id:00-\d{7}$/,MLB:/^mlb:[1-9]\d{0,11}$/,NHL:/^nhl:[
 const identityFlags={playerIdentityVerified:false,providerIdentityVerified:false,currentRosterVerified:false,upcomingAvailabilityVerified:false,lineupVerified:false,projection_enabled:false,calibrationVerified:false,automaticAdjustment:null,paidRequests:0,extraRequests:0};
 const identityUnknown=reason=>({status:'IDENTITY_WITHHELD',reason,...identityFlags});
 function validGameDayPlayer(sport,key){return Object.hasOwn(HISTORICAL_KEYS,sport)&&typeof key==='string'&&HISTORICAL_KEYS[sport].test(key);}
-function reviewGameDayPlayer(session,c,selection,now,espnCrosswalk=null){
+function reviewGameDayPlayer(session,c,selection,now,espnCrosswalk=null,nativeCandidates=null){
  const {sport,eventId,playerKey}=selection??{};
  if(!validGameDayPlayer(sport,playerKey)||!id(eventId))return identityUnknown('INVALID_PLAYER_IDENTITY_SELECTION');
  if(c?.status!=='GAME_DAY_SCENARIO_EVIDENCE_ONLY'||c.sport!==sport||c.eventId!==eventId||!fresh(c.scheduleFetchedAt,now)||!(ts(c.startsAt)>now)||!id(c.homeTeamId)||!id(c.awayTeamId)||c.homeTeamId===c.awayTeamId)return identityUnknown('FRESH_EVENT_IDENTITY_REQUIRED');
@@ -98,21 +98,33 @@ function reviewGameDayPlayer(session,c,selection,now,espnCrosswalk=null){
  const roster=Array.isArray(p.rosterIdentities)?p.rosterIdentities:[],injuries=Array.isArray(p.injuries)?p.injuries:[],rows=[...roster,...injuries];
  if(rows.length>500||rows.some(r=>!id(r?.athleteId)||!textName(r?.name)||![c.homeTeamId,c.awayTeamId].includes(r.teamId)))return identityUnknown('INVALID_EVENT_PERSONNEL_IDENTITY');
  const college=['NCAAB','NCAAF'].includes(sport),direct=college;
- let athleteId=null,teamId=null;
+ let athleteId=null,teamId=null,candidateUsed=false;
  if(direct){athleteId=playerKey.split(':').at(-1);teamId=h.latestObservedTeam;}
  else {
-  if(espnCrosswalk?.status!=='OPERATOR_MAPPING_LOADED')return identityUnknown('ESPN_NATIVE_ID_CROSSWALK_REQUIRED');
+  const candidate=nativeCandidates?.status==='PINNED_NATIVE_ID_CANDIDATES_LOADED'?nativeCandidates.resolve(sport,playerKey):null;
+  const hasCandidate=candidate?.status==='CANDIDATE_FOUND';
+  if(espnCrosswalk?.status!=='OPERATOR_MAPPING_LOADED')return identityUnknown(hasCandidate?'REVIEWED_ESPN_TEAM_MAPPING_REQUIRED':'ESPN_NATIVE_ID_CROSSWALK_REQUIRED');
   const at=new Date(now).toISOString().slice(0,10);
   const candidates=[...new Set(rows.map(r=>r.athleteId))].filter(pid=>{const x=espnCrosswalk.resolve(sport,'player',pid,at);return x.status==='MAPPING_FOUND'&&x.canonicalId===playerKey;});
   const teams=[c.homeTeamId,c.awayTeamId].filter(tid=>{const x=espnCrosswalk.resolve(sport,'team',tid,at);return x.status==='MAPPING_FOUND'&&x.canonicalId===h.latestObservedTeam;});
-  if(candidates.length!==1||teams.length!==1)return identityUnknown('EXACT_REVIEWED_ESPN_MAPPING_REQUIRED');
-  [athleteId]=candidates;[teamId]=teams;
+  if(teams.length!==1)return identityUnknown(hasCandidate?'REVIEWED_ESPN_TEAM_MAPPING_REQUIRED':'EXACT_REVIEWED_ESPN_MAPPING_REQUIRED');
+  [teamId]=teams;
+  if(candidates.length>1)return identityUnknown('EXACT_REVIEWED_ESPN_MAPPING_REQUIRED');
+  if(hasCandidate&&(candidate.canonicalId!==playerKey||!id(candidate.athleteId)||!textName(candidate.name)||candidate.name.toLowerCase()!==h.name.toLowerCase()))return identityUnknown('NATIVE_ID_CANDIDATE_HISTORICAL_NAME_CONFLICT');
+  if(candidates.length===1){
+   [athleteId]=candidates;
+   if(hasCandidate&&candidate.athleteId!==athleteId)return identityUnknown('NATIVE_ID_CANDIDATE_REVIEWED_MAPPING_CONFLICT');
+  } else if(hasCandidate){
+   const existing=espnCrosswalk.resolve(sport,'player',candidate.athleteId,at);
+   if(existing.status!=='MAPPING_MISSING')return identityUnknown('NATIVE_ID_CANDIDATE_REVIEWED_MAPPING_CONFLICT');
+   athleteId=candidate.athleteId;candidateUsed=true;
+  }else return identityUnknown('EXACT_REVIEWED_ESPN_MAPPING_REQUIRED');
  }
  if(!id(teamId)||![c.homeTeamId,c.awayTeamId].includes(teamId))return identityUnknown('RETAINED_TEAM_NOT_IN_EVENT');
  const expected=h.name.toLowerCase(),matched=rows.filter(r=>r.athleteId===athleteId);
  if(!matched.length)return identityUnknown('NO_EXACT_EVENT_PLAYER_OBSERVATION');
  if(matched.some(r=>r.teamId!==teamId||r.name.toLowerCase()!==expected)||rows.some(r=>r.athleteId!==athleteId&&r.teamId===teamId&&r.name.toLowerCase()===expected)||roster.filter(r=>r.athleteId===athleteId).length>1||injuries.filter(r=>r.athleteId===athleteId).length>1)return identityUnknown('EVENT_PLAYER_ID_TEAM_OR_NAME_CONFLICT');
- return {status:direct?'RETAINED_ESPN_ID_NAME_TEAM_CORROBORATED':'REVIEWED_ESPN_CROSSWALK_CONSISTENT_UNVERIFIED',reason:null,sport,eventId,playerKey,athleteId,teamId,name:h.name,evidence:{rosterIdentityObserved:roster.some(r=>r.athleteId===athleteId),injuryReportObserved:injuries.some(r=>r.athleteId===athleteId)},...identityFlags};
+ return {status:direct?'RETAINED_ESPN_ID_NAME_TEAM_CORROBORATED':candidateUsed?'PINNED_NATIVE_ID_CANDIDATE_CORROBORATED_UNVERIFIED':'REVIEWED_ESPN_CROSSWALK_CONSISTENT_UNVERIFIED',reason:null,sport,eventId,playerKey,athleteId,teamId,name:h.name,evidence:{rosterIdentityObserved:roster.some(r=>r.athleteId===athleteId),injuryReportObserved:injuries.some(r=>r.athleteId===athleteId)},...identityFlags};
 }
 
 function attachProviderScenario(result,snapshot,context,now){
