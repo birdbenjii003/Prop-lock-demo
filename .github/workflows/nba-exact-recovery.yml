@@ -1,0 +1,42 @@
+name: NBA exact historical recovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/recover-nba-approved-private.py'
+      - 'tests/test_nba_refreshed_recovery.py'
+      - '.github/workflows/nba-exact-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest discover -s tests -p 'test_nba_refreshed_recovery.py'
+  probe:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'fix/nba-refreshed-exact-recovery' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: One bounded public-source probe, no data publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/collect-nba-private-unified.py --out "$tmp/current.json"
+          python scripts/recover-nba-approved-private.py --refreshed "$tmp/current.json" --out "$tmp/approved.json"
+          NBA_PRIVATE_RETAINED_FILE="$tmp/approved.json" node scripts/audit-nba-sdv-history.cjs
