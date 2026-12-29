@@ -1,12 +1,5 @@
 name: NHL changed publication candidate
 on:
-  pull_request:
-    paths:
-      - 'scripts/audit-nhl-refresh-candidate.cjs'
-      - 'scripts/prop-lock-runtime-promotion.cjs'
-      - 'scripts/audit-private-runtime-promotion.cjs'
-      - 'data/runtime-refresh-promotions-v1.json'
-      - '.github/workflows/nhl-refresh-candidate.yml'
   workflow_dispatch:
   workflow_call:
 permissions:
