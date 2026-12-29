@@ -1,0 +1,24 @@
+name: Game-day personnel source
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-game-day-personnel.cjs'
+      - 'scripts/audit-game-day-personnel.cjs'
+      - 'tests/prop-lock-game-day-personnel.test.cjs'
+      - '.github/workflows/game-day-personnel.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-game-day-personnel.test.cjs
+      - run: node scripts/audit-game-day-personnel.cjs
