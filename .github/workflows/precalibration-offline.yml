@@ -8,9 +8,18 @@ on:
       - 'scripts/multisport-retained-audit.cjs'
       - 'tests/test_nba_approved_private_recovery.py'
       - 'scripts/prop-lock-game-day-weather.cjs'
+      - 'scripts/prop-lock-game-day-schedule.cjs'
+      - 'scripts/prop-lock-game-day-personnel.cjs'
+      - 'scripts/prop-lock-game-day-scenarios.cjs'
+      - 'scripts/prop-lock-identity-crosswalk.cjs'
+      - 'scripts/prop-lock-native-id-candidates.cjs'
+      - 'data/native-id-candidates-20261229-pin.json'
       - 'scripts/prop-lock-research-server.cjs'
       - 'tests/prop-lock-precalibration.test.cjs'
       - 'tests/prop-lock-game-day-weather.test.cjs'
+      - 'tests/prop-lock-game-day-schedule.test.cjs'
+      - 'tests/prop-lock-game-day-personnel.test.cjs'
+      - 'tests/prop-lock-game-day-scenarios.test.cjs'
       - '.github/workflows/precalibration-offline.yml'
   workflow_dispatch:
 permissions:

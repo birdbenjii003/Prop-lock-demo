@@ -15,7 +15,11 @@ function compileCrosswalk(input){
   canonical.add(ck);
   for(const id of ids)provider.set(JSON.stringify([e.sport,e.kind,id]),{canonicalId:e.canonicalId,reviewedAt:e.reviewedAt,validThrough:e.validThrough});
  }
- return {status:'OPERATOR_MAPPING_LOADED',resolve(sport,kind,id,at){
+ return {status:'OPERATOR_MAPPING_LOADED',hasCanonical(sport,kind,id){
+  // Presence is deliberately independent of review date: an expired or future
+  // operator record must not be silently superseded by a candidate.
+  return canonical.has(JSON.stringify([sport,kind,id]));
+ },resolve(sport,kind,id,at){
   const e=provider.get(JSON.stringify([sport,kind,id]));
   if(!e)return {status:'MAPPING_MISSING'};
   if(!day(at)||at<e.reviewedAt||at>e.validThrough)return {status:'MAPPING_OUTSIDE_REVIEW_WINDOW'};

@@ -116,7 +116,9 @@ function reviewGameDayPlayer(session,c,selection,now,espnCrosswalk=null,nativeCa
    if(hasCandidate&&candidate.athleteId!==athleteId)return identityUnknown('NATIVE_ID_CANDIDATE_REVIEWED_MAPPING_CONFLICT');
   } else if(hasCandidate){
    const existing=espnCrosswalk.resolve(sport,'player',candidate.athleteId,at);
-   if(existing.status!=='MAPPING_MISSING')return identityUnknown('NATIVE_ID_CANDIDATE_REVIEWED_MAPPING_CONFLICT');
+   // A different provider ID for this canonical player may be absent from the
+   // event rows; forward lookup alone cannot establish that no review exists.
+   if(existing.status!=='MAPPING_MISSING'||espnCrosswalk.hasCanonical?.(sport,'player',playerKey)!==false)return identityUnknown('NATIVE_ID_CANDIDATE_REVIEWED_MAPPING_CONFLICT');
    athleteId=candidate.athleteId;candidateUsed=true;
   }else return identityUnknown('EXACT_REVIEWED_ESPN_MAPPING_REQUIRED');
  }
