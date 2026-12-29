@@ -1,0 +1,71 @@
+'use strict';
+// NWS forecast only, not observed on-field conditions. Exact venue tuple, no city fallback.
+const {ROUTES}=require('./prop-lock-game-day-schedule.cjs');
+const ROOT='https://api.weather.gov',TTL=600000,MAX_BYTES=2*1024*1024;
+const VENUES=[
+ {espnVenueId:'7221',name:'Protective Stadium',city:'Birmingham',region:'AL',lat:33.528,lon:-86.8092,source:'https://s3.amazonaws.com/sidearm.sites.theamerican.sidearmsports.com/documents/2024/9/2/UAB.pdf',exposure:'FIXED_OUTDOOR'},
+ {espnVenueId:'4013',name:'Camping World Stadium',city:'Orlando',region:'FL',lat:28.5389,lon:-81.4028,source:'https://en.wikipedia.org/wiki/Camping_World_Stadium',exposure:'FIXED_OUTDOOR'}
+];
+const flags={paidRequests:0,projection_enabled:false,automaticAdjustment:null,contextVerified:false,weatherObserved:false};
+const fail=(reason,extra={})=>({status:'UNAVAILABLE',reason,...flags,requests:0,...extra});
+const time=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(x)?Date.parse(x):NaN;
+const fresh=(x,now,ttl)=>Number.isFinite(time(x))&&time(x)<=now&&now-time(x)<ttl;
+const key=x=>typeof x==='string'?x.trim().toLowerCase():'';
+function venueMatch(v){
+ if(!v||!/^\d{1,12}$/.test(v.espnVenueId??'')||v.indoor!==false)return null;
+ return VENUES.find(x=>x.espnVenueId===v.espnVenueId&&key(x.name)===key(v.name)&&key(x.city)===key(v.city)&&key(x.region)===key(v.region))??null;
+}
+function parseForecast(payload,start,now){
+ const p=payload?.properties;
+ if(!p||!fresh(p.updateTime,now,12*3600000)||!fresh(p.generatedAt,now,12*3600000)||!Array.isArray(p.periods)||p.periods.length>200)return null;
+ const rows=p.periods.filter(x=>time(x.startTime)<=start&&time(x.endTime)>start);
+ if(rows.length!==1)return null;
+ const x=rows[0],pop=x.probabilityOfPrecipitation?.value;
+ if(time(x.endTime)-time(x.startTime)!==3600000||x.temperatureUnit!=='F'||!Number.isFinite(x.temperature)||x.temperature<-100||x.temperature>160||typeof x.windSpeed!=='string'||!/^\d{1,3}(?: to \d{1,3})? mph$/.test(x.windSpeed)||typeof x.windDirection!=='string'||!/^(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW|VRB|CALM)$/.test(x.windDirection))return null;
+ if(pop!==null&&pop!==undefined&&(!Number.isFinite(pop)||pop<0||pop>100))return null;
+ return {startTime:x.startTime,endTime:x.endTime,temperatureF:x.temperature,windSpeed:x.windSpeed,windDirection:x.windDirection,precipitationProbabilityPct:pop??null,shortForecast:typeof x.shortForecast==='string'?x.shortForecast.slice(0,160):null,forecastUpdatedAt:p.updateTime,forecastGeneratedAt:p.generatedAt};
+}
+function createWeatherSource({gameDaySource,env=process.env,fetcher=globalThis.fetch,clock=Date.now}={}){
+ const enabled=()=>env.PROP_LOCK_WEATHER_ENABLED==='true';const cache=new Map(),points=new Map(),attempts=[],busy=new Set();let blockedUntil=0;
+ async function get(url,onRequest){
+  const now=clock();while(attempts.length&&now-attempts[0]>=TTL)attempts.shift();
+  if(now<blockedUntil||attempts.length>=8)throw Error('WEATHER_LOCAL_BUDGET');
+  attempts.push(now);onRequest();
+  const r=await fetcher(url,{headers:{Accept:'application/geo+json','User-Agent':'PropLockPersonalResearch/1.0 (private research)'},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(r.status===403||r.status===429){blockedUntil=now+TTL;throw Error('WEATHER_ACCESS_OR_RATE_LIMIT');}
+  if(!r.ok)throw Error('WEATHER_HTTP_'+r.status);if(!r.body)throw Error('WEATHER_EMPTY_BODY');
+  const reader=r.body.getReader(),chunks=[];let bytes=0;
+  try{for(;;){const {value,done}=await reader.read();if(done)break;bytes+=value.length;if(bytes>MAX_BYTES){await reader.cancel();throw Error('WEATHER_RESPONSE_LIMIT');}chunks.push(Buffer.from(value));}}finally{reader.releaseLock();}
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+ }
+ async function snapshot(input){
+  if(!enabled())return fail('WEATHER_NOT_CONFIGURED');
+  if(!input||Object.keys(input).length!==2||!Object.hasOwn(ROUTES,input.sport)||typeof input.eventId!=='string'||!/^\d{1,12}$/.test(input.eventId))return fail('INVALID_WEATHER_SELECTION');
+  const s=await gameDaySource.snapshot({sport:input.sport}),now=clock(),scheduleRequests=s.requests??0,e=s.events?.find(x=>x.eventId===input.eventId);
+  const base={sport:input.sport,eventId:input.eventId,scheduleRequests};
+  if(!e||s.status!=='SCOREBOARD_OBSERVED'||!fresh(s.fetchedAt,now,TTL)||e.state!=='SCHEDULED'||!e.pregameScheduleObserved||time(e.startsAt)<=now)return fail('FRESH_PREGAME_EVENT_REQUIRED',base);
+  const identity={...base,startsAt:e.startsAt,venue:e.venue,scheduleFetchedAt:s.fetchedAt};
+  if(e.venue?.indoor===true)return {...fail('SOURCE_REPORTS_INDOOR',identity),status:'OUTDOOR_WEATHER_NOT_APPLIED'};
+  const v=venueMatch(e.venue);if(!v)return fail('VENUE_COORDINATES_OR_EXPOSURE_NOT_REVIEWED',identity);
+  const k=v.lat+','+v.lon,old=cache.get(k);
+  function render(payload,at,requests,cacheHit){
+   const t=clock();if(t-at>=TTL||t<at||!fresh(s.fetchedAt,t,TTL)||time(e.startsAt)<=t)return fail('EVIDENCE_EXPIRED', {...identity,requests});
+   const forecast=parseForecast(payload,time(e.startsAt),t);
+   return forecast?{status:'KICKOFF_FORECAST_OBSERVED',...identity,coordinates:{latitude:v.lat,longitude:v.lon,source:v.source,exposure:v.exposure},forecast,source:'NWS_HOURLY_FORECAST',fetchedAt:new Date(at).toISOString(),expiresAt:new Date(at+TTL).toISOString(),requests,cacheHit,...flags}:fail('NO_VALID_KICKOFF_FORECAST',{...identity,requests});
+  }
+  if(old&&now>=old.at&&now-old.at<TTL)return render(old.payload,old.at,0,true);
+  if(busy.has(k))return fail('WEATHER_REQUEST_IN_PROGRESS',identity);
+  busy.add(k);let requests=0;
+  try{
+   let p=points.get(k);if(!p||now<p.at||now-p.at>=86400000){
+    const q=await get(ROOT+'/points/'+k,()=>requests++),url=q.properties?.forecastHourly;
+    if(typeof url!=='string'||!/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Z]{3}\/-?\d{1,4},-?\d{1,4}\/forecast\/hourly$/.test(url))return fail('INVALID_NWS_GRID_LINK',{...identity,requests});
+    p={url,at:clock()};points.set(k,p);
+   }
+   const payload=await get(p.url,()=>requests++),at=clock();const result=render(payload,at,requests,false);
+   if(result.status==='KICKOFF_FORECAST_OBSERVED')cache.set(k,{payload,at});return result;
+  }catch(e){return fail(/^WEATHER_/.test(e.message)?e.message:'WEATHER_REQUEST_FAILED',{...identity,requests});}finally{busy.delete(k);}
+ }
+ return {enabled,snapshot};
+}
+module.exports={createWeatherSource,parseForecast,venueMatch,VENUES};
