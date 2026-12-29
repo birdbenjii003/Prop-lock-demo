@@ -5,6 +5,9 @@ on:
       - 'scripts/collect-ncaab-private-bulk.py'
       - 'scripts/audit-ncaab-private-bulk.cjs'
       - '.github/workflows/ncaab-bulk-source-quality.yml'
+      - 'scripts/collect-ncaab-pinned-candidate.py'
+      - 'scripts/audit-ncaab-replacement-candidate.cjs'
+      - 'tests/ncaab-replacement-candidate.test.cjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,9 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/ncaab-current-private-retained.test.cjs
+      - run: node --test tests/ncaab-current-private-retained.test.cjs tests/ncaab-replacement-candidate.test.cjs
   verify:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'fix/ncaab-full-replacement-replay' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -50,5 +53,6 @@ jobs:
           umask 077
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
-          python scripts/collect-ncaab-private-bulk.py "$tmp/bulk.json"
-          node --max-old-space-size=6144 scripts/audit-ncaab-private-bulk.cjs "$tmp/bulk.json"
+          python scripts/collect-ncaab-pinned-candidate.py --fetch-public --out-dir "$tmp"
+          node scripts/collect-ncaab-gap-player-recovery.cjs "$tmp/gap-players.json"
+          node --max-old-space-size=6144 scripts/audit-ncaab-replacement-candidate.cjs "$tmp/ncaab-bulk.json" "$tmp/gap-players.json" "$tmp/ncaab-gap-schedule.json" "$tmp/ncaab-replacement.json"
