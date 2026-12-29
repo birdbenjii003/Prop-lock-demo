@@ -1,0 +1,26 @@
+name: Live game-day Scenarios regression
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-game-day-*.cjs'
+      - 'scripts/audit-game-day-scenarios.cjs'
+      - 'tests/prop-lock-game-day-*.test.cjs'
+      - 'scripts/prop-lock-research-server.cjs'
+      - 'research-ui/**'
+      - '.github/workflows/game-day-scenarios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-game-day-schedule.test.cjs tests/prop-lock-game-day-weather.test.cjs tests/prop-lock-game-day-personnel.test.cjs tests/prop-lock-game-day-scenarios.test.cjs
+      - run: node scripts/audit-game-day-scenarios.cjs
