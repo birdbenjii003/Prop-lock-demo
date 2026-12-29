@@ -1,6 +1,6 @@
 'use strict';
 // Game-day evidence is additive to Scenario research, never an uncalibrated adjustment.
-const {ROUTES}=require('./prop-lock-game-day-schedule.cjs');
+const {ROUTES,dayET}=require('./prop-lock-game-day-schedule.cjs');
 const TTL=600000,flags={paidRequests:0,projection_enabled:false,calibrationVerified:false,marketLineVerified:false,currentRosterVerified:false,upcomingAvailabilityVerified:false,lineupVerified:false,automaticAdjustment:null};
 const fail=(reason,extra={})=>({status:'UNAVAILABLE',reason,...flags,...extra});
 const id=x=>typeof x==='string'&&/^[1-9]\d{0,11}$/.test(x);
@@ -9,6 +9,53 @@ const fresh=(x,t)=>Number.isFinite(ts(x))&&ts(x)<=t&&t-ts(x)<TTL;
 function match(r,e,t){
  return r?.sport===e.sport&&r.eventId===e.eventId&&ts(r.startsAt)===ts(e.startsAt)&&fresh(r.scheduleFetchedAt,t)&&fresh(r.fetchedAt,t)&&Number.isFinite(ts(r.expiresAt))&&ts(r.expiresAt)>t;
 }
+
+// Official report pages are provenance links, not proof that a supplied transcription is authentic.
+// The private operator may supply a reviewed, matchup-specific report without a network request.
+const COLLEGE_REPORTS={
+ NCAAF:{
+  'https://theacc.com/sports/2025/8/28/availability-reporting-football.aspx':120,
+  'https://www.secsports.com/fbreports':90,
+  'https://big12sports.com/sports/2025/8/14/FBreporting.aspx':90,
+  'https://bigten.org/sports/2026/9/10/FB_Availability_Reports.aspx':120,
+  'https://collegefootballplayoff.com/sports/2026/12/8/reports':90
+ },
+ NCAAB:{
+  'https://theacc.com/sports/2025/12/29/availability-reporting-mbb.aspx':120,
+  'https://www.secsports.com/mbbreports':120,
+  'https://big12sports.com/sports/2026/1/1/MBBreporting.aspx':90
+ }
+};
+const textName=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=160&&!/[\x00-\x1f\x7f]/.test(x);
+const reportUnknown=reason=>({status:'UNKNOWN',reason,entries:[],paidRequests:0,reportContentIndependentlyVerified:false,playerIdentityVerified:false,lineupVerified:false,automaticAdjustment:null});
+function reviewedCollegeReport(raw,e,now){
+ const allowed=COLLEGE_REPORTS[e.sport];
+ if(!allowed)return reportUnknown('SPORT_NOT_SUPPORTED');
+ if(!raw)return reportUnknown('NO_LOCAL_REVIEWED_REPORT');
+ if(typeof raw!=='string'||Buffer.byteLength(raw)>128*1024)return reportUnknown('INVALID_LOCAL_REPORT');
+ let reports;try{reports=JSON.parse(raw);}catch{return reportUnknown('INVALID_LOCAL_REPORT');}
+ if(!Array.isArray(reports)||reports.length>50)return reportUnknown('INVALID_LOCAL_REPORT');
+ const candidates=reports.filter(r=>r?.sport===e.sport&&r.eventId===e.eventId);
+ if(candidates.length!==1)return reportUnknown(candidates.length?'DUPLICATE_LOCAL_REPORT':'NO_MATCHED_LOCAL_REPORT');
+ const r=candidates[0],kickoff=ts(e.startsAt),published=ts(r.publishedAt),reviewed=ts(r.reviewedAt);
+ if(!id(e.eventId)||!id(e.home?.espnTeamId)||!id(e.away?.espnTeamId)||!textName(e.home?.name)||!textName(e.away?.name)||e.home.espnTeamId===e.away.espnTeamId||r.homeTeamId!==e.home.espnTeamId||r.awayTeamId!==e.away.espnTeamId||r.homeTeamName!==e.home.name||r.awayTeamName!==e.away.name||ts(r.startsAt)!==kickoff)return reportUnknown('LOCAL_REPORT_EVENT_IDENTITY_CONFLICT');
+ if(!Object.hasOwn(allowed,r.sourceUrl)||!['PREGAME','GAME_DAY'].includes(r.stage))return reportUnknown('UNREVIEWED_SOURCE_OR_STAGE');
+ if(!Number.isFinite(kickoff)||kickoff<=now||!Number.isFinite(published)||!Number.isFinite(reviewed)||published>reviewed||reviewed>now||now-published>=30*3600000)return reportUnknown('LOCAL_REPORT_STALE_OR_TIME_CONFLICT');
+ const finalDeadline=kickoff-allowed[r.sourceUrl]*60000;
+ if(r.stage==='PREGAME'&&now>=finalDeadline)return reportUnknown('GAME_DAY_UPDATE_REQUIRED');
+ if(r.stage==='GAME_DAY'&&(dayET(published)!==dayET(kickoff)||kickoff-published>6*3600000))return reportUnknown('GAME_DAY_REPORT_TIME_CONFLICT');
+ const designations=r.stage==='GAME_DAY'?['AVAILABLE','GAME_TIME_DECISION','OUT']:['AVAILABLE','PROBABLE','QUESTIONABLE','DOUBTFUL','OUT'];
+ if(e.sport==='NCAAF'&&(r.sourceUrl.includes('bigten.org')||r.sourceUrl.includes('big12sports.com')))designations.push('OUT_FIRST_HALF');
+ if(!Array.isArray(r.entries)||r.entries.length>200)return reportUnknown('INVALID_LOCAL_REPORT_ROWS');
+ const entries=[],seen=new Set();
+ for(const row of r.entries){
+  if(!row||![r.homeTeamId,r.awayTeamId].includes(row.teamId)||!textName(row.name)||!designations.includes(row.designation))return reportUnknown('INVALID_LOCAL_REPORT_ROW');
+  const k=row.teamId+'|'+row.name.toLowerCase();if(seen.has(k))return reportUnknown('DUPLICATE_LOCAL_REPORT_PLAYER');seen.add(k);
+  entries.push({teamId:row.teamId,name:row.name,designation:row.designation,athleteId:null,status:'REVIEWED_NAME_ONLY_NOT_PLAYER_IDENTITY'});
+ }
+ return {...reportUnknown(null),status:entries.length?'LOCAL_REVIEWED_REPORT_EVIDENCE_ONLY':'LOCAL_REVIEWED_REPORT_EMPTY_NOT_CLEARANCE',sourceUrl:r.sourceUrl,stage:r.stage,publishedAt:new Date(published).toISOString(),reviewedAt:new Date(reviewed).toISOString(),entries};
+}
+
 function createScenarioContextSource({gameDaySource,weatherSource,personnelSource,env=process.env,clock=Date.now}={}){
  const enabled=()=>env.PROP_LOCK_GAME_DAY_SCENARIOS_ENABLED==='true'&&gameDaySource.enabled();
  async function snapshot(input){
@@ -26,7 +73,7 @@ function createScenarioContextSource({gameDaySource,weatherSource,personnelSourc
   const personnelMatched=['EVENT_SUMMARY_PERSONNEL_OBSERVED','EVENT_SUMMARY_NO_FRESH_PERSONNEL'].includes(p.status)&&match(p,e,t)&&p.homeTeamId===identity.homeTeamId&&p.awayTeamId===identity.awayTeamId;
   const weather=weatherMatched?{status:'KICKOFF_FORECAST_MATCHED',forecast:w.forecast,coordinates:w.coordinates,source:w.source,fetchedAt:w.fetchedAt,expiresAt:w.expiresAt}: {status:'NOT_APPLIED',reason:w.status==='KICKOFF_FORECAST_OBSERVED'?'WEATHER_EVENT_CONFLICT_OR_EXPIRED':w.reason??w.status};
   const personnel=personnelMatched?{status:p.status,reason:p.reason,injuries:p.injuries,lineupObservations:p.lineupObservations,issues:p.issues,source:p.source,fetchedAt:p.fetchedAt,expiresAt:p.expiresAt}:{status:'UNKNOWN',reason:['EVENT_SUMMARY_PERSONNEL_OBSERVED','EVENT_SUMMARY_NO_FRESH_PERSONNEL'].includes(p.status)?'PERSONNEL_EVENT_CONFLICT_OR_EXPIRED':p.reason??p.status,injuries:[],lineupObservations:[]};
-  return {status:'GAME_DAY_SCENARIO_EVIDENCE_ONLY',...identity,weather,personnel,...usage,...flags};
+  return {status:'GAME_DAY_SCENARIO_EVIDENCE_ONLY',...identity,weather,personnel,...(COLLEGE_REPORTS[e.sport]?{collegeAvailability:reviewedCollegeReport(env.PROP_LOCK_REVIEWED_COLLEGE_REPORTS_JSON,e,t)}:{}),...usage,...flags};
  }
  return {enabled,snapshot};
 }
@@ -45,4 +92,4 @@ function attachProviderScenario(result,snapshot,context,now){
   return {...row,scenarioContext:{status:'GAME_DAY_SCENARIO_EVIDENCE_ONLY',eventId:context.eventId,startsAt:context.startsAt,weather:w.status==='KICKOFF_FORECAST_MATCHED'&&fresh(w.fetchedAt,now)&&ts(w.expiresAt)>now?w:{status:'NOT_APPLIED',reason:w.status==='KICKOFF_FORECAST_MATCHED'?'WEATHER_EVIDENCE_EXPIRED':w.reason},playerReport:report,playerReportStatus:report?'REPORT_MATCHED_NOT_CLEARANCE':personnelFresh&&exact.length?'PERSONNEL_IDENTITY_CONFLICT':'NO_MATCHED_FRESH_REPORT_NOT_CLEARANCE',lineupObservation:lineup.length===1?lineup[0]:null,...flags}};
  })};
 }
-module.exports={createScenarioContextSource,attachProviderScenario};
+module.exports={createScenarioContextSource,attachProviderScenario,reviewedCollegeReport};
