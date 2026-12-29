@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - run: python -m unittest discover -s tests -p 'test_nba_refreshed_recovery.py'
   probe:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'fix/nba-refreshed-exact-recovery' && github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
