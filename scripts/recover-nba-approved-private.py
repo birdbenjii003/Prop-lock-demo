@@ -49,6 +49,38 @@ def reconstruct(raw_dir, pin, collector):
     raw = json.dumps(archive, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf8")
     return verify(raw, pin)
 
+def reconstruct_refreshed(current, pin, collector):
+    """A newer archive is only a source of rows, never a replacement approval.
+
+    The exact prior serialized bytes must be recreated using its original
+    cutoff, coverage and manifest. Changed historical rows fail closed.
+    """
+    if current.get("schemaVersion") != 1 or current.get("source") != SOURCE or not isinstance(current.get("rows"), list):
+        raise ValueError("REFRESHED_ARCHIVE_SCHEMA_INVALID")
+    rows, manifest = [], {}
+    for report in pin["coverage"]:
+        season = report["season"]
+        start = f"{season-1}-10-01"
+        end = report["lastDate"]
+        selected = [r for r in current["rows"] if isinstance(r, dict) and isinstance(r.get("date"), str) and start <= r["date"] <= end]
+        if len(selected) != report["rows"] or len({r["gameId"] for r in selected}) != report["gamesWithRows"]:
+            raise ValueError("REFRESHED_PRIOR_COVERAGE_MISMATCH")
+        rows.extend(selected)
+        meta = {}
+        for kind, prefix in (("box", "player_box"), ("schedule", "nba_schedule")):
+            name = f"{prefix}_{season}.csv"
+            a = pin["assets"][name]
+            meta[kind] = {"url": f"https://github.com/{collector.SOURCE}/releases/download/{collector.TAGS[kind]}/{name}",
+                          "size": a["size"], "sha256": a["sha256"], "updatedAt": a["updatedAt"]}
+        manifest[str(season)] = meta
+    if len({(r["playerId"], r["gameId"]) for r in rows}) != len(rows):
+        raise ValueError("REFRESHED_PRIOR_DUPLICATE")
+    archive = {"schemaVersion": 1, "source": SOURCE, "attribution": collector.LICENSE,
+               "policy": collector.POLICY, "assets": manifest, "coverage": pin["coverage"], "rows": rows}
+    raw = json.dumps(archive, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf8")
+    return verify(raw, pin)
+
+
 def preserve(raw, out, pin, repo=ROOT):
     verify(raw, pin)
     dest = out.absolute()
@@ -77,6 +109,7 @@ def main():
     parser = argparse.ArgumentParser()
     p = parser.add_mutually_exclusive_group(required=True)
     p.add_argument("--prior", type=pathlib.Path, help="Exact retained normalized archive")
+    p.add_argument("--refreshed", type=pathlib.Path, help="Newer normalized archive; recover only if exact prior normalized bytes can be proven")
     p.add_argument("--raw-dir", type=pathlib.Path, help="Directory containing all four exact pinned CSV files")
     parser.add_argument("--out", type=pathlib.Path, required=True)
     args = parser.parse_args()
@@ -88,7 +121,10 @@ def main():
             spec = importlib.util.spec_from_file_location("locked_collector", ROOT / "scripts/collect-nba-sdv-history.py")
             collector = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(collector)
-            raw = reconstruct(args.raw_dir, pin, collector)
+            if args.refreshed:
+                raw = reconstruct_refreshed(json.loads(bounded_read(args.refreshed, MAX)), pin, collector)
+            else:
+                raw = reconstruct(args.raw_dir, pin, collector)
         status = preserve(raw, args.out, pin)
         print("NBA_PRIVATE_RECOVERY", json.dumps({"status":status,"normalizedSha256":digest(raw),"networkRequests":0,"paidRequests":0,"promotionAllowed":False,"calibrationVerified":False}))
     except Exception as e:
