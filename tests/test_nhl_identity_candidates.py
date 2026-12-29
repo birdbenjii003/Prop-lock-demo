@@ -20,7 +20,13 @@ class Tests(unittest.TestCase):
   self.assertEqual(c.directory(e,n),[])
  def test_only_explicit_franchise_aliases(self):
   self.assertEqual(c.team_name("Montréal Canadiens","MTL"),"montreal canadiens")
-  self.assertEqual(c.team_name("Utah Hockey Club","UTA"),"utah mammoth")
+  self.assertEqual(c.team_name("Utah Hockey Club","UTA"),"utah hockey club")
   self.assertEqual(c.team_name("Utah Hockey Club","ARI"),"utah hockey club")
   self.assertNotEqual(c.team_name("Montréal Canadiens","ZZZ"),"montreal canadiens")
+ def test_utah_current_id_not_old_franchise_id(self):
+  e={"sports":[{"leagues":[{"teams":[{"team":{"id":"129764","displayName":"Utah Mammoth","abbreviation":"UTAH"}}]}]}]}
+  n={"data":[{"id":59,"fullName":"Utah Hockey Club","triCode":"UTA","franchiseId":40},{"id":68,"fullName":"Utah Mammoth","triCode":"UTA","franchiseId":40}]}
+  self.assertEqual(c.directory(e,n),[("129764","68","UTA")])
+  n["data"][0]["franchiseId"]=999
+  self.assertEqual(c.directory(e,n),[])
 if __name__=="__main__":unittest.main()

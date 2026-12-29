@@ -9,6 +9,10 @@ on:
       - 'scripts/prop-lock-final-readiness.cjs'
       - 'tests/prop-lock-final-readiness.test.cjs'
       - 'scripts/collect-nhl-identity-candidates.py'
+      - 'scripts/pinned_release_assets.py'
+      - 'scripts/collect-nba-pinned-candidate.py'
+      - 'scripts/collect-ncaab-pinned-candidate.py'
+      - 'tests/test_pinned_release_assets.py'
       - 'tests/test_nhl_identity_candidates.py'
       - 'tests/test_nba_approved_private_recovery.py'
       - 'scripts/prop-lock-game-day-weather.cjs'
@@ -43,6 +47,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_nba_approved_private_recovery.py -v
 
       - run: python3 -m unittest discover -s tests -p test_nhl_identity_candidates.py -v
+      - run: python3 -m unittest discover -s tests -p test_pinned_release_assets.py -v
   nhl-public-probe:
     if: github.event_name == 'pull_request' && github.head_ref == 'precalibration-final-gate-nhl-20261229'
     runs-on: ubuntu-24.04
@@ -51,10 +56,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Diagnose unmatched public team-directory records
+      - name: Verify only Montréal and Utah after exact directory diagnosis
         shell: bash
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --directory-only
+          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --teams MTL UTA --out "$tmp/candidates.json"
+
+      - name: Check pinned replacement asset metadata only — no CSV downloads
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/collect-nba-pinned-candidate.py --metadata-only || echo "NBA_PINNED_METADATA_UNAVAILABLE"
+          python3 scripts/collect-ncaab-pinned-candidate.py --metadata-only || echo "NCAAB_PINNED_METADATA_UNAVAILABLE"

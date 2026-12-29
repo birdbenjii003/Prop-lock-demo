@@ -39,8 +39,6 @@ def team_name(label,code):
     # Only reviewed NHL franchise aliases, never general accent stripping or fuzzy names.
     if code=="MTL" and n in ("montréal canadiens","montreal canadiens"):
         return "montreal canadiens"
-    if code in ("UTA","UTAH") and n in ("utah hockey club","utah mammoth") and dt.date.today()>=dt.date(2025,5,7):
-        return "utah mammoth"
     return n
 
 def directory(espn,nhl):
@@ -49,6 +47,14 @@ def directory(espn,nhl):
     if not 1<=len(e)<=32 or not 1<=len(n)<=100:
         raise ValueError("TEAM_DIRECTORY_SCOPE")
     en=[(ident(t["team"]["id"]),team_name(t["team"]["displayName"],t["team"].get("abbreviation"))) for t in e]
+    if len({ident(t["id"]) for t in n})!=len(n):raise ValueError("DUPLICATE_TEAM_ID")
+    # NHL retains two distinct Utah team IDs for the same franchise and triCode.
+    # The retired 59 is never mapped to current Mammoth 68. Exclude it from
+    # current directory matching only when BOTH exact official records agree.
+    def utah(t,i,label):
+        return str(t.get("id"))==i and t.get("fullName")==label and t.get("triCode")=="UTA" and str(t.get("franchiseId"))=="40"
+    if dt.date.today()>=dt.date(2025,5,7) and sum(utah(t,"59","Utah Hockey Club") for t in n)==1 and sum(utah(t,"68","Utah Mammoth") for t in n)==1:
+        n=[t for t in n if not utah(t,"59","Utah Hockey Club")]
     nn=[(ident(t["id"]),team_name(t["fullName"],t["triCode"]),t["triCode"]) for t in n]
     if len({x[0] for x in en})!=len(en) or len({x[0] for x in nn})!=len(nn):
         raise ValueError("DUPLICATE_TEAM_ID")
