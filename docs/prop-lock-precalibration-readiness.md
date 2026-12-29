@@ -8,3 +8,16 @@
 ## Retained NFL venue completeness review (2026-12-29)
 
 The pinned completed-week snapshot contains 30 distinct venue IDs: 20 reviewed open-field stadiums, nine source-reported indoor venues, and SoFi (source-reported outdoor but independently confirmed fixed covered roof). The registry contains 22 outdoor coordinates including the original two bowl venues. New Highmark is a distinct 2026 facility; old Nissan and EverBank are date-limited during construction/relocation. Exact event tuple still required; no claim that all venues have been live-forecast tested. MLB and unreviewed college venues remain withheld rather than using city coordinates.
+
+## NBA recovery and runtime archive admission
+
+The Dec 28 baseline run `52292690270` has no downloadable workflow artifact; its normalization output was deliberately erased. A checksum cannot restore the missing bytes. If the original normalized archive or all four original CSVs are available privately, use one of the following on an authorized private host (not a GitHub runner):
+
+```sh
+mkdir -m 700 "$HOME/.prop-lock-archives"
+python3 scripts/recover-nba-approved-private.py --prior /private/original-nba.json --out "$HOME/.prop-lock-archives/nba-approved.json"
+# Or use --raw-dir /private/pinned-raw instead of --prior.
+export NBA_PRIVATE_RETAINED_FILE="$HOME/.prop-lock-archives/nba-approved.json"
+```
+
+The recovery command checks all original raw asset sizes/digests when reconstructing, reproduces the original normalized SHA-256 exactly, preserves the archive with private permissions, refuses overwrite or in-repo output, and does not fetch anything. A private runtime start now requires the approved normalized digest and will not silently use an unpinned NBA candidate or partial legacy file. Research validation of new candidates remains separate; no automatic promotion or calibration. If the old bytes cannot be found, establish a separately reviewed replacement baseline with an explicit continuity discontinuity; do not overwrite the old pin or claim row-by-row continuity. The original SHA-256 remains the authority until that review is approved.

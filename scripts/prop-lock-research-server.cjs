@@ -109,7 +109,7 @@ function createResearchServer(session,{marketSource=createMarketSource(),identit
  server.on('listening',()=>scheduleRefresher.start());server.on('close',()=>scheduleRefresher.stop());return server;
 }
 async function main(){
- const session=await openRetainedBrain();
+ const session=await openRetainedBrain({}, {loader:sport=>require('./multisport-retained-audit.cjs').load(sport,{approvedNBA:true})});
  const port=Number(process.env.PROP_LOCK_PORT??8787);
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error('INVALID_PORT');
  const server=createResearchServer(session);

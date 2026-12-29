@@ -29,7 +29,19 @@ on:
 permissions:
   contents: read
 jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-retained-brain.test.cjs tests/multisport-retained-audit.test.cjs tests/multisport-research-workspace.test.cjs tests/nfl-current-retained-loader.test.cjs tests/prop-lock-ncaaf-current-retained.test.cjs tests/ncaab-current-private-retained.test.cjs
   validate:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -112,6 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s .mlb-retrosheet/2026.json
+          node --test tests/nhl-current-retained-loader.test.cjs
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           node --test tests/nfl-current-retained-loader.test.cjs

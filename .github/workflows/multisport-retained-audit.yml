@@ -41,15 +41,11 @@ jobs:
         id: scope
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
           MANUAL: ${{ inputs.recover_missing }}
         shell: bash
         run: |
           recover=false
           if [ "$EVENT" = workflow_dispatch ] && [ "$MANUAL" = true ]; then
-            recover=true
-          elif [ "$EVENT" = pull_request ] && git diff --name-only "$BASE" "$HEAD" | grep -Eq '^scripts/multisport-(mlb-recovery|recovery-acceptance)\.cjs$'; then
             recover=true
           fi
           echo "recover=$recover" >> "$GITHUB_OUTPUT"

@@ -38,7 +38,7 @@ async function loadNhlOpening(){
   const peerArchive=require('./nhl-trait-peer-archive.cjs').loadPeerArchive();
   return {data:{rows:x.rows,traitPeerArchive:peerArchive},source:'RETAINED_NHL_SCHEDULE_AND_BOX_SCORES',sourceCounts:{sourceTier:'OPENING_ONLY',currentArchiveReason:'NHL_CURRENT_ARCHIVE_NOT_RESTORED',games:games.length,completeGames:x.completed.length,partialGames:x.partial.length,withheld:x.withheld.length,scheduleFiles:schedules.length,traitPeerSource:peerArchive.status,traitPeerRows:peerArchive.rows?.length??0,traitPeerGames:peerArchive.games??0,traitPeerReason:peerArchive.reason??null}};
 }
-async function load(sport){
+async function load(sport,{approvedNBA=false}={}){
  if(sport==='NFL'){
   const file=process.env.NFL_PRIVATE_RETAINED_FILE;
   if(process.env.NFL_REQUIRE_CURRENT_RETAINED==='1'||file){
@@ -49,10 +49,12 @@ async function load(sport){
  }
  if(sport==='NBA'){
   const privateFile=process.env.NBA_PRIVATE_RETAINED_FILE;
+  if(approvedNBA&&!privateFile)return unavailable('NBA_APPROVED_PRIVATE_ARCHIVE_REQUIRED');
   if(privateFile){
    if(!fs.existsSync(privateFile))return unavailable('NBA_PRIVATE_ARCHIVE_NOT_FOUND');
    const st=fs.statSync(privateFile);assert.ok(st.isFile()&&st.size<50000000,'Private NBA archive size invalid');
-   const d=JSON.parse(fs.readFileSync(privateFile,'utf8'));
+   const bytes=fs.readFileSync(privateFile);if(approvedNBA){const pin=require('../data/nba/current-private-20261228-pin.json');if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!==pin.normalizedSha256)return unavailable('NBA_APPROVED_ARCHIVE_DIGEST_MISMATCH');}
+   const d=JSON.parse(bytes.toString('utf8'));
    assert.equal(d.schemaVersion,1);assert.equal(d.source,'SPORTSDATAVERSE_ESPN_NBA_PRIVATE');
    assert.ok(d.attribution.includes('CC BY 4.0')&&d.policy.includes('upstream provider terms'));
    assert.deepEqual(d.coverage.map(c=>c.season),[2026,2027]);
