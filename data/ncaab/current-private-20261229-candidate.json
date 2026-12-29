@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "source": "SPORTSDATAVERSE_ESPN_NCAAB_PRIVATE",
+  "validatedDate": "2026-12-29",
+  "cutoff": "2026-12-29",
+  "status": "VALIDATED_CANDIDATE_CONTINUITY_UNPROVEN",
+  "priorRuntimePin": "data/ncaab/current-private-20261227-pin.json",
+  "sourceValidationRun": 52540541190,
+  "sourceValidationJob": 162556892548,
+  "normalizedSha256": "3dabaa55f1b5d98e5ad4b7e8f4465889e2204e5035a2140e09d2d95f3447ec59",
+  "assets": {
+    "player_box_2026.csv": {
+      "sha256": "88218d52e36350e4f13da4fdc07cddc001a9e0dc66bb9fa2716b040473cb6073",
+      "size": 107203377,
+      "updatedAt": "2026-12-12T05:12:55Z"
+    },
+    "player_box_2027.csv": {
+      "sha256": "7afeb729f33cfa3d1dd15761291dac787b88d1182bb3df0202a9305b8109a5e9",
+      "size": 47331453,
+      "updatedAt": "2026-12-29T11:36:19Z"
+    },
+    "team_box_2026.csv": {
+      "sha256": "91cd43084ee9c5c783ba0ca03c2e0dbe5c314df2c1ce5a683aaa02a414502a96",
+      "size": 7400707,
+      "updatedAt": "2026-12-12T04:56:39Z"
+    },
+    "team_box_2027.csv": {
+      "sha256": "a9dd762920ae6e8e8406340d1a06626126cfeb4aa0a2f5a07ecb77719ee16e41",
+      "size": 3292196,
+      "updatedAt": "2026-12-29T11:34:33Z"
+    },
+    "mbb_schedule_2026.csv": {
+      "sha256": "4d3a8671fe8cfd2c4d4c2faaff4d70460afc4b55880e89d3d9bb8a4797639ac6",
+      "size": 29557108,
+      "updatedAt": "2026-09-01T20:00:43Z"
+    },
+    "mbb_schedule_2027.csv": {
+      "sha256": "6af68a640afeb7710dd45d32434055a4e6717287e5bfc29196b11a8d84b2c5e0",
+      "size": 19614922,
+      "updatedAt": "2026-12-29T11:50:34Z"
+    }
+  },
+  "coverage": [
+    {
+      "season": 2026,
+      "finalScheduleGames": 6300,
+      "eligibleScheduleGames": 6300,
+      "games": 6299,
+      "rows": 126782,
+      "teams": 727,
+      "players": 9988,
+      "lastDate": "2026-04-06",
+      "withheld": {
+        "DID_NOT_PLAY": 69344,
+        "MINUTES_UNVERIFIED": 728
+      },
+      "missingGames": {
+        "TEAM_BOX_COVERAGE_GAP": 1
+      },
+      "missingExamples": [
+        {
+          "gameId": "401823003",
+          "reason": "TEAM_BOX_COVERAGE_GAP"
+        }
+      ],
+      "teamChecks": {
+        "MATCH": 85651,
+        "DIFFERENCE": 52927
+      }
+    },
+    {
+      "season": 2027,
+      "finalScheduleGames": 2796,
+      "eligibleScheduleGames": 2796,
+      "games": 2795,
+      "rows": 62098,
+      "teams": 718,
+      "players": 10390,
+      "lastDate": "2026-12-28",
+      "withheld": {
+        "DID_NOT_PLAY": 25290,
+        "MINUTES_UNVERIFIED": 371
+      },
+      "missingGames": {
+        "TEAM_BOX_COVERAGE_GAP": 1
+      },
+      "missingExamples": [
+        {
+          "gameId": "401928625",
+          "reason": "TEAM_BOX_COVERAGE_GAP"
+        }
+      ],
+      "teamChecks": {
+        "MATCH": 37888,
+        "DIFFERENCE": 23602
+      }
+    }
+  ],
+  "rows": 188880,
+  "games": 9094,
+  "requests": 9,
+  "paidRequests": 0,
+  "comparisons": [
+    {
+      "oldGames": 512,
+      "matchedGames": 512,
+      "oldRows": 10910,
+      "matchedRows": 10897,
+      "identityConflicts": 0,
+      "missingRows": 13,
+      "matchedStats": 76279,
+      "valueConflicts": 0,
+      "minuteConflicts": 16,
+      "examples": []
+    },
+    {
+      "oldGames": 423,
+      "matchedGames": 423,
+      "oldRows": 9192,
+      "matchedRows": 9192,
+      "identityConflicts": 0,
+      "missingRows": 0,
+      "matchedStats": 64315,
+      "valueConflicts": 29,
+      "minuteConflicts": 8,
+      "examples": [
+        {
+          "gameId": "401911203",
+          "playerKey": "ncaab:espn:5176035",
+          "stat": "turnovers",
+          "old": 2,
+          "bulk": 1
+        },
+        {
+          "gameId": "401911204",
+          "playerKey": "ncaab:espn:5239812",
+          "stat": "assists",
+          "old": 0,
+          "bulk": 1
+        },
+        {
+          "gameId": "401911205",
+          "playerKey": "ncaab:espn:5312889",
+          "stat": "turnovers",
+          "old": 2,
+          "bulk": 3
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5239996",
+          "stat": "rebounds",
+          "old": 8,
+          "bulk": 11
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5239996",
+          "stat": "steals",
+          "old": 3,
+          "bulk": 2
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "rebounds",
+          "old": 4,
+          "bulk": 5
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "assists",
+          "old": 3,
+          "bulk": 5
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "blocks",
+          "old": 0,
+          "bulk": 1
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:5144553",
+          "stat": "turnovers",
+          "old": 4,
+          "bulk": 6
+        },
+        {
+          "gameId": "401920205",
+          "playerKey": "ncaab:espn:4895747",
+          "stat": "rebounds",
+          "old": 4,
+          "bulk": 2
+        }
+      ]
+    }
+  ],
+  "priorCachedComparisonsExact": true,
+  "cacheKeys": {
+    "prior": "ncaab-history-202511-v1-coverage-50483611474-4",
+    "current": "ncaab-slate-cache-v1-calibration-50975997744-1"
+  },
+  "methods": 33,
+  "statCategories": 11,
+  "preservedCachedGamesPendingMerge": 935,
+  "schoolGapGamesPendingReplay": 2,
+  "archiveRetained": false,
+  "promotionAllowed": false,
+  "predictionsEnabled": false,
+  "calibrationVerified": false
+}
