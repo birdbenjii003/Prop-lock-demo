@@ -46,3 +46,11 @@ test('private server returns game-day evidence without calling market source',as
   assert.equal((await get()).events.length,1);assert.equal((await get()).cacheHit,true);assert.equal(requests,1);assert.equal(marketCalls,0);
  }finally{await new Promise(r=>server.close(r));}
 });
+
+test('source team code is optional metadata; IDs, names and competitor agreement stay mandatory',()=>{
+ const p=fixture('NCAAB'),c=p.events[0].competitions[0].competitors;
+ c[0].team.abbreviation='St. X';delete c[1].team.abbreviation;
+ let r=normalize(p,'NCAAB','2026-12-29');assert.equal(r.events.length,1);assert.equal(r.events[0].home.code,'St. X');assert.equal(r.events[0].away.code,null);
+ c[0].id='99';r=normalize(p,'NCAAB','2026-12-29');assert.equal(r.withheldReasons.COMPETITOR_TEAM_ID_CONFLICT,1);
+ delete c[0].id;delete c[0].team.id;r=normalize(p,'NCAAB','2026-12-29');assert.equal(r.withheldReasons.MISSING_OR_INVALID_TEAM_ID,1);
+});
