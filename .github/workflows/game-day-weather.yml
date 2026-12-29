@@ -1,0 +1,24 @@
+name: Game-day weather source
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-game-day-weather.cjs'
+      - 'scripts/audit-game-day-weather.cjs'
+      - 'tests/prop-lock-game-day-weather.test.cjs'
+      - '.github/workflows/game-day-weather.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-game-day-weather.test.cjs
+      - run: node scripts/audit-game-day-weather.cjs
