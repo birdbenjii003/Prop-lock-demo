@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "status": "PUBLIC_SOURCE_CANDIDATE_ONLY",
+  "sourceDate": "2026-12-29",
+  "normalizedSha256": "d085dcee02db59883c7471841b57c555ebbf45d11947a80df9ff45edaccaa42c",
+  "rows": 3408,
+  "counts": {
+    "NFL": 660,
+    "MLB": 2748
+  },
+  "historicalNFLCheck": {
+    "repositoryPath": "data/nfl_history_2023_2025.csv",
+    "gitBlob": "f3e7d68b06d5839e7b807fc076bf05e93b653e02",
+    "nativeIdsInArchive": 2826,
+    "idAndNameMatches": 508,
+    "nameConflicts": 27,
+    "missingNativeId": 125,
+    "qualification": "Historical native ID and name corroboration only; no current roster or team mapping."
+  },
+  "promotionAllowed": false,
+  "playerIdentityVerified": false
+}

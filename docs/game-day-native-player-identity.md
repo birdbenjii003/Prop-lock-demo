@@ -9,3 +9,24 @@ NFL (GSIS), MLB (MLBAM) and NHL (NHL native IDs) are different namespaces. Never
 The endpoint rejects invalid player keys before fetching. Missing or expired source, missing historical team, wrong team, mismatched name, duplicate records, unresolved personnel identity, or absent/expired crosswalk all withhold identity. Reviewed college availability remains name-only and is displayed separately. Prediction and calibration stay disabled.
 
 The source namespace was checked against retained NCAAF school roster reconciliation evidence (including the Mayo and Patterson 2024/2025 records). Tests use controlled event fixtures; they do not imply these historical athletes currently belong to a roster. Live coverage and actual NFL/MLB/NHL crosswalk population remain open.
+
+## Optional pinned public-source candidate bundle (NFL / MLB)
+
+The private Library file `prop-lock-native-id-candidates-20261229.json` contains
+660 NFL GSIS/ESPN and 2,748 MLBAM/ESPN candidate pairs from StatsVine PRISM
+and spilchen/baseball_id_db respectively. It is intentionally not committed.
+Use a private local copy with `PROP_LOCK_NATIVE_ID_CANDIDATES_FILE`.
+The exact digest is pinned in `data/native-id-candidates-20261229-pin.json`;
+modified or duplicate candidate entries are rejected. Underlying source terms
+and attributions remain in the bundle.
+
+An optional candidate can substitute only for a *missing* reviewed player
+mapping, and only with a separately reviewed, in-window ESPN team mapping,
+an exact retained native key and name, and the same athlete ID/name/team in
+fresh event evidence. A conflicting or expired reviewed mapping, duplicate
+name, stale report or ambiguous team remains withheld. The result is
+`PINNED_NATIVE_ID_CANDIDATE_CORROBORATED_UNVERIFIED`, never roster, injury,
+availability, eligibility, market or calibration verification.
+The historical NFL ID/name check is recorded as evidence, not live coverage.
+NHL requires its own verified candidate source or operator-reviewed mapping.
+No network requests are introduced by the candidate loader or identity review.
