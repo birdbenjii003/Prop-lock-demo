@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'fix/ncaab-refreshed-candidate' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -23,22 +24,19 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: .ncaab-current-cache
-          key: ncaab-offline-unified-current-${{ github.run_id }}
-          restore-keys: |
-            ncaab-slate-cache-v1-
-            ncaab-current-season-v1-
+          key: ncaab-slate-cache-v1-calibration-50975997744-1
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: .ncaab-cache
-          key: ncaab-offline-unified-prior-${{ github.run_id }}
-          restore-keys: ncaab-history-202511-v1-coverage-
+          key: ncaab-history-202511-v1-coverage-50483611474-4
           fail-on-cache-miss: true
       - name: Privately validate both seasons and replay all categories
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          umask 077
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           python scripts/collect-ncaab-private-bulk.py "$tmp/bulk.json"
