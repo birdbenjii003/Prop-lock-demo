@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare only the pinned NCAAB replacement input and two verified schedule gaps."""
 import argparse, datetime as dt, hashlib, importlib.util, json, os, pathlib, stat
+from pinned_release_assets import fetch_exact,preflight
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PIN = ROOT / "data/ncaab/current-private-20261229-candidate.json"
 SCHOOL = ROOT / "data/ncaab/two-game-school-team-recovery-v1.json"
@@ -86,13 +87,19 @@ def main():
     p = argparse.ArgumentParser()
     options = p.add_mutually_exclusive_group(required=True)
     options.add_argument("--fetch-public", action="store_true")
+    options.add_argument("--metadata-only", action="store_true")
     options.add_argument("--raw-dir", type=pathlib.Path)
-    p.add_argument("--out-dir", required=True, type=pathlib.Path)
+    p.add_argument("--out-dir", type=pathlib.Path)
     a = p.parse_args()
-    out = check_private(a.out_dir)
     pin = json.loads(PIN.read_text())
+    if a.metadata_only:
+        if a.out_dir:raise ValueError("METADATA_ONLY_OUTPUT_CONFLICT")
+        preflight(bulk.SOURCE, bulk.TAGS, bulk.PREFIX, pin["assets"], bulk.get)
+        print("NCAAB_PINNED_REPLACEMENT_METADATA",json.dumps({"status":"EXACT_RELEASE_METADATA_AVAILABLE","requests":bulk.reqs,"paidRequests":0,"archiveRetained":False}));return
+    if not a.out_dir:raise ValueError("PRIVATE_DIRECTORY_REQUIRED")
+    out = check_private(a.out_dir)
     school = json.loads(SCHOOL.read_text())
-    raw, manifest = bulk.assets() if a.fetch_public else read_raw(a.raw_dir, pin)
+    raw, manifest = fetch_exact(bulk.SOURCE, bulk.TAGS, bulk.PREFIX, pin["assets"], bulk.get) if a.fetch_public else read_raw(a.raw_dir, pin)
     archive, gaps = build(raw, manifest, pin, school)
     preserve(out, "ncaab-bulk.json", archive)
     preserve(out, "ncaab-gap-schedule.json", gaps)

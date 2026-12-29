@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {check,SPORTS,SOURCES}=require('../scripts/prop-lock-final-readiness.cjs');
+const all={NFL_PRIVATE_RETAINED_FILE:'nfl',NBA_PRIVATE_RETAINED_FILE:'nba',PROP_LOCK_APPROVED_CANDIDATE_DIR:'approved',NCAAF_PRIVATE_CURRENT_FILE:'ncaaf'};
+const snapshot=s=>({source:SOURCES[s],sourceCounts:{sourceTier:'EXACT_DIGEST_APPROVED_RUNTIME'},data:{profiles:[{stat:'points'}]}});
+const report={status:'RETAINED_BOUNDED_INTEGRATION_PASS',statCategories:['|points'],individualReports:3,combinedReports:2,historicalReady:2,requests:0,predictionsEnabled:false,calibrationPerformed:false};
+const build=opts=>check({env:all,loader:async(s,o)=>{assert.equal(o.approvedNBA,true);return snapshot(s);},audit:()=>report,categories:()=>[{stat:'points'}],...opts});
+test('all six approved sources and exact category parity can pass history only',async()=>{const r=await build();assert.equal(r.status,'HISTORICAL_PRECALIBRATION_READY');assert.equal(r.sports.length,6);assert.equal(r.calibrationReady,false);assert.equal(r.liveIdentityVerified,false);assert.equal(r.paidRequests,0);});
+test('missing private archives are reported individually, never downgraded',async()=>{const seen=[];const r=await build({env:{},loader:async s=>{seen.push(s);return {reason:'NO_MLB'};}});assert.deepEqual(seen,['MLB']);assert.equal(r.sports.filter(x=>x.status==='BLOCKED').length,6);assert.equal(r.historyReady,false);});
+test('legacy source, unapproved digest, missing category or fetch fails closed while other sports continue',async()=>{const fetchBefore=globalThis.fetch;const r=await build({loader:async s=>{if(s==='NFL')return {...snapshot(s),source:'REPOSITORY_NFLVERSE_ARCHIVE'};if(s==='NHL')return {...snapshot(s),sourceCounts:{}};if(s==='NCAAF')await fetch('https://invalid.example');return snapshot(s);},audit:s=>s==='NBA'?{...report,individualReports:0}:report});assert.deepEqual(r.sports.filter(s=>s.status==='BLOCKED').map(s=>s.sport),['NFL','NBA','NHL','NCAAF']);assert.equal(globalThis.fetch,fetchBefore);assert.equal(r.calibrationReady,false);});

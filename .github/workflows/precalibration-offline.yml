@@ -6,6 +6,14 @@ on:
       - 'scripts/prop-lock-nba-offline-continuity.cjs'
       - 'scripts/recover-nba-approved-private.py'
       - 'scripts/multisport-retained-audit.cjs'
+      - 'scripts/prop-lock-final-readiness.cjs'
+      - 'tests/prop-lock-final-readiness.test.cjs'
+      - 'scripts/collect-nhl-identity-candidates.py'
+      - 'scripts/pinned_release_assets.py'
+      - 'scripts/collect-nba-pinned-candidate.py'
+      - 'scripts/collect-ncaab-pinned-candidate.py'
+      - 'tests/test_pinned_release_assets.py'
+      - 'tests/test_nhl_identity_candidates.py'
       - 'tests/test_nba_approved_private_recovery.py'
       - 'scripts/prop-lock-game-day-weather.cjs'
       - 'scripts/prop-lock-game-day-schedule.cjs'
@@ -22,6 +30,15 @@ on:
       - 'tests/prop-lock-game-day-scenarios.test.cjs'
       - '.github/workflows/precalibration-offline.yml'
   workflow_dispatch:
+    inputs:
+      probe_nhl:
+        description: Explicitly compare public NHL and ESPN roster candidates
+        type: boolean
+        default: false
+      probe_replacements:
+        description: Check exact NBA and NCAAB release metadata only
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -35,5 +52,38 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/prop-lock-precalibration.test.cjs tests/prop-lock-game-day-schedule.test.cjs tests/prop-lock-game-day-weather.test.cjs tests/prop-lock-game-day-personnel.test.cjs tests/prop-lock-game-day-scenarios.test.cjs
+      - run: node --test tests/prop-lock-final-readiness.test.cjs tests/prop-lock-precalibration.test.cjs tests/prop-lock-game-day-schedule.test.cjs tests/prop-lock-game-day-weather.test.cjs tests/prop-lock-game-day-personnel.test.cjs tests/prop-lock-game-day-scenarios.test.cjs
       - run: python3 -m unittest discover -s tests -p test_nba_approved_private_recovery.py -v
+
+      - run: python3 -m unittest discover -s tests -p test_nhl_identity_candidates.py -v
+      - run: python3 -m unittest discover -s tests -p test_pinned_release_assets.py -v
+  nhl-public-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.probe_nhl == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare league roster pairs without retaining public CI data
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --out "$tmp/candidates.json"
+
+  replacement-metadata-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.probe_replacements == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check pinned replacement asset metadata only — no CSV downloads
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/collect-nba-pinned-candidate.py --metadata-only || echo "NBA_PINNED_METADATA_UNAVAILABLE"
+          python3 scripts/collect-ncaab-pinned-candidate.py --metadata-only || echo "NCAAB_PINNED_METADATA_UNAVAILABLE"
