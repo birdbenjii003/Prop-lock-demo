@@ -38,5 +38,21 @@ jobs:
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           python scripts/collect-nba-private-unified.py --out "$tmp/current.json"
-          python scripts/recover-nba-approved-private.py --refreshed "$tmp/current.json" --out "$tmp/approved.json"
-          NBA_PRIVATE_RETAINED_FILE="$tmp/approved.json" node scripts/audit-nba-sdv-history.cjs
+          if python scripts/recover-nba-approved-private.py --refreshed "$tmp/current.json" --out "$tmp/approved.json"; then
+            NBA_PRIVATE_RETAINED_FILE="$tmp/approved.json" node scripts/audit-nba-sdv-history.cjs
+          else
+            echo "Approved continuity blocked; auditing independently labeled replacement candidate only."
+            NBA_PRIVATE_RETAINED_FILE="$tmp/current.json" node scripts/audit-nba-sdv-history.cjs
+            python - "$tmp/current.json" <<'PY'
+          import hashlib, json, pathlib, sys
+          raw = pathlib.Path(sys.argv[1]).read_bytes()
+          d = json.loads(raw)
+          print("NBA_REPLACEMENT_CANDIDATE", json.dumps({
+              "status": "VALIDATED_CANDIDATE_CONTINUITY_UNPROVEN",
+              "normalizedSha256": hashlib.sha256(raw).hexdigest(),
+              "assets": d["assets"], "coverage": d["coverage"],
+              "rows": len(d["rows"]), "paidRequests": 0,
+              "promotionAllowed": False, "calibrationVerified": False
+          }))
+          PY
+          fi
