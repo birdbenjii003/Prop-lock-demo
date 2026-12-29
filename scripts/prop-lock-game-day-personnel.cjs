@@ -3,7 +3,7 @@
 const {ROUTES}=require('./prop-lock-game-day-schedule.cjs');
 const ROOT='https://site.api.espn.com/apis/site/v2/sports/',TTL=600000,MAX=4*1024*1024;
 const flags={paidRequests:0,projection_enabled:false,automaticAdjustment:null,upcomingAvailabilityVerified:false,gameSpecificReportVerified:false,lineupVerified:false,currentRosterVerified:false};
-const fail=(reason,extra={})=>({status:'UNAVAILABLE',reason,injuries:[],lineupObservations:[],requests:0,...flags,...extra});
+const fail=(reason,extra={})=>({status:'UNAVAILABLE',reason,injuries:[],lineupObservations:[],rosterIdentities:[],requests:0,...flags,...extra});
 const id=x=>typeof x==='string'&&/^[1-9]\d{0,11}$/.test(x);
 const name=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=160&&!/[\x00-\x1f\x7f]/.test(x);
 const time=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(x)?Date.parse(x):NaN;
@@ -14,7 +14,7 @@ function parseSummary(p,e,now){
  const h=p?.header,cs=h?.competitions,c=cs?.[0],teams=new Set([e.home.espnTeamId,e.away.espnTeamId]);
  if(h?.id!==e.eventId||!Array.isArray(cs)||cs.length!==1||c.id!==e.eventId||time(c.date)!==time(e.startsAt)||c.status?.type?.name!=='STATUS_SCHEDULED'||c.status?.type?.completed!==false||!Array.isArray(c.competitors)||c.competitors.length!==2)return fail('SUMMARY_EVENT_ID_TIME_OR_STATUS_CONFLICT');
  for(const [side,team] of [['home',e.home],['away',e.away]]){const x=c.competitors.filter(v=>v.homeAway===side);if(x.length!==1||x[0].team?.id!==team.espnTeamId||x[0].id!==undefined&&x[0].id!==team.espnTeamId)return fail('SUMMARY_TEAM_ID_CONFLICT');}
- const injuries=[],lineupObservations=[],issues={};const skip=k=>{issues[k]=(issues[k]??0)+1;};
+ const injuries=[],lineupObservations=[],rosterIdentities=[],issues={};const skip=k=>{issues[k]=(issues[k]??0)+1;};
  const groups=Array.isArray(p.injuries)?p.injuries:[],rosters=Array.isArray(p.rosters)?p.rosters:[];
  if(groups.length>2||rosters.length>2)return fail('SUMMARY_PERSONNEL_GROUP_LIMIT');
  const seen=new Set(),injuryGroups=new Set();
@@ -35,14 +35,15 @@ function parseSummary(p,e,now){
   for(const a of g.roster){
    const athlete=a?.athlete,pid=athlete?.id,n=athlete?.displayName??athlete?.fullName;
    if(!id(pid)||!name(n)||athlete?.team?.id!==undefined&&athlete.team.id!==team){skip('ROSTER_ATHLETE_IDENTITY_UNRESOLVED');continue;}
-   if(seenRoster.has(pid)){skip('DUPLICATE_ROSTER_ATHLETE');lineupObservations.splice(0,lineupObservations.length,...lineupObservations.filter(x=>x.athleteId!==pid));continue;}seenRoster.add(pid);
+   if(seenRoster.has(pid)){skip('DUPLICATE_ROSTER_ATHLETE');lineupObservations.splice(0,lineupObservations.length,...lineupObservations.filter(x=>x.athleteId!==pid));rosterIdentities.splice(0,rosterIdentities.length,...rosterIdentities.filter(x=>x.athleteId!==pid));continue;}seenRoster.add(pid);
+   rosterIdentities.push({athleteId:pid,teamId:team,name:n,status:'SUMMARY_ROSTER_IDENTITY_NOT_CONFIRMED_LINEUP'});
    if(a.starter!==true&&a.active!==true&&a.active!==false)continue;
    lineupObservations.push({athleteId:pid,teamId:team,name:n,reportedStarter:a.starter===true?true:null,reportedActive:typeof a.active==='boolean'?a.active:null,status:'SUMMARY_ROSTER_FLAG_NOT_CONFIRMED_LINEUP'});
   }
  }
  // Any group/identity conflict undermines that source, rather than treating absence as clearance.
  if(Object.keys(issues).some(k=>/GROUP|DUPLICATE/.test(k)))return fail('PERSONNEL_EVIDENCE_CONFLICT',{issues});
- return {status:injuries.length||lineupObservations.length?'EVENT_SUMMARY_PERSONNEL_OBSERVED':'EVENT_SUMMARY_NO_FRESH_PERSONNEL',reason:injuries.length||lineupObservations.length?null:!Array.isArray(p.injuries)&&!Array.isArray(p.rosters)?'PERSONNEL_FIELDS_ABSENT':'NO_FRESH_PERSONNEL_ROWS',source:'ESPN_EVENT_SUMMARY',injuries,lineupObservations,issues,injuryGroupsObserved:injuryGroups.size,rosterGroupsObserved:rosterGroups.size,injuryFieldPresent:Array.isArray(p.injuries),rosterFieldPresent:Array.isArray(p.rosters),...flags};
+ return {status:injuries.length||lineupObservations.length||rosterIdentities.length?'EVENT_SUMMARY_PERSONNEL_OBSERVED':'EVENT_SUMMARY_NO_FRESH_PERSONNEL',reason:injuries.length||lineupObservations.length||rosterIdentities.length?null:!Array.isArray(p.injuries)&&!Array.isArray(p.rosters)?'PERSONNEL_FIELDS_ABSENT':'NO_FRESH_PERSONNEL_ROWS',source:'ESPN_EVENT_SUMMARY',injuries,lineupObservations,rosterIdentities,issues,injuryGroupsObserved:injuryGroups.size,rosterGroupsObserved:rosterGroups.size,injuryFieldPresent:Array.isArray(p.injuries),rosterFieldPresent:Array.isArray(p.rosters),...flags};
 }
 function createPersonnelSource({gameDaySource,env=process.env,fetcher=globalThis.fetch,clock=Date.now}={}){
  const enabled=()=>env.PROP_LOCK_PERSONNEL_ENABLED==='true';const cache=new Map(),attempts=[],busy=new Set();let blockedUntil=0;
