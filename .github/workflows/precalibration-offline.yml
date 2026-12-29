@@ -30,6 +30,15 @@ on:
       - 'tests/prop-lock-game-day-scenarios.test.cjs'
       - '.github/workflows/precalibration-offline.yml'
   workflow_dispatch:
+    inputs:
+      probe_nhl:
+        description: Explicitly compare public NHL and ESPN roster candidates
+        type: boolean
+        default: false
+      probe_replacements:
+        description: Check exact NBA and NCAAB release metadata only
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -49,21 +58,29 @@ jobs:
       - run: python3 -m unittest discover -s tests -p test_nhl_identity_candidates.py -v
       - run: python3 -m unittest discover -s tests -p test_pinned_release_assets.py -v
   nhl-public-probe:
-    if: github.event_name == 'pull_request' && github.head_ref == 'precalibration-final-gate-nhl-20261229'
+    if: github.event_name == 'workflow_dispatch' && inputs.probe_nhl == true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify only Montréal and Utah after exact directory diagnosis
+      - name: Compare league roster pairs without retaining public CI data
         shell: bash
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --teams MTL UTA --out "$tmp/candidates.json"
+          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --out "$tmp/candidates.json"
 
+  replacement-metadata-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.probe_replacements == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check pinned replacement asset metadata only — no CSV downloads
         env:
           GITHUB_TOKEN: ${{ github.token }}

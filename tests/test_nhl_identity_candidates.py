@@ -29,4 +29,6 @@ class Tests(unittest.TestCase):
   self.assertEqual(c.directory(e,n),[("129764","68","UTA")])
   n["data"][0]["franchiseId"]=999
   self.assertEqual(c.directory(e,n),[])
+ def test_redirect_is_not_followed(self):
+  with self.assertRaisesRegex(ValueError,"UNEXPECTED_REDIRECT"):c.NoRedirect().redirect_request(None,None,None,None,None,"https://example.invalid")
 if __name__=="__main__":unittest.main()

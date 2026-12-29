@@ -34,3 +34,5 @@ python3 scripts/collect-nba-pinned-candidate.py --fetch-public --out "$HOME/.pro
 python3 scripts/collect-ncaab-pinned-candidate.py --fetch-public --out-dir "$HOME/.prop-lock-private/ncaab-replacement"
 ```
 Neither collector authorizes promotion; the NCAAB bulk candidate still must be combined with the exact retained caches and independently recovered school games using the existing replacement audit.
+
+Targeted source validation run 52586335711 then matched Montréal (23) and Utah (24), without retrying the previous 30 teams. In total 781 candidate pairs were observed across all 32 clubs over the two source probes; uniqueness was checked within each probe, not across the two separate snapshots. A complete private collection must recheck global uniqueness before any operator review. The same run verified exact NBA (2 release metadata requests) and NCAAB (3 release metadata requests) replacement asset metadata; it retained no CSV or normalized archive and did not promote either baseline. Routine CI remains offline; public probes are manual-only.

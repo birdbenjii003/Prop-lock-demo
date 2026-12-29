@@ -107,13 +107,18 @@ def compare(eid,nid,code,er,nr,season=None):
         rows.append({"sport":"NHL","kind":"player","providerId":a[0],"canonicalId":"nhl:"+b[0],"name":b[2],"providerTeamId":eid,"nativeTeamId":nid,"evidence":"EXACT_NAME_AND_BIRTH_DATE_PAIRED_ROSTERS","providerEvidence":ESPN+"/"+eid+"/roster","canonicalEvidence":ROSTER+code+"/"+season})
     return rows,{"matched":len(rows),"espnOnly":len(em.keys()-nm.keys()),"nhlOnly":len(nm.keys()-em.keys()),"espnWithheld":ew,"nhlWithheld":nw}
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):raise ValueError("UNEXPECTED_REDIRECT")
+
 class Fetch:
-    def __init__(self):self.requests=0
+    def __init__(self):
+        self.requests=0
+        self.opener=urllib.request.build_opener(NoRedirect())
     def get(self,url):
         if self.requests>=66:raise ValueError("REQUEST_LIMIT")
         self.requests+=1
         req=urllib.request.Request(url,headers={"User-Agent":"PropLock personal research validation/1.0","Accept":"application/json"})
-        with urllib.request.urlopen(req,timeout=15) as response:
+        with self.opener.open(req,timeout=15) as response:
             if response.geturl()!=url:raise ValueError("UNEXPECTED_REDIRECT")
             raw=response.read(3_000_001)
         if len(raw)>3_000_000:raise ValueError("PUBLIC_RESPONSE_TOO_LARGE")
