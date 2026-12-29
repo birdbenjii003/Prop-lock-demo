@@ -46,15 +46,15 @@ jobs:
   nhl-public-probe:
     if: github.event_name == 'pull_request' && github.head_ref == 'precalibration-final-gate-nhl-20261229'
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Compare two public roster pairs without persisting source rows
+      - name: Compare league public roster pairs once without persisting source rows
         shell: bash
         run: |
           set -euo pipefail
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
-          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --teams BOS TOR --out "$tmp/candidates.json"
+          python3 scripts/collect-nhl-identity-candidates.py --fetch-public --out "$tmp/candidates.json"
