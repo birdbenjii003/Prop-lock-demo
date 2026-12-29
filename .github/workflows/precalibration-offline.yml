@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/prop-lock-schedule-refresher.cjs'
       - 'scripts/prop-lock-nba-offline-continuity.cjs'
+      - 'scripts/recover-nba-approved-private.py'
+      - 'scripts/multisport-retained-audit.cjs'
+      - 'tests/test_nba_approved_private_recovery.py'
       - 'scripts/prop-lock-game-day-weather.cjs'
       - 'scripts/prop-lock-research-server.cjs'
       - 'tests/prop-lock-precalibration.test.cjs'
@@ -24,3 +27,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/prop-lock-precalibration.test.cjs tests/prop-lock-game-day-schedule.test.cjs tests/prop-lock-game-day-weather.test.cjs tests/prop-lock-game-day-personnel.test.cjs tests/prop-lock-game-day-scenarios.test.cjs
+      - run: python3 -m unittest discover -s tests -p test_nba_approved_private_recovery.py -v
