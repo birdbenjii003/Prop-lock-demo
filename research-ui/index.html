@@ -32,6 +32,11 @@
 </section>
 <section id="batch-results" class="panel result-panel" aria-labelledby="batch-results-title" hidden><h2 id="batch-results-title">Batch results</h2><p id="batch-summary" role="status" class="muted"></p><div id="batch-reports"></div></section>
 <section id="batch-detail" class="panel result-panel" aria-live="polite" hidden></section>
+<section class="panel" aria-labelledby="game-day-title">
+<h2 id="game-day-title">Game-day schedule</h2>
+<form id="game-day-form"><div class="fields"><div><label for="game-day-sport">League</label><select id="game-day-sport"><option>NFL</option><option>NBA</option><option>MLB</option><option>NHL</option><option>NCAAB</option><option>NCAAF</option></select></div><div><label for="game-day-run">ESPN scoreboard</label><button id="game-day-run" type="submit" disabled>Check today’s games</button></div></div></form>
+<p id="game-day-status" role="status" class="muted">Checking configuration…</p><div id="game-day-events"></div>
+</section>
 <section class="panel" aria-labelledby="provider-title">
 <h2 id="provider-title">Market snapshot</h2>
 <p class="muted">On-demand SportsGameOdds source. One scheduled event per fetch; only paired, recently updated lines. No continuous polling.</p>

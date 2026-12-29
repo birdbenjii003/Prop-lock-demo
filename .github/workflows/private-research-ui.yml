@@ -14,6 +14,8 @@ on:
       - 'scripts/prop-lock-provider-identity.cjs'
       - 'scripts/prop-lock-identity-crosswalk.cjs'
       - 'scripts/prop-lock-market-schedule.cjs'
+      - 'scripts/prop-lock-game-day-schedule.cjs'
+      - 'tests/prop-lock-game-day-schedule.test.cjs'
       - 'scripts/prop-lock-market-roster.cjs'
       - 'scripts/prop-lock-market-availability.cjs'
       - 'tests/prop-lock-sgo-source.test.cjs'
@@ -32,7 +34,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/prop-lock-research-server.test.cjs tests/prop-lock-retained-brain.test.cjs tests/prop-lock-sgo-source.test.cjs
+      - run: node --test tests/prop-lock-research-server.test.cjs tests/prop-lock-retained-brain.test.cjs tests/prop-lock-sgo-source.test.cjs tests/prop-lock-game-day-schedule.test.cjs
       - name: Install browser test dependency only
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1

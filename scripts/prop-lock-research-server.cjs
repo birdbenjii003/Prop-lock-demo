@@ -8,6 +8,7 @@ const {loadCrosswalk}=require('./prop-lock-identity-crosswalk.cjs');
 const {createScheduleSource,attachScheduleReview}=require('./prop-lock-market-schedule.cjs');
 const {createRosterSource}=require('./prop-lock-market-roster.cjs');
 const {createAvailabilitySource}=require('./prop-lock-market-availability.cjs');
+const {createGameDaySource}=require('./prop-lock-game-day-schedule.cjs');
 const {randomUUID}=require('node:crypto');
 const {timestamp}=require('./prop-lock-nfl-week-bridge.cjs');
 // Explicit aliases already used by the NBA historical collector.
@@ -58,7 +59,7 @@ async function body(req){
  let x;try{x=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('INVALID_JSON');}
  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('INVALID_INPUT');return x;
 }
-function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),scheduleSource=createScheduleSource(),rosterSource=createRosterSource(),availabilitySource=createAvailabilitySource(),clock=Date.now}={}){
+function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),scheduleSource=createScheduleSource(),rosterSource=createRosterSource(),availabilitySource=createAvailabilitySource(),gameDaySource=createGameDaySource(),clock=Date.now}={}){
  if(!session||!Array.isArray(session.coverage))throw Error('RETAINED_SESSION_REQUIRED');
  let retained=null,generation=0;
  return http.createServer(async(req,res)=>{
@@ -70,11 +71,12 @@ function createResearchServer(session,{marketSource=createMarketSource(),identit
   if(req.method==='GET'&&Object.hasOwn(files,url)){
    const [name,type]=files[url];res.writeHead(200,{...headers,'Content-Type':type});return res.end(fs.readFileSync(path.join(ROOT,name)));
   }
-  if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,providerConfigured:marketSource.enabled(),projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
-  const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan','/api/market-import':'marketImport','/api/provider-markets':'providerMarkets','/api/provider-research':'providerResearch'};
+  if(req.method==='GET'&&url==='/api/session')return send(res,200,{status:session.status,asOf:session.asOf,nflThrough:session.nflThrough,coverage:session.coverage,providerConfigured:marketSource.enabled(),gameDayConfigured:gameDaySource.enabled(),projection_enabled:false,marketLineVerified:false,calibrationVerified:false});
+  const methods={'/api/search':'search','/api/research':'research','/api/method':'method','/api/scan':'scan','/api/market-import':'marketImport','/api/provider-markets':'providerMarkets','/api/provider-research':'providerResearch','/api/game-day-schedule':'gameDay'};
   if(req.method!=='POST'||!Object.hasOwn(methods,url))return error(res,404,'NOT_FOUND');
   try{
    const x=await body(req),method=methods[url];
+   if(method==='gameDay')return send(res,200,await gameDaySource.snapshot(x));
    if(method==='providerMarkets'){
     const seq=++generation;retained=null;
     const result=await availabilitySource.check(await rosterSource.check(await attachScheduleReview(reviewProviderSnapshot(session,await marketSource.snapshot(x),{crosswalk:identityCrosswalk}),scheduleSource)));

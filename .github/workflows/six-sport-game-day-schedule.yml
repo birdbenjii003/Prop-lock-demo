@@ -1,0 +1,24 @@
+name: Six-sport game-day schedule source
+on:
+  pull_request:
+    paths:
+      - 'scripts/prop-lock-game-day-schedule.cjs'
+      - 'scripts/audit-game-day-schedule.cjs'
+      - 'tests/prop-lock-game-day-schedule.test.cjs'
+      - '.github/workflows/six-sport-game-day-schedule.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/prop-lock-game-day-schedule.test.cjs
+      - run: node scripts/audit-game-day-schedule.cjs
