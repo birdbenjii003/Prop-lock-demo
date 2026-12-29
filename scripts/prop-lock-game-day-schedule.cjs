@@ -11,8 +11,9 @@ const str=(v,n=160)=>typeof v==='string'&&v.length>0&&v.length<=n&&v.trim()===v&
 const iso=v=>{if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{3})?)?Z$/.test(v))return null;const expanded=v.length===17?v.slice(0,-1)+':00Z':v;const t=Date.parse(expanded);return Number.isFinite(t)&&new Date(t).toISOString()===expanded.replace(/Z$/,expanded.includes('.')?'Z':'.000Z')?new Date(t).toISOString():null;};
 function dayET(ms){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;}
 function team(t){
- if(!id(t?.id)||!str(t.displayName)||typeof t.abbreviation!=='string'||!/^[A-Z0-9-]{1,12}$/.test(t.abbreviation))return null;
- return {espnTeamId:t.id,code:t.abbreviation,name:t.displayName};
+ if(!id(t?.id)||!str(t.displayName))return null;
+ // Abbreviations are presentation metadata, not canonical source identity.
+ return {espnTeamId:t.id,code:str(t.abbreviation,24)?t.abbreviation:null,name:t.displayName};
 }
 function gameState(t){
  if(!t||typeof t.completed!=='boolean'||typeof t.name!=='string')return null;
@@ -32,7 +33,9 @@ function normalize(payload,sport,day){
   const g=c[0],home=g.competitors.filter(x=>x.homeAway==='home'),away=g.competitors.filter(x=>x.homeAway==='away');
   const h=team(home[0]?.team),a=team(away[0]?.team),start=iso(e.date),state=gameState(e.status?.type);
   if(home.length!==1||away.length!==1){skip('HOME_AWAY_IDENTITY',e.id);continue;}
-  if(!h||!a||h.espnTeamId===a.espnTeamId){skip('TEAM_IDENTITY',e.id);continue;}
+  if(!h||!a){const invalid=[home[0]?.team,away[0]?.team].find(t=>!id(t?.id)||!str(t.displayName));skip(!id(invalid?.id)?'MISSING_OR_INVALID_TEAM_ID':'INVALID_TEAM_NAME',e.id);continue;}
+  if(h.espnTeamId===a.espnTeamId){skip('DUPLICATE_TEAM_ID',e.id);continue;}
+  if([...home,...away].some(x=>x.id!==undefined&&x.id!==x.team.id)){skip('COMPETITOR_TEAM_ID_CONFLICT',e.id);continue;}
   if(!start||iso(g.date)!==start){skip('GAME_TIME_CONFLICT',e.id);continue;}
   if(!state){skip('INVALID_GAME_STATE',e.id);continue;}
   if(dayET(Date.parse(start))!==day){skip('OUTSIDE_EASTERN_DATE',e.id);continue;}
