@@ -42,7 +42,7 @@ function parseSummary(p,e,now){
  }
  // Any group/identity conflict undermines that source, rather than treating absence as clearance.
  if(Object.keys(issues).some(k=>/GROUP|DUPLICATE/.test(k)))return fail('PERSONNEL_EVIDENCE_CONFLICT',{issues});
- return {status:'EVENT_SUMMARY_PERSONNEL_OBSERVED',source:'ESPN_EVENT_SUMMARY',injuries,lineupObservations,issues,injuryGroupsObserved:injuryGroups.size,rosterGroupsObserved:rosterGroups.size,injuryFieldPresent:Array.isArray(p.injuries),rosterFieldPresent:Array.isArray(p.rosters),...flags};
+ return {status:injuries.length||lineupObservations.length?'EVENT_SUMMARY_PERSONNEL_OBSERVED':'EVENT_SUMMARY_NO_FRESH_PERSONNEL',reason:injuries.length||lineupObservations.length?null:!Array.isArray(p.injuries)&&!Array.isArray(p.rosters)?'PERSONNEL_FIELDS_ABSENT':'NO_FRESH_PERSONNEL_ROWS',source:'ESPN_EVENT_SUMMARY',injuries,lineupObservations,issues,injuryGroupsObserved:injuryGroups.size,rosterGroupsObserved:rosterGroups.size,injuryFieldPresent:Array.isArray(p.injuries),rosterFieldPresent:Array.isArray(p.rosters),...flags};
 }
 function createPersonnelSource({gameDaySource,env=process.env,fetcher=globalThis.fetch,clock=Date.now}={}){
  const enabled=()=>env.PROP_LOCK_PERSONNEL_ENABLED==='true';const cache=new Map(),attempts=[],busy=new Set();let blockedUntil=0;
@@ -66,7 +66,7 @@ function createPersonnelSource({gameDaySource,env=process.env,fetcher=globalThis
    const reader=r.body.getReader(),chunks=[];let size=0;
    try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>MAX){await reader.cancel();return fail('PERSONNEL_RESPONSE_LIMIT',{...identity,requests:1});}chunks.push(Buffer.from(value));}}finally{reader.releaseLock();}
    const p=JSON.parse(Buffer.concat(chunks).toString('utf8')),at=clock(),result=render(p,at,1,false);
-   if(result.status==='EVENT_SUMMARY_PERSONNEL_OBSERVED'){if(cache.size>=200)cache.delete(cache.keys().next().value);cache.set(k,{at,payload:p});}return result;
+   if(['EVENT_SUMMARY_PERSONNEL_OBSERVED','EVENT_SUMMARY_NO_FRESH_PERSONNEL'].includes(result.status)){if(cache.size>=200)cache.delete(cache.keys().next().value);cache.set(k,{at,payload:p});}return result;
   }catch{return fail('PERSONNEL_REQUEST_FAILED',{...identity,requests:1});}finally{busy.delete(k);}
  }
  return {enabled,snapshot};
