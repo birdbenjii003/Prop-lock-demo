@@ -61,7 +61,13 @@ def indexed(rows, parse):
     ids=Counter(r[0] for r in valid); keys=Counter(r[1] for r in valid)
     return {r[1]:r for r in valid if ids[r[0]]==keys[r[1]]==1},withheld+sum(ids[r[0]]!=1 or keys[r[1]]!=1 for r in valid)
 
-def compare(eid,nid,code,er,nr):
+def current_season(today=None):
+    today=today or dt.date.today()
+    year=today.year if today.month>=7 else today.year-1
+    return str(year)+str(year+1)
+
+def compare(eid,nid,code,er,nr,season=None):
+    season=season or current_season()
     # Official endpoint paths supply team scope. If ESPN echoes an ID it must agree.
     if er.get("team",{}).get("id") is not None and ident(er["team"]["id"])!=eid:
         raise ValueError("ESPN_ROSTER_TEAM_CONFLICT")
@@ -83,7 +89,7 @@ def compare(eid,nid,code,er,nr):
     rows=[]
     for key in sorted(em.keys() & nm.keys()):
         a,b=em[key],nm[key]
-        rows.append({"sport":"NHL","kind":"player","providerId":a[0],"canonicalId":"nhl:"+b[0],"name":b[2],"providerTeamId":eid,"nativeTeamId":nid,"evidence":"EXACT_NAME_AND_BIRTH_DATE_PAIRED_ROSTERS","providerEvidence":ESPN+"/"+eid+"/roster","canonicalEvidence":ROSTER+code+"/current"})
+        rows.append({"sport":"NHL","kind":"player","providerId":a[0],"canonicalId":"nhl:"+b[0],"name":b[2],"providerTeamId":eid,"nativeTeamId":nid,"evidence":"EXACT_NAME_AND_BIRTH_DATE_PAIRED_ROSTERS","providerEvidence":ESPN+"/"+eid+"/roster","canonicalEvidence":ROSTER+code+"/"+season})
     return rows,{"matched":len(rows),"espnOnly":len(em.keys()-nm.keys()),"nhlOnly":len(nm.keys()-em.keys()),"espnWithheld":ew,"nhlWithheld":nw}
 
 class Fetch:
@@ -103,9 +109,9 @@ def collect(fetch,selected=None):
     if selected:
         teams=[t for t in teams if t[2] in selected]
         if {t[2] for t in teams}!=set(selected):raise ValueError("SELECTED_TEAM_IDENTITY_UNRESOLVED")
-    proposals=[]; diagnostics=[]
+    proposals=[]; diagnostics=[]; season=current_season()
     for eid,nid,code in teams:
-        rows,counts=compare(eid,nid,code,fetch.get(ESPN+"/"+eid+"/roster"),fetch.get(ROSTER+code+"/current"))
+        rows,counts=compare(eid,nid,code,fetch.get(ESPN+"/"+eid+"/roster"),fetch.get(ROSTER+code+"/"+season),season)
         proposals.extend(rows)
         diagnostics.append({"team":code,**counts})
     # Trades, duplicate IDs or conflicting repeated identity: withhold all such rows globally.
