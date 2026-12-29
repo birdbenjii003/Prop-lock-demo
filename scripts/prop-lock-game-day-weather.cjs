@@ -27,10 +27,10 @@ function parseForecast(payload,start,now){
 }
 function createWeatherSource({gameDaySource,env=process.env,fetcher=globalThis.fetch,clock=Date.now}={}){
  const enabled=()=>env.PROP_LOCK_WEATHER_ENABLED==='true';const cache=new Map(),points=new Map(),attempts=[],busy=new Set();let blockedUntil=0;
- async function get(url){
+ async function get(url,onRequest){
   const now=clock();while(attempts.length&&now-attempts[0]>=TTL)attempts.shift();
   if(now<blockedUntil||attempts.length>=8)throw Error('WEATHER_LOCAL_BUDGET');
-  attempts.push(now);
+  attempts.push(now);onRequest();
   const r=await fetcher(url,{headers:{Accept:'application/geo+json','User-Agent':'PropLockPersonalResearch/1.0 (private research)'},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
   if(r.status===403||r.status===429){blockedUntil=now+TTL;throw Error('WEATHER_ACCESS_OR_RATE_LIMIT');}
   if(!r.ok||!r.body)throw Error('WEATHER_REQUEST_FAILED');
@@ -58,11 +58,11 @@ function createWeatherSource({gameDaySource,env=process.env,fetcher=globalThis.f
   busy.add(k);let requests=0;
   try{
    let p=points.get(k);if(!p||now<p.at||now-p.at>=86400000){
-    requests++;const q=await get(ROOT+'/points/'+k),url=q.properties?.forecastHourly;
+    const q=await get(ROOT+'/points/'+k,()=>requests++),url=q.properties?.forecastHourly;
     if(typeof url!=='string'||!/^https:\/\/api\.weather\.gov\/gridpoints\/[A-Z]{3}\/-?\d{1,4},-?\d{1,4}\/forecast\/hourly$/.test(url))return fail('INVALID_NWS_GRID_LINK',{...identity,requests});
     p={url,at:clock()};points.set(k,p);
    }
-   requests++;const payload=await get(p.url),at=clock();const result=render(payload,at,requests,false);
+   const payload=await get(p.url,()=>requests++),at=clock();const result=render(payload,at,requests,false);
    if(result.status==='KICKOFF_FORECAST_OBSERVED')cache.set(k,{payload,at});return result;
   }catch(e){return fail(/^WEATHER_/.test(e.message)?e.message:'WEATHER_REQUEST_FAILED',{...identity,requests});}finally{busy.delete(k);}
  }
