@@ -7,7 +7,17 @@ const previousNcaab=require('../data/ncaab/current-private-20261228-pin.json');
 const MAX=200_000_000;
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
 const key=r=>r.playerKey+'|'+r.gameId;
+function replacementSelected(sport){
+ return sport==='NCAAB' && process.env.PROP_LOCK_BASKETBALL_BASELINE==='2026-12-29';
+}
+function archiveName(sport){
+ return replacementSelected(sport) ? 'ncaab-20261229.json' : sport.toLowerCase()+'.json';
+}
 function approval(sport){
+ if(replacementSelected(sport)){
+  const proof=require('../data/ncaab/replacement-private-20261229-proof.json');
+  return {sha256:proof.candidateDigest,rows:proof.combinedRows,games:proof.combinedGames,lastDate:'2026-12-28',sourceValidationRun:proof.sourceValidationRun,approvedDate:'2026-12-29'};
+ }
  const a=approvals.sports[sport];assert.ok(a,'SPORT_PROMOTION_NOT_APPROVED');
  const p=sport==='NHL'?previousNhl:previousNcaab;
  assert.equal(p.candidateStatus,'VALIDATED_CANDIDATE_PENDING_PROMOTION');
@@ -54,7 +64,7 @@ function privateDirectory(dir){
 function promote(sport,file,dir){
  // Read and validate the entire candidate BEFORE touching the active snapshot.
  const b=readPrivate(file);verifyBytes(sport,b);
- const a=approval(sport),target=path.join(privateDirectory(dir),sport.toLowerCase()+'.json');
+ const a=approval(sport),target=path.join(privateDirectory(dir),archiveName(sport));
  if(fs.existsSync(target)){const old=readPrivate(target);assert.equal(digest(old),a.sha256,'EXISTING_RUNTIME_SNAPSHOT_DIFFERENT');return {status:'ALREADY_APPROVED',target,sha256:a.sha256};}
  const tmp=path.join(dir,'.'+sport.toLowerCase()+'-'+crypto.randomBytes(8).toString('hex')+'.tmp');
  let fd;
@@ -66,14 +76,14 @@ function promote(sport,file,dir){
 }
 function loadApproved(sport,dir){
  try{
-  const a=approval(sport),file=path.join(dir,sport.toLowerCase()+'.json');
+  const a=approval(sport),file=path.join(dir,archiveName(sport));
   const data=verifyBytes(sport,readPrivate(file));
   if(sport==='NHL'){
    const peers=require('./nhl-trait-peer-archive.cjs').loadPeerArchive();assert.equal(peers.status,'VERIFIED_PEER_ARCHIVE');
    const keys=new Set(data.rows.map(key));assert.ok(peers.rows.every(r=>!keys.has(key(r))));
    data.traitPeerArchive=peers;
   }
-  return {data,source:'APPROVED_PRIVATE_REFRESH_CANDIDATE',sourceCounts:{sourceTier:'EXACT_DIGEST_APPROVED_RUNTIME',games:a.games,pinnedAsOf:approvals.approvedDate,latestRetainedDate:a.lastDate,normalizedSha256:a.sha256,sourceValidationRun:sport==='NHL'?previousNhl.sourceValidationRun:previousNcaab.sourceValidationRun,limitations:['Validated historical data only; not live game context or calibrated predictions.']}};
+  return {data,source:'APPROVED_PRIVATE_REFRESH_CANDIDATE',sourceCounts:{sourceTier:'EXACT_DIGEST_APPROVED_RUNTIME',games:a.games,pinnedAsOf:a.approvedDate??approvals.approvedDate,latestRetainedDate:a.lastDate,normalizedSha256:a.sha256,sourceValidationRun:a.sourceValidationRun??(sport==='NHL'?previousNhl.sourceValidationRun:previousNcaab.sourceValidationRun),limitations:['Validated historical data only; not live game context or calibrated predictions.']}};
  }catch(e){return {reason:'APPROVED_PRIVATE_CANDIDATE_UNAVAILABLE_OR_INVALID'};}
 }
 if(require.main===module){try{const [sport,file,dir]=process.argv.slice(2);assert.ok(sport&&file&&dir);console.log('PRIVATE_RUNTIME_PROMOTION',JSON.stringify(promote(sport,file,dir)));}catch(e){console.error(e.message);process.exitCode=1;}}

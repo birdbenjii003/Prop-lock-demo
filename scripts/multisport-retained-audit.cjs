@@ -53,7 +53,7 @@ async function load(sport,{approvedNBA=false}={}){
   if(privateFile){
    if(!fs.existsSync(privateFile))return unavailable('NBA_PRIVATE_ARCHIVE_NOT_FOUND');
    const st=fs.statSync(privateFile);assert.ok(st.isFile()&&st.size<50000000,'Private NBA archive size invalid');
-   const bytes=fs.readFileSync(privateFile);if(approvedNBA){const pin=require('../data/nba/current-private-20261228-pin.json');if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!==pin.normalizedSha256)return unavailable('NBA_APPROVED_ARCHIVE_DIGEST_MISMATCH');}
+   const bytes=fs.readFileSync(privateFile);if(approvedNBA){const pin=process.env.PROP_LOCK_BASKETBALL_BASELINE==='2026-12-29' ? require('../data/nba/current-private-20261229-candidate.json') : require('../data/nba/current-private-20261228-pin.json');if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!==pin.normalizedSha256)return unavailable('NBA_APPROVED_ARCHIVE_DIGEST_MISMATCH');}
    const d=JSON.parse(bytes.toString('utf8'));
    assert.equal(d.schemaVersion,1);assert.equal(d.source,'SPORTSDATAVERSE_ESPN_NBA_PRIVATE');
    assert.ok(d.attribution.includes('CC BY 4.0')&&d.policy.includes('upstream provider terms'));

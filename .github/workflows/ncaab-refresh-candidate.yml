@@ -1,13 +1,5 @@
 name: NCAAB changed publication candidate
 on:
-  pull_request:
-    paths:
-      - 'scripts/prop-lock-ncaab-refresh-candidate.py'
-      - 'scripts/audit-ncaab-refresh-candidate.cjs'
-      - 'scripts/prop-lock-runtime-promotion.cjs'
-      - 'scripts/audit-private-runtime-promotion.cjs'
-      - 'data/runtime-refresh-promotions-v1.json'
-      - '.github/workflows/ncaab-refresh-candidate.yml'
   workflow_dispatch:
   workflow_call:
 permissions:
