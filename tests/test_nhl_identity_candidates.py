@@ -18,4 +18,9 @@ class Tests(unittest.TestCase):
   self.assertEqual(c.directory(e,n),[("1","20","BOS")])
   n["data"].append({"id":21,"fullName":"Old Boston","triCode":"BOS"})
   self.assertEqual(c.directory(e,n),[])
+ def test_only_explicit_franchise_aliases(self):
+  self.assertEqual(c.team_name("Montréal Canadiens","MTL"),"montreal canadiens")
+  self.assertEqual(c.team_name("Utah Hockey Club","UTA"),"utah mammoth")
+  self.assertEqual(c.team_name("Utah Hockey Club","ARI"),"utah hockey club")
+  self.assertNotEqual(c.team_name("Montréal Canadiens","ZZZ"),"montreal canadiens")
 if __name__=="__main__":unittest.main()

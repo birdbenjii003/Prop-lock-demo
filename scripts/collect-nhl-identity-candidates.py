@@ -34,13 +34,22 @@ def dob(x):
     if len(x)>10: dt.datetime.fromisoformat(x.replace("Z","+00:00"))
     return dt.date.fromisoformat(x[:10]).isoformat()
 
+def team_name(label,code):
+    n=name(label)
+    # Only reviewed NHL franchise aliases, never general accent stripping or fuzzy names.
+    if code=="MTL" and n in ("montréal canadiens","montreal canadiens"):
+        return "montreal canadiens"
+    if code in ("UTA","UTAH") and n in ("utah hockey club","utah mammoth") and dt.date.today()>=dt.date(2025,5,7):
+        return "utah mammoth"
+    return n
+
 def directory(espn,nhl):
     e=espn["sports"][0]["leagues"][0]["teams"]
     n=nhl["data"]
     if not 1<=len(e)<=32 or not 1<=len(n)<=100:
         raise ValueError("TEAM_DIRECTORY_SCOPE")
-    en=[(ident(t["team"]["id"]),name(t["team"]["displayName"])) for t in e]
-    nn=[(ident(t["id"]),name(t["fullName"]),t["triCode"]) for t in n]
+    en=[(ident(t["team"]["id"]),team_name(t["team"]["displayName"],t["team"].get("abbreviation"))) for t in e]
+    nn=[(ident(t["id"]),team_name(t["fullName"],t["triCode"]),t["triCode"]) for t in n]
     if len({x[0] for x in en})!=len(en) or len({x[0] for x in nn})!=len(nn):
         raise ValueError("DUPLICATE_TEAM_ID")
     out=[]
