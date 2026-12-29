@@ -236,5 +236,5 @@ async function main(){
  }
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={choose,audit,load,loadNhlOpening};
+module.exports={choose,audit,load,loadNhlOpening,categories};
 
