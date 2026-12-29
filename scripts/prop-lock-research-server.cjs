@@ -12,7 +12,7 @@ const {createGameDaySource}=require('./prop-lock-game-day-schedule.cjs');
 const {createScheduleRefresher}=require('./prop-lock-schedule-refresher.cjs');
 const {createWeatherSource}=require('./prop-lock-game-day-weather.cjs');
 const {createPersonnelSource}=require('./prop-lock-game-day-personnel.cjs');
-const {createScenarioContextSource,attachProviderScenario}=require('./prop-lock-game-day-scenarios.cjs');
+const {createScenarioContextSource,attachProviderScenario,validGameDayPlayer,reviewGameDayPlayer}=require('./prop-lock-game-day-scenarios.cjs');
 const {randomUUID}=require('node:crypto');
 const {timestamp}=require('./prop-lock-nfl-week-bridge.cjs');
 // Explicit aliases already used by the NBA historical collector.
@@ -63,7 +63,7 @@ async function body(req){
  let x;try{x=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Error('INVALID_JSON');}
  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('INVALID_INPUT');return x;
 }
-function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),scheduleSource=createScheduleSource(),rosterSource=createRosterSource(),availabilitySource=createAvailabilitySource(),gameDaySource=createGameDaySource(),weatherSource=createWeatherSource({gameDaySource}),personnelSource=createPersonnelSource({gameDaySource}),scenarioContextSource=createScenarioContextSource({gameDaySource,weatherSource,personnelSource}),scheduleRefresher=createScheduleRefresher({gameDaySource}),clock=Date.now}={}){
+function createResearchServer(session,{marketSource=createMarketSource(),identityCrosswalk=loadCrosswalk(),espnIdentityCrosswalk=loadCrosswalk(process.env.PROP_LOCK_ESPN_IDENTITY_CROSSWALK_FILE||null),scheduleSource=createScheduleSource(),rosterSource=createRosterSource(),availabilitySource=createAvailabilitySource(),gameDaySource=createGameDaySource(),weatherSource=createWeatherSource({gameDaySource}),personnelSource=createPersonnelSource({gameDaySource}),scenarioContextSource=createScenarioContextSource({gameDaySource,weatherSource,personnelSource}),scheduleRefresher=createScheduleRefresher({gameDaySource}),clock=Date.now}={}){
  if(!session||!Array.isArray(session.coverage))throw Error('RETAINED_SESSION_REQUIRED');
  let retained=null,generation=0;
  const server=http.createServer(async(req,res)=>{
@@ -83,7 +83,12 @@ function createResearchServer(session,{marketSource=createMarketSource(),identit
    if(method==='gameDay')return send(res,200,await gameDaySource.snapshot(x));
    if(method==='gameDayWeather')return send(res,200,await weatherSource.snapshot(x));
    if(method==='gameDayPersonnel')return send(res,200,await personnelSource.snapshot(x));
-   if(method==='gameDayScenarios')return send(res,200,await scenarioContextSource.snapshot(x));
+   if(method==='gameDayScenarios'){
+    if(!Object.hasOwn(x,'playerKey'))return send(res,200,await scenarioContextSource.snapshot(x));
+    if(Object.keys(x).length!==3||!validGameDayPlayer(x.sport,x.playerKey)||typeof x.eventId!=='string'||!/^[1-9]\d{0,11}$/.test(x.eventId))return error(res,400,'INVALID_PLAYER_IDENTITY_SELECTION');
+    const context=await scenarioContextSource.snapshot({sport:x.sport,eventId:x.eventId});
+    return send(res,200,{...context,playerIdentity:reviewGameDayPlayer(session,context,x,clock(),espnIdentityCrosswalk)});
+   }
    if(method==='providerMarkets'){
     const seq=++generation;retained=null;
     const result=await availabilitySource.check(await rosterSource.check(await attachScheduleReview(reviewProviderSnapshot(session,await marketSource.snapshot(x),{crosswalk:identityCrosswalk}),scheduleSource)));
