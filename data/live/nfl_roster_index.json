@@ -4,17 +4,17 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-29T20:50:58Z",
+  "generatedAt": "2026-12-30T00:51:12Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 16,
-    "teamsStale": 16,
+    "teamsCurrent": 24,
+    "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
-    "unresolvedCrossTeamIds": 0
+    "unresolvedCrossTeamIds": 1
   },
   "teams": [
     {
@@ -163,53 +163,76 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "fetchedAt": "2026-12-30T00:50:50Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
-      "count": 79,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-12-30T00:50:50Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "fetchedAt": "2026-12-30T00:50:50Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "fetchedAt": "2026-12-30T00:50:50Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 87,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "fetchedAt": "2026-12-30T00:50:50Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 74,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "fetchedAt": "2026-12-30T00:50:50Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "state": "CURRENT",
+      "count": 82,
+      "fetchedAt": "2026-12-30T00:50:50Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
-      "count": 81,
-      "fetchedAt": "2026-12-27T22:59:43Z"
+      "state": "CURRENT",
+      "count": 83,
+      "fetchedAt": "2026-12-30T00:50:50Z"
     }
   ],
-  "identityConflicts": [],
+  "identityConflicts": [
+    {
+      "espnId": "4431212",
+      "listedTeams": [
+        "LAC",
+        "PHI"
+      ],
+      "entries": [
+        {
+          "team": "LAC",
+          "name": "Junior Colson",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-29T20:50:36Z"
+        },
+        {
+          "team": "PHI",
+          "name": "Junior Colson",
+          "freshness": "CURRENT",
+          "fetchedAt": "2026-12-30T00:50:50Z"
+        }
+      ],
+      "status": "TEAM_ID_CONFLICT_UNRESOLVED"
+    }
+  ],
   "notice": "Listing conflicts only: no verified player-team assignment or eligibility."
 }
