@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-30T09:24:03Z",
-  "scheduleFetchedAt": "2026-12-30T09:24:03Z",
-  "calendarFetchedAt": "2026-12-30T09:24:03Z",
+  "fetchedAt": "2026-12-30T20:48:03Z",
+  "scheduleFetchedAt": "2026-12-30T20:48:02Z",
+  "calendarFetchedAt": "2026-12-30T20:48:02Z",
   "rows": [
     {
       "eventId": "401873156",
@@ -29,9 +29,9 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-01T01:00:00Z",
-        "temperatureF": 34.4,
+        "temperatureF": 34.0,
         "windMph": 2.5,
-        "precipitationProbability": 0
+        "precipitationProbability": 1
       }
     }
   ]
