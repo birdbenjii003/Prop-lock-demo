@@ -4,142 +4,42 @@
   "type": "schedule",
   "source": "ESPN",
   "verification": "unverified",
-  "fetchedAt": "2026-12-29T21:14:53Z",
+  "fetchedAt": "2026-12-30T09:24:03Z",
   "windowDays": null,
   "scope": "provider_default_scoreboard",
   "count": 16,
   "events": [
     {
-      "id": "401873140",
-      "kickoff": "2026-12-25T01:15:00Z",
+      "id": "401873156",
+      "kickoff": "2027-01-01T01:15:00Z",
       "teams": [
-        {
-          "abbreviation": "PHI",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "HOU",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "Lincoln Financial Field",
-        "id": "3806",
-        "indoor": false
-      }
-    },
-    {
-      "id": "401873141",
-      "kickoff": "2026-12-25T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "CHI",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "GB",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "Soldier Field",
-        "id": "3933",
-        "indoor": false
-      }
-    },
-    {
-      "id": "401873142",
-      "kickoff": "2026-12-25T21:30:00Z",
-      "teams": [
-        {
-          "abbreviation": "DEN",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "BUF",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "Empower Field at Mile High",
-        "id": "3937",
-        "indoor": false
-      }
-    },
-    {
-      "id": "401873143",
-      "kickoff": "2026-12-26T01:15:00Z",
-      "teams": [
-        {
-          "abbreviation": "SEA",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "LAR",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "Lumen Field",
-        "id": "3673",
-        "indoor": false
-      }
-    },
-    {
-      "id": "401873145",
-      "kickoff": "2026-12-26T21:30:00Z",
-      "teams": [
-        {
-          "abbreviation": "IND",
-          "homeAway": "home"
-        },
         {
           "abbreviation": "CIN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "BAL",
           "homeAway": "away"
         }
       ],
-      "state": "post",
+      "state": "pre",
       "season": 2026,
       "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
       "venue": {
-        "name": "Lucas Oil Stadium",
-        "id": "3812",
-        "indoor": true
+        "name": "Paycor Stadium",
+        "id": "3874",
+        "indoor": false
       }
     },
     {
-      "id": "401873147",
-      "kickoff": "2026-12-27T01:00:00Z",
+      "id": "401873160",
+      "kickoff": "2027-01-02T21:30:00Z",
       "teams": [
         {
-          "abbreviation": "MIN",
+          "abbreviation": "JAX",
           "homeAway": "home"
         },
         {
@@ -147,137 +47,87 @@
           "homeAway": "away"
         }
       ],
-      "state": "post",
+      "state": "pre",
       "season": 2026,
       "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
       "venue": {
-        "name": "U.S. Bank Stadium",
-        "id": "5239",
-        "indoor": true
-      }
-    },
-    {
-      "id": "401873144",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "PIT",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "CAR",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "Acrisure Stadium",
-        "id": "3752",
+        "name": "EverBank Stadium",
+        "id": "3712",
         "indoor": false
       }
     },
     {
-      "id": "401873146",
-      "kickoff": "2026-12-27T18:00:00Z",
+      "id": "401873158",
+      "kickoff": "2027-01-03T01:00:00Z",
       "teams": [
         {
-          "abbreviation": "ATL",
+          "abbreviation": "LAC",
           "homeAway": "home"
         },
+        {
+          "abbreviation": "KC",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "SoFi Stadium",
+        "id": "7065",
+        "indoor": false
+      }
+    },
+    {
+      "id": "401873159",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
         {
           "abbreviation": "TB",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "Mercedes-Benz Stadium",
-        "id": "5348",
-        "indoor": true
-      }
-    },
-    {
-      "id": "401873148",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "NO",
           "homeAway": "home"
         },
         {
-          "abbreviation": "ARI",
+          "abbreviation": "LAR",
           "homeAway": "away"
         }
       ],
-      "state": "post",
+      "state": "pre",
       "season": 2026,
       "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
       "venue": {
-        "name": "Caesars Superdome",
-        "id": "3493",
-        "indoor": true
-      }
-    },
-    {
-      "id": "401873149",
-      "kickoff": "2026-12-27T18:00:00Z",
-      "teams": [
-        {
-          "abbreviation": "BAL",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "CLE",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "M&T Bank Stadium",
-        "id": "3814",
+        "name": "Raymond James Stadium",
+        "id": "3886",
         "indoor": false
       }
     },
     {
-      "id": "401873150",
-      "kickoff": "2026-12-27T18:00:00Z",
+      "id": "401873161",
+      "kickoff": "2027-01-03T18:00:00Z",
       "teams": [
         {
           "abbreviation": "MIA",
           "homeAway": "home"
         },
         {
-          "abbreviation": "LAC",
+          "abbreviation": "BUF",
           "homeAway": "away"
         }
       ],
-      "state": "post",
+      "state": "pre",
       "season": 2026,
       "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
       "venue": {
         "name": "Hard Rock Stadium",
         "id": "3948",
@@ -285,24 +135,49 @@
       }
     },
     {
-      "id": "401873151",
-      "kickoff": "2026-12-27T18:00:00Z",
+      "id": "401873162",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "CLE",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "IND",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Huntington Bank Field",
+        "id": "3679",
+        "indoor": false
+      }
+    },
+    {
+      "id": "401873163",
+      "kickoff": "2027-01-03T18:00:00Z",
       "teams": [
         {
           "abbreviation": "NYJ",
           "homeAway": "home"
         },
         {
-          "abbreviation": "NE",
+          "abbreviation": "MIN",
           "homeAway": "away"
         }
       ],
-      "state": "post",
+      "state": "pre",
       "season": 2026,
       "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
       "venue": {
         "name": "MetLife Stadium",
         "id": "3839",
@@ -310,86 +185,36 @@
       }
     },
     {
-      "id": "401873152",
-      "kickoff": "2026-12-27T21:05:00Z",
+      "id": "401873164",
+      "kickoff": "2027-01-03T18:00:00Z",
       "teams": [
         {
-          "abbreviation": "LV",
+          "abbreviation": "ATL",
           "homeAway": "home"
         },
         {
-          "abbreviation": "TEN",
+          "abbreviation": "NO",
           "homeAway": "away"
         }
       ],
-      "state": "post",
+      "state": "pre",
       "season": 2026,
       "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
       "venue": {
-        "name": "Allegiant Stadium",
-        "id": "6501",
+        "name": "Mercedes-Benz Stadium",
+        "id": "5348",
         "indoor": true
       }
     },
     {
-      "id": "401873153",
-      "kickoff": "2026-12-27T21:25:00Z",
-      "teams": [
-        {
-          "abbreviation": "KC",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "SF",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "Arrowhead Stadium",
-        "id": "3622",
-        "indoor": false
-      }
-    },
-    {
-      "id": "401873154",
-      "kickoff": "2026-12-28T01:20:00Z",
+      "id": "401873165",
+      "kickoff": "2027-01-03T18:00:00Z",
       "teams": [
         {
           "abbreviation": "DAL",
-          "homeAway": "home"
-        },
-        {
-          "abbreviation": "JAX",
-          "homeAway": "away"
-        }
-      ],
-      "state": "post",
-      "season": 2026,
-      "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
-      "venue": {
-        "name": "AT&T Stadium",
-        "id": "3687",
-        "indoor": true
-      }
-    },
-    {
-      "id": "401873155",
-      "kickoff": "2026-12-29T01:15:00Z",
-      "teams": [
-        {
-          "abbreviation": "DET",
           "homeAway": "home"
         },
         {
@@ -397,16 +222,191 @@
           "homeAway": "away"
         }
       ],
-      "state": "post",
+      "state": "pre",
       "season": 2026,
       "seasonType": 2,
-      "week": 16,
-      "completed": true,
-      "statusName": "STATUS_FINAL",
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
       "venue": {
-        "name": "Ford Field",
-        "id": "3727",
+        "name": "AT&T Stadium",
+        "id": "3687",
         "indoor": true
+      }
+    },
+    {
+      "id": "401873166",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "TEN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "PIT",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Nissan Stadium",
+        "id": "3810",
+        "indoor": false
+      }
+    },
+    {
+      "id": "401873167",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "CAR",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "SEA",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Bank of America Stadium",
+        "id": "3628",
+        "indoor": false
+      }
+    },
+    {
+      "id": "401873168",
+      "kickoff": "2027-01-03T21:05:00Z",
+      "teams": [
+        {
+          "abbreviation": "ARI",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "LV",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "State Farm Stadium",
+        "id": "3970",
+        "indoor": true
+      }
+    },
+    {
+      "id": "401873169",
+      "kickoff": "2027-01-03T21:25:00Z",
+      "teams": [
+        {
+          "abbreviation": "CHI",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "DET",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Soldier Field",
+        "id": "3933",
+        "indoor": false
+      }
+    },
+    {
+      "id": "401873170",
+      "kickoff": "2027-01-03T21:25:00Z",
+      "teams": [
+        {
+          "abbreviation": "SF",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "PHI",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Levi's Stadium",
+        "id": "4738",
+        "indoor": false
+      }
+    },
+    {
+      "id": "401873157",
+      "kickoff": "2027-01-04T01:20:00Z",
+      "teams": [
+        {
+          "abbreviation": "NE",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "DEN",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Gillette Stadium",
+        "id": "3738",
+        "indoor": false
+      }
+    },
+    {
+      "id": "401873171",
+      "kickoff": "2027-01-05T01:15:00Z",
+      "teams": [
+        {
+          "abbreviation": "GB",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "HOU",
+          "homeAway": "away"
+        }
+      ],
+      "state": "pre",
+      "season": 2026,
+      "seasonType": 2,
+      "week": 17,
+      "completed": false,
+      "statusName": "STATUS_SCHEDULED",
+      "venue": {
+        "name": "Lambeau Field",
+        "id": "3798",
+        "indoor": false
       }
     }
   ],

@@ -2,8 +2,37 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-29T21:14:54Z",
-  "scheduleFetchedAt": "2026-12-29T21:14:53Z",
-  "calendarFetchedAt": "2026-12-29T21:14:54Z",
-  "rows": []
+  "fetchedAt": "2026-12-30T09:24:03Z",
+  "scheduleFetchedAt": "2026-12-30T09:24:03Z",
+  "calendarFetchedAt": "2026-12-30T09:24:03Z",
+  "rows": [
+    {
+      "eventId": "401873156",
+      "kickoff": "2027-01-01T01:15:00Z",
+      "teams": [
+        {
+          "abbreviation": "CIN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "BAL",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Paycor Stadium",
+        "id": "3874",
+        "indoor": false
+      },
+      "stadiumId": "CIN00",
+      "stadiumName": "Paycor Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-01T01:00:00Z",
+        "temperatureF": 34.4,
+        "windMph": 2.5,
+        "precipitationProbability": 0
+      }
+    }
+  ]
 }
