@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2026-12-31T20:35:58Z",
+  "generatedAt": "2027-01-01T00:50:00Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 16,
-    "teamsStale": 16,
+    "teamsCurrent": 24,
+    "teamsStale": 8,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -163,51 +163,51 @@
     },
     {
       "team": "NYJ",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 81,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "fetchedAt": "2027-01-01T00:49:38Z"
     },
     {
       "team": "PHI",
-      "state": "STALE",
-      "count": 82,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "state": "CURRENT",
+      "count": 84,
+      "fetchedAt": "2027-01-01T00:49:38Z"
     },
     {
       "team": "PIT",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "fetchedAt": "2027-01-01T00:49:38Z"
     },
     {
       "team": "SEA",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "fetchedAt": "2027-01-01T00:49:38Z"
     },
     {
       "team": "SF",
-      "state": "STALE",
-      "count": 87,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "state": "CURRENT",
+      "count": 88,
+      "fetchedAt": "2027-01-01T00:49:38Z"
     },
     {
       "team": "TB",
-      "state": "STALE",
-      "count": 74,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "state": "CURRENT",
+      "count": 76,
+      "fetchedAt": "2027-01-01T00:49:38Z"
     },
     {
       "team": "TEN",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "fetchedAt": "2027-01-01T00:49:38Z"
     },
     {
       "team": "WSH",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 83,
-      "fetchedAt": "2026-12-30T00:50:50Z"
+      "fetchedAt": "2027-01-01T00:49:38Z"
     }
   ],
   "identityConflicts": [],
