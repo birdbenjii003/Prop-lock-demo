@@ -2,37 +2,59 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2026-12-31T20:56:56Z",
-  "scheduleFetchedAt": "2026-12-31T20:56:56Z",
-  "calendarFetchedAt": "2026-12-31T20:56:56Z",
+  "fetchedAt": "2027-01-01T09:51:10Z",
+  "scheduleFetchedAt": "2027-01-01T09:51:09Z",
+  "calendarFetchedAt": "2027-01-01T09:51:09Z",
   "rows": [
     {
-      "eventId": "401873156",
-      "kickoff": "2027-01-01T01:15:00Z",
+      "eventId": "401873160",
+      "kickoff": "2027-01-02T21:30:00Z",
       "teams": [
         {
-          "abbreviation": "CIN",
+          "abbreviation": "JAX",
           "homeAway": "home"
         },
         {
-          "abbreviation": "BAL",
+          "abbreviation": "WSH",
           "homeAway": "away"
         }
       ],
       "venue": {
-        "name": "Paycor Stadium",
-        "id": "3874",
+        "name": "EverBank Stadium",
+        "id": "3712",
         "indoor": false
       },
-      "stadiumId": "CIN00",
-      "stadiumName": "Paycor Stadium",
+      "stadiumId": "JAX00",
+      "stadiumName": "EverBank Stadium",
       "status": "FORECAST_AVAILABLE",
       "forecast": {
-        "forecastAt": "2027-01-01T01:00:00Z",
-        "temperatureF": 32.4,
-        "windMph": 2.9,
+        "forecastAt": "2027-01-02T21:00:00Z",
+        "temperatureF": 60.6,
+        "windMph": 3.9,
         "precipitationProbability": 0
       }
+    },
+    {
+      "eventId": "401873158",
+      "kickoff": "2027-01-03T01:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "LAC",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "KC",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "SoFi Stadium",
+        "id": "7065",
+        "indoor": false
+      },
+      "stadiumId": "LAX01",
+      "stadiumName": "SoFi Stadium",
+      "status": "COVERED_OPEN_SIDES"
     }
   ]
 }
