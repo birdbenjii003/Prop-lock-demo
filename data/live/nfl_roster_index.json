@@ -4,14 +4,14 @@
   "type": "roster_index",
   "verification": "unverified",
   "source": "published_ESPN_snapshots",
-  "generatedAt": "2027-01-01T08:34:28Z",
+  "generatedAt": "2027-01-01T15:55:57Z",
   "freshnessThresholdHours": 36,
   "coverage": {
     "teamsExpected": 32,
     "teamsTracked": 32,
     "teamsPresent": 32,
-    "teamsCurrent": 24,
-    "teamsStale": 8,
+    "teamsCurrent": 32,
+    "teamsStale": 0,
     "teamsMissing": 0,
     "teamsInvalid": 0,
     "unresolvedCrossTeamIds": 0
@@ -67,51 +67,51 @@
     },
     {
       "team": "DAL",
-      "state": "STALE",
-      "count": 78,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "state": "CURRENT",
+      "count": 80,
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "DEN",
-      "state": "STALE",
-      "count": 79,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "state": "CURRENT",
+      "count": 78,
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "DET",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 89,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "GB",
-      "state": "STALE",
-      "count": 80,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "state": "CURRENT",
+      "count": 81,
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "HOU",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 89,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "IND",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 80,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "JAX",
-      "state": "STALE",
-      "count": 87,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "state": "CURRENT",
+      "count": 86,
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "KC",
-      "state": "STALE",
+      "state": "CURRENT",
       "count": 82,
-      "fetchedAt": "2026-12-30T15:20:19Z"
+      "fetchedAt": "2027-01-01T15:55:34Z"
     },
     {
       "team": "LAC",
