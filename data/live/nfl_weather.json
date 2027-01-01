@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2027-01-01T09:51:10Z",
-  "scheduleFetchedAt": "2027-01-01T09:51:09Z",
-  "calendarFetchedAt": "2027-01-01T09:51:09Z",
+  "fetchedAt": "2027-01-01T21:21:43Z",
+  "scheduleFetchedAt": "2027-01-01T21:21:42Z",
+  "calendarFetchedAt": "2027-01-01T21:21:43Z",
   "rows": [
     {
       "eventId": "401873160",
@@ -29,8 +29,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-02T21:00:00Z",
-        "temperatureF": 60.6,
-        "windMph": 3.9,
+        "temperatureF": 60.7,
+        "windMph": 4.7,
         "precipitationProbability": 0
       }
     },
@@ -55,6 +55,240 @@
       "stadiumId": "LAX01",
       "stadiumName": "SoFi Stadium",
       "status": "COVERED_OPEN_SIDES"
+    },
+    {
+      "eventId": "401873159",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "TB",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "LAR",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Raymond James Stadium",
+        "id": "3886",
+        "indoor": false
+      },
+      "stadiumId": "TAM00",
+      "stadiumName": "Raymond James Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T18:00:00Z",
+        "temperatureF": 67.9,
+        "windMph": 8.0,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873161",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "MIA",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "BUF",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Hard Rock Stadium",
+        "id": "3948",
+        "indoor": false
+      },
+      "stadiumId": "MIA00",
+      "stadiumName": "Hard Rock Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T18:00:00Z",
+        "temperatureF": 73.0,
+        "windMph": 7.1,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873162",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "CLE",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "IND",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Huntington Bank Field",
+        "id": "3679",
+        "indoor": false
+      },
+      "stadiumId": "CLE00",
+      "stadiumName": "Huntington Bank Field",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T18:00:00Z",
+        "temperatureF": 40.6,
+        "windMph": 5.6,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873163",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "NYJ",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "MIN",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "MetLife Stadium",
+        "id": "3839",
+        "indoor": false
+      },
+      "stadiumId": "NYC01",
+      "stadiumName": "MetLife Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T18:00:00Z",
+        "temperatureF": 39.0,
+        "windMph": 12.2,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873164",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "ATL",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "NO",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Mercedes-Benz Stadium",
+        "id": "5348",
+        "indoor": true
+      },
+      "stadiumId": "ATL97",
+      "stadiumName": "Mercedes-Benz Stadium",
+      "status": "RETRACTABLE"
+    },
+    {
+      "eventId": "401873165",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "DAL",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "NYG",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "AT&T Stadium",
+        "id": "3687",
+        "indoor": true
+      },
+      "stadiumId": "DAL00",
+      "stadiumName": "AT&T Stadium",
+      "status": "RETRACTABLE"
+    },
+    {
+      "eventId": "401873166",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "TEN",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "PIT",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Nissan Stadium",
+        "id": "3810",
+        "indoor": false
+      },
+      "stadiumId": "NAS00",
+      "stadiumName": "Nissan Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T18:00:00Z",
+        "temperatureF": 54.8,
+        "windMph": 7.6,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873167",
+      "kickoff": "2027-01-03T18:00:00Z",
+      "teams": [
+        {
+          "abbreviation": "CAR",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "SEA",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Bank of America Stadium",
+        "id": "3628",
+        "indoor": false
+      },
+      "stadiumId": "CAR00",
+      "stadiumName": "Bank of America Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T18:00:00Z",
+        "temperatureF": 46.6,
+        "windMph": 5.1,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873168",
+      "kickoff": "2027-01-03T21:05:00Z",
+      "teams": [
+        {
+          "abbreviation": "ARI",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "LV",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "State Farm Stadium",
+        "id": "3970",
+        "indoor": true
+      },
+      "stadiumId": "PHO00",
+      "stadiumName": "State Farm Stadium",
+      "status": "RETRACTABLE"
     }
   ]
 }
