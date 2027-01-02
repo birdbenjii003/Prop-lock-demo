@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "Open-Meteo",
   "verification": "unverified",
-  "fetchedAt": "2027-01-01T21:21:43Z",
-  "scheduleFetchedAt": "2027-01-01T21:21:42Z",
-  "calendarFetchedAt": "2027-01-01T21:21:43Z",
+  "fetchedAt": "2027-01-02T09:14:27Z",
+  "scheduleFetchedAt": "2027-01-02T09:14:25Z",
+  "calendarFetchedAt": "2027-01-02T09:14:26Z",
   "rows": [
     {
       "eventId": "401873160",
@@ -29,8 +29,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-02T21:00:00Z",
-        "temperatureF": 60.7,
-        "windMph": 4.7,
+        "temperatureF": 61.4,
+        "windMph": 4.3,
         "precipitationProbability": 0
       }
     },
@@ -79,8 +79,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-03T18:00:00Z",
-        "temperatureF": 67.9,
-        "windMph": 8.0,
+        "temperatureF": 68.7,
+        "windMph": 7.5,
         "precipitationProbability": 0
       }
     },
@@ -107,8 +107,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-03T18:00:00Z",
-        "temperatureF": 73.0,
-        "windMph": 7.1,
+        "temperatureF": 73.8,
+        "windMph": 5.2,
         "precipitationProbability": 0
       }
     },
@@ -135,8 +135,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-03T18:00:00Z",
-        "temperatureF": 40.6,
-        "windMph": 5.6,
+        "temperatureF": 40.3,
+        "windMph": 5.2,
         "precipitationProbability": 0
       }
     },
@@ -163,8 +163,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-03T18:00:00Z",
-        "temperatureF": 39.0,
-        "windMph": 12.2,
+        "temperatureF": 35.5,
+        "windMph": 13.0,
         "precipitationProbability": 0
       }
     },
@@ -235,8 +235,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-03T18:00:00Z",
-        "temperatureF": 54.8,
-        "windMph": 7.6,
+        "temperatureF": 54.1,
+        "windMph": 8.2,
         "precipitationProbability": 0
       }
     },
@@ -263,8 +263,8 @@
       "status": "FORECAST_AVAILABLE",
       "forecast": {
         "forecastAt": "2027-01-03T18:00:00Z",
-        "temperatureF": 46.6,
-        "windMph": 5.1,
+        "temperatureF": 45.5,
+        "windMph": 5.5,
         "precipitationProbability": 0
       }
     },
@@ -289,6 +289,90 @@
       "stadiumId": "PHO00",
       "stadiumName": "State Farm Stadium",
       "status": "RETRACTABLE"
+    },
+    {
+      "eventId": "401873169",
+      "kickoff": "2027-01-03T21:25:00Z",
+      "teams": [
+        {
+          "abbreviation": "CHI",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "DET",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Soldier Field",
+        "id": "3933",
+        "indoor": false
+      },
+      "stadiumId": "CHI98",
+      "stadiumName": "Soldier Field",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T21:00:00Z",
+        "temperatureF": 41.6,
+        "windMph": 15.3,
+        "precipitationProbability": 0
+      }
+    },
+    {
+      "eventId": "401873170",
+      "kickoff": "2027-01-03T21:25:00Z",
+      "teams": [
+        {
+          "abbreviation": "SF",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "PHI",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Levi's Stadium",
+        "id": "4738",
+        "indoor": false
+      },
+      "stadiumId": "SFO01",
+      "stadiumName": "Levi's Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-03T21:00:00Z",
+        "temperatureF": 51.5,
+        "windMph": 5.0,
+        "precipitationProbability": 9
+      }
+    },
+    {
+      "eventId": "401873157",
+      "kickoff": "2027-01-04T01:20:00Z",
+      "teams": [
+        {
+          "abbreviation": "NE",
+          "homeAway": "home"
+        },
+        {
+          "abbreviation": "DEN",
+          "homeAway": "away"
+        }
+      ],
+      "venue": {
+        "name": "Gillette Stadium",
+        "id": "3738",
+        "indoor": false
+      },
+      "stadiumId": "BOS00",
+      "stadiumName": "Gillette Stadium",
+      "status": "FORECAST_AVAILABLE",
+      "forecast": {
+        "forecastAt": "2027-01-04T01:00:00Z",
+        "temperatureF": 30.9,
+        "windMph": 9.1,
+        "precipitationProbability": 0
+      }
     }
   ]
 }
